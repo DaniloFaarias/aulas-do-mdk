@@ -12,6 +12,32 @@ Uma por vez. Só passa para a próxima quando a atual estiver boa de jogar.
 - [ ] Ajustar direção, câmera e velocidade depois de jogar de verdade
 - [ ] Medir a fluidez no PC do Danilo
 
+O Danilo jogou em 30/12/2026: a jogabilidade e a física ainda não estão como ele quer, e faltam cutscenes. Por isso, as rodadas 1B, 1C e 1D vêm antes dos poderes. Cada rodada é uma sessão na nuvem, numa branch própria, com o robô passando e fotos. O Danilo joga no fim e aprova antes da próxima.
+
+## 1B. Carro com peso
+Sensação desejada: a dos jogos de 2004, com carro pesado, que derrapa mas é fácil de controlar. Hoje o `carro.gd` só tem velocidade para a frente: não derrapa e não tem suspensão.
+- [ ] Velocidade lateral e aderência: solta a traseira em curva forte e recupera sozinho
+- [ ] Freio de mão no Espaço, passando pelo `Comando`
+- [ ] Suspensão visível: afunda ao frear e acelerar, inclina na curva, acompanha rampa e meio-fio
+- [ ] Carro no ar cai com peso e pousa sem travar nem capotar à toa
+- [ ] Batida com resposta: os dois carros reagem conforme o peso, raspar na parede não gruda
+- [ ] Cada veículo com jeito próprio, com os números em `dados/carros.json`
+- [ ] Câmera do carro acompanha a derrapagem com suavidade
+- [ ] Trânsito e viaturas continuam funcionando
+- [ ] O robô mede: distância de frenagem, ângulo da derrapagem com e sem freio de mão, recuperação da reta, pouso e batida
+
+## 1C. Personagem
+- [ ] Pulo, subir em obstáculo baixo, soco e esquiva
+- [ ] Arrancada, parada e virada com peso; animação mais suave, com os mesmos modelos
+- [ ] Câmera que não atravessa parede nem treme
+- [ ] O robô mede: altura do pulo, golpe que acerta, esquiva e câmera
+
+## 1D. Cutscenes
+- [ ] Cenas descritas em `dados/cutscenes.json`: câmeras, posições, falas e tempo
+- [ ] Faixas pretas, legenda e tecla para pular; no fim, o controle volta para o jogador
+- [ ] Começo e fim de "A primeira noite"; depois, as outras três missões prontas
+- [ ] O robô confere que cada cena começa, termina, pode ser pulada e devolve o controle
+
 ## 2. Poderes
 Trazer os 29 poderes de `docs/referencia/poderes.js`. Um arquivo por personagem em `scripts/poderes/`, com teclas Q, R e V, e o tempo de recarga na tela.
 
