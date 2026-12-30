@@ -21,6 +21,7 @@ A nuvem escreve código e roda o robô de teste. Quem sente se está gostoso de 
 | Tecla | Ação |
 |---|---|
 | WASD, Shift, Ctrl | andar ou dirigir, correr, agachar |
+| Espaço | freio de mão, para derrapar |
 | E | entrar e sair do carro, começar missão, usar |
 | M | mapa (clique marca um ponto) |
 | G | chamar ou dispensar a turma |

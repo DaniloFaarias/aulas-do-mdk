@@ -25,9 +25,9 @@ func criar(tipo: String, p: Vector3, giro: float) -> Carro:
 	c.tipo = tipo
 	var cores: Array = Carro.tipos[tipo].cores
 	c.cor = Color(cores.pick_random())
-	add_child(c)
-	c.global_position = p
+	c.position = p  # antes de entrar na árvore, para não esbarrar em quem está na origem
 	c.rotation.y = giro
+	add_child(c)
 	c.reset_physics_interpolation()
 	return c
 
@@ -114,7 +114,11 @@ func _escolhe(a: Vector2i, b: Vector2i) -> Vector2i:
 
 func _mirar(c: Carro, alvo: Vector3, v: float, cmd: Comando) -> void:
 	var l := c.global_basis.inverse() * (alvo - c.global_position)
-	cmd.mover.x = clampf(atan2(l.x, -l.z) * 2.2, -1.0, 1.0)
+	var torto := atan2(l.x, -l.z)
+	cmd.mover.x = clampf(torto * 2.2, -1.0, 1.0)
+	if absf(torto) > 0.3:  # freia antes da curva: a rua é estreita e o pneu tem limite
+		var fecha := clampf((absf(torto) - 0.3) / 1.3, 0.0, 1.0)
+		v = minf(v, lerpf(14.0, 4.5, fecha) * sqrt(c.dados.aderencia / 12.0))
 	var falta := v - c.velocidade
 	cmd.mover.y = clampf(falta * 0.6, -1.0, 1.0)
 	if v < 0.1 and c.velocidade < 0.4:
@@ -142,11 +146,11 @@ func _guiar(c: Carro, e: Dictionary, dt: float) -> void:
 		v = 4.6
 	var fechado := not cid.aberto(e.b, d.z != 0.0)
 	if fechado and ate > -1.0 and ate < 22.0:
-		v = clampf(ate * 0.7, 0.0, v)
+		v = minf(v, minf(maxf(0.0, ate * 0.7), _da_para_parar(c, ate)))
 	var livre := _frente(c, 6.0 + c.velocidade * 0.9)
 	e.teima = maxf(0.0, e.teima - dt)
 	if e.teima <= 0.0:
-		v = minf(v, maxf(0.0, (livre - 2.2) * 1.3))
+		v = minf(v, _da_para_parar(c, livre - 2.2))
 	if c.velocidade < 0.5 and not (fechado and ate < 6.0):
 		e.travado += dt
 		if e.travado > 7.0 and fmod(e.travado, 7.0) < dt:
@@ -154,6 +158,10 @@ func _guiar(c: Carro, e: Dictionary, dt: float) -> void:
 	else:
 		e.travado = 0.0
 	_mirar(c, alvo, v, c.comando)
+
+func _da_para_parar(c: Carro, espaco: float) -> float:
+	## Maior velocidade que ainda para nesse espaço, com folga: o ônibus freia antes do hatch.
+	return minf(maxf(0.0, espaco) * 1.3, sqrt(2.0 * c.dados.freio * 0.6 * maxf(0.0, espaco)))
 
 func _frente(c: Carro, longe: float) -> float:
 	## Distância livre à frente do carro.
@@ -201,16 +209,23 @@ func _perseguir(c: Carro, dt: float) -> void:
 	var alvo := o
 	var d := c.global_position.distance_to(o)
 	if d > 26.0:  # longe: vai pelas ruas
-		var n := Vector2i(roundi(c.global_position.x / Cidade.P), roundi(c.global_position.z / Cidade.P))
 		var m := Vector2i(clampi(roundi(o.x / Cidade.P), 0, cid.colunas), clampi(roundi(o.z / Cidade.P), 0, cid.fileiras))
+		var n := Vector2i(roundi(c.global_position.x / Cidade.P), roundi(c.global_position.z / Cidade.P))
 		n = n.clamp(Vector2i.ZERO, Vector2i(cid.colunas, cid.fileiras))
+		# lembra para qual cruzamento está indo; sem isso, voltava para o último assim que saía dele
+		var ia: Vector2i = c.get_meta("no", n)
+		if c.global_position.distance_to(cid.no(ia.x, ia.y)) < Cidade.P * 1.2:
+			n = ia
 		var pn := cid.no(n.x, n.y)
 		if c.global_position.distance_to(pn) < 9.0 and n != m:
 			var q := m - n
 			n += Vector2i(signi(q.x), 0) if absi(q.x) > absi(q.y) else Vector2i(0, signi(q.y))
 			pn = cid.no(n.x, n.y)
+		c.set_meta("no", n)
 		if n != m or c.global_position.distance_to(pn) > 9.0:
 			alvo = pn
+	else:
+		c.remove_meta("no")
 	var v := 21.0 if c.global_position.distance_to(alvo) > 18.0 else 9.0
 	if not foco.carro and d < 9.0:
 		v = 0.0

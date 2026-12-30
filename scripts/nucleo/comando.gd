@@ -9,3 +9,4 @@ var olhar := 0.0           ## direção da câmera, em radianos
 var correr := false
 var agachar := false
 var usar := false
+var freio_mao := false     ## só vale para quem dirige

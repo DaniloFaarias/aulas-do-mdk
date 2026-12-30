@@ -202,7 +202,7 @@ func usar() -> void:
 			Partida.comecar(m)
 			return
 	if jogador.carro:
-		if absf(jogador.carro.velocidade) < 4.0:
+		if jogador.carro.plano().length() < 4.0:
 			for a in turma:
 				if a.carro:
 					a.sair()
@@ -220,6 +220,8 @@ func usar() -> void:
 			Partida.aprontou(1.0)
 		transito.largar(c)
 		c.velocidade = 0.0
+		c.lateral = 0.0
+		c.tranco = 0.0
 		jogador.entrar(c)
 		c.acender(ceu.noite > 0.4)
 		for a in turma:
@@ -287,6 +289,9 @@ func _clima(dt: float) -> void:
 	var c := jogador.carro
 	sons.volume("motor", 0.24 if c else 0.0)
 	if c:
+		if c.tranco > 2.0:
+			sons.tocar("batida", clampf(c.tranco * 0.05, 0.12, 0.7), randf_range(0.8, 1.1))
+		c.tranco = 0.0
 		sons.tom("motor", (1.3 if c.dados.has("moto") else 0.75) + absf(c.velocidade) / 13.0 - float(int(absf(c.velocidade) / 9.0)) * 0.35)
 		return
 	var v := Vector2(jogador.velocity.x, jogador.velocity.z).length()
