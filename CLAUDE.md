@@ -22,6 +22,7 @@ Jogo 3D de mundo aberto no estilo dos jogos de 2004, com terror de madrugada e a
 - As falas são inspiradas no jeito de cada um. Não ponha no repositório a conversa do grupo, fotos nem assunto pessoal.
 - Rode o robô antes de terminar. Se criar uma função nova, ponha uma conferência nele.
 - No fim da tarefa, escreva `docs/diario/AAAA-MM-DD.md`: o que mudou, por quê e o que ficou faltando.
+- No PC do Danilo, no fim de cada tarefa, atualize também o cérebro (Obsidian): a nota do projeto e a cópia do diário. Os caminhos estão em `CLAUDE.local.md`, que não vai para o Git; se ele não existir (na nuvem, por exemplo), pule este passo. A cópia vai sempre do projeto para o cérebro, nunca ao contrário, e o cofre nunca entra no repositório.
 
 ## Onde fica cada coisa
 | Pasta | O que tem |
