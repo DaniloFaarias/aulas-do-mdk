@@ -2,6 +2,8 @@ extends Node
 ## Joga sozinho e confere se o mundo funciona.
 ## Uso: godot --headless --path . --fixed-fps 60 res://testes/robo.tscn
 ## Com "-- fotos" (e janela), salva imagens em testes/fotos/
+## Sem mais nada, roda tudo. Para ter resposta mais cedo, rode as partes ao mesmo tempo,
+## cada uma num processo: "-- pista", "-- rua" e "-- historia".
 
 var jogo: Jogo
 var fotos := false
@@ -9,18 +11,29 @@ var _tempo := 0.0
 var _falhas: Array[String] = []
 
 func _ready() -> void:
-	fotos = "fotos" in OS.get_cmdline_user_args()
+	var pede := OS.get_cmdline_user_args()
+	fotos = "fotos" in pede
 	Partida.salvar = false
-	jogo = (load("res://cenas/jogo.tscn") as PackedScene).instantiate()
-	add_child(jogo)
-	jogo.local.set_physics_process(false)
-	RenderingServer.render_loop_enabled = not fotos  # sem isso as fotos demoram demais
-	await _roteiro()
+	var tudo := not ("pista" in pede or "rua" in pede or "historia" in pede)
+	if tudo or "pista" in pede:
+		await _pista()
+	if tudo or "rua" in pede or "historia" in pede:
+		await _cidade(tudo or "rua" in pede, tudo or "historia" in pede)
 	if _falhas.is_empty():
 		print("ROBO: passou, %.0f s de jogo" % _tempo)
 	for f in _falhas:
 		printerr("ROBO: FALHOU ", f)
 	get_tree().quit(0 if _falhas.is_empty() else 1)
+
+func _cidade(rua: bool, historia: bool) -> void:
+	jogo = (load("res://cenas/jogo.tscn") as PackedScene).instantiate()
+	add_child(jogo)
+	jogo.local.set_physics_process(false)
+	RenderingServer.render_loop_enabled = not fotos  # sem isso as fotos demoram demais
+	if rua:
+		await _rua()
+	if historia:
+		await _historia()
 
 func _confere(ok: bool, nome: String, detalhe = "") -> void:
 	print("  ", "ok   " if ok else "ERRO ", nome, "  ", detalhe)
@@ -101,7 +114,54 @@ func _usa() -> void:
 	jogo.jogador.comando.usar = true
 	await _espera(0.1)
 
-func _roteiro() -> void:
+func _pista() -> void:
+	## Mede a física do carro num chão vazio, antes de abrir a cidade.
+	Carro.carregar()
+	var pi := Pista.new()
+	add_child(pi)
+	var fr := await pi.frenagem()
+	var solta := await pi.curva(false)
+	var mao := await pi.curva(true)
+	var salto := await pi.salto(Carro.tipos.keys())
+	for t in Carro.tipos:
+		var nome: String = Carro.tipos[t].nome
+		var f: Dictionary = fr[t]
+		_confere(f.metros > 7.5 and f.metros < 18.0 and f.mergulho < -1.0 and f.empina > 0.5, nome + " freia com peso", "%.1f m a 54 km/h, mergulha %.1f°, empina %.1f°" % [f.metros, -f.mergulho, f.empina])
+		var s: Dictionary = solta[t]
+		var m: Dictionary = mao[t]
+		_confere(s.graus > 3.0 and s.graus < 20.0, nome + " solta a traseira", "%.0f° sem freio de mão" % s.graus)
+		_confere(m.graus > 12.0 and m.graus < 60.0 and m.graus > s.graus * 1.8, nome + " derrapa no freio de mão", "%.0f°" % m.graus)
+		_confere(s.recupera < 1.5 and m.recupera < 1.5 and s.rodou < 45.0 and m.rodou < 45.0, nome + " volta para a reta sozinho", "%.2f s sem e %.2f s com freio de mão" % [s.recupera, m.recupera])
+		_confere(s.inclina < -15.0 if Carro.tipos[t].has("moto") else s.inclina > 1.5, nome + " inclina na curva", "%.1f°" % s.inclina)
+		var j: Dictionary = salto[t]
+		_confere(absf(j.rampa - 14.0) < 2.0, nome + " acompanha a rampa", "%.1f°" % j.rampa)
+		_confere(j.ar > 0.4 and j.ar < 1.4 and j.chao and j.tomba < 5.0 and j.afunda < -0.02 and j.depois > j.antes * 0.7, nome + " pousa e segue", "%.2f s no ar, sobe a %.1f m, afunda %.0f cm, %.0f → %.0f m/s" % [j.ar, j.altura, -j.afunda * 100, j.antes, j.depois])
+	_confere(fr.onibus.metros > fr.hatch.metros * 1.3 and fr.esportivo.metros < fr.hatch.metros, "cada um freia do seu jeito")
+	var b := await pi.beirada()
+	_confere(b.passou > 12.0 and b.altura < 0.1 and b.tomba < 5.0, "cai do degrau sem travar", "%.0f m" % b.passou)
+	_confere(b.torto < 5.0 and b.deriva < 3.0, "pousa de lado sem capotar", "%.1f°" % b.torto)
+	var g := await pi.meio_fio()
+	_confere(g.passou > 20.0 and g.inclina > 1.0, "sobe no meio-fio e inclina", "%.1f°" % g.inclina)
+	var igual := await pi.batida("hatch", "hatch")
+	var pesado := await pi.batida("onibus", "hatch")
+	var leve := await pi.batida("hatch", "onibus")
+	_confere(igual.b > 6.0 and igual.a < 9.0, "batida mexe com os dois", "15 m/s: quem bate fica com %.1f, o outro sai a %.1f" % [igual.a, igual.b])
+	_confere(pesado.b > igual.b * 1.3 and pesado.a > 8.0 and pesado.b < 22.0, "ônibus leva o carro embora", "%.1f e %.1f m/s" % [pesado.a, pesado.b])
+	_confere(leve.b < igual.b * 0.5 and leve.a < 2.0, "carro quase não mexe o ônibus", "%.1f e %.1f m/s" % [leve.a, leve.b])
+	var fila := await pi.fila()
+	_confere(fila.values().all(func(f): return f > 0.3 and f < 6.0), "todos param atrás de um carro parado", "a %.1f m, o ônibus a %.1f m" % [fila.hatch, fila.onibus])
+	var em_cima := await pi.montado()
+	_confere(em_cima.values().all(func(y): return y < 0.1), "ninguém fica montado em outro carro", em_cima.values().map(func(y): return snappedf(y, 0.01)))
+	var w := await pi.parede()
+	_confere(w.raspa > 10.0 and w.sai > 3.0, "raspar na parede não gruda", "segue a %.1f m/s e sai %.1f m para o lado" % [w.raspa, w.sai])
+	_confere(w.volta > 1.0 and w.frente > -10.1, "bate de frente e volta", "%.1f m/s" % w.volta)
+	var cam := await pi.camera()
+	_confere(cam.mao and cam.graus > 20.0, "Espaço puxa o freio de mão pelo Comando", "%.0f° de deriva" % cam.graus)
+	_confere(cam.passo < 2.0 and cam.tranco < 0.2 and cam.atraso < 55.0 and cam.fim < 3.0, "câmera acompanha a derrapagem sem tranco", "gira até %.0f°/s, fica a até %.0f° do bico e volta a %.1f°" % [cam.passo * 60, cam.atraso, cam.fim])
+	_tempo += 35.0
+	pi.free()
+
+func _rua() -> void:
 	var p := jogo.jogador
 	var pt := jogo.cidade.pontos
 	jogo.ceu.hora = 10.0
@@ -194,12 +254,54 @@ func _roteiro() -> void:
 	await _espera(9.0)
 	_confere(jogo.transito.viaturas.size() == 2, "viaturas perseguem", jogo.transito.viaturas.map(func(v): return int(v.global_position.distance_to(p.global_position))))
 	await _foto("04_viaturas")
+	var perto := INF
+	for i in 25:
+		Partida.procurado = 3.0
+		await _espera(1.0)
+		for v in jogo.transito.viaturas:
+			perto = minf(perto, v.global_position.distance_to(p.global_position))
+		if perto < 20.0:
+			break
+	_confere(perto < 20.0, "viatura chega no jogador", "%.0f m" % perto)
+	if p.carro and fotos:
+		await _fotos_do_carro()
 	Partida.procurado = 0.0
 	p.vida = 100.0
 	if p.carro:
 		p.carro.velocidade = 0.0
 		await _usa()
 	_confere(p.carro == null, "sai do carro")
+
+func _fotos_do_carro() -> void:
+	## O mesmo trecho de rua, vazio: derrapando com o freio de mão e mergulhando numa freada.
+	Partida.procurado = 0.0
+	var p := jogo.jogador
+	var c := p.carro
+	for foto in ["19_derrapagem", "20_freada"]:
+		for o: Carro in get_tree().get_nodes_in_group("carros"):
+			if o != c and o.global_position.distance_to(Vector3(Cidade.P * 2 + 40, 0, Cidade.P * 2)) < 60.0:
+				jogo.transito.largar(o)
+				o.free()
+		c.global_position = Vector3(Cidade.P * 2 + 14, 0.1, Cidade.P * 2 + 2.3)
+		c.rotation = Vector3(0, -PI / 2, 0)
+		c.lateral = 0.0
+		c.velocidade = 16.0
+		p.comando.mover = Vector2(0, 1)
+		await _espera(0.5)
+		var derrapa: bool = foto == "19_derrapagem"
+		p.comando.mover = Vector2(-1, 1) if derrapa else Vector2(0, -1)
+		p.comando.freio_mao = derrapa
+		await _espera(0.7 if derrapa else 0.35)
+		await _foto(foto, c.rotation.y + (0.3 if derrapa else 1.3), -0.14)
+		p.comando.freio_mao = false
+		p.comando.mover = Vector2.ZERO
+		await _espera(1.5)
+
+func _historia() -> void:
+	if jogo.turma.is_empty():  # rodando só esta parte: a turma já estaria na rua
+		jogo.chamar_turma()
+	var p := jogo.jogador
+	var pt := jogo.cidade.pontos
 	for l in [["05_praca", "praca", 0.0], ["06_centro", "mercado", 0.5], ["07_atacadao", "atacadao", 0.3], ["08_vila", "oficina", 0.4], ["09_estacao", "estacao", 0.3], ["10_cemiterio", "cemiterio", 0.0], ["11_lago", "lago", 0.2]]:
 		_por(pt[l[1]] + Vector3(0, 0, 5))
 		p.comando.olhar = l[2]

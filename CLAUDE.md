@@ -8,6 +8,7 @@ Jogo 3D de mundo aberto no estilo dos jogos de 2004, com terror de madrugada e a
 
 ## Comandos
 - Testar: `godot --headless --path . --fixed-fps 60 res://testes/robo.tscn` (o robô joga sozinho e sai com erro se algo quebrar)
+- Partes do robô ao mesmo tempo, cada uma num processo: acrescente `-- pista`, `-- rua` ou `-- historia`
 - Fotos: `xvfb-run -a godot --path . --rendering-driver opengl3 --resolution 960x540 --fixed-fps 60 res://testes/robo.tscn -- fotos`, salvas em `testes/fotos/`
 - Depois de criar script ou arquivo novo: `godot --headless --import --path .`
 
