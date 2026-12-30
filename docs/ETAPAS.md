@@ -15,16 +15,17 @@ Uma por vez. Só passa para a próxima quando a atual estiver boa de jogar.
 O Danilo jogou em 30/12/2026: a jogabilidade e a física ainda não estão como ele quer, e faltam cutscenes. Por isso, as rodadas 1B, 1C e 1D vêm antes dos poderes. Cada rodada é uma sessão na nuvem, numa branch própria, com o robô passando e fotos. O Danilo joga no fim e aprova antes da próxima.
 
 ## 1B. Carro com peso
-Sensação desejada: a dos jogos de 2004, com carro pesado, que derrapa mas é fácil de controlar. Hoje o `carro.gd` só tem velocidade para a frente: não derrapa e não tem suspensão.
-- [ ] Velocidade lateral e aderência: solta a traseira em curva forte e recupera sozinho
-- [ ] Freio de mão no Espaço, passando pelo `Comando`
-- [ ] Suspensão visível: afunda ao frear e acelerar, inclina na curva, acompanha rampa e meio-fio
-- [ ] Carro no ar cai com peso e pousa sem travar nem capotar à toa
-- [ ] Batida com resposta: os dois carros reagem conforme o peso, raspar na parede não gruda
-- [ ] Cada veículo com jeito próprio, com os números em `dados/carros.json`
-- [ ] Câmera do carro acompanha a derrapagem com suavidade
-- [ ] Trânsito e viaturas continuam funcionando
-- [ ] O robô mede: distância de frenagem, ângulo da derrapagem com e sem freio de mão, recuperação da reta, pouso e batida
+Sensação desejada: a dos jogos de 2004, com carro pesado, que derrapa mas é fácil de controlar. Feita em 30/12/2026, os números estão no diário; falta sentir no PC.
+- [x] Velocidade lateral e aderência: solta a traseira em curva forte e recupera sozinho
+- [x] Freio de mão no Espaço, passando pelo `Comando`
+- [x] Suspensão visível: afunda ao frear e acelerar, inclina na curva, acompanha rampa e meio-fio
+- [x] Carro no ar cai com peso e pousa sem travar nem capotar à toa
+- [x] Batida com resposta: os dois carros reagem conforme o peso, raspar na parede não gruda
+- [x] Cada veículo com jeito próprio, com os números em `dados/carros.json`
+- [x] Câmera do carro acompanha a derrapagem com suavidade
+- [x] Trânsito e viaturas continuam funcionando
+- [x] O robô mede: distância de frenagem, ângulo da derrapagem com e sem freio de mão, recuperação da reta, pouso e batida
+- [ ] O Danilo jogar e aprovar
 
 ## 1C. Personagem
 - [ ] Pulo, subir em obstáculo baixo, soco e esquiva
