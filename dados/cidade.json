@@ -1,0 +1,110 @@
+{
+ "_leia": "Cada letra é uma quadra de 84 m. Mude aqui para crescer a cidade; os tipos estão em scripts/mundo/quadras.gd",
+ "quadras": [
+  "TGRKKT",
+  "VCPMMA",
+  "VVFMOI",
+  "NNVPHI",
+  "NNDEKT"
+ ],
+ "bairros": [
+  [
+   "Mata do Cemitério",
+   0,
+   0,
+   2,
+   1
+  ],
+  [
+   "Dormitórios",
+   2,
+   0,
+   3,
+   1
+  ],
+  [
+   "Conjunto MDK",
+   3,
+   0,
+   6,
+   1
+  ],
+  [
+   "Colégio MDK",
+   1,
+   1,
+   2,
+   2
+  ],
+  [
+   "Praça do Palanque",
+   2,
+   1,
+   3,
+   2
+  ],
+  [
+   "Centro",
+   3,
+   1,
+   5,
+   3
+  ],
+  [
+   "Atacadão",
+   5,
+   1,
+   6,
+   2
+  ],
+  [
+   "Vila Mandrake",
+   0,
+   1,
+   2,
+   3
+  ],
+  [
+   "Rua do Fliperama",
+   2,
+   2,
+   3,
+   3
+  ],
+  [
+   "Distrito Industrial",
+   5,
+   2,
+   6,
+   4
+  ],
+  [
+   "Morro",
+   0,
+   3,
+   2,
+   5
+  ],
+  [
+   "Baixada",
+   2,
+   3,
+   4,
+   5
+  ],
+  [
+   "Hospital Velho",
+   4,
+   3,
+   5,
+   4
+  ],
+  [
+   "Várzea",
+   4,
+   4,
+   6,
+   5
+  ]
+ ]
+}

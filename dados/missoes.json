@@ -1,0 +1,118 @@
+{
+ "primeira_noite": {
+  "titulo": "A primeira noite",
+  "dono": "danilo",
+  "recompensa": 500,
+  "inicio": "portao_colegio",
+  "so_a_noite": true,
+  "convite": "O Souza sumiu. A última mensagem dele veio do colégio.",
+  "passos": [
+   {
+    "tipo": "chegar",
+    "alvo": "entrada",
+    "texto": "Entre no colégio. A porta da frente está aberta."
+   },
+   {
+    "tipo": "usar",
+    "alvo": "disjuntor",
+    "texto": "Está tudo apagado. Ligue o disjuntor na manutenção, nos fundos.",
+    "verbo": "ligar",
+    "fala": "A luz voltou. E alguém ouviu."
+   },
+   {
+    "tipo": "usar",
+    "alvo": "caderno",
+    "texto": "Procure o caderno do Souza na biblioteca, do outro lado do corredor.",
+    "verbo": "pegar",
+    "fala": "67. Sessenta e sete vezes em cada página."
+   },
+   {
+    "tipo": "dirigir",
+    "alvo": "qualquer",
+    "texto": "Saia do colégio e pegue qualquer carro."
+   },
+   {
+    "tipo": "chegar",
+    "alvo": "praca",
+    "texto": "Leve o caderno até a praça.",
+    "fala": "O palanque está vazio. Mas o microfone está ligado."
+   }
+  ]
+ },
+ "capacete": {
+  "titulo": "Cadê meu capacete?",
+  "dono": "kevin",
+  "recompensa": 300,
+  "inicio": "oficina",
+  "convite": "Parça, cadê meu capacete? Alguém pegou achando que é dele.",
+  "passos": [
+   {
+    "tipo": "chegar",
+    "alvo": "campo",
+    "texto": "Procure no campo da várzea.",
+    "fala": "No campo só tinha uma bola murcha."
+   },
+   {
+    "tipo": "chegar",
+    "alvo": "fliperama",
+    "texto": "Pergunte no fliperama.",
+    "fala": "Disseram que viram perto do lago."
+   },
+   {
+    "tipo": "chegar",
+    "alvo": "lago",
+    "texto": "Procure na beira do lago.",
+    "fala": "Achou! Estava servindo de vaso de planta."
+   },
+   {
+    "tipo": "chegar",
+    "alvo": "oficina",
+    "texto": "Devolva para o Kevin."
+   }
+  ]
+ },
+ "cebola": {
+  "titulo": "Bolo de cebola",
+  "dono": "enzo",
+  "recompensa": 250,
+  "inicio": "mercado",
+  "convite": "Vou fazer um bolo de cebola. Pega seis pra mim, e sem chorar.",
+  "passos": [
+   {
+    "tipo": "coletar",
+    "alvo": "cebolas",
+    "quantos": 6,
+    "raio": 70,
+    "tempo": 150,
+    "texto": "Pegue as cebolas espalhadas pelo centro.",
+    "fala": "Seis cebolas. O bolo ficou pronto e ninguém pediu o segundo pedaço."
+   },
+   {
+    "tipo": "chegar",
+    "alvo": "mercado",
+    "texto": "Leve as cebolas de volta."
+   }
+  ]
+ },
+ "regra67": {
+  "titulo": "Regra 67",
+  "dono": "souza",
+  "recompensa": 400,
+  "inicio": "praca",
+  "convite": "Regra nova: chegar no Atacadão em 67 segundos. Quem não chegar, votou contra.",
+  "passos": [
+   {
+    "tipo": "dirigir",
+    "alvo": "qualquer",
+    "texto": "Pegue um carro."
+   },
+   {
+    "tipo": "chegar",
+    "alvo": "atacadao",
+    "tempo": 67,
+    "texto": "Chegue ao Atacadão em 67 segundos.",
+    "fala": "Sessenta e sete segundos. A regra continua não fazendo sentido."
+   }
+  ]
+ }
+}

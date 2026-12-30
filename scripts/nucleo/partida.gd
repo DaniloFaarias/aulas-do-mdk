@@ -1,0 +1,122 @@
+extends Node
+## Estado da partida. Tudo que precisa ser igual para todos os jogadores mora aqui.
+
+signal objetivo_mudou(texto: String)
+signal falou(texto: String)
+signal energia_mudou(ligada: bool)
+signal missao_comecou(id: String)
+signal missao_acabou(id: String, cumpriu: bool)
+
+const ARQUIVO := "user://progresso.json"
+
+var personagens: Dictionary = {}
+var missoes: Dictionary = {}
+var jogadores: Array[Node] = []
+var missao := ""
+var passo := 0
+var tempo := 0.0             ## tempo que falta, quando o passo tem relógio
+var itens: Array[Vector3] = []  ## o que falta coletar
+var energia := false
+var dinheiro := 0
+var respeito := 0
+var feitas: Array = []
+var procurado := 0.0         ## 0 a 5 estrelas
+var _calmo := 0.0
+var salvar := true
+
+func _ready() -> void:
+	personagens = _ler("res://dados/personagens.json")
+	missoes = _ler("res://dados/missoes.json")
+
+func _ler(caminho: String) -> Dictionary:
+	var d = JSON.parse_string(FileAccess.get_file_as_string(caminho))
+	assert(d is Dictionary, "Arquivo de dados inválido: " + caminho)
+	return d
+
+func zerar() -> void:
+	jogadores.clear()
+	missao = ""
+	passo = 0
+	energia = false
+	procurado = 0.0
+	itens.clear()
+	if salvar and FileAccess.file_exists(ARQUIVO):
+		var d = JSON.parse_string(FileAccess.get_file_as_string(ARQUIVO))
+		if d is Dictionary:
+			dinheiro = int(d.get("dinheiro", 0))
+			respeito = int(d.get("respeito", 0))
+			feitas = d.get("feitas", [])
+
+func _guardar() -> void:
+	if salvar:
+		var f := FileAccess.open(ARQUIVO, FileAccess.WRITE)
+		f.store_string(JSON.stringify({"dinheiro": dinheiro, "respeito": respeito, "feitas": feitas}))
+
+func comecar(id: String) -> void:
+	missao = id
+	passo = 0
+	missao_comecou.emit(id)
+	falou.emit(missoes[id].convite)
+	_entrar_no_passo()
+
+func passo_atual() -> Dictionary:
+	return {} if missao == "" else missoes[missao].passos[passo]
+
+func _entrar_no_passo() -> void:
+	var p := passo_atual()
+	tempo = float(p.get("tempo", 0))
+	objetivo_mudou.emit(p.texto)
+
+## Chamado pelo jogo quando algo acontece: ("chegar", "entrada"), ("usar", "disjuntor")...
+func aconteceu(tipo: String, alvo: String) -> bool:
+	var p := passo_atual()
+	if p.is_empty() or p.tipo != tipo or (p.alvo != alvo and p.alvo != "qualquer"):
+		return false
+	if alvo == "disjuntor":
+		energia = true
+		energia_mudou.emit(true)
+	if p.has("fala"):
+		falou.emit(p.fala)
+	passo += 1
+	if passo >= missoes[missao].passos.size():
+		terminar(true)
+	else:
+		_entrar_no_passo()
+	return true
+
+func pegou(i: int) -> void:
+	itens.remove_at(i)
+	if itens.is_empty():
+		aconteceu("coletar", passo_atual().alvo)
+
+func terminar(cumpriu: bool) -> void:
+	if missao == "":
+		return
+	var id := missao
+	missao = ""
+	passo = 0
+	tempo = 0.0
+	itens.clear()
+	if cumpriu:
+		var repetida := id in feitas
+		dinheiro += int(missoes[id].recompensa * (0.4 if repetida else 1.0))
+		respeito += 2 if repetida else 10
+		if not repetida:
+			feitas.append(id)
+		_guardar()
+	objetivo_mudou.emit("")
+	missao_acabou.emit(id, cumpriu)
+
+func aprontou(q: float) -> void:
+	procurado = clampf(procurado + q, 0.0, 5.0)
+	_calmo = 0.0
+
+func atualizar(dt: float, a_vista: bool) -> void:
+	if tempo > 0.0:
+		tempo -= dt
+		if tempo <= 0.0:
+			terminar(false)
+	_calmo = 0.0 if a_vista else _calmo + dt
+	if procurado > 0.0 and _calmo > 10.0:
+		_calmo = 4.0
+		procurado = maxf(0.0, ceilf(procurado) - 1.0)

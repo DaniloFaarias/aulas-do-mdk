@@ -1,0 +1,393 @@
+class_name Quadras
+extends RefCounted
+## O que existe em cada tipo de quadra. Para criar um tipo novo: escreva _x() e ponha a letra em fazer().
+
+const M := 34.5  ## metade do miolo da quadra (sem a calçada)
+
+var cid: Cidade
+var c: Construtor
+var o: Vector3
+var s := RandomNumberGenerator.new()
+var cor_planta := Color(0.55, 0.45, 0.36)
+
+func _init(cidade: Cidade) -> void:
+	cid = cidade
+
+func fazer(tipo: String, i: int, j: int) -> void:
+	c = Construtor.new()
+	o = cid.centro(i, j)
+	c.desloca = o
+	s.seed = i * 100 + j * 7 + 67
+	var chao := "mato" if tipo in "TGPDRC" else ("terra" if tipo == "N" else "calcada")
+	c.caixa(Vector3(M * 2, 0.4, M * 2), Vector3(0, -0.2, 0), Texturas.material(chao, 0.22 if chao != "calcada" else 0.3))
+	cid.plantas.append([Rect2(o.x - 37.4, o.z - 37.4, 74.8, 74.8), {"mato": Color(0.33, 0.47, 0.28), "terra": Color(0.48, 0.38, 0.29), "calcada": Color(0.62, 0.60, 0.54)}[chao]])
+	match tipo:
+		"V": _vila()
+		"N": _morro()
+		"K": _conjunto()
+		"M": _centro()
+		"C": _colegio()
+		"R": _dormitorios()
+		"P": _praca(j)
+		"A": _atacadao()
+		"I": _industrial()
+		"O": _oficina()
+		"F": _fliperama()
+		"H": _hospital()
+		"E": _estacao()
+		"D": _campo()
+		"G": _cemiterio()
+		_: _mata()
+	c.terminar(cid, 380.0)
+
+# ---------- peças ----------
+
+func _marca(nome: String, p: Vector3) -> void:
+	cid.pontos[nome] = o + p
+
+func _planta(p: Vector3, tam: Vector3, cor := cor_planta) -> void:
+	cid.plantas.append([Rect2(o.x + p.x - tam.x / 2, o.z + p.z - tam.z / 2, tam.x, tam.z), cor])
+
+func _cor(sat := 0.35, val := 0.95) -> Color:
+	return Color.from_hsv(s.randf(), sat * s.randf_range(0.5, 1.0), val)
+
+func _placa(t: String, p: Vector3, tam: float, cor := Color(0.95, 0.94, 0.88), giro := 0.0) -> void:
+	var l := Label3D.new()
+	l.text = t
+	l.font_size = 72
+	l.pixel_size = tam / 72.0
+	l.modulate = cor
+	l.outline_modulate = Color(0.05, 0.06, 0.07)
+	l.outline_size = 14
+	l.position = o + p
+	l.rotation.y = giro
+	l.visibility_range_end = 120.0
+	cid.add_child(l)
+
+func _janelas(p: Vector3, tam: Vector3, andares: int, giro_x := true) -> void:
+	## Janelas nas quatro faces de um bloco; algumas ficam acesas à noite.
+	var vidro := Texturas.material("agua", 0.5, Color(1.2, 1.1, 1.1))
+	var moldura := Texturas.material("reboco", 1.0, Color(1.25, 1.25, 1.2))
+	for f in 4:
+		var n: Vector3 = [Vector3.BACK, Vector3.FORWARD, Vector3.RIGHT, Vector3.LEFT][f]
+		var u := Vector3.RIGHT if f < 2 else Vector3.BACK
+		var larg := tam.x if f < 2 else tam.z
+		var fundo := (tam.z if f < 2 else tam.x) / 2
+		var q := int(larg / 3.0)
+		for a in andares:
+			for k in q:
+				var x := (k + 0.5) * larg / q - larg / 2
+				if a == 0 and f == 0 and k == q / 2 and giro_x:
+					continue
+				var pos := p + n * fundo + u * x + Vector3(0, a * 3.0 + 1.75, 0)
+				c.caixa(u * 1.45 + n.abs() * 0.06 + Vector3(0, 1.35, 0), pos, moldura, false)
+				c.caixa(u * 1.2 + n.abs() * 0.1 + Vector3(0, 1.1, 0), pos, cid._janela_acesa if s.randf() < 0.3 else vidro, false)
+
+func _predio(p: Vector3, tam: Vector2, andares: int, mat: Material, topo := "laje") -> void:
+	var h := andares * 3.0 + 0.4
+	var t := Vector3(tam.x, h, tam.y)
+	c.caixa(t, p + Vector3(0, h / 2, 0), mat)
+	_planta(p, t)
+	_janelas(p, t, andares)
+	c.caixa(Vector3(1.3, 2.3, 0.16), p + Vector3(0, 1.15, tam.y / 2 + 0.02), Texturas.material("madeira", 0.8), false)
+	if topo == "telhado":
+		c.telhado(tam.x + 1.0, tam.y + 1.0, 2.2, p + Vector3(0, h, 0), Texturas.material("telha", 0.5))
+	else:
+		for k in 4:
+			var lado: Vector3 = [Vector3(tam.x / 2, 0, 0), Vector3(-tam.x / 2, 0, 0), Vector3(0, 0, tam.y / 2), Vector3(0, 0, -tam.y / 2)][k]
+			c.caixa(Vector3(0.2, 0.7, tam.y) if k < 2 else Vector3(tam.x, 0.7, 0.2), p + lado + Vector3(0, h + 0.35, 0), mat, false)
+		c.cilindro(0.9, 1.0, 1.3, p + Vector3(tam.x * 0.22, h + 0.25, -tam.y * 0.2), Texturas.material("reboco", 1.0, Color(0.35, 0.6, 0.9)))
+
+func _arvore(p: Vector3, e := 1.0) -> void:
+	c.cilindro(0.24 * e, 0.16 * e, 3.4 * e, p, Texturas.material("madeira", 0.8, Color(0.8, 0.75, 0.7)), 6)
+	c.colisor(Vector3(0.5, 3, 0.5), p + Vector3(0, 1.5, 0))
+	var folha := Texturas.material("mato", 0.5, Color(0.8, 1.15, 0.75) if s.randf() < 0.5 else Color(1.0, 1.25, 0.8))
+	for q in [Vector3(0, 4.7, 0), Vector3(1.0, 3.9, 0.3), Vector3(-0.9, 4.0, -0.4), Vector3(0.1, 3.9, -1.0)]:
+		c.bola((1.7 if q.y > 4.5 else 1.3) * e, p + q * e, folha)
+
+func _arvores(n: int, raio: float, evita := 0.0) -> void:
+	for k in n:
+		var p := Vector3(s.randf_range(-raio, raio), 0, s.randf_range(-raio, raio))
+		if maxf(absf(p.x), absf(p.z)) > evita:
+			_arvore(p, s.randf_range(0.8, 1.35))
+
+func _vaga(p: Vector3, giro: float, tipo := "") -> void:
+	cid.vagas.append([o + p, giro, tipo])
+
+# ---------- tipos ----------
+
+func _vila() -> void:
+	for lado in 4:
+		var g := lado * PI / 2
+		var x := -30.0
+		while x < 26.0:
+			var l := s.randf_range(7.5, 11.0)
+			var a := 1 + s.randi() % 3
+			var prof := s.randf_range(9.0, 12.0)
+			var p := Vector3(x + l / 2, 0, 34.0 - 3.0 - prof / 2).rotated(Vector3.UP, g)
+			if maxf(absf(p.x), absf(p.z)) < 34.0 and (lado % 2 == 0 or absf(p.z) < 17.0):
+				var mat := Texturas.material("tijolo", 0.5) if s.randf() < 0.35 else Texturas.material("reboco", 0.4, _cor())
+				var t := Vector2(l - 0.4, prof) if lado % 2 == 0 else Vector2(prof, l - 0.4)
+				_predio(p, t, a, mat, "telhado" if s.randf() < 0.4 else "laje")
+				# muro com portão
+				var m := Vector3(x + l / 2, 0.75, 34.2).rotated(Vector3.UP, g)
+				c.caixa(Vector3(l * 0.55, 1.5, 0.18), m + Vector3(-l * 0.2, 0, 0).rotated(Vector3.UP, g), Texturas.material("reboco", 0.4, _cor(0.25, 0.8)), true, g)
+			x += l
+	_arvores(5, 12.0)
+	_vaga(Vector3(-20, 0, 39.2), PI / 2)
+	_vaga(Vector3(39.2, 0, 10), 0.0)
+
+func _morro() -> void:
+	## Casas empilhadas subindo, com escadaria no meio.
+	for n in 5:
+		var h := n * 2.6
+		var r := 33.0 - n * 6.4
+		if n > 0:
+			c.caixa(Vector3(r * 2 + 0.2, 2.6, r * 2 + 0.2), Vector3(0, h - 1.3, 0), Texturas.material("terra", 0.25))
+		for lado in 4:
+			var g := lado * PI / 2
+			var x := -r
+			while x < r - 4.0:
+				var l := s.randf_range(4.6, 6.6)
+				if lado == 0 and x < 2.6 and x + l > -2.6:
+					x = 2.6
+					continue
+				var p := Vector3(x + l / 2, h, r - 2.6).rotated(Vector3.UP, g)
+				if lado % 2 == 0 or absf(p.z) < r - 6.0:
+					var a := 1 + int(s.randf() < 0.45)
+					var mat := Texturas.material("tijolo", 0.5) if s.randf() < 0.62 else Texturas.material("reboco", 0.4, _cor(0.5))
+					_predio(p, Vector2(l - 0.3, 4.8) if lado % 2 == 0 else Vector2(4.8, l - 0.3), a, mat)
+				x += l
+	for k in 42:  # escadaria: rampa invisível por cima dos degraus
+		c.caixa(Vector3(3.6, 0.26, 0.66), Vector3(0, 0.13 + k * 0.25, 33.6 - k * 0.62), Texturas.material("calcada", 0.6), false)
+	var rampa := Vector3(3.6, 0.3, 30.2)
+	var col := CollisionShape3D.new()
+	var f := BoxShape3D.new()
+	f.size = rampa
+	col.shape = f
+	col.position = o + Vector3(0, 4.93, 21.33)
+	col.rotation.x = atan2(10.4, 26.0)
+	c._corpo.add_child(col)
+	cid.plantas.append([Rect2(o.x - 1.8, o.z + 7, 3.6, 28), Color(0.7, 0.68, 0.6)])
+	_vaga(Vector3(12, 0, 39.2), PI / 2)
+
+func _conjunto() -> void:
+	for x in [-20.0, 0.0, 20.0]:
+		for z in [-17.0, 15.0]:
+			var tam := Vector3(13, 16.5, 17)
+			var mat := Texturas.material("reboco", 0.4, [Color(0.95, 0.75, 0.55), Color(0.65, 0.85, 0.9), Color(0.9, 0.88, 0.7)][int(x / 20 + 1)])
+			_predio(Vector3(x, 0, z), Vector2(tam.x, tam.z), 5, mat)
+			_placa("BLOCO %s" % "ABCDEF"[int(x / 20 + 1) + (3 if z > 0 else 0)], Vector3(x, 15.0, z + 8.7), 1.5)
+	for x in [-10.0, 10.0]:
+		_arvore(Vector3(x, 0, 28), 0.9)
+		_arvore(Vector3(x, 0, -2), 1.1)
+		_vaga(Vector3(x, 0, 3), 0.0)
+		_vaga(Vector3(x, 0, -20), PI)
+	_vaga(Vector3(-15, 0, -39.2), -PI / 2, "besouro")
+
+func _centro() -> void:
+	var nomes := ["PADARIA", "LOTÉRICA", "FARMÁCIA", "SALÃO", "PASTEL", "XEROX", "CHAVEIRO", "BAZAR", "AÇOUGUE", "ADEGA", "BARBEARIA", "MERCADO"]
+	var q := 0
+	for gx in 3:
+		for gz in 3:
+			if gx == 1 and gz == 1:
+				continue
+			var p := Vector3((gx - 1) * 23.0, 0, (gz - 1) * 23.0)
+			var a := 3 + s.randi() % 8
+			_predio(p, Vector2(19, 19), a, Texturas.material("reboco" if s.randf() < 0.6 else "tijolo", 0.35, _cor(0.25)))
+			if gz != 1:
+				var f := signf(gz - 1.0)
+				var nome: String = nomes[(q + int(o.x + o.z) / 84) % nomes.size()]
+				q += 1
+				c.caixa(Vector3(19, 0.2, 2.0), p + Vector3(0, 3.1, f * 10.4), Texturas.material("telha", 0.8, _cor(0.7, 1.4)), false)
+				_placa(nome, p + Vector3(0, 3.75, f * 9.75), 0.95, Color(0.98, 0.95, 0.85), 0.0 if f > 0 else PI)
+	if not cid.pontos.has("mercado"):
+		_marca("mercado", Vector3(-23, 0, 36))
+	for k in 2:
+		_vaga(Vector3(-22 + k * 14, 0, 39.2), PI / 2)
+		_vaga(Vector3(-39.2, 0, -12 + k * 22), PI)
+
+func _colegio() -> void:
+	cid.colegio = Colegio.new()
+	cid.colegio.position = o + Vector3(0, -0.05, 26)
+	cid.add_child(cid.colegio)
+	for k in cid.colegio.pontos:
+		cid.pontos[k] = cid.colegio.position + cid.colegio.pontos[k]
+	_planta(Vector3(0, 0, -2), Vector3(42, 0, 28), Color(0.72, 0.40, 0.30))
+	_marca("portao_colegio", Vector3(0, 0, 36))
+	# quadra de esportes nos fundos
+	c.caixa(Vector3(26, 0.05, 14), Vector3(0, 0.02, -26), Texturas.material("terra", 0.4, Color(1.7, 1.0, 0.7)), false)
+	_planta(Vector3(0, 0, -26), Vector3(26, 0, 14), Color(0.80, 0.48, 0.30))
+	for x in [-13.0, 13.0]:
+		c.caixa(Vector3(0.15, 3.4, 0.15), Vector3(x, 1.7, -26), Texturas.material("metal"))
+		c.caixa(Vector3(0.08, 1.1, 1.7), Vector3(x * 0.97, 3.3, -26), Texturas.material("reboco", 1.0, Color(1.4, 1.4, 1.4)), false)
+	for x in [-28.0, 28.0]:
+		for z in [-28.0, -10.0, 8.0, 26.0]:
+			_arvore(Vector3(x, 0, z), 1.1)
+	_vaga(Vector3(14, 0, 39.2), PI / 2, "hatch")
+	_vaga(Vector3(-16, 0, 39.2), PI / 2, "besouro")
+
+func _dormitorios() -> void:
+	for x in [-17.0, 17.0]:
+		_predio(Vector3(x, 0, -6), Vector2(24, 34), 2, Texturas.material("reboco", 0.4, Color(0.55, 0.78, 0.88)), "telhado")
+		_placa("DORMITÓRIO", Vector3(x, 5.6, 11.4), 1.1)
+	_arvores(7, 31.0, 26.0)
+	for x in [-6.0, 6.0]:
+		_arvore(Vector3(x, 0, 24), 1.2)
+	_vaga(Vector3(10, 0, 39.2), PI / 2, "moto")
+
+func _praca(j: int) -> void:
+	var pedra := Texturas.material("calcada", 0.4, Color(1.1, 1.0, 0.85))
+	c.caixa(Vector3(5, 0.08, 69), Vector3(0, 0.02, 0), pedra, false)
+	c.caixa(Vector3(69, 0.08, 5), Vector3(0, 0.02, 0), pedra, false)
+	c.caixa(Vector3(24, 0.09, 24), Vector3(0, 0.02, 0), pedra, false)
+	_planta(Vector3.ZERO, Vector3(24, 0, 24), Color(0.78, 0.72, 0.60))
+	if j == 1:
+		c.caixa(Vector3(11, 1.1, 5), Vector3(0, 0.55, -8.5), Texturas.material("madeira", 0.5))
+		for x in [-5.0, 5.0]:
+			c.caixa(Vector3(0.25, 5, 0.25), Vector3(x, 2.5, -10.6), Texturas.material("madeira", 0.8))
+		c.caixa(Vector3(11, 1.5, 0.15), Vector3(0, 4.6, -10.6), Texturas.material("telha", 0.6, Color(1.8, 0.7, 0.7)), false)
+		_placa("PRESIDENTE DE TUDO", Vector3(0, 4.6, -10.45), 0.85)
+		c.caixa(Vector3(0.9, 1.15, 0.6), Vector3(0, 1.65, -7), Texturas.material("madeira", 0.8))
+		_marca("praca", Vector3(0, 0, 6))
+	else:
+		for k in 24:  # lago
+			var a := TAU * k / 24
+			c.caixa(Vector3(3.2, 0.3, 0.7), Vector3(cos(a) * 11.5, 0.12, sin(a) * 11.5), pedra, true, -a + PI / 2)
+		c.cilindro(11.4, 11.4, 0.12, Vector3(0, 0.02, 0), Texturas.material("agua", 0.3), 24)
+		_planta(Vector3.ZERO, Vector3(20, 0, 20), Color(0.28, 0.52, 0.62))
+		_marca("lago", Vector3(0, 0, 14.5))
+	for k in 8:
+		var a := TAU * (k + 0.5) / 8
+		c.caixa(Vector3(2.0, 0.12, 0.5), Vector3(cos(a) * 14, 0.48, sin(a) * 14), Texturas.material("madeira", 1.0), true, -a + PI / 2)
+	_arvores(16, 32.0, 17.0)
+
+func _atacadao() -> void:
+	c.caixa(Vector3(56, 9, 34), Vector3(0, 4.5, -15), Texturas.material("metal", 0.25, Color(2.3, 1.7, 0.6)))
+	c.caixa(Vector3(57, 1.6, 35), Vector3(0, 8.6, -15), Texturas.material("reboco", 0.4, Color(0.9, 0.35, 0.2)), false)
+	_planta(Vector3(0, 0, -15), Vector3(56, 0, 34), Color(0.86, 0.52, 0.22))
+	_placa("ATACADÃO CÓSMICO", Vector3(0, 6.9, 2.3), 3.2, Color(0.98, 0.93, 0.7))
+	_placa("PROMOÇÃO FINAL: SOBREVIVA", Vector3(0, 4.7, 2.2), 1.1, Color(1.0, 0.75, 0.5))
+	c.caixa(Vector3(8, 3.2, 0.3), Vector3(0, 1.6, 2.1), Texturas.material("agua", 0.4, Color(0.6, 0.6, 0.6)), false)
+	_marca("atacadao", Vector3(0, 0, 9))
+	var tinta := Texturas.material("reboco", 1.0, Color(1.5, 1.5, 1.4))
+	for k in 12:
+		c.caixa(Vector3(0.12, 0.02, 5), Vector3(-27.5 + k * 5, 0.012, 27), tinta, false)
+		if k % 3 == 1:
+			_vaga(Vector3(-25 + k * 5, 0, 27), 0.0)
+	for k in 5:
+		c.caixa(Vector3(0.7, 0.8, 1.0), Vector3(-20 + k * 9.0, 0.6, 13 + k % 2 * 3), Texturas.material("metal", 1.5), true, k)
+
+func _industrial() -> void:
+	for z in [-19.0, 14.0]:
+		for x in [-17.0, 17.0]:
+			var alt := s.randf_range(7, 10)
+			c.caixa(Vector3(29, alt, 24), Vector3(x, alt / 2, z), Texturas.material("metal", 0.25, _cor(0.4, 1.7)))
+			c.telhado(30, 25, 3, Vector3(x, alt, z), Texturas.material("metal", 0.4))
+			c.caixa(Vector3(7, 4.6, 0.3), Vector3(x, 2.3, z + 12.1), Texturas.material("metal", 1.2, Color(0.9, 0.9, 0.9)), false)
+			_planta(Vector3(x, 0, z), Vector3(29, 0, 24), Color(0.50, 0.54, 0.56))
+	c.cilindro(1.5, 1.0, 24, Vector3(0, 0, -30), Texturas.material("tijolo", 0.4))
+	c.colisor(Vector3(3, 24, 3), Vector3(0, 12, -30))
+	for k in 8:
+		c.caixa(Vector3(2.4, 2.5, 6), Vector3(-30 + k * 8.4, 1.25, 31), Texturas.material("metal", 0.6, _cor(0.8, 1.8)), true, 0.05 * k)
+	_vaga(Vector3(0, 0, 0), 0.0, "picape")
+
+func _oficina() -> void:
+	c.caixa(Vector3(30, 6, 17), Vector3(-15, 3, -20), Texturas.material("reboco", 0.4, Color(0.75, 0.62, 0.9)))
+	for x in [-24.0, -14.5, -5.0]:
+		c.caixa(Vector3(6.5, 4, 0.3), Vector3(x, 2, -11.4), Texturas.material("metal", 1.0, Color(0.5, 0.5, 0.55)), false)
+	_planta(Vector3(-15, 0, -20), Vector3(30, 0, 17), Color(0.55, 0.44, 0.66))
+	_placa("OFICINA DO FUSCA", Vector3(-15, 5.1, -11.3), 1.3)
+	_marca("oficina", Vector3(-14, 0, -5))
+	# posto
+	c.caixa(Vector3(22, 0.7, 13), Vector3(16, 5.2, 16), Texturas.material("reboco", 0.5, Color(1.3, 0.45, 0.4)), false)
+	for x in [8.0, 24.0]:
+		c.caixa(Vector3(0.5, 5, 0.5), Vector3(x, 2.5, 16), Texturas.material("reboco"))
+		for z in [13.5, 18.5]:
+			c.caixa(Vector3(0.9, 1.8, 0.6), Vector3(x + signf(16 - x) * 4, 0.9, z), Texturas.material("reboco", 1.0, Color(1.4, 1.35, 1.1)))
+	_placa("POSTO MDK", Vector3(16, 5.2, 22.6), 0.9)
+	_predio(Vector3(18, 0, -20), Vector2(20, 14), 2, Texturas.material("reboco", 0.4, Color(0.95, 0.9, 0.6)))
+	for k in 3:
+		_vaga(Vector3(-26 + k * 8, 0, 2), PI, ["besouro", "moto", "esportivo"][k])
+
+func _fliperama() -> void:
+	c.caixa(Vector3(34, 8, 22), Vector3(-10, 4, 14), Texturas.material("reboco", 0.4, Color(0.35, 0.4, 0.62)))
+	_planta(Vector3(-10, 0, 14), Vector3(34, 0, 22), Color(0.36, 0.38, 0.62))
+	_placa("FLIPERAMA", Vector3(-10, 6.2, 25.2), 2.4, Color(0.5, 1.0, 0.85))
+	c.caixa(Vector3(10, 3, 0.2), Vector3(-10, 1.5, 25.05), cid._janela_acesa, false)
+	_marca("fliperama", Vector3(-10, 0, 31))
+	_predio(Vector3(22, 0, 14), Vector2(20, 22), 4, Texturas.material("tijolo", 0.4))
+	_predio(Vector3(-20, 0, -18), Vector2(24, 20), 3, Texturas.material("reboco", 0.4, _cor()))
+	_predio(Vector3(16, 0, -18), Vector2(30, 20), 5, Texturas.material("reboco", 0.4, _cor()))
+	_vaga(Vector3(4, 0, 39.2), PI / 2, "moto")
+
+func _hospital() -> void:
+	_predio(Vector3(0, 0, -8), Vector2(46, 20), 4, Texturas.material("reboco", 0.35, Color(0.72, 0.80, 0.70)))
+	c.caixa(Vector3(12, 0.5, 6), Vector3(0, 3.6, 5), Texturas.material("reboco"), false)
+	for x in [-5.0, 5.0]:
+		c.caixa(Vector3(0.4, 3.5, 0.4), Vector3(x, 1.75, 7.5), Texturas.material("reboco"))
+	_placa("HOSPITAL SANTA AURORA", Vector3(0, 11.6, 2.4), 1.9, Color(0.85, 0.35, 0.3))
+	_marca("hospital", Vector3(0, 0, 12))
+	_arvores(9, 32.0, 24.0)
+	for x in [-34.0, 34.0]:
+		c.caixa(Vector3(0.25, 2.4, 60), Vector3(x, 1.2, 0), Texturas.material("tijolo", 0.5))
+
+func _estacao() -> void:
+	c.caixa(Vector3(62, 1.1, 9), Vector3(0, 0.55, 8), Texturas.material("calcada", 0.4))
+	c.caixa(Vector3(62, 0.4, 11), Vector3(0, 5.6, 8), Texturas.material("metal", 0.4), false)
+	for x in [-26.0, -13.0, 0.0, 13.0, 26.0]:
+		c.caixa(Vector3(0.4, 4.5, 0.4), Vector3(x, 3.3, 8), Texturas.material("metal"))
+	for z in [-3.0, 0.5]:
+		c.caixa(Vector3(69, 0.14, 0.14), Vector3(0, 0.12, z), Texturas.material("metal"), false)
+	for k in 46:
+		c.caixa(Vector3(0.35, 0.1, 5.4), Vector3(-34 + k * 1.5, 0.03, -1.2), Texturas.material("madeira", 1.0), false)
+	for v in 3:  # trem parado
+		c.caixa(Vector3(18.4, 3.2, 3.0), Vector3(-20 + v * 19, 2.1, -1.2), Texturas.material("metal", 0.4, Color(2.0, 2.2, 2.4)))
+		c.caixa(Vector3(16.5, 1.0, 3.06), Vector3(-20 + v * 19, 2.6, -1.2), cid._janela_acesa, false)
+	_planta(Vector3(0, 0, 4), Vector3(62, 0, 17), Color(0.55, 0.58, 0.62))
+	_placa("ESTAÇÃO MANDRAKE", Vector3(0, 6.4, 13.6), 1.7)
+	_marca("estacao", Vector3(0, 0, 20))
+	_predio(Vector3(-20, 0, -24), Vector2(24, 14), 3, Texturas.material("tijolo", 0.4))
+	_predio(Vector3(16, 0, -24), Vector2(28, 14), 2, Texturas.material("reboco", 0.4, _cor()))
+	_vaga(Vector3(-10, 0, 39.2), PI / 2, "onibus")
+
+func _campo() -> void:
+	c.caixa(Vector3(58, 0.06, 40), Vector3(0, 0.02, 0), Texturas.material("terra", 0.25, Color(1.2, 1.1, 0.9)), false)
+	_planta(Vector3.ZERO, Vector3(58, 0, 40), Color(0.60, 0.48, 0.34))
+	var cal := Texturas.material("reboco", 1.0, Color(1.5, 1.5, 1.5))
+	for x in [-29.0, 0.0, 29.0]:
+		c.caixa(Vector3(0.14, 0.02, 40), Vector3(x, 0.06, 0), cal, false)
+	for z in [-20.0, 20.0]:
+		c.caixa(Vector3(58, 0.02, 0.14), Vector3(0, 0.06, z), cal, false)
+	for x in [-28.5, 28.5]:
+		for z in [-3.6, 3.6]:
+			c.caixa(Vector3(0.14, 2.4, 0.14), Vector3(x, 1.2, z), cal)
+		c.caixa(Vector3(0.14, 0.14, 7.3), Vector3(x, 2.4, 0), cal, false)
+	for k in 3:
+		c.caixa(Vector3(30, 0.4, 1.0), Vector3(0, 0.3 + k * 0.45, -25 - k * 1.0), Texturas.material("calcada", 0.5))
+	_marca("campo", Vector3(0, 0, 0))
+	_arvores(8, 33.0, 29.0)
+
+func _cemiterio() -> void:
+	for x in 9:
+		for z in 7:
+			if x == 4:
+				continue
+			var p := Vector3(-26 + x * 6.5 + s.randf_range(-0.5, 0.5), 0, -26 + z * 6.6)
+			var pedra := Texturas.material("reboco", 0.8, Color(0.85, 0.87, 0.85) * s.randf_range(0.7, 1.1))
+			c.caixa(Vector3(1.2, 0.35, 2.3), p + Vector3(0, 0.17, 0), pedra)
+			if s.randf() < 0.5:
+				c.caixa(Vector3(0.16, 1.5, 0.16), p + Vector3(0, 0.95, -1.0), pedra, false)
+				c.caixa(Vector3(0.8, 0.16, 0.16), p + Vector3(0, 1.25, -1.0), pedra, false)
+			else:
+				c.caixa(Vector3(1.0, 1.2, 0.2), p + Vector3(0, 0.6, -1.0), pedra, false, s.randf_range(-0.15, 0.15))
+	_predio(Vector3(0, 0, -25), Vector2(9, 11), 2, Texturas.material("reboco", 0.4, Color(0.95, 0.92, 0.82)), "telhado")
+	c.caixa(Vector3(0.2, 2.4, 0.2), Vector3(0, 9.4, -25), Texturas.material("metal"), false)
+	c.caixa(Vector3(1.3, 0.2, 0.2), Vector3(0, 9.7, -25), Texturas.material("metal"), false)
+	_marca("cemiterio", Vector3(0, 0, 30))
+	for l in [[Vector3(30, 2, 0.3), Vector3(-19, 1, 34)], [Vector3(30, 2, 0.3), Vector3(19, 1, 34)], [Vector3(0.3, 2, 68), Vector3(-34, 1, 0)], [Vector3(0.3, 2, 68), Vector3(34, 1, 0)], [Vector3(68, 2, 0.3), Vector3(0, 1, -34)]]:
+		c.caixa(l[0], l[1], Texturas.material("tijolo", 0.5))
+	_arvores(10, 31.0, 24.0)
+
+func _mata() -> void:
+	_arvores(46, 33.0)

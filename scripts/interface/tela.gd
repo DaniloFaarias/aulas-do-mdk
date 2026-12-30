@@ -1,0 +1,239 @@
+class_name Tela
+extends CanvasLayer
+## Radar, relógio, dinheiro, estrelas, objetivo, falas, nome do bairro e mapa grande.
+
+const AMARELO := Color(0.96, 0.84, 0.36)
+
+var jogo: Jogo
+var filme := ShaderMaterial.new()
+var mapa_aberto := false
+var ponto := Vector3.INF     ## marcado no mapa
+var _txt := {}
+var _radar := Control.new()
+var _barras := Control.new()
+var _mapa := Control.new()
+var _fala_t := 0.0
+var _bairro_t := 0.0
+var _grande_t := 0.0
+var _bairro := ""
+
+func _ready() -> void:
+	filme.shader = load("res://shaders/filme.gdshader")
+	var f := ColorRect.new()
+	f.material = filme
+	f.set_anchors_preset(Control.PRESET_FULL_RECT)
+	f.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(f)
+	_texto("objetivo", 21, Color(0.96, 0.95, 0.88), Control.PRESET_TOP_LEFT, Vector2(28, 22), HORIZONTAL_ALIGNMENT_LEFT)
+	_txt.objetivo.custom_minimum_size.x = 480
+	_txt.objetivo.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_texto("hora", 34, Color.WHITE, Control.PRESET_TOP_RIGHT, Vector2(-28, 14), HORIZONTAL_ALIGNMENT_RIGHT)
+	_texto("grana", 28, Color(0.60, 0.88, 0.48), Control.PRESET_TOP_RIGHT, Vector2(-28, 54), HORIZONTAL_ALIGNMENT_RIGHT)
+	_texto("estrelas", 27, AMARELO, Control.PRESET_TOP_RIGHT, Vector2(-28, 122), HORIZONTAL_ALIGNMENT_RIGHT)
+	_texto("dica", 21, Color.WHITE, Control.PRESET_CENTER_BOTTOM, Vector2(0, -150), HORIZONTAL_ALIGNMENT_CENTER)
+	_texto("fala", 25, Color(0.97, 0.96, 0.92), Control.PRESET_CENTER_BOTTOM, Vector2(0, -84), HORIZONTAL_ALIGNMENT_CENTER)
+	_texto("bairro", 36, Color(0.97, 0.95, 0.86), Control.PRESET_BOTTOM_RIGHT, Vector2(-32, -74), HORIZONTAL_ALIGNMENT_RIGHT)
+	_texto("grande", 58, AMARELO, Control.PRESET_CENTER, Vector2(0, -90), HORIZONTAL_ALIGNMENT_CENTER)
+	_radar.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
+	_radar.position += Vector2(30, -230)
+	_radar.draw.connect(_desenha_radar)
+	add_child(_radar)
+	_barras.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
+	_barras.position += Vector2(-228, 96)
+	_barras.draw.connect(_desenha_barras)
+	add_child(_barras)
+	_mapa.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_mapa.visible = false
+	_mapa.draw.connect(_desenha_mapa)
+	_mapa.gui_input.connect(_clique_mapa)
+	add_child(_mapa)
+	Partida.objetivo_mudou.connect(func(t): _txt.objetivo.text = t)
+	Partida.falou.connect(falar)
+	Partida.missao_comecou.connect(func(id): grande(Partida.missoes[id].titulo, 3.0))
+	Partida.missao_acabou.connect(func(id, ok): grande("MISSÃO CUMPRIDA!\nR$ %d" % Partida.missoes[id].recompensa if ok else "MISSÃO FALHOU", 5.0))
+
+func _texto(nome: String, tam: int, cor: Color, ancora: int, desvio: Vector2, alinha: int) -> void:
+	var l := Label.new()
+	l.add_theme_font_size_override("font_size", tam)
+	l.add_theme_color_override("font_color", cor)
+	l.add_theme_color_override("font_outline_color", Color(0.02, 0.03, 0.04, 0.95))
+	l.add_theme_constant_override("outline_size", 9)
+	l.horizontal_alignment = alinha as HorizontalAlignment
+	add_child(l)
+	l.set_anchors_preset(ancora)
+	l.offset_left = desvio.x
+	l.offset_right = desvio.x
+	l.offset_top = desvio.y
+	l.offset_bottom = desvio.y
+	l.grow_horizontal = [Control.GROW_DIRECTION_END, Control.GROW_DIRECTION_BOTH, Control.GROW_DIRECTION_BEGIN][alinha]
+	_txt[nome] = l
+
+func falar(t: String, dura := 6.0) -> void:
+	_txt.fala.text = t
+	_fala_t = dura
+
+func grande(t: String, dura := 4.0) -> void:
+	_txt.grande.text = t
+	_grande_t = dura
+
+func abrir_mapa(sim: bool) -> void:
+	mapa_aberto = sim
+	_mapa.visible = sim
+	get_tree().paused = sim
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	if DisplayServer.get_name() != "headless":
+		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE if sim else Input.MOUSE_MODE_CAPTURED
+
+func _unhandled_input(e: InputEvent) -> void:
+	if e.is_action_pressed("mapa") or (mapa_aberto and e.is_action_pressed("soltar_mouse")):
+		abrir_mapa(not mapa_aberto)
+		get_viewport().set_input_as_handled()
+
+func _process(dt: float) -> void:
+	_fala_t -= dt
+	_grande_t -= dt
+	_bairro_t -= dt
+	_txt.fala.visible = _fala_t > 0.0 and not mapa_aberto
+	_txt.grande.visible = _grande_t > 0.0 and not mapa_aberto
+	var b := jogo.cidade.bairro(jogo.jogador.global_position)
+	if b != _bairro:
+		_bairro = b
+		_bairro_t = 4.0
+		_txt.bairro.text = b
+	_txt.bairro.modulate.a = clampf(_bairro_t, 0.0, 1.0)
+	_txt.hora.text = jogo.ceu.relogio()
+	_txt.grana.text = "R$ %06d" % Partida.dinheiro
+	var n := int(ceil(Partida.procurado))
+	_txt.estrelas.text = "★".repeat(n)
+	_txt.dica.text = jogo.dica()
+	if Partida.tempo > 0.0:
+		_txt.objetivo.text = "%s\n%d s" % [Partida.passo_atual().texto, ceili(Partida.tempo)]
+	elif not Partida.itens.is_empty():
+		_txt.objetivo.text = "%s Faltam %d." % [Partida.passo_atual().texto, Partida.itens.size()]
+	filme.set_shader_parameter("medo", jogo.medo)
+	filme.set_shader_parameter("terror", jogo.ceu.terror)
+	for c in [_radar, _barras, _mapa]:
+		c.queue_redraw()
+
+func _desenha_barras() -> void:
+	var p := jogo.jogador
+	for b in [[0, p.vida, Color(0.82, 0.18, 0.16)], [14, p.folego, Color(0.40, 0.68, 0.78)]]:
+		_barras.draw_rect(Rect2(-3, b[0] - 3, 206, 14), Color(0.02, 0.03, 0.04, 0.9))
+		_barras.draw_rect(Rect2(0, b[0], 200.0 * clampf(b[1], 0, 100) / 100.0, 8), b[2])
+
+func marcas() -> Array:
+	## Tudo que aparece no radar e no mapa: [posição, cor, tamanho, prende na borda, letra]
+	var r := []
+	if Partida.missao == "":
+		for id in Partida.missoes:
+			var m: Dictionary = Partida.missoes[id]
+			r.append([jogo.cidade.pontos[m.inicio], AMARELO if not id in Partida.feitas else Color(0.55, 0.58, 0.55), 7.0, not id in Partida.feitas, Partida.personagens[m.dono].nome[0]])
+	for i in Partida.itens:
+		r.append([i, Color(0.85, 0.65, 0.80), 4.0, true, ""])
+	var a: Vector3 = jogo.alvo_atual()
+	if a != Vector3.INF:
+		r.append([a, Color(0.95, 0.35, 0.25), 7.0, true, ""])
+	if ponto != Vector3.INF:
+		r.append([ponto, Color(0.45, 0.75, 1.0), 6.0, true, "X"])
+	for v in jogo.transito.viaturas:
+		r.append([v.global_position, Color(0.95, 0.15, 0.15) if int(Time.get_ticks_msec() / 200) % 2 else Color(0.3, 0.5, 1.0), 5.0, true, ""])
+	for i in jogo.gente.inspetores + [jogo.inspetor]:
+		if i.estado == Inspetor.Estado.PERSEGUE:
+			r.append([i.global_position, Color(0.9, 0.1, 0.1), 5.0, true, ""])
+	return r
+
+func _marca(c: Control, p: Vector2, m: Array) -> void:
+	var t: float = m[2]
+	c.draw_rect(Rect2(p - Vector2.ONE * (t + 2), Vector2.ONE * (t * 2 + 4)), Color(0.02, 0.03, 0.04))
+	c.draw_rect(Rect2(p - Vector2.ONE * t, Vector2.ONE * t * 2), m[1])
+	if m[4] != "":
+		c.draw_string(ThemeDB.fallback_font, p + Vector2(-t, 5), m[4], HORIZONTAL_ALIGNMENT_CENTER, t * 2, 14, Color(0.05, 0.05, 0.05))
+
+func _seta(c: Control, p: Vector2, a: float, e: float) -> void:
+	var s := PackedVector2Array()
+	for q in [[0.0, 11.0], [2.5, 10.0], [PI, 4.0], [-2.5, 10.0]]:
+		s.append(p + Vector2.from_angle(a + q[0]) * q[1] * e)
+	c.draw_colored_polygon(s, Color.WHITE)
+	s.append(s[0])
+	c.draw_polyline(s, Color(0.02, 0.03, 0.04), 2.0)
+
+func _desenha_radar() -> void:
+	var r := 98.0
+	var c := Vector2(r, r)
+	var no_carro := jogo.jogador.carro
+	var esc := 0.95 if no_carro and absf(no_carro.velocidade) > 9.0 else 1.45
+	var p := jogo.jogador.global_position
+	var giro: float = jogo.local.camera.global_rotation.y
+	_radar.draw_circle(c, r + 5, Color(0.02, 0.03, 0.04, 0.95))
+	_radar.draw_circle(c, r, Color(0.28, 0.42, 0.26))
+	var circulo := PackedVector2Array()
+	for i in 36:
+		circulo.append(c + Vector2.from_angle(TAU * i / 36) * r)
+	var tela := func(x: float, z: float) -> Vector2:
+		return c + (Vector2(x - p.x, z - p.z) * esc).rotated(giro)
+	var alcance := r / esc
+	for q in jogo.cidade.plantas:
+		var b: Rect2 = q[0]
+		if not b.grow(alcance).has_point(Vector2(p.x, p.z)):
+			continue
+		var pol := PackedVector2Array([tela.call(b.position.x, b.position.y), tela.call(b.end.x, b.position.y), tela.call(b.end.x, b.end.y), tela.call(b.position.x, b.end.y)])
+		for corte in Geometry2D.intersect_polygons(pol, circulo):
+			if corte.size() > 2 and not Geometry2D.triangulate_polygon(corte).is_empty():
+				_radar.draw_colored_polygon(corte, q[1])
+	for m in marcas():
+		var s: Vector2 = tela.call(m[0].x, m[0].z) - c
+		if s.length() > r - 9:
+			if not m[3]:
+				continue
+			s = s.normalized() * (r - 9)
+		_marca(_radar, c + s, m)
+	_seta(_radar, c, -(no_carro.rotation.y if no_carro else jogo.jogador.rotation.y) + giro - PI / 2, 1.0)
+	_radar.draw_arc(c, r + 1, 0, TAU, 64, Color(0.02, 0.03, 0.04), 5.0, true)
+	var norte := c + Vector2(0, -r).rotated(giro)
+	_radar.draw_circle(norte, 11, Color(0.02, 0.03, 0.04))
+	_radar.draw_string(ThemeDB.fallback_font, norte + Vector2(-6, 6), "N", HORIZONTAL_ALIGNMENT_LEFT, -1, 16)
+
+func _escala_mapa() -> Array:
+	var t := jogo.cidade.tamanho()
+	var area := _mapa.size - Vector2(120, 130)
+	var e := minf(area.x / t.x, area.y / t.y)
+	return [e, (_mapa.size - t * e) / 2 + Vector2(0, 22)]
+
+func _desenha_mapa() -> void:
+	if not mapa_aberto:
+		return
+	_mapa.draw_rect(Rect2(Vector2.ZERO, _mapa.size), Color(0.05, 0.10, 0.11, 0.97))
+	var k := _escala_mapa()
+	var e: float = k[0]
+	var o: Vector2 = k[1]
+	for q in jogo.cidade.plantas:
+		var b: Rect2 = q[0]
+		_mapa.draw_rect(Rect2(o + b.position * e, b.size * e), q[1])
+	var fonte := ThemeDB.fallback_font
+	for b in jogo.cidade.bairros:
+		var p := o + Vector2(b[1] + b[3], b[2] + b[4]) / 2 * Cidade.P * e
+		var linhas := [""]
+		for pal in b[0].split(" "):  # quebra o nome para caber no bairro
+			var junto: String = (linhas[-1] + " " + pal).strip_edges()
+			if linhas[-1] != "" and fonte.get_string_size(junto, HORIZONTAL_ALIGNMENT_LEFT, -1, 15).x > (b[3] - b[1]) * Cidade.P * e - 8.0:
+				linhas.append(pal)
+			else:
+				linhas[-1] = junto
+		for n in linhas.size():
+			var l := fonte.get_string_size(linhas[n], HORIZONTAL_ALIGNMENT_LEFT, -1, 15).x
+			var q := p + Vector2(-l / 2, 5 + (n - (linhas.size() - 1) / 2.0) * 17)
+			_mapa.draw_string_outline(fonte, q, linhas[n], HORIZONTAL_ALIGNMENT_LEFT, -1, 15, 7, Color(0.02, 0.03, 0.04))
+			_mapa.draw_string(fonte, q, linhas[n], HORIZONTAL_ALIGNMENT_LEFT, -1, 15, Color(0.97, 0.96, 0.90))
+	for m in marcas():
+		_marca(_mapa, o + Vector2(m[0].x, m[0].z) * e, m)
+	var j := jogo.jogador
+	_seta(_mapa, o + Vector2(j.global_position.x, j.global_position.z) * e, -(j.carro.rotation.y if j.carro else j.rotation.y) - PI / 2, 1.2)
+	_mapa.draw_string(fonte, Vector2(o.x, 44), "Mapa da cidade", HORIZONTAL_ALIGNMENT_LEFT, -1, 28, AMARELO)
+	_mapa.draw_string(fonte, Vector2(o.x + 260, 42), "%d de %d missões, respeito %d. Clique para marcar um ponto, M fecha." % [Partida.feitas.size(), Partida.missoes.size(), Partida.respeito], HORIZONTAL_ALIGNMENT_LEFT, -1, 17, Color(0.85, 0.88, 0.84))
+
+func _clique_mapa(e: InputEvent) -> void:
+	if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT:
+		var k := _escala_mapa()
+		var p: Vector2 = (e.position - k[1]) / k[0]
+		var novo := Vector3(p.x, 0, p.y)
+		ponto = Vector3.INF if ponto != Vector3.INF and ponto.distance_to(novo) < 12.0 else novo

@@ -1,0 +1,36 @@
+config_version=5
+
+[application]
+config/name="Aulas do MDK"
+config/description="Mundo aberto de terror com a turma do MDK"
+config/version="0.1.0"
+run/main_scene="res://cenas/jogo.tscn"
+config/features=PackedStringArray("4.5", "GL Compatibility")
+boot_splash/bg_color=Color(0.02, 0.03, 0.03, 1)
+
+[autoload]
+Controles="*res://scripts/nucleo/controles.gd"
+Partida="*res://scripts/nucleo/partida.gd"
+
+[display]
+window/size/viewport_width=1280
+window/size/viewport_height=720
+window/stretch/mode="canvas_items"
+window/stretch/aspect="expand"
+
+[navigation]
+3d/default_cell_size=0.15
+3d/default_cell_height=0.1
+
+[physics]
+common/physics_ticks_per_second=60
+
+[rendering]
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
+scaling_3d/scale=0.75
+textures/canvas_textures/default_texture_filter=0
+limits/opengl/max_renderable_lights=64
+limits/opengl/max_lights_per_object=16
+lights_and_shadows/directional_shadow/size=2048
+environment/defaults/default_clear_color=Color(0.02, 0.03, 0.03, 1)

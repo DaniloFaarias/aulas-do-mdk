@@ -1,0 +1,36 @@
+# Aulas do MDK
+
+Jogo 3D de mundo aberto no estilo dos jogos de 2004, com terror de madrugada e a turma do MDK como elenco. Godot 4.5.1, GDScript, renderizador `gl_compatibility`. Responda e escreva comentários em português do Brasil.
+
+## Antes de mexer
+1. Leia `docs/JOGO.md` (o que é o jogo) e `docs/ETAPAS.md` (o que fazer agora).
+2. Na nuvem, rode `bash ferramentas/nuvem.sh` para baixar o Godot e importar o projeto.
+
+## Comandos
+- Testar: `godot --headless --path . --fixed-fps 60 res://testes/robo.tscn` (o robô joga sozinho e sai com erro se algo quebrar)
+- Fotos: `xvfb-run -a godot --path . --rendering-driver opengl3 --resolution 960x540 --fixed-fps 60 res://testes/robo.tscn -- fotos`, salvas em `testes/fotos/`
+- Depois de criar script ou arquivo novo: `godot --headless --import --path .`
+
+## Regras
+- **Não refaça os personagens.** Os modelos de `assets/bonecos/` já foram aprovados. O trabalho é no mundo, nas missões e na jogabilidade.
+- Uma etapa por vez. A próxima só começa quando a atual dá para jogar. Ideia nova vai para `docs/DEPOIS.md`.
+- Personagem e carro recebem um `Comando`. Nenhum deles lê o teclado. Só `jogador_local.gd` lê.
+- Nada pode supor que existe um jogador só. O multiplayer vem depois.
+- O estado da partida (missão, dinheiro, procurado) mora só em `Partida`.
+- Mapa, carros, missões e personagens saem de `dados/*.json`. Mude o dado antes de mudar o código.
+- Cidade, carros, marcas e músicas são originais. Não copie nada de jogo comercial.
+- As falas são inspiradas no jeito de cada um. Não ponha no repositório a conversa do grupo, fotos nem assunto pessoal.
+- Rode o robô antes de terminar. Se criar uma função nova, ponha uma conferência nele.
+- No fim da tarefa, escreva `docs/diario/AAAA-MM-DD.md`: o que mudou, por quê e o que ficou faltando.
+
+## Onde fica cada coisa
+| Pasta | O que tem |
+|---|---|
+| `scripts/nucleo` | `jogo.gd` junta tudo, `partida.gd` guarda o estado, sons e teclas |
+| `scripts/mundo` | cidade, quadras, colégio, céu, trânsito, gente e carros |
+| `scripts/personagem` | personagem, câmera e teclado, inspetor, animação |
+| `scripts/interface` | radar, mapa, dinheiro e textos |
+| `dados` | cidade, carros, missões e personagens |
+| `docs/referencia` | código da versão do navegador, com as 12 missões e os 29 poderes |
+
+Convenções do mundo: x é leste, z é sul, em metros. Uma quadra tem 84 m de rua a rua. Camada 1 é cenário, 2 é personagem e 8 é carro.

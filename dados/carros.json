@@ -1,0 +1,231 @@
+{
+ "hatch": {
+  "nome": "Quadradinho",
+  "L": 3.9,
+  "W": 1.64,
+  "capo": 0.9,
+  "cintura": 0.95,
+  "teto": 1.4,
+  "cab": [
+   -0.78,
+   -0.22,
+   1.02,
+   1.6
+  ],
+  "eixo": 1.27,
+  "roda": 0.31,
+  "vmax": 30,
+  "acel": 7.5,
+  "vagas": 4,
+  "peso": 1.0,
+  "cores": [
+   "#8c1f1a",
+   "#d9d8cf",
+   "#3b4a57",
+   "#b9a24a",
+   "#24486b"
+  ],
+  "frequencia": 5
+ },
+ "seda": {
+  "nome": "Diretoria",
+  "L": 4.5,
+  "W": 1.74,
+  "capo": 0.92,
+  "cintura": 0.97,
+  "teto": 1.4,
+  "cab": [
+   -0.7,
+   -0.05,
+   0.95,
+   1.55
+  ],
+  "eixo": 1.38,
+  "roda": 0.33,
+  "vmax": 34,
+  "acel": 8.2,
+  "vagas": 4,
+  "peso": 1.2,
+  "cores": [
+   "#1d2126",
+   "#8f9499",
+   "#d8d8d2",
+   "#27423a"
+  ],
+  "frequencia": 4
+ },
+ "besouro": {
+  "nome": "Besouro",
+  "L": 3.9,
+  "W": 1.56,
+  "capo": 0.84,
+  "cintura": 0.93,
+  "teto": 1.48,
+  "cab": [
+   -0.72,
+   -0.3,
+   0.62,
+   1.55
+  ],
+  "eixo": 1.2,
+  "roda": 0.33,
+  "redondo": 1,
+  "vmax": 25,
+  "acel": 6.0,
+  "vagas": 9,
+  "peso": 0.9,
+  "cores": [
+   "#4f9fc4",
+   "#e3d9b8",
+   "#b5462f"
+  ],
+  "frequencia": 2
+ },
+ "perua": {
+  "nome": "Perua",
+  "L": 4.3,
+  "W": 1.72,
+  "capo": 1.12,
+  "cintura": 1.14,
+  "teto": 1.95,
+  "cab": [
+   -2.05,
+   -1.8,
+   2.02,
+   2.12
+  ],
+  "eixo": 1.22,
+  "roda": 0.32,
+  "redondo": 0.5,
+  "vmax": 23,
+  "acel": 5.0,
+  "vagas": 9,
+  "peso": 1.4,
+  "cores": [
+   "#d9d6c8",
+   "#7fa8a0",
+   "#c7a24a"
+  ],
+  "frequencia": 2
+ },
+ "picape": {
+  "nome": "Caçamba",
+  "L": 4.6,
+  "W": 1.74,
+  "capo": 0.98,
+  "cintura": 1.02,
+  "teto": 1.52,
+  "cab": [
+   -0.85,
+   -0.3,
+   0.45,
+   0.62
+  ],
+  "eixo": 1.42,
+  "roda": 0.36,
+  "cacamba": 1,
+  "vmax": 29,
+  "acel": 7.2,
+  "vagas": 2,
+  "peso": 1.4,
+  "cores": [
+   "#6d2b22",
+   "#cfd1cd",
+   "#2f3a2f"
+  ],
+  "frequencia": 2
+ },
+ "esportivo": {
+  "nome": "Aura",
+  "L": 4.2,
+  "W": 1.8,
+  "capo": 0.72,
+  "cintura": 0.82,
+  "teto": 1.18,
+  "cab": [
+   -0.75,
+   0.05,
+   0.62,
+   1.65
+  ],
+  "eixo": 1.28,
+  "roda": 0.33,
+  "vmax": 46,
+  "acel": 13.5,
+  "vagas": 2,
+  "peso": 1.1,
+  "cores": [
+   "#d9a514",
+   "#c4161c",
+   "#e8e8e6"
+  ],
+  "frequencia": 1
+ },
+ "onibus": {
+  "nome": "Circular",
+  "L": 9.6,
+  "W": 2.45,
+  "capo": 1.25,
+  "cintura": 1.35,
+  "teto": 2.95,
+  "cab": [
+   -4.72,
+   -4.55,
+   4.6,
+   4.74
+  ],
+  "eixo": 3.0,
+  "roda": 0.48,
+  "vmax": 20,
+  "acel": 3.6,
+  "vagas": 30,
+  "peso": 6,
+  "cores": [
+   "#2f6fa8",
+   "#b8372c"
+  ],
+  "frequencia": 1
+ },
+ "viatura": {
+  "nome": "Inspetoria",
+  "L": 4.5,
+  "W": 1.74,
+  "capo": 0.92,
+  "cintura": 0.97,
+  "teto": 1.4,
+  "cab": [
+   -0.7,
+   -0.05,
+   0.95,
+   1.55
+  ],
+  "eixo": 1.38,
+  "roda": 0.33,
+  "sirene": 1,
+  "vmax": 36,
+  "acel": 9.5,
+  "vagas": 4,
+  "peso": 1.3,
+  "cores": [
+   "#17191d"
+  ],
+  "frequencia": 0
+ },
+ "moto": {
+  "nome": "Motocka",
+  "moto": 1,
+  "L": 2.0,
+  "W": 0.5,
+  "eixo": 0.68,
+  "roda": 0.31,
+  "vmax": 42,
+  "acel": 14,
+  "vagas": 2,
+  "peso": 0.3,
+  "cores": [
+   "#c4161c",
+   "#1d2126"
+  ],
+  "frequencia": 1
+ }
+}
