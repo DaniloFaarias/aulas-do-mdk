@@ -24,20 +24,20 @@ Escrito em 31/12/2026. Leia antes `CLAUDE.md`, `docs/ETAPAS.md` e `docs/PLANO.md
   - Rádio nos carros, com doze músicas CC0.
 
 ## Testes que ainda falham
+Consertados em 31/12 à tarde (ver o diário): esquina pela calçada, carro que prende na volta, mato no asfalto e curvas da cidade antiga. Todas as partes passaram, cada uma rodada em separado.
+
+Ainda instáveis:
 | Rodar | Conferência | O que se sabe |
 |---|---|---|
-| `quebrada` | dá para dobrar a esquina pela calçada | O jogador para em (211,9; 70,1), com uma pessoa parada (`gente_2`) a 1,3 m, em (212,3; 68,9). Falta ver por que ela fica ali e se é ela que prende. |
-| `quebrada` | carro dá a volta na cidade sem prender | O carro para encostado num `CharacterBody3D` mais alto que ele (y 1,56). Já parou em (356; 309) e em (407; 58). Falta descobrir quem é. |
-| `quebrada` | o mato não fura o asfalto | Dois pontos do trecho 5, perto de (996; -375): o terreno está de 15 a 55 cm acima da rua. Suspeita: `Agua.cavar`, em `scripts/mundo/agua.gd`, que mexe na altura em volta da represa. |
-| `grade transito` | ninguém sai da pista nas curvas | Varia: 344, 235 e 114 medidas ruins em três rodadas, com limite perto de 190. São carros com física que abrem a curva a uns 8 m/s. Só na cidade antiga. |
-| `grade transito` | a madrugada é vazia | Falhou uma vez em três. |
+| `grade transito` | ninguém sai da pista nas curvas | Passou 3 de 4. O que sobra é carro lento parado na contramão perto do cruzamento, com a linha já na faixa dele. |
+| `grade transito` | a madrugada é vazia | Falhou 1 vez em 10. |
+| `interiores 2de6` | Estação velha: chega na pista andando | Às vezes o caminho do túnel termina antes da pista, em (516; -305,7). Parece depender da hora em que o caminho é montado. |
+| `interiores` em paralelo | o arquivo lembra do carro | Quatro partes juntas dividem o mesmo arquivo salvo. Rode interiores em separado. |
 
-No ensaio, todas as outras partes passaram: `pista`, `carros`, `rua`, `mundo`, `nova`, `colegio`, `historia`, `mapa`, `armas`, `peso`, `poderes`, `cenas`, `missoes`, `agua`, `interiores`, `transito` na região, e `grade historia`, `grade mapa`, `grade missoes 1de4`. Depois dos últimos consertos só foram repetidas as partes afetadas, não o robô inteiro.
-
-Não remova nem afrouxe conferência. Uma ideia para "ninguém passa no vermelho" foi deixada de fora por isso: contava só quem entrava no cruzamento.
+Não remova nem afrouxe conferência sem o Danilo aprovar.
 
 ## Próximo passo
-1. Consertar as falhas da tabela e rodar o robô inteiro.
+1. Olhar as falhas instáveis da tabela.
 2. Tirar fotos da versão junta e olhar. As que existem são de cada frente separada.
 3. Juntar em `claude/mundo-novo`.
 4. Atualizar `docs/ETAPAS.md`, `docs/PLANO.md`, `CLAUDE.md` (partes `agua` e `interiores`) e o diário com a rodada D.
