@@ -28,6 +28,8 @@ var dinheiro := 0
 var respeito := 0
 var feitas: Array = []
 var procurado := 0.0         ## 0 a 5 estrelas
+var bolsas := {}             ## quem -> {itens: {arma: {pente, reserva}}, mao: arma ou "", guardadas: o que ficou no portão}
+var _bolsas_lidas: Array = []  ## as do arquivo, na ordem dos jogadores
 var _calmo := 0.0
 var salvar := true
 
@@ -51,17 +53,35 @@ func zerar() -> void:
 	energia = false
 	procurado = 0.0
 	itens.clear()
+	bolsas.clear()
+	_bolsas_lidas = []
 	if salvar and FileAccess.file_exists(ARQUIVO):
 		var d = JSON.parse_string(FileAccess.get_file_as_string(ARQUIVO))
 		if d is Dictionary:
 			dinheiro = int(d.get("dinheiro", 0))
 			respeito = int(d.get("respeito", 0))
 			feitas = d.get("feitas", [])
+			var l = d.get("bolsas", [])
+			_bolsas_lidas = l if l is Array else []
 
 func _guardar() -> void:
 	if salvar:
 		var f := FileAccess.open(ARQUIVO, FileAccess.WRITE)
-		f.store_string(JSON.stringify({"dinheiro": dinheiro, "respeito": respeito, "feitas": feitas}))
+		f.store_string(JSON.stringify({"dinheiro": dinheiro, "respeito": respeito, "feitas": feitas, "bolsas": jogadores.map(bolsa)}))
+
+func bolsa(p: Node) -> Dictionary:
+	## As armas de cada um. A do jogador vem do arquivo; a dos outros nasce vazia.
+	if not bolsas.has(p):
+		var b := {"itens": {}, "mao": "", "guardadas": {}}
+		var i := jogadores.find(p)
+		if i >= 0 and i < _bolsas_lidas.size() and _bolsas_lidas[i] is Dictionary:
+			for onde in ["itens", "guardadas"]:
+				var l = _bolsas_lidas[i].get(onde, {})
+				for id in l if l is Dictionary else {}:
+					if l[id] is Dictionary:
+						b[onde][id] = {"pente": int(l[id].get("pente", 0)), "reserva": int(l[id].get("reserva", 0))}
+		bolsas[p] = b
+	return bolsas[p]
 
 func abrir_cena(id: String) -> void:
 	if cena == "" and cenas.has(id):

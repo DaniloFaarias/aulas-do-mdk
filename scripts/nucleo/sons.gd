@@ -5,14 +5,15 @@ extends Node
 
 const HZ := 22050
 const LACOS := ["vento", "coracao", "motor", "motor_moto", "pneu", "sirene", "chiado"]  ## tocam sem parar; só o volume muda
+const ARMAS := ["tiro", "escopeta", "matraca", "fuzil", "vazio", "recarrega", "bomba_escopeta", "estouro", "pavio", "ploft", "vidro", "gude", "elastico", "arremesso", "tacada", "jato", "compra", "ricochete", "sininho"]
 const MOTORES := 3        ## quantos carros da rua se ouvem ao mesmo tempo
 var _tocadores := {}
 var _rua: Array[AudioStreamPlayer3D] = []   ## os últimos são da sirene
 
 func _ready() -> void:
-	for nome in LACOS + ["passo", "luz", "golpe", "batida", "buzina", "ponto", "poder", "sumir", "gelo", "trovao", "asas", "batidao", "vento_giro"]:
+	for nome in LACOS + ["passo", "luz", "golpe", "batida", "buzina", "ponto", "poder", "sumir", "gelo", "trovao", "asas", "batidao", "vento_giro"] + ARMAS:
 		var t := AudioStreamPlayer.new()
-		var arq := "res://assets/sons/%s.ogg" % nome
+		var arq := "res://assets/%s/%s.ogg" % ["armas/sons" if nome in ARMAS else "sons", nome]
 		t.stream = load(arq) if ResourceLoader.exists(arq) else _fazer(nome)
 		if t.stream is AudioStreamOggVorbis:
 			t.stream.loop = nome in LACOS

@@ -6,8 +6,9 @@ extends CanvasLayer
 const LEGENDA := [["Objetivo e rota", "o", Estilo.ROXO, "!"], ["Missão da turma", "o", Estilo.AMARELO, "N"],
 	["Loja", "q", Estilo.VERDE, "$"], ["Oficina", "q", Estilo.AZUL, "O"], ["Hospital", "q", Estilo.VERMELHO, "+"],
 	["Diversão", "q", Color8(58, 142, 138), "D"], ["Estação", "q", Color8(110, 112, 118), "E"], ["Cemitério", "q", Color8(74, 68, 84), "†"],
-	["Polícia atrás de você", "policia", Estilo.VERMELHO, ""], ["Inspetor atrás de você", "o", Color8(150, 30, 30), "I"], ["Você", "seta", Estilo.CLARO, ""]]
-const LUGAR := {"loja": 2, "oficina": 3, "hospital": 4, "lazer": 5, "estacao": 6, "terror": 7}  ## tipo do lugar -> linha da legenda
+	["Polícia atrás de você", "policia", Estilo.VERMELHO, ""], ["Inspetor atrás de você", "o", Color8(150, 30, 30), "I"], ["Você", "seta", Estilo.CLARO, ""],
+	["Loja de armas", "q", Color8(196, 110, 52), "A"]]
+const LUGAR := {"loja": 2, "oficina": 3, "hospital": 4, "lazer": 5, "estacao": 6, "terror": 7, "armas": 11}  ## tipo do lugar -> linha da legenda
 
 var jogo: Jogo
 var filme := ShaderMaterial.new()
@@ -22,6 +23,7 @@ var _mapa := TelaMapa.new()
 var _barras := Control.new()
 var _poderes := Control.new()
 var _roda := Control.new()
+var _armas := ArmaTela.new()
 var _missao := PanelContainer.new()   ## em cima, à esquerda
 var _estado := PanelContainer.new()   ## em cima, à direita
 var _titulo := PanelContainer.new()
@@ -157,6 +159,9 @@ func _montar_hud() -> void:
 	_txt.estrelas.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	_poderes.draw.connect(_desenha_poderes)
 	v.add_child(_poderes)
+	_armas.tela = self
+	_hud.add_child(_armas)
+	v.add_child(_armas.caixa)
 	# em cima, no meio: título e a roda de break. Fica acima da cabeça de quem joga.
 	v = _pilha(Control.PRESET_CENTER_TOP, Control.GROW_DIRECTION_BOTH, Rect2(-225, 22, 225, 22))
 	_titulo.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
@@ -209,7 +214,7 @@ func _em_cena(sim: bool) -> void:
 	## Na cutscene só ficam as faixas e a legenda; o resto volta de onde parou.
 	for nome in ["legenda", "pular"]:
 		_txt[nome].visible = sim
-	for c in _pilhas + [_radar, _poderes, _txt.bairro]:
+	for c in _pilhas + [_radar, _poderes, _armas, _txt.bairro]:
 		c.visible = not sim
 
 func _cinema(dt: float) -> void:

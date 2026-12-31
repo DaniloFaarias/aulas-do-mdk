@@ -20,6 +20,7 @@ var sons: Sons
 var cena: Cena
 var rastro := Rastro.new()
 var poderes: Poderes
+var armas: Armas
 var passos: Passos              ## o que a missão põe na rua
 var medo := 0.0
 var _passo := 0.0
@@ -73,6 +74,9 @@ func _ready() -> void:
 	poderes = Poderes.new()
 	poderes.jogo = self
 	add_child(poderes)
+	armas = Armas.new()
+	armas.jogo = self
+	add_child(armas)
 	passos = Passos.new()
 	passos.jogo = self
 	add_child(passos)
@@ -289,6 +293,7 @@ func _physics_process(dt: float) -> void:
 	transito.atualizar(dt)
 	gente.atualizar(dt)
 	poderes.atualizar(dt)
+	armas.atualizar(dt)
 	Partida.atualizar(dt, transito.a_vista(jogador))
 	if Partida.cena != "":
 		for m in _marcas.values():
