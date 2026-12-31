@@ -30,6 +30,11 @@ func virar_para(angulo: float, inclinacao := -0.12) -> void:
 	_incl = inclinacao
 
 func _unhandled_input(e: InputEvent) -> void:
+	if Partida.cena != "":
+		if e.is_action_pressed("pular_cena"):
+			alvo.comando.pular = true
+			get_viewport().set_input_as_handled()
+		return
 	if e is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 		_giro -= e.relative.x * 0.0026
 		_incl = clampf(_incl - e.relative.y * 0.0022, -1.1, 0.75)
@@ -53,6 +58,10 @@ func _physics_process(dt: float) -> void:
 	if not alvo:
 		return
 	var c := alvo.comando
+	if Partida.cena != "":
+		c.mover = Vector2.ZERO
+		c.freio_mao = false
+		return
 	c.mover = Vector2(Input.get_axis("esquerda", "direita"), Input.get_axis("tras", "frente"))
 	c.correr = Input.is_action_pressed("correr")
 	c.agachar = Input.is_action_pressed("agachar")
@@ -74,7 +83,7 @@ func _physics_process(dt: float) -> void:
 		_alt = INF
 
 func _process(dt: float) -> void:
-	if not alvo:
+	if not alvo or Partida.cena != "":
 		return
 	alvo.apontar_lanterna(_incl)
 	var no_carro := alvo.carro != null

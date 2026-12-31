@@ -6,13 +6,18 @@ signal falou(texto: String)
 signal energia_mudou(ligada: bool)
 signal missao_comecou(id: String)
 signal missao_acabou(id: String, cumpriu: bool)
+signal cena_comecou(id: String)
+signal cena_acabou(id: String)
 
 const ARQUIVO := "user://progresso.json"
 
 var personagens: Dictionary = {}
 var missoes: Dictionary = {}
+var cenas: Dictionary = {}
 var jogadores: Array[Node] = []
 var missao := ""
+var puxou: Node = null       ## o jogador que começou a missão
+var cena := ""               ## cutscene passando agora; a partida espera por ela
 var passo := 0
 var tempo := 0.0             ## tempo que falta, quando o passo tem relógio
 var itens: Array[Vector3] = []  ## o que falta coletar
@@ -27,6 +32,8 @@ var salvar := true
 func _ready() -> void:
 	personagens = _ler("res://dados/personagens.json")
 	missoes = _ler("res://dados/missoes.json")
+	cenas = _ler("res://dados/cutscenes.json")
+	cenas.erase("_leia")
 
 func _ler(caminho: String) -> Dictionary:
 	var d = JSON.parse_string(FileAccess.get_file_as_string(caminho))
@@ -35,6 +42,8 @@ func _ler(caminho: String) -> Dictionary:
 
 func zerar() -> void:
 	jogadores.clear()
+	puxou = null
+	cena = ""
 	missao = ""
 	passo = 0
 	energia = false
@@ -52,12 +61,24 @@ func _guardar() -> void:
 		var f := FileAccess.open(ARQUIVO, FileAccess.WRITE)
 		f.store_string(JSON.stringify({"dinheiro": dinheiro, "respeito": respeito, "feitas": feitas}))
 
-func comecar(id: String) -> void:
+func abrir_cena(id: String) -> void:
+	if cena == "" and cenas.has(id):
+		cena = id
+		cena_comecou.emit(id)
+
+func fechar_cena() -> void:
+	var id := cena
+	cena = ""
+	cena_acabou.emit(id)
+
+func comecar(id: String, quem: Node = null) -> void:
 	missao = id
+	puxou = quem
 	passo = 0
 	missao_comecou.emit(id)
 	falou.emit(missoes[id].convite)
 	_entrar_no_passo()
+	abrir_cena(id + "_inicio")
 
 func passo_atual() -> Dictionary:
 	return {} if missao == "" else missoes[missao].passos[passo]
@@ -106,12 +127,16 @@ func terminar(cumpriu: bool) -> void:
 		_guardar()
 	objetivo_mudou.emit("")
 	missao_acabou.emit(id, cumpriu)
+	if cumpriu:
+		abrir_cena(id + "_fim")
 
 func aprontou(q: float) -> void:
 	procurado = clampf(procurado + q, 0.0, 5.0)
 	_calmo = 0.0
 
 func atualizar(dt: float, a_vista: bool) -> void:
+	if cena != "":
+		return
 	if tempo > 0.0:
 		tempo -= dt
 		if tempo <= 0.0:

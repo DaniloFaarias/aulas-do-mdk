@@ -249,6 +249,8 @@ func _praca(j: int) -> void:
 		c.caixa(Vector3(11, 1.5, 0.15), Vector3(0, 4.6, -10.6), Texturas.material("telha", 0.6, Color(1.8, 0.7, 0.7)), false)
 		_placa("PRESIDENTE DE TUDO", Vector3(0, 4.6, -10.45), 0.85)
 		c.caixa(Vector3(0.9, 1.15, 0.6), Vector3(0, 1.65, -7), Texturas.material("madeira", 0.8))
+		c.cilindro(0.02, 0.02, 0.36, Vector3(0, 2.22, -6.9), Texturas.material("metal", 1.0), 6)  # microfone
+		c.cilindro(0.055, 0.045, 0.13, Vector3(0, 2.56, -6.9), Texturas.material("metal", 2.0, Color(0.35, 0.35, 0.38)), 8)
 		_marca("praca", Vector3(0, 0, 6))
 	else:
 		for k in 24:  # lago

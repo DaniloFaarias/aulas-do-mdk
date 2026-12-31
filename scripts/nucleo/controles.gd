@@ -6,6 +6,7 @@ const TECLAS := {
 	"esquerda": [KEY_A, KEY_LEFT], "direita": [KEY_D, KEY_RIGHT],
 	"correr": [KEY_SHIFT], "agachar": [KEY_CTRL, KEY_C], "usar": [KEY_E], "freio_mao": [KEY_SPACE],
 	"pular": [KEY_SPACE], "golpear": [KEY_J], "esquivar": [KEY_X],
+	"pular_cena": [KEY_SPACE, KEY_ENTER],
 	"lanterna": [KEY_F], "mapa": [KEY_M, KEY_TAB], "turma": [KEY_G], "buzina": [KEY_H],
 	"dormir": [KEY_T], "soltar_mouse": [KEY_ESCAPE], "recomecar": [KEY_F5],
 }

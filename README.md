@@ -28,6 +28,7 @@ No navegador, agache com o C, porque Ctrl+W fecha a aba. Para exportar na mão: 
 | WASD, Shift, Ctrl | andar ou dirigir, correr, agachar |
 | Espaço | pular e subir em obstáculo baixo; no carro, freio de mão para derrapar |
 | Clique ou J | soco (o terceiro seguido é o forte) |
+| Espaço ou Enter | pula a cutscene |
 | Botão direito ou X | esquiva: cambalhota para onde você anda, ou passo para trás |
 | E | entrar e sair do carro, começar missão, usar |
 | M | mapa (clique marca um ponto) |

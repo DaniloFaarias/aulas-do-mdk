@@ -41,10 +41,11 @@ Sensação desejada: a dos jogos de 2004, com carro pesado, que derrapa mas é f
 - [x] O Danilo mandou seguir (31/12/2026)
 
 ## 1D. Cutscenes
-- [ ] Cenas descritas em `dados/cutscenes.json`: câmeras, posições, falas e tempo
-- [ ] Faixas pretas, legenda e tecla para pular; no fim, o controle volta para o jogador
-- [ ] Começo e fim de "A primeira noite"; depois, as outras três missões prontas
-- [ ] O robô confere que cada cena começa, termina, pode ser pulada e devolve o controle
+- [x] Cenas descritas em `dados/cutscenes.json`: câmeras, posições, falas e tempo
+- [x] Faixas pretas, legenda e tecla para pular; no fim, o controle volta para o jogador
+- [x] Começo e fim de "A primeira noite"; depois, as outras três missões prontas
+- [x] O robô confere que cada cena começa, termina, pode ser pulada e devolve o controle
+- [ ] O Danilo assistir e aprovar as falas
 
 ## 2. Poderes
 Trazer os 29 poderes de `docs/referencia/poderes.js`. Um arquivo por personagem em `scripts/poderes/`, com teclas Q, R e V, e o tempo de recarga na tela.

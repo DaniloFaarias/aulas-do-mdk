@@ -1,0 +1,122 @@
+{
+ "_leia": [
+  "Cada cena se chama <missão>_inicio ou <missão>_fim. Posições em metros a partir da 'ancora': x é leste, z é sul e y é altura.",
+  "atores: em = [x, z]; olha = nome de outro ator ou [x, z]; so = números dos planos em que aparece (o primeiro é 0); modelo ou carro, quando o nome não é de alguém da turma.",
+  "O ator 'jogador' é quem puxou a missão. Se ele já for outro ator da cena, entra alguém da turma no lugar.",
+  "planos: tempo em segundos; de e ate = caminho da câmera; mira (e mira_ate) = ator ou [x, y, z]; quem fala, e voz = true quando ele não aparece.",
+  "Dentro do plano também valem: em, olha, anda e corre (para onde cada ator vai), faz (danca, cai, aponta, recuo), som e luz ([x, y, z, força], piscando)."
+ ],
+ "primeira_noite_inicio": {
+  "ancora": "portao_colegio",
+  "atores": {
+   "jogador": {"em": [0, -2.2], "olha": [0, -20]},
+   "kevin": {"em": [-1.5, -1.7], "olha": [0, -20]},
+   "jojo": {"em": [1.5, -1.6], "olha": [0, -20]},
+   "vulto": {"modelo": "inspetor", "em": [8, -37.9], "olha": [-20, -37.9], "so": [3]}
+  },
+  "planos": [
+   {"tempo": 4.5, "de": [5.5, 1.3, 1.5], "ate": [3.6, 1.9, -3.5], "mira": [0, 2.6, -22], "quem": "jojo", "voz": true, "fala": "Três dias sem notícia do Souza."},
+   {"tempo": 5, "de": [-3.2, 1.5, -5.2], "ate": [-2.6, 1.5, -4.9], "mira": "kevin", "quem": "kevin", "fala": "A última mensagem dele saiu daqui de dentro. Só tinha um número."},
+   {"tempo": 3.6, "de": [1.9, 1.45, -5.0], "ate": [1.6, 1.45, -4.6], "mira": "jogador", "quem": "jogador", "fala": "Sessenta e sete.", "olha": {"kevin": "jogador", "jojo": "jogador"}},
+   {"tempo": 4.5, "de": [-13, 1.5, -37.9], "ate": [-9.5, 1.5, -37.9], "mira": [8, 1.5, -37.9], "luz": [5.5, 2.5, -37.9, 2.2], "som": "luz"},
+   {"tempo": 4.4, "de": [-0.9, 1.5, -4.6], "ate": [-0.6, 1.5, -4.2], "mira": "jojo", "quem": "jojo", "fala": "A porta está aberta. Isso nunca é bom sinal.", "olha": {"jojo": "jogador", "kevin": [0, -20]}},
+   {"tempo": 4, "de": [0.6, 1.5, 2.2], "ate": [0.6, 1.9, 1.4], "mira": [0, 1.6, -20], "anda": {"jogador": [0, -12]}, "quem": "kevin", "voz": true, "fala": "Vai lá. A gente fica de olho aqui fora."}
+  ]
+ },
+ "primeira_noite_fim": {
+  "ancora": "praca",
+  "atores": {
+   "jogador": {"em": [-0.6, -4.5], "olha": [0, -14]},
+   "kevin": {"em": [0.9, -4.0], "olha": [0, -14]},
+   "vulto": {"modelo": "inspetor", "em": [0, -15.0], "olha": [0, 0], "so": [3, 4]},
+   "vulto2": {"modelo": "inspetor", "em": [-3.6, -15.2], "olha": [0, 0], "so": [4]},
+   "vulto3": {"modelo": "inspetor", "em": [3.6, -15.2], "olha": [0, 0], "so": [4]}
+  },
+  "planos": [
+   {"tempo": 4.6, "de": [3.0, 2.0, -7.5], "ate": [1.8, 2.2, -9.6], "mira": [0, 2.4, -13.2], "luz": [0, 4.2, -12.0, 1.6], "quem": "souza", "voz": true, "fala": "Testando. Sessenta e seis. Sessenta e sete."},
+   {"tempo": 4.4, "de": [2.4, 1.5, -7.2], "ate": [2.0, 1.5, -6.8], "mira": "kevin", "quem": "kevin", "fala": "É a voz dele. Mas não tem ninguém lá em cima."},
+   {"tempo": 4.4, "de": [-2.4, 1.5, -7.4], "ate": [-2.0, 1.5, -7.0], "mira": "jogador", "quem": "jogador", "fala": "Está no caderno: 67 em cada página. Isso é um aviso."},
+   {"tempo": 4.6, "de": [1.8, 2.2, -9.6], "ate": [1.2, 2.3, -10.4], "mira": [0, 2.4, -14.2], "luz": [0, 4.2, -12.0, 2.4], "som": "luz", "quem": "souza", "voz": true, "fala": "Regra nova. De madrugada, ninguém sai."},
+   {"tempo": 3.8, "de": [0.4, 1.7, -0.2], "ate": [0.4, 1.9, 0.8], "mira": [0, 1.8, -14], "luz": [0, 4.2, -11.5, 2.6], "som": "golpe", "faz": {"jogador": "recuo", "kevin": "recuo"}, "quem": "kevin", "voz": true, "fala": "Parça... corre."},
+   {"tempo": 2.2, "de": [0, 1.2, 7.0], "ate": [0, 1.2, 8.0], "mira": [0, 1.4, -6], "corre": {"jogador": [-2.6, 9], "kevin": [2.6, 9]}}
+  ]
+ },
+ "capacete_inicio": {
+  "ancora": "oficina",
+  "atores": {
+   "kevin": {"em": [0.4, -2.6], "olha": "motoca"},
+   "jogador": {"em": [-1.3, -1.4], "olha": "kevin"},
+   "motoca": {"carro": "moto", "em": [2.0, -3.4], "olha": [6, -1]}
+  },
+  "planos": [
+   {"tempo": 4.4, "de": [5.2, 1.6, 2.4], "ate": [3.6, 1.6, 1.2], "mira": [0.6, 1.1, -2.6], "quem": "kevin", "fala": "Parça, cadê meu capacete?"},
+   {"tempo": 3.2, "de": [0.9, 1.5, 0.9], "ate": [0.6, 1.5, 0.8], "mira": "jogador", "quem": "jogador", "olha": {"kevin": "jogador", "jogador": [0.9, 1.4]}, "fala": "Qual deles?"},
+   {"tempo": 4.6, "de": [-0.3, 1.5, 0.3], "ate": [0.0, 1.5, 0.0], "mira": "kevin", "quem": "kevin", "olha": {"jogador": "kevin"}, "fala": "O único que eu tenho! Alguém pegou achando que é dele."},
+   {"tempo": 5.2, "de": [0.6, 1.6, 2.0], "ate": [0.3, 1.6, 1.4], "mira": [-0.2, 1.2, -2.4], "quem": "kevin", "faz": {"kevin": "aponta"}, "fala": "Eu vi ele no campo. Ou no fliperama. Ou no lago. Procura aí."}
+  ]
+ },
+ "capacete_fim": {
+  "ancora": "oficina",
+  "atores": {
+   "kevin": {"em": [0.5, -2.8], "olha": "jogador"},
+   "jogador": {"em": [-1.1, -1.6], "olha": "kevin"},
+   "motoca": {"carro": "moto", "em": [2.4, -3.6], "olha": [6, -1]}
+  },
+  "planos": [
+   {"tempo": 4.2, "de": [-0.4, 1.5, 0.6], "ate": [-0.1, 1.5, 0.2], "mira": "kevin", "quem": "kevin", "fala": "Meu capacete! Por que tem terra dentro?"},
+   {"tempo": 3.8, "de": [1.2, 1.5, 0.7], "ate": [0.9, 1.5, 0.6], "mira": "jogador", "quem": "jogador", "olha": {"jogador": [0.6, 0.4]}, "fala": "Estava servindo de vaso de planta."},
+   {"tempo": 3.0, "de": [-0.1, 1.5, -0.4], "ate": [0.0, 1.5, -0.6], "mira": "kevin", "quem": "kevin", "fala": "E a planta, tá bem?"},
+   {"tempo": 3.6, "de": [4.2, 1.5, 1.8], "ate": [4.8, 1.8, 2.6], "mira": [0, 1.1, -2.4], "faz": {"kevin": "danca"}}
+  ]
+ },
+ "cebola_inicio": {
+  "ancora": "mercado",
+  "atores": {
+   "enzo": {"em": [0.8, -2.0], "olha": "jogador"},
+   "jogador": {"em": [-1.1, -1.2], "olha": "enzo"}
+  },
+  "planos": [
+   {"tempo": 4.4, "de": [-2.8, 1.7, 3.8], "ate": [-1.9, 1.6, 3.2], "mira": [0, 1.2, -1.8], "quem": "enzo", "fala": "Vou fazer um bolo de cebola."},
+   {"tempo": 3.2, "de": [0.7, 1.5, 1.5], "ate": [0.5, 1.5, 1.3], "mira": "jogador", "quem": "jogador", "olha": {"jogador": [0.4, 1.4]}, "fala": "Ninguém pediu isso."},
+   {"tempo": 4.4, "de": [-0.4, 1.5, 0.9], "ate": [0.0, 1.5, 0.3], "mira": "enzo", "quem": "enzo", "olha": {"jogador": "enzo", "enzo": [0, 1.4]}, "fala": "Por isso é surpresa. Pega seis pra mim, e sem chorar."}
+  ]
+ },
+ "cebola_fim": {
+  "ancora": "mercado",
+  "atores": {
+   "enzo": {"em": [0.8, -2.0], "olha": [0.4, 2]},
+   "jogador": {"em": [-1.1, -1.2], "olha": "enzo"}
+  },
+  "planos": [
+   {"tempo": 4.0, "de": [0.2, 1.5, 1.3], "ate": [0.4, 1.5, 0.7], "mira": "enzo", "quem": "enzo", "fala": "Seis cebolas. O bolo ficou lindo."},
+   {"tempo": 3.8, "de": [0.7, 1.5, 1.5], "ate": [0.5, 1.5, 1.3], "mira": "jogador", "quem": "jogador", "olha": {"jogador": [0.4, 1.4]}, "fala": "E quantos pedaços a turma comeu?"},
+   {"tempo": 3.6, "de": [0.4, 1.5, 0.7], "ate": [0.5, 1.5, 0.4], "mira": "enzo", "quem": "enzo", "fala": "Um. O meu. Prova o seu."},
+   {"tempo": 3.4, "de": [3.4, 1.9, 3.4], "ate": [3.0, 1.7, 3.0], "mira": [-0.4, 0.8, -1.4], "faz": {"jogador": "cai"}, "som": "golpe"}
+  ]
+ },
+ "regra67_inicio": {
+  "ancora": "praca",
+  "atores": {
+   "souza": {"em": [0, -13.9], "olha": [0, 0]},
+   "jogador": {"em": [0, -8.6], "olha": "souza"}
+  },
+  "planos": [
+   {"tempo": 5.4, "de": [3.6, 1.5, -5.6], "ate": [2.6, 1.7, -7.0], "mira": [0, 2.3, -13.4], "quem": "souza", "fala": "Regra nova: chegar no Atacadão em sessenta e sete segundos."},
+   {"tempo": 3.4, "de": [1.5, 1.7, -11.0], "ate": [1.2, 1.7, -10.9], "mira": "jogador", "quem": "jogador", "fala": "E quem votou nisso?"},
+   {"tempo": 3.4, "de": [1.8, 2.5, -11.2], "ate": [1.5, 2.6, -11.6], "mira": "souza", "quem": "souza", "fala": "Eu. Por todo mundo."},
+   {"tempo": 3.8, "de": [-2.4, 2.4, -10.6], "ate": [-1.9, 2.5, -11.2], "mira": "souza", "quem": "souza", "faz": {"souza": "aponta"}, "fala": "Quem não chegar, votou contra."}
+  ]
+ },
+ "regra67_fim": {
+  "ancora": "atacadao",
+  "atores": {
+   "souza": {"em": [0.8, -3.4], "olha": [0, 4]},
+   "jogador": {"em": [-0.9, 0.4], "olha": "souza"}
+  },
+  "planos": [
+   {"tempo": 4.6, "de": [4.6, 1.7, 5.4], "ate": [3.4, 1.6, 3.8], "mira": [0, 1.7, -3], "quem": "souza", "fala": "Sessenta e seis segundos. Faltou um."},
+   {"tempo": 4.4, "de": [1.2, 1.5, -1.9], "ate": [1.0, 1.5, -1.6], "mira": "jogador", "quem": "jogador", "fala": "Você estava na praça. Como chegou antes?"},
+   {"tempo": 3.4, "de": [-0.6, 1.4, -0.4], "ate": [-0.1, 1.45, -1.1], "mira": "souza", "quem": "souza", "olha": {"souza": [0, 0]}, "fala": "Regra é regra."}
+  ]
+ }
+}

@@ -52,7 +52,7 @@ func acordar() -> void:
 	visible = true
 
 func ve(p: Personagem) -> bool:
-	if p.vida <= 0.0 or p.carro:
+	if p.vida <= 0.0 or p.carro or p.em_cena:
 		return false
 	var olho := global_position + Vector3(0, 1.8, 0)
 	var dele := p.global_position + Vector3(0, 0.7 if p.comando.agachar else 1.4, 0)
@@ -135,7 +135,7 @@ func _physics_process(dt: float) -> void:
 		Estado.PERSEGUE:
 			v = V_PERSEGUE
 			_perdeu += dt
-			if not is_instance_valid(presa) or presa.vida <= 0.0 or presa.carro:
+			if not is_instance_valid(presa) or presa.vida <= 0.0 or presa.carro or presa.em_cena:
 				estado = Estado.PATRULHA
 			else:
 				if _perdeu < 1.2:

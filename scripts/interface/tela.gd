@@ -16,6 +16,8 @@ var _fala_t := 0.0
 var _bairro_t := 0.0
 var _grande_t := 0.0
 var _bairro := ""
+var _faixas: Array[ColorRect] = []   ## em cima, embaixo e a tela toda
+var _abre := 0.0                     ## 0 a 1, quanto as faixas já entraram
 
 func _ready() -> void:
 	filme.shader = load("res://shaders/filme.gdshader")
@@ -47,6 +49,24 @@ func _ready() -> void:
 	_mapa.draw.connect(_desenha_mapa)
 	_mapa.gui_input.connect(_clique_mapa)
 	add_child(_mapa)
+	for i in 3:
+		var r := ColorRect.new()
+		r.color = Color.BLACK
+		r.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		add_child(r)
+		r.set_anchors_and_offsets_preset([Control.PRESET_TOP_WIDE, Control.PRESET_BOTTOM_WIDE, Control.PRESET_FULL_RECT][i])
+		_faixas.append(r)
+	_texto("legenda", 27, Color(0.97, 0.96, 0.92), Control.PRESET_BOTTOM_WIDE, Vector2(0, -84), HORIZONTAL_ALIGNMENT_CENTER)
+	_txt.legenda.offset_left = 60
+	_txt.legenda.offset_right = -60
+	_txt.legenda.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_texto("pular", 17, Color(0.75, 0.75, 0.72), Control.PRESET_TOP_RIGHT, Vector2(-28, 20), HORIZONTAL_ALIGNMENT_RIGHT)
+	_txt.pular.text = "Espaço pula a cena"
+	_em_cena(false)
+	Partida.cena_comecou.connect(func(_id): _em_cena(true))
+	Partida.cena_acabou.connect(func(_id):
+		_em_cena(false)
+		_fala_t = 0.0)  # a cena já contou o que a fala ia dizer
 	Partida.objetivo_mudou.connect(func(t): _txt.objetivo.text = t)
 	Partida.falou.connect(falar)
 	Partida.missao_comecou.connect(func(id): grande(Partida.missoes[id].titulo, 3.0))
@@ -68,6 +88,22 @@ func _texto(nome: String, tam: int, cor: Color, ancora: int, desvio: Vector2, al
 	l.grow_horizontal = [Control.GROW_DIRECTION_END, Control.GROW_DIRECTION_BOTH, Control.GROW_DIRECTION_BEGIN][alinha]
 	_txt[nome] = l
 
+func _em_cena(sim: bool) -> void:
+	## Na cutscene só ficam as faixas e a legenda; o resto volta de onde parou.
+	for nome in _txt:
+		_txt[nome].visible = sim == (nome in ["legenda", "pular"])
+	_radar.visible = not sim
+	_barras.visible = not sim
+
+func _cinema(dt: float) -> void:
+	_abre = move_toward(_abre, 1.0 if Partida.cena != "" else 0.0, dt * 4.0)
+	var alto := get_viewport().get_visible_rect().size.y * 0.13 * _abre
+	_faixas[0].offset_bottom = alto
+	_faixas[1].offset_top = -alto
+	# depois da cena a tela clareia sozinha
+	_faixas[2].color.a = jogo.cena.preto if Partida.cena != "" else move_toward(_faixas[2].color.a, 0.0, dt * 3.5)
+	_txt.legenda.text = jogo.cena.fala() if Partida.cena != "" else ""
+
 func falar(t: String, dura := 6.0) -> void:
 	_txt.fala.text = t
 	_fala_t = dura
@@ -85,11 +121,16 @@ func abrir_mapa(sim: bool) -> void:
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE if sim else Input.MOUSE_MODE_CAPTURED
 
 func _unhandled_input(e: InputEvent) -> void:
+	if Partida.cena != "":
+		return
 	if e.is_action_pressed("mapa") or (mapa_aberto and e.is_action_pressed("soltar_mouse")):
 		abrir_mapa(not mapa_aberto)
 		get_viewport().set_input_as_handled()
 
 func _process(dt: float) -> void:
+	_cinema(dt)
+	if Partida.cena != "":
+		return
 	_fala_t -= dt
 	_grande_t -= dt
 	_bairro_t -= dt

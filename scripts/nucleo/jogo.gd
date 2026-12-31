@@ -14,6 +14,7 @@ var inspetor: Inspetor          ## o do colégio
 var turma: Array[Personagem] = []
 var tela: Tela
 var sons: Sons
+var cena: Cena
 var medo := 0.0
 var _passo := 0.0
 var _rotacao := 0.6    ## tom do motor do jogador, suavizado
@@ -59,6 +60,10 @@ func _ready() -> void:
 	add_child(inspetor)
 	sons = Sons.new()
 	add_child(sons)
+	cena = Cena.new()
+	cena.cidade = cidade
+	cena.sons = sons
+	add_child(cena)
 	tela = Tela.new()
 	tela.jogo = self
 	add_child(tela)
@@ -129,6 +134,8 @@ func _espalhar() -> void:
 func _unhandled_input(e: InputEvent) -> void:
 	if e.is_action_pressed("recomecar"):
 		get_tree().reload_current_scene()
+	elif Partida.cena != "":
+		return
 	elif e.is_action_pressed("turma"):
 		chamar_turma()
 	elif e.is_action_pressed("buzina") and jogador.carro:
@@ -208,7 +215,7 @@ func usar() -> void:
 	var m := missao_aqui()
 	if m != "" and (not jogador.carro or absf(jogador.carro.velocidade) < 3.0):
 		if not Partida.missoes[m].get("so_a_noite", false) or ceu.noite >= 0.7:
-			Partida.comecar(m)
+			Partida.comecar(m, jogador)
 			return
 	if jogador.carro:
 		if jogador.carro.plano().length() < 4.0:
@@ -252,12 +259,13 @@ func _caiu() -> void:
 	tela.falar("O Jojo remendou você no hospital velho. Foram R$ 50.", 6.0)
 
 func _physics_process(dt: float) -> void:
-	if jogador.comando.usar:
+	if jogador.comando.usar and Partida.cena == "":
 		jogador.comando.usar = false
 		usar()
 	var o := jogador.global_position
 	ceu.atualizar(dt)
-	cidade.atualizar(dt, local.camera.global_position, ceu.noite, maxf(medo, ceu.terror * 0.4))
+	var olho := get_viewport().get_camera_3d().global_position  # na cena, a câmera é outra
+	cidade.atualizar(dt, olho, ceu.noite, maxf(medo, ceu.terror * 0.4))
 	transito.limite = int(lerpf(20.0, 9.0, ceu.noite)) if not ceu.madrugada() else 2
 	transito.atualizar(dt)
 	gente.atualizar(dt)
@@ -265,6 +273,11 @@ func _physics_process(dt: float) -> void:
 	for v in transito.viaturas:
 		visto = visto or v.global_position.distance_to(o) < 38.0
 	Partida.atualizar(dt, visto)
+	if Partida.cena != "":
+		for m in _marcas.values():
+			m.visible = false
+		_clima(dt)
+		return
 	var p := Partida.passo_atual()
 	if p.get("tipo", "") == "chegar" and _perto(alvo_atual(), 6.0 if jogador.carro else 3.0):
 		Partida.aconteceu("chegar", p.alvo)
@@ -297,7 +310,7 @@ func _clima(dt: float) -> void:
 	sons.tom("coracao", 1.0 + medo * 0.7)
 	sons.volume("chiado", maxf(0.0, medo - 0.35) * 0.5)
 	var c := jogador.carro
-	sons.rua(transito._ia.keys(), transito.viaturas, local.camera.global_position, dt)
+	sons.rua(transito._ia.keys(), transito.viaturas, get_viewport().get_camera_3d().global_position, dt)
 	var moto := c != null and c.dados.has("moto")
 	_forca = lerpf(_forca, 0.13 + 0.13 * maxf(0.0, jogador.comando.mover.y) if c else 0.0, 1.0 - exp(-dt * 6.0))
 	sons.volume("motor", 0.0 if moto else _forca)

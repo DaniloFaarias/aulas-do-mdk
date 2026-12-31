@@ -23,6 +23,10 @@ var inclina := Vector2.ZERO  ## x = para a frente (acelera, freia), y = para o l
 var _j := {}
 var _alvo := {}
 var _alvo_y := 0.0
+var _alvo_cai := 0.0
+var _cai := 0.0
+var _sobe := 0.0
+var _quadril := {}       ## altura de descanso das pernas
 var _conta := 0.0
 
 func _init(modelo: Node3D) -> void:
@@ -30,6 +34,8 @@ func _init(modelo: Node3D) -> void:
 		var n := modelo.find_child(nome, true, false)
 		if n:
 			_j[nome] = n
+			if nome.begins_with("perna"):
+				_quadril[nome] = n.position.y
 
 func _poe(nome: String, r: Vector3) -> void:
 	_alvo[nome] = r
@@ -43,6 +49,7 @@ func atualizar(dt: float, vel: float, estado := DE_PE, agachado := 0.0) -> void:
 		if _conta < 1.0:
 			return
 		_conta = fmod(_conta, 1.0)
+	_alvo_cai = 0.0
 	_posar(vel, corre, estado, agachado)
 	if estado == DE_PE and not dancando:
 		_agir()
@@ -50,7 +57,11 @@ func atualizar(dt: float, vel: float, estado := DE_PE, agachado := 0.0) -> void:
 	for nome in _alvo:
 		if _j.has(nome):
 			_j[nome].rotation = _j[nome].rotation.lerp(_alvo[nome], k)
-	_j.corpo.position.y = lerpf(_j.corpo.position.y, _alvo_y, k)
+	_sobe = lerpf(_sobe, _alvo_y, k)
+	_cai = lerpf(_cai, _alvo_cai, k)
+	_j.corpo.position.y = _sobe
+	for nome in _quadril:
+		_j[nome].position.y = _quadril[nome] + _cai
 
 func _posar(vel: float, corre: float, estado: int, agachado: float) -> void:
 	var anda := clampf(vel / 1.4, 0.0, 1.0)
@@ -75,7 +86,8 @@ func _posar(vel: float, corre: float, estado: int, agachado: float) -> void:
 			for l in ["L", "R"]:
 				_poe("perna_" + l, Vector3(-1.45, 0, 0))
 				_poe("braco_" + l, Vector3(0, 0, 0.9 if l == "L" else -0.9))
-			_alvo_y = 0.0
+			_alvo_y = 0.17
+			_alvo_cai = -0.36  # o tronco gira no chão e as pernas na cintura: acerta os dois para deitar
 			return
 	if dancando:
 		_poe("corpo", Vector3(0, sin(tempo * 5.5) * 0.5, -sin(tempo * 11.0) * 0.16))
@@ -156,6 +168,14 @@ func _agir() -> void:
 			_alvo["perna_R"] = Vector3(-1.6 * sin(acao_k * PI), 0, 0)
 			_alvo["canela_R"] = Vector3(1.5 * sin(acao_k * PI), 0, 0)
 			_soma("corpo", Vector3(0.35 * sin(acao_k * PI), 0, 0))
+		"fala":  # gesticula e balança a cabeça
+			_soma("cabeca", Vector3(sin(tempo * 7.0) * 0.07, sin(tempo * 2.3) * 0.10, 0))
+			_alvo["braco_R"] = Vector3(-0.45 + sin(tempo * 3.1) * 0.15, 0, -0.22)
+			_alvo["antebraco_R"] = Vector3(-1.15 + sin(tempo * 5.3) * 0.30, 0, 0)
+		"aponta":
+			_soma("cabeca", Vector3(sin(tempo * 7.0) * 0.06, 0, 0))
+			_alvo["braco_R"] = Vector3(-1.5 + sin(tempo * 4.0) * 0.06, 0, -0.1)
+			_alvo["antebraco_R"] = Vector3(-0.05, 0, 0)
 		"apanhar":
 			var f := 1.0 - acao_k
 			_soma("corpo", Vector3(-0.45 * f, lado * 0.4 * f, 0))

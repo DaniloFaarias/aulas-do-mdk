@@ -48,6 +48,7 @@ var _de := Vector3.ZERO
 var _ate := Vector3.ZERO
 var amigo_de: Personagem = null  ## se for da turma, segue este
 var vaga := 0
+var em_cena := false         ## parado e a salvo enquanto passa uma cutscene
 
 func _ready() -> void:
 	add_to_group("personagens")
@@ -82,6 +83,10 @@ func vestir(novo: String) -> void:
 	_anim = Animador.new(_visual)
 
 func _physics_process(dt: float) -> void:
+	if em_cena:
+		barulho = 0.0
+		velocity = Vector3.ZERO  # congelado: nem carro nem gente empurra
+		return
 	if carro:
 		_largar_acao()
 		_fora = 0.0
@@ -181,7 +186,7 @@ func _comecar(nome: String, dura: float) -> void:
 
 func intocavel() -> bool:
 	## Na maior parte da esquiva nenhum golpe pega.
-	return acao in ["esquiva", "recuo"] and _t < _dura * 0.8
+	return em_cena or acao in ["esquiva", "recuo"] and _t < _dura * 0.8
 
 func _decidir(dt: float) -> void:
 	## Lê os toques do Comando e troca de ação.
@@ -327,7 +332,7 @@ func apontar_lanterna(inclinacao: float) -> void:
 	lanterna.rotation = Vector3(inclinacao, comando.olhar - rotation.y, 0)
 
 func levar_dano(q: float) -> void:
-	if vida <= 0.0:
+	if vida <= 0.0 or em_cena:
 		return
 	vida = maxf(0.0, vida - q)
 	if vida <= 0.0:
