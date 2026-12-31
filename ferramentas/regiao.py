@@ -183,7 +183,13 @@ for i, p in enumerate(pedacos):
     else:
         partes = [(a, b, p)]
     for a, b, q in partes:
-        c = np.array(q.coords)
+        # a ponta vai até o cruzamento sem voltar para trás: some o pedaço que ficaria dobrado
+        m0, m1 = Point(q.coords[0]).distance(Point(nos[a])), Point(q.coords[-1]).distance(Point(nos[b]))
+        if m0 + m1 > 0.2 and q.length > 3 * (m0 + m1) + 4:
+            q = substring(q, 3 * m0, q.length - 3 * m1)
+            c = np.array([nos[a]] * (m0 > 0.1) + list(q.coords) + [nos[b]] * (m1 > 0.1))
+        else:
+            c = np.array(q.coords)
         c[0], c[-1] = nos[a], nos[b]
         k = (min(a, b), max(a, b))
         n, t, w = dono(q)
