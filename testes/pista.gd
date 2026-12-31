@@ -417,8 +417,7 @@ func briga() -> Dictionary:
 	var a := inspetor(Vector3(0, 0, 898.9), PI)
 	var b := inspetor(Vector3(0, 0, 901.0), 0.0)
 	for n in [a, b]:
-		n.visible = true
-		n.estado = Inspetor.Estado.PATRULHA
+		n.acordar()
 	await passo()
 	var de := a.global_position
 	g.comando.golpear = true

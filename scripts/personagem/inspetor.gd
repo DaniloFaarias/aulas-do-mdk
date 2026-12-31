@@ -32,7 +32,7 @@ const PERDIDO := ["cego", "encantado", "congelado", "dancando", "fugindo", "pres
 
 func _ready() -> void:
 	add_to_group("inimigos")
-	collision_layer = 4
+	collision_layer = 0  # dormindo ele some e não tem corpo; acordar() põe a camada 4
 	collision_mask = 1 | 8
 	floor_max_angle = deg_to_rad(57)  # sobe por onde a turma sobe
 	var forma := CollisionShape3D.new()
@@ -60,6 +60,7 @@ func dormir() -> void:
 	efeitos.limpar()
 	estado = Estado.DORMINDO
 	visible = false
+	collision_layer = 0  # invisível não pode barrar ninguém
 
 func fora() -> bool:
 	## No chão ou banido: conta como derrubado.
@@ -229,6 +230,7 @@ func _mover(dir: Vector3, v: float, dt: float) -> void:
 func acordar() -> void:
 	estado = Estado.PATRULHA
 	visible = true
+	collision_layer = 4
 
 func ve(p: Personagem) -> bool:
 	if p.vida <= 0.0 or p.carro or p.em_cena or p.efeitos.tem("invisivel") or p.efeitos.tem("voando") or perdido():

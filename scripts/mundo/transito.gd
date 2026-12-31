@@ -956,6 +956,7 @@ func _pela_rua(c: Carro, o: Vector3) -> Vector3:
 			return o
 		var bico := -c.global_basis.z
 		var melhor := INF
+		c.set_meta("via", eu[0])  # se nenhum sentido chega lá (custo infinito), vai por este mesmo
 		for s in [eu[0], eu[0] ^ 1]:
 			var x: float = eu[1] if s & 1 == 0 else trama.comp[s] - eu[1]
 			var custo_ := trama.comp[s] - x + falta[trama.ate[s]] + (16.0 if bico.dot(trama.rumo(s, x)) < 0.0 else 0.0)

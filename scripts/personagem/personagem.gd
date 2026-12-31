@@ -69,6 +69,8 @@ var embalo := Vector3.ZERO   ## velocidade do trem que o leva; quem escreve é o
 var embalo_giro := 0.0
 var _bracada := 0.0
 
+const DEGRAU := 0.32   ## o meio-fio tem 15 cm; um degrau de escada, uns 20
+
 func _ready() -> void:
 	add_to_group("personagens")
 	collision_layer = 2
@@ -101,6 +103,25 @@ func vestir(novo: String) -> void:
 	_visual.rotation.y = PI  # o modelo olha para +Z e o Godot anda para -Z
 	add_child(_visual)
 	_anim = Animador.new(_visual)
+
+func _subir_degrau(rumo: Vector3) -> void:
+	## Meio-fio e degrau baixo: a cápsula sozinha não sobe nem 15 cm. Se cabe por cima da parede
+	## da frente, o corpo sobe e segue em cima.
+	if get_wall_normal().dot(rumo) > -0.5:  # só a parede de frente; o que passa de 32 cm, como carro e gente, não cabe por cima
+		return
+	var t := global_transform
+	if test_move(t, Vector3(0, DEGRAU, 0)):
+		return
+	t.origin.y += DEGRAU
+	var frente := rumo * 0.2
+	if test_move(t, frente):
+		return
+	t.origin += frente
+	var k := KinematicCollision3D.new()
+	if not test_move(t, Vector3(0, -DEGRAU - 0.05, 0), k) or k.get_normal().y < 0.7:
+		return
+	global_position = t.origin + k.get_travel()
+	reset_physics_interpolation()
 
 func _physics_process(dt: float) -> void:
 	if em_cena:
@@ -194,6 +215,8 @@ func _physics_process(dt: float) -> void:
 	if boiando and velocity.y <= 0.0:  # a prancha corre na superfície
 		velocity.y = clampf(prof * 9.0, -2.0, 5.0)
 	move_and_slide()
+	if chao and querer.length() > 0.1 and is_on_wall():
+		_subir_degrau(Vector3(querer.x, 0, querer.z).normalized())
 	if is_on_floor() or boiando and queda <= 0.0:
 		if _fora > 0.12 and queda < -2.0:
 			_anim.amassa = clampf(-queda / 9.0, 0.25, 1.0)

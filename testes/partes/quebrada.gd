@@ -22,6 +22,7 @@ func jogar() -> void:
 	_mapa()
 	await _loja_de_armas()
 	await _anda_na_calcada()
+	await _sobe_meio_fio()
 	await _luzes()
 	await _da_uma_volta()
 	await _ponte()
@@ -157,6 +158,47 @@ func _loja_de_armas() -> void:
 	for x in corpos:
 		x[0].collision_layer = x[1]
 	_confere(y.max() - y.min() < 0.05 and y.max() < 0.3, "o terreno da loja de armas está livre e plano", "%.2f a %.2f" % [y.min(), y.max()])
+
+func _sobe_meio_fio() -> void:
+	## Do asfalto, andando reto para a calçada: sobe o meio-fio sem pular.
+	var p := jogo.jogador
+	var subiu := 0
+	var vezes := 0
+	var ruins := []
+	for k in c.planta.ladrilhos.keys():
+		var q: Dictionary = c.planta.ladrilhos[k]
+		if vezes >= 12 or not q.has("calcada"):
+			continue
+		var x: Array = q.calcada[0]
+		var d: PackedFloat32Array = c.dados.slice(x[0], x[0] + x[1] * 8)
+		var i: int = 8 * (int(x[1]) / 2)
+		if d.size() < i + 8 or d[i + 6] < 0.14:  # só onde há meio-fio de verdade, fora das rampas
+			continue
+		var b := Vector3(d[i], d[i + 1], d[i + 2])
+		var n := Vector3(d[i + 3], 0, d[i + 4])
+		c.pedacos.garantir(b, 40.0)
+		await _espera(0.2)
+		var h := _raio(b - n * 2.0 + Vector3(0, 3, 0), b - n * 2.0 - Vector3(0, 3, 0))
+		if h.is_empty():
+			continue
+		vezes += 1
+		_limpar_rua(b, 25.0)  # um carro passando na frente empurra o teste
+		p.global_position = h.position + Vector3(0, 0.1, 0)
+		p.velocity = Vector3.ZERO
+		await _espera(0.3)
+		p.comando.olhar = atan2(-n.x, -n.z)
+		p.comando.mover = Vector2(0, 1)
+		var alto := -INF
+		for f in 150:
+			await _espera(1.0 / 60.0)
+			if (p.global_position - b).dot(n) > 0.5:
+				alto = maxf(alto, p.global_position.y - b.y)
+		p.comando.mover = Vector2.ZERO
+		if alto > 0.1:
+			subiu += 1
+		else:
+			ruins.append([b.snappedf(0.1), snappedf((p.global_position - b).dot(n), 0.01)])
+	_confere(vezes >= 8 and subiu >= vezes - 1, "sobe do asfalto para a calçada sem pular", "%d de %d; %s" % [subiu, vezes, ruins.slice(0, 4)])
 
 func _anda_na_calcada() -> void:
 	## Dá a volta no quarteirão pela calçada, dobrando as esquinas, sem cair nem travar.
