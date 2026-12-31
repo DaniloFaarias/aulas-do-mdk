@@ -30,7 +30,7 @@ static func alcance(nome: String) -> float:
 		if n.begins_with("arvore") or n.begins_with("palmeira"):
 			return 230.0
 		return 200.0 if n.begins_with("conteiner") else (75.0 if n in ["trashbag", "old_tyre", "plastic_monobloc_chair_01", "cardboard_box_01", "covered_car", "planter_box_01"] else 130.0)
-	return {"poste": 420.0, "poste_ponte": 700.0, "semaforo": 260.0, "caixa_dagua": 420.0, "bananeira": 200.0, "moita": 170.0, "ponto": 260.0, "guarda_sol": 300.0, "janela": 280.0, "janela_acesa": 280.0, "janelao": 280.0, "janelao_aceso": 280.0, "pilar_ponte": 1200.0, "vergalhao": 260.0}.get(nome, 150.0)
+	return {"poste": 420.0, "poste_ponte": 700.0, "semaforo": 260.0, "caixa_dagua": 420.0, "bananeira": 200.0, "moita": 170.0, "ponto": 260.0, "guarda_sol": 300.0, "janela": 280.0, "janela_acesa": 280.0, "janelao": 280.0, "janelao_aceso": 280.0, "vergalhao": 260.0}.get(nome, 150.0)
 
 static func faz_sombra(nome: String) -> bool:
 	if nome.begins_with("carga_"):
@@ -351,9 +351,3 @@ static func _folha_longe(o: Obra, a: float, comp: float, sobe: float, c: Color) 
 	for s: float in [1.0, -1.0]:
 		o.quad("longe", Vector3(0, 0.80, 0) - w * s, m - w * s * 1.6, m + w * s * 1.6, Vector3(0, 0.80, 0) + w * s, c)
 		o.quad("longe", m - w * s * 1.6, f - w * s * 0.4, f + w * s * 0.4, m + w * s * 1.6, c)
-
-# ---------- ponte ----------
-
-static func _pilar_ponte(o: Obra) -> void:
-	## Um metro de altura em cima, estica para baixo. Origem no tabuleiro.
-	o.caixa("cimento", Vector3(1.0, 1.0, 1.0), Vector3(0, -0.5, 0), CONCRETO, 0.0, 15)

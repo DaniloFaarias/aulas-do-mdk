@@ -359,7 +359,8 @@ func _fotos() -> void:
 		["noite", Vector3(212, 2.6, 98), Vector3(250, 3.5, 99), 20.5, 62],
 		["ponte", Vector3(640, 26, 230), Vector3(850, 14, 190), 16.6, 60],
 		["campo", Vector3(410, 7, 472), Vector3(448, 1, 440), 16.0, 65],
-		["vila", Vector3(119, 2.6, 60), Vector3(114, 3.5, 95), 15.5, 65],
+		["vila", Vector3(150, 2.6, 102), Vector3(100, 5, 93), 15.5, 65],
+		["portao", Vector3(232, 4, 16), Vector3(200, 3, -30), 15.5, 70],
 		["canal", Vector3(146, 5, 380), Vector3(150, -1.5, 420), 15.5, 65],
 		["viela", Vector3(-7.5, 34, 22), Vector3(-7, 36, -8), 15.5, 70],
 		["esquina", Vector3(219, 9, 111), Vector3(209, 0, 100), 14.0, 65],
@@ -374,16 +375,13 @@ func _fotos() -> void:
 		["atacadao", Vector3(1300, 4, 123), Vector3(1298, 4, 90), 16.0, 75],
 		["fliperama", Vector3(456, 3, 262), Vector3(472, 5, 240), 19.2, 70],
 		["viaduto", Vector3(462, 16, 60), Vector3(420, 8, 90), 16.0, 65],
-		["conjunto", Vector3(40, 3, 300), Vector3(46, 5, 340), 15.0, 65],
+		["conjunto", Vector3(47, 3, 330), Vector3(56, 5, 365), 15.0, 70],
 		["quadra", Vector3(80, 6, 172), Vector3(44, 1, 150), 15.0, 65],
-		["represa", Vector3(1150, 9, -338), Vector3(1110, 2, -420), 16.0, 65],
+		["represa", Vector3(1120, 70, -290), Vector3(1126, 34, -410), 16.0, 65],
 		["porto", Vector3(1560, 8, 90), Vector3(1590, 4, 50), 15.0, 65],
 		["hosp_velho", Vector3(812, 5, -560), Vector3(808, 6, -590), 21.0, 65],
 	]
 	var f := _fatia()
-	for a in OS.get_cmdline_user_args():  # "so_canal" tira só aquela
-		if a.begins_with("so_"):
-			l = l.filter(func(x): return x[0] in a)
 	jogo.tela.visible = false
 	jogo.local.set_process(false)
 	jogo.jogador.visible = false
