@@ -15,6 +15,7 @@ var lista: Array = []       ## [{no, anim, q, s, sent, v, medo, fora, para, vai,
 var inspetores: Array[Inspetor] = []
 var trama: Trama
 var lugares: GenteLugares
+var lojas: GenteLojas       ## só na região
 var custo := 0.0            ## microssegundos por quadro
 var _transito: Transito
 var _conta := 0.0
@@ -30,6 +31,11 @@ func _ready() -> void:
 
 func _preparar() -> void:
 	trama = Trama.da(cid)
+	if cid is CidadeNova:
+		lojas = GenteLojas.new()
+		lojas.cid = cid
+		lojas.gente = self
+		add_child(lojas)
 	lugares = GenteLugares.new()
 	lugares.gente = self
 	add_child(lugares)
@@ -104,6 +110,8 @@ func _povoar(js: Array) -> void:
 		if d > LONGE or sobra or (ceu.madrugada() and d > 30.0):
 			p.some = true
 	lugares.atualizar(js, _enche > 0)
+	if lojas:
+		lojas.atualizar(js)
 	for j in js:
 		for k in (10 if _enche > 0 else 1):
 			if conta.get(j, 0) < teto[j] and _nascer(j.global_position):
@@ -179,12 +187,15 @@ func _nascer(o: Vector3) -> bool:
 			x.no.global_position = porta
 			x.vai = [p]
 			x.no.reset_physics_interpolation()
-		x.beira = randf_range(-0.65, 0.15)  # nem todos na mesma linha
+		x.beira = _passo_de_lado()  # nem todos na mesma linha
 		_escola(x, o)
 		if randf() < Rotina.dados().cachorro and not x.has("escola"):
 			lugares.cachorro(x)
 		return true
 	return false
+
+func _passo_de_lado() -> float:
+	return randf_range(-0.15, 0.85) if cid is CidadeNova else randf_range(-0.65, 0.15)  # na região, poste e lixeira ficam junto ao meio-fio
 
 func _porta(p: Vector3) -> Vector3:
 	## A porta de um lote ali perto que dá para esta calçada.
@@ -232,7 +243,7 @@ func _saida(js: Array) -> void:
 		return
 	var x := _novo(l[0], l[1], "gente_%d" % randi_range(1, 12), 0.0)
 	x.escola = "volta"
-	x.beira = randf_range(-0.65, 0.15)
+	x.beira = _passo_de_lado()
 	x.vai = [_calcada(l[0], l[1])]
 	x.no.global_position = portao + _para_dentro(l[0], l[1]) * 3.0
 	x.no.reset_physics_interpolation()
@@ -368,7 +379,9 @@ func _andar(p: Dictionary, dt: float) -> void:
 	else:
 		if v > 0.0:
 			_seguir_calcada(p, v * dt)
-		alvo = trama.ponto(p.q.x * 2, p.s, (trama.meio_da_calcada(p.q.x) + p.beira) * p.q.y) + Vector3(0, trama.meio_fio, 0) + p.fora
+		var b := lugares.beira(p.q, p.s) if v > 0.0 else INF
+		p.agora = move_toward(p.get("agora", p.beira), p.beira if b == INF else b, dt * 0.9) if v > 0.0 else p.get("agora", p.beira)
+		alvo = trama.ponto(p.q.x * 2, p.s, (trama.meio_da_calcada(p.q.x) + p.agora) * p.q.y) + Vector3(0, trama.meio_fio, 0) + p.fora
 		if not p.vai.is_empty():
 			alvo = antes
 	if cid is CidadeNova:

@@ -626,7 +626,7 @@ func _no_ponto(c: Carro, e: Dictionary, v: float, alvo: float, dt: float) -> flo
 	var falta: float = p.d - e.d
 	if falta > 40.0:
 		return 9.0
-	e.desvio = minf(0.7, falta * 0.1) if falta > 2.0 else 0.7  # encosta
+	e.desvio = _encosta(e, p)
 	if falta < 1.2 and v < 0.6:
 		if not e.get("parado_no_ponto", false):
 			e.parado_no_ponto = true
@@ -638,6 +638,16 @@ func _no_ponto(c: Carro, e: Dictionary, v: float, alvo: float, dt: float) -> flo
 			e.parado_no_ponto = false
 			e.desvio = 0.0
 	return _seguir(v, alvo, maxf(0.2, falta + 1.4), 0.0)
+
+func _encosta(e: Dictionary, p: Dictionary) -> float:
+	## Quanto o ônibus vai para a direita. Se há carro estacionado ali, para na pista mesmo.
+	var cabe: float = cid.ruas.trechos[e.s >> 1].largura / 2 - 1.5 - trama.faixa[e.s]
+	if cabe > 0.8:
+		var onde := trama.ponto(e.s, p.d, trama.faixa[e.s])
+		for k in _parados:
+			if cid.vagas[k][0].distance_to(onde) < 17.0:
+				return 0.4
+	return maxf(0.0, cabe)
 
 func _olhar(c: Carro, e: Dictionary, v: float) -> void:
 	## O espaço livre no caminho, sem contar quem está em fila.
@@ -890,7 +900,7 @@ func _pela_rua(c: Carro, o: Vector3) -> Vector3:
 		return o
 	var falta := trama.custos(la[0] >> 1, la[1])
 	var t: int = la[0] >> 1
-	if not c.has_meta("para"):
+	if not c.has_meta("para") or not c.has_meta("via"):
 		var eu := trama.achar(p, 400.0)
 		if eu.is_empty():
 			return o
@@ -954,11 +964,14 @@ func _perseguir(c: Carro, dt: float) -> void:
 		alvo = _pela_rua(c, o)
 		if alvo.distance_to(c.global_position) < 4.0:  # fim da rua: daqui, direto
 			alvo = o
-		var s: int = c.get_meta("via")
-		var q := trama._curvas[s >> 1].get_closest_offset(c.global_position)
-		q = q if s & 1 == 0 else trama.comp[s] - q
-		reta = trama.comp[s] - q
-		teto = minf(21.0, trama.limite(s, q) * (1.25 if trama.limite(s, q) < 9.0 else 2.1))
+		if c.has_meta("via"):
+			var s: int = c.get_meta("via")
+			var q := trama._curvas[s >> 1].get_closest_offset(c.global_position)
+			q = q if s & 1 == 0 else trama.comp[s] - q
+			reta = trama.comp[s] - q
+			teto = minf(21.0, trama.limite(s, q) * (1.25 if trama.limite(s, q) < 9.0 else 2.1))
+		else:  # ele ou o jogador está longe de qualquer rua: vai reto, sem pressa
+			teto = 12.0
 	elif c.has_meta("para"):
 		c.remove_meta("para")
 	var v := teto if reta > 24.0 else 9.0  # corre na reta e freia para o cruzamento
