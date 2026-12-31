@@ -46,9 +46,27 @@ func _ready() -> void:
 		[salas.dormitorio, Rect2(-12.5, -11, 25, 11)],
 	]
 	_navegacao()
+	_no_mapa()
 	Partida.energia_mudou.connect(_energia)
 	Partida.missao_comecou.connect(func(_id): _abrir_para_a_historia())
 	Partida.cena_comecou.connect(func(_id): _abrir_para_a_historia())
+
+func _no_mapa() -> void:
+	## O campus no radar e no mapa: caminhos, praça, prédios e quadra.
+	var c := get_parent() as Cidade
+	if not c:
+		return
+	var o := Vector2(position.x, position.z)
+	var caminho := Color(0.66, 0.62, 0.54)
+	var predio := Color(0.55, 0.30, 0.23)
+	for r in [
+		[terreno.position - o, terreno.size, Color(0.42, 0.45, 0.24)],
+		[Vector2(-3.2, -58), Vector2(6.4, 66), caminho], [Vector2(-46, -34.7), Vector2(94, 3.2), caminho], [Vector2(-13, -44), Vector2(26, 22), caminho],
+		[Vector2(-27, ColegioFora.PRINCIPAL - 13), Vector2(54, 13), predio], [Vector2(-14, ColegioFora.PRINCIPAL - 36), Vector2(28, 23), predio],
+		[Vector2(-68, -66), Vector2(23, 12), predio], [Vector2(50, -64), Vector2(23, 12), predio], [Vector2(-84, -30), Vector2(24, 24), Color(0.52, 0.56, 0.58)],
+		[Vector2(53, -17), Vector2(30, 18), Color(0.30, 0.52, 0.56)],
+	]:
+		c.plantas.append([Rect2(o + r[0], r[1]), r[2]])
 
 func dentro(p: Vector3) -> bool:
 	## Debaixo do telhado: ali quem ronda é o inspetor do colégio, e não os da rua.

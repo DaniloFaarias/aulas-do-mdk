@@ -69,6 +69,8 @@ func _planta() -> void:
 	var b: Vector3 = pt["corredor_b"]
 	_confere(absf(a.distance_to(b) - 7.0) < 0.1 and _raio(a + Vector3(0, 1.4, 0), b + Vector3(0, 1.4, 0)).is_empty(), "corredor reto e livre", a.distance_to(b))
 	_confere(pt["inspetor"].distance_to(pt["disjuntor"]) > 25.0, "o inspetor dorme longe do disjuntor", "%.0f m" % pt["inspetor"].distance_to(pt["disjuntor"]))
+	var planta := jogo.cidade.plantas.filter(func(q): return c.terreno.encloses(q[0]))
+	_confere(planta.size() >= 8, "o campus aparece no radar e no mapa", planta.size())
 	await _espera(0.2)
 	var mapa := c.get_world_3d().navigation_map
 	var ruins := []
@@ -409,6 +411,7 @@ func _vista(nome: String, hora: float, de: Vector3, para: Vector3, fov := 68.0) 
 	## Foto de uma câmera solta, em metros a partir do colégio.
 	jogo.ceu.hora = hora
 	jogo.ceu.terror = 1.0 if jogo.ceu.madrugada() else 0.0
+	c.portao.ja(hora)
 	await _espera(0.4)
 	var cam := Camera3D.new()
 	cam.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
@@ -429,6 +432,7 @@ func _vista(nome: String, hora: float, de: Vector3, para: Vector3, fov := 68.0) 
 
 func _album() -> void:
 	var pr := ColegioFora.PRINCIPAL
+	c.salas.entrada.escancarar()
 	_por(_no_mundo(-2, 0.1, -10))
 	await _espera(2.0)
 	await _vista("campus", 16.0, Vector3(-26, 34, 65.9), Vector3(-1, 5.5, -36), 44.0)

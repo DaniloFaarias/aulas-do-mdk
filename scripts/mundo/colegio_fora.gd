@@ -406,12 +406,14 @@ func _principal() -> void:
 	_paredes(o, -5, 5, 0, 2, 4.7, 14.6, _tj, "slo")
 	_paredes(o, -5, 5, -4, 0, ALTO, 14.6, _tj, "lo")
 	for s in [-1.0, 1.0]:
-		o.entre(Vector3(s * 5, 0, 2), Vector3(s * 1.75, 4.7, 1.7), _tj, false)
-		o.entre(Vector3(s * 5, 0, 1.7), Vector3(s * 4.72, 4.7, 0), _tj, false)
+		o.entre(Vector3(s * 5, 0, 2), Vector3(s * 1.75, 4.7, 1.74), _tj, false)
+		o.entre(Vector3(s * 5, 0, 1.74), Vector3(s * 4.74, 4.7, 0), _tj, false)
 		o.entre(Vector3(s * 5.12, 0, 2.12), Vector3(s * 1.9, 0.9, 1.75), _pe, false)
-	o.entre(Vector3(-1.75, 4.0, 2), Vector3(1.75, 4.7, 1.7), _tj, false)
+	o.entre(Vector3(-1.75, 4.0, 2), Vector3(1.75, 4.7, 1.74), _tj, false)
 	for a in [1, 2]:
-		o.entre(Vector3(-5.1, a * 3.9 + 0.65, 0.0), Vector3(5.1, a * 3.9 + 0.87, 2.09), _pe, false)
+		o.entre(Vector3(-5.1, a * 3.9 + 0.65, 1.75), Vector3(5.1, a * 3.9 + 0.87, 2.09), _pe, false)
+		for s in [-1.0, 1.0]:
+			o.entre(Vector3(s * 4.75, a * 3.9 + 0.65, 0.0), Vector3(s * 5.1, a * 3.9 + 0.87, 1.75), _pe, false)
 		for x in [-3.0, 0.0, 3.0]:
 			janela(o, Vector3(x, 2.75 + a * 3.9, 2), Vector3.BACK, 1.45, 2.2)
 	o.entre(Vector3(-5.3, 14.35, -4), Vector3(5.3, 14.8, 2.3), _pe, false)

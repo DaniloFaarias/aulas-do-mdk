@@ -243,16 +243,16 @@ func _saguao() -> void:
 	o.quad(xa, Vector3(-4.7, F, 0), Vector3(4.7, F, 0), Vector3(4.7, F, 1.7), Vector3(-4.7, F, 1.7))
 	o.quad(_tet, Vector3(-x, TETO, 0), Vector3(x, TETO, 0), Vector3(x, TETO, fundo), Vector3(-x, TETO, fundo))
 	o.colisor(Vector3(x * 2, 0.2, 22), Vector3(0, TETO + 0.1, -11))
-	_pano(o, -x, x, fundo, 0, "s", F, TETO, [[0.0, 9.4, 4.0]])
-	_pano(o, -x, x, fundo, 0, "o", F, TETO, [[-10.1, 1.9, 2.6]])
-	_pano(o, -x, x, fundo, 0, "l", F, TETO, [[-10.1, 1.9, 2.6]])
-	_pano(o, -x, x, fundo, 0, "n", F, CIMA, [[-5.2, 1.9, 2.6], [5.2, 1.9, 2.6]])
-	_pano(o, -x, x, fundo, 0, "n", CIMA, TETO, [[-5.2, 1.9, 2.6], [5.2, 1.9, 2.6]], 0.0)
+	_pano(o, -x, x, fundo, -0.3, "s", F, TETO, [[0.0, 9.4, 4.0]])
+	_pano(o, -x, x, fundo, -0.3, "o", F, TETO, [[-10.1, 1.9, 2.6]])
+	_pano(o, -x, x, fundo, -0.3, "l", F, TETO, [[-10.1, 1.9, 2.6]])
+	_pano(o, -x, x, fundo, -0.3, "n", F, CIMA, [[-5.2, 1.9, 2.6], [5.2, 1.9, 2.6]])
+	_pano(o, -x, x, fundo, -0.3, "n", CIMA, TETO, [[-5.2, 1.9, 2.6], [5.2, 1.9, 2.6]], 0.0)
 	# vestíbulo
 	for l in ["o", "l"]:
-		_pano(o, -4.7, 4.7, 0, 1.7, l, F, F + 4.0)
-	_pano(o, -4.7, 4.7, 0, 1.7, "s", F, F + 4.0, [[0.0, 2.8, 3.2]])
-	o.quad(_tet, Vector3(-4.7, F + 4, 1.7), Vector3(4.7, F + 4, 1.7), Vector3(4.7, F + 4, 0), Vector3(-4.7, F + 4, 0))
+		_pano(o, -4.7, 4.7, -0.3, 1.7, l, F, F + 4.0)
+	_pano(o, -4.7, 4.7, -0.3, 1.7, "s", F, F + 4.0, [[0.0, 2.8, 3.2]])
+	o.quad(_tet, Vector3(-4.7, F + 4, 1.7), Vector3(4.7, F + 4, 1.7), Vector3(4.7, F + 4, -0.3), Vector3(-4.7, F + 4, -0.3))
 	o.colisor(Vector3(9.4, 0.2, 1.7), Vector3(0, F + 4.1, 0.85))
 	entrada = _porta(o, Vector3(0, F, 1.85), 0.0, 2.8, 3.2, "", ["saguao", "fora"], 0.36)
 	entrada.alcance = 2.4
@@ -269,7 +269,7 @@ func _saguao() -> void:
 		o.caixa(Vector3(x * 2, 0.36, 0.45), Vector3(0, TETO - 0.18, z), _lam, false)
 	# janelas altas da frente
 	for k in [-6.7, -3.0, 0.0, 3.0, 6.7]:
-		_janela(o, Vector3(k, 6.7, 0), Vector3.FORWARD)
+		_janela(o, Vector3(k, 6.7, -0.3), Vector3.FORWARD)
 	# mezanino: dos lados e no fundo, com pilares
 	for s in [-1.0, 1.0]:
 		o.entre(Vector3(s * 6.4, CIMA - 0.35, 0), Vector3(s * x, CIMA, -19.1), _lam, true)
@@ -458,6 +458,10 @@ func _sala_do_inspetor() -> void:
 	_mesa(o, Vector3(25.7, F, -3.2), Vector3(1.0, 0.8, 2.2), _lam)
 	o.em(Vector3(0, F, 0))
 	_cadeira(o, Vector3(24.6, 0, -3.2), PI / 2, _lam2)
+	o.em(Vector3(0, F, 0))
+	_cadeira(o, Vector3(22.6, 0, -6.0), 0.3, _lam)  # uma cadeira só, bem debaixo da luz
+	o.quad(ColegioObra.tex("tapete", 1.5, Color(0.55, 0.45, 0.5), true, 1.0), Vector3(20.9, F + 0.012, -7.9), Vector3(24.3, F + 0.012, -7.9), Vector3(24.3, F + 0.012, -4.6), Vector3(20.9, F + 0.012, -4.6))
+	_armarios(o, Vector3(26.44, F, -9.2), Vector3.FORWARD, Vector3.LEFT, 5)
 	# cabideiro com as cartolas
 	o.torno([[0.3, 0.0], [0.3, 0.05], [0.04, 0.12], [0.03, 1.9]], Vector3(20.4, F, -1.2), _lam, 8)
 	for a in 4:
