@@ -1,6 +1,76 @@
 class_name CarroMalha
 extends RefCounted
-## Desenha os veículos a partir das medidas de dados/carros.json. Todos são originais.
+## Desenha os veículos. Quem tem "modelo" em dados/carros.json usa assets/carros (CC0, ver assets/CREDITOS.md);
+## o Besouro e a moto são montados aqui, a partir das medidas.
+
+static var _prontos := {}       ## materiais que não mudam de cor, divididos por todos os carros
+static var _giroflex: Array[StandardMaterial3D] = []
+
+static func piscar(t: float) -> void:
+	## Giroflex das viaturas: vermelho e azul se alternam.
+	for i in _giroflex.size():
+		var aceso := fposmod(t * 2.5 + i * 0.5, 1.0) < 0.5
+		_giroflex[i].albedo_color = [Color(1.0, 0.10, 0.10), Color(0.15, 0.35, 1.0)][i] * (1.0 if aceso else 0.25)
+
+static func _material(nome: String, original: Color) -> StandardMaterial3D:
+	if _giroflex.is_empty():
+		_giroflex = [_mat(Color.RED, 0.3, 0.0, true), _mat(Color.BLUE, 0.3, 0.0, true)]
+		piscar(0.0)
+	if nome.begins_with("flashers"):
+		return _giroflex[0 if nome.ends_with("red") else 1]
+	if not _prontos.has(nome):
+		var m := _mat(original, 0.6)
+		match nome:
+			"windows":
+				m = _mat(Color(0.10, 0.17, 0.20, 0.62), 0.08, 0.2)
+				m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+			"headlights": m = _mat(Color(1.0, 0.96, 0.80), 0.3, 0.0, true)
+			"rear lights": m = _mat(Color(0.75, 0.05, 0.05), 0.4, 0.0, true)
+			"wheels": m = _mat(Color(0.68, 0.70, 0.72), 0.35, 0.4)
+			"tires": m = _mat(Color(0.05, 0.05, 0.055), 0.9)
+			"body black": m = _mat(Color(0.06, 0.06, 0.07), 0.6)
+		_prontos[nome] = m
+	return _prontos[nome]
+
+static func _modelo(pai: Node3D, d: Dictionary, cor: Color) -> Array[Node3D]:
+	## O modelo olha para +z; aqui ele vira, encolhe até o comprimento dos dados e solta as rodas.
+	var cena: Node3D = (load("res://assets/carros/%s.fbx" % d.modelo) as PackedScene).instantiate()
+	var pecas := {}
+	for m: MeshInstance3D in cena.find_children("*", "MeshInstance3D"):
+		var t := m.transform
+		var no := m.get_parent()
+		while no is Node3D and no != cena:
+			t = (no as Node3D).transform * t
+			no = no.get_parent()
+		var nome := String(m.name).to_lower()
+		var qual := "lataria"
+		if "wheel" in nome:
+			qual = ("frente" if "front" in nome else "tras") + (" esq" if "left" in nome else " dir")
+		pecas[qual] = [m.mesh, t]
+	cena.free()
+	var corpo: AABB = pecas["lataria"][1] * (pecas["lataria"][0] as Mesh).get_aabb()
+	var k: float = d.L / corpo.size.z
+	var vira := Basis(Vector3.UP, PI).scaled(Vector3.ONE * k)
+	var meio := func(q: String) -> Vector3: return (pecas[q][1] * (pecas[q][0] as Mesh).get_aabb()).get_center()
+	var centro: float = (meio.call("frente esq").z + meio.call("tras esq").z) / 2.0
+	var peca := func(q: String, onde: Node3D, origem: Vector3) -> void:
+		var m := MeshInstance3D.new()
+		m.mesh = pecas[q][0]
+		m.transform = Transform3D(vira, vira * -origem) * pecas[q][1]
+		for i in m.mesh.get_surface_count():
+			var o := m.mesh.surface_get_material(i) as StandardMaterial3D
+			m.set_surface_override_material(i, _mat(cor, 0.35, 0.1) if q == "lataria" and i == 0 else _material(o.resource_name, o.albedo_color))
+		onde.add_child(m)
+	peca.call("lataria", pai, Vector3(0, 0, centro))
+	var rodas: Array[Node3D] = []
+	for q in ["frente esq", "frente dir", "tras esq", "tras dir"]:
+		var c: Vector3 = meio.call(q)
+		var eixo := Node3D.new()
+		eixo.position = Vector3(-c.x * k, d.roda, -(c.z - centro) * k)
+		pai.add_child(eixo)
+		peca.call(q, eixo, c)
+		rodas.append(eixo)
+	return rodas
 
 static func _mat(cor: Color, rug := 0.5, metal := 0.0, aceso := false) -> StandardMaterial3D:
 	var m := StandardMaterial3D.new()
@@ -56,6 +126,8 @@ static func _tubo(st: SurfaceTool, r: float, larg: float, p: Vector3, lados := 1
 
 static func montar(pai: Node3D, d: Dictionary, cor: Color) -> Array[Node3D]:
 	## Devolve as rodas: [frente esq, frente dir, trás esq, trás dir] ou [frente, trás].
+	if d.has("modelo"):
+		return _modelo(pai, d, cor)
 	var partes := {}
 	var st := func(nome: String) -> SurfaceTool:
 		if not partes.has(nome):
@@ -69,7 +141,7 @@ static func montar(pai: Node3D, d: Dictionary, cor: Color) -> Array[Node3D]:
 		_moto(st)
 	else:
 		_carro(st, d)
-	var mats := {"tinta": _mat(cor, 0.30, 0.15), "preto": _mat(Color(0.04, 0.045, 0.05), 0.8), "vidro": _mat(Color(0.10, 0.17, 0.20, 0.72), 0.08, 0.2), "cromo": _mat(Color(0.68, 0.70, 0.72), 0.3, 0.5), "farol": _mat(Color(1.0, 0.96, 0.80), 0.3, 0.0, true), "lanterna": _mat(Color(0.75, 0.05, 0.05), 0.4, 0.0, true), "seta": _mat(Color(0.95, 0.50, 0.10), 0.4), "placa": _mat(Color(0.85, 0.85, 0.82)), "sirene": _mat(Color(0.8, 0.1, 0.1), 0.3, 0.0, true)}
+	var mats := {"tinta": _mat(cor, 0.30, 0.15), "preto": _mat(Color(0.04, 0.045, 0.05), 0.8), "vidro": _mat(Color(0.10, 0.17, 0.20, 0.72), 0.08, 0.2), "cromo": _mat(Color(0.68, 0.70, 0.72), 0.3, 0.5), "farol": _mat(Color(1.0, 0.96, 0.80), 0.3, 0.0, true), "lanterna": _mat(Color(0.75, 0.05, 0.05), 0.4, 0.0, true), "seta": _mat(Color(0.95, 0.50, 0.10), 0.4), "placa": _mat(Color(0.85, 0.85, 0.82))}
 	mats.vidro.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	for nome in partes:
 		partes[nome].generate_normals()
@@ -122,8 +194,6 @@ static func _carro(st: Callable, d: Dictionary) -> void:
 		var h: float = alt.call(z)
 		var b := fundo + ponta * 0.14
 		var ww := w * (1.0 - ponta * (0.08 + r * 0.14))
-		if d.has("cacamba") and z > c[3] + 0.1 and z < l - 0.1:
-			h = d.cintura
 		aneis.append([Vector3(-ww * 0.92, b, z), Vector3(-ww, b + 0.14, z), Vector3(-ww, lerpf(b, h, 0.70), z), Vector3(-ww * 0.92, h, z), Vector3(-ww * 0.45, h + 0.025, z), Vector3(ww * 0.45, h + 0.025, z), Vector3(ww * 0.92, h, z), Vector3(ww, lerpf(b, h, 0.70), z), Vector3(ww, b + 0.14, z), Vector3(ww * 0.92, b, z)])
 	_aneis(st.call("tinta"), aneis)
 	# cabine
@@ -174,10 +244,6 @@ static func _carro(st: Callable, d: Dictionary) -> void:
 	for z in [-l - 0.03, l + 0.03]:
 		_caixa(st.call("cromo" if r > 0.7 else "preto"), Vector3(d.W * 0.98, 0.17, 0.14), Vector3(0, fundo + 0.16, z))
 		_caixa(st.call("placa"), Vector3(0.42, 0.14, 0.02), Vector3(0, fundo + 0.18, z + signf(z) * 0.08))
-	if d.has("cacamba"):
-		_caixa(st.call("preto"), Vector3(d.W * 0.80, 0.02, l - c[3] - 0.25), Vector3(0, d.cintura + 0.035, (l + c[3]) / 2))
-	if d.has("sirene"):
-		_caixa(st.call("sirene"), Vector3(0.9, 0.12, 0.24), Vector3(0, y1 + 0.06, 0.3))
 
 static func _tubo_z(st: SurfaceTool, r: float, p: Vector3) -> void:
 	for i in 12:

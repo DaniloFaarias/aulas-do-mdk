@@ -12,6 +12,7 @@ var _ia := {}          ## Carro -> {a, b, espera, travado}
 var _parados := {}     ## índice da vaga -> Carro
 var viaturas: Array[Carro] = []
 var _conta := 0.0
+var _pisca := 0.0
 var _sorteio: Array[String] = []
 
 func _ready() -> void:
@@ -56,6 +57,8 @@ func atualizar(dt: float) -> void:
 		_guiar(c, _ia[c], dt)
 	for c in viaturas:
 		_perseguir(c, dt)
+	_pisca += dt
+	CarroMalha.piscar(_pisca)
 	_conta -= dt
 	if _conta > 0.0:
 		return

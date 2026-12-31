@@ -131,6 +131,23 @@ func curva(mao: bool) -> Dictionary:
 	limpa()
 	return r
 
+func canto() -> Array:
+	## Volume do pneu: [andando reto, derrapando com o freio de mão]
+	var c := carro("hatch", Vector3(0, 0, 600), V)
+	c.comando.mover.y = 1.0
+	var reto := 0.0
+	for i in 60:
+		await passo()
+		reto = maxf(reto, c.canta())
+	c.comando.mover.x = 1.0
+	c.comando.freio_mao = true
+	var lado := 0.0
+	for i in 60:
+		await passo()
+		lado = maxf(lado, c.canta())
+	limpa()
+	return [reto, lado]
+
 func salto(tipos: Array) -> Dictionary:
 	## Rampa de 14 graus e 2,9 m de altura. tipo -> {rampa, ar, altura, tomba, antes, depois, chao, afunda}
 	var r := {}
@@ -183,8 +200,8 @@ func beirada() -> Dictionary:
 
 func meio_fio() -> Dictionary:
 	## Sobe com as rodas da direita numa calçada de 7 cm. {roda, passou, sobe}
-	bloco(Vector3(6, 0.4, 40), Vector3(303.0, -0.13, -30))
-	var c := carro("hatch", Vector3(300, 0, 0), 9.0)
+	bloco(Vector3(6, 0.4, 40), Vector3(503.0, -0.13, -30))
+	var c := carro("hatch", Vector3(500, 0, 0), 9.0)
 	var r := {"roda": 0.0, "passou": 0.0, "inclina": 0.0}
 	for i in 180:
 		c.velocidade = maxf(c.velocidade, 8.0)
@@ -237,8 +254,8 @@ func fila() -> Dictionary:
 	var na_frente := {}
 	for t in Carro.tipos:
 		var x := cs.size() * 30.0
-		cs[t] = carro(t, Vector3(x, 0, 0), 10.0)
-		na_frente[t] = carro("hatch", Vector3(x, 0, -45), 0.0, 0.0, false)
+		cs[t] = carro(t, Vector3(x, 0, 300), 10.0)
+		na_frente[t] = carro("hatch", Vector3(x, 0, 255), 0.0, 0.0, false)
 	for i in 600:
 		for t in cs:
 			var livre := guia._frente(cs[t], 6.0 + cs[t].velocidade * 0.9)
@@ -246,7 +263,7 @@ func fila() -> Dictionary:
 		await passo()
 	var r := {}
 	for t in cs:
-		var mexeu: float = na_frente[t].global_position.z + 45.0
+		var mexeu: float = na_frente[t].global_position.z - 255.0
 		r[t] = -1.0 if absf(mexeu) > 0.1 else cs[t].global_position.z - na_frente[t].global_position.z - (cs[t].dados.L + na_frente[t].dados.L) / 2
 	guia.free()
 	limpa()

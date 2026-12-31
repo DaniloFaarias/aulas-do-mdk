@@ -1,21 +1,64 @@
 class_name Sons
 extends Node
-## Sons feitos por código: vento, passos, coração, motor e chiado.
-## Para usar gravação de verdade, ponha assets/sons/<nome>.ogg.
+## Sons do jogo. Se existe assets/sons/<nome>.ogg, toca o arquivo; senão, faz por código.
+## A origem de cada arquivo está em assets/CREDITOS.md.
 
 const HZ := 22050
+const LACOS := ["vento", "coracao", "motor", "motor_moto", "pneu", "sirene", "chiado"]  ## tocam sem parar; só o volume muda
+const MOTORES := 3        ## quantos carros da rua se ouvem ao mesmo tempo
 var _tocadores := {}
+var _rua: Array[AudioStreamPlayer3D] = []   ## os últimos são da sirene
 
 func _ready() -> void:
-	for nome in ["vento", "coracao", "motor", "chiado", "passo", "luz", "golpe", "batida", "buzina", "ponto"]:
+	for nome in LACOS + ["passo", "luz", "golpe", "batida", "buzina", "ponto"]:
 		var t := AudioStreamPlayer.new()
 		var arq := "res://assets/sons/%s.ogg" % nome
 		t.stream = load(arq) if ResourceLoader.exists(arq) else _fazer(nome)
+		if t.stream is AudioStreamOggVorbis:
+			t.stream.loop = nome in LACOS
 		t.volume_db = -80.0
 		add_child(t)
 		_tocadores[nome] = t
-		if nome in ["vento", "coracao", "motor", "chiado"]:
+		if nome in LACOS and nome != "sirene":
 			t.play()
+	for i in MOTORES + 1:
+		var t := AudioStreamPlayer3D.new()
+		t.stream = _tocadores["motor" if i < MOTORES else "sirene"].stream
+		t.unit_size = 5.0 if i < MOTORES else 12.0
+		t.max_distance = 45.0 if i < MOTORES else 140.0
+		t.volume_db = -80.0
+		add_child(t)
+		_rua.append(t)
+
+static func giro_do_motor(c: Carro) -> float:
+	## Tom do motor: sobe dentro da marcha e cai na troca. Cada carro tem o seu "tom" nos dados.
+	var marcha: float = c.dados.vmax / 4.0
+	var v := absf(c.velocidade)
+	var qual := minf(floorf(v / marcha), 3.0)
+	var dentro := clampf(v / marcha - qual, 0.0, 1.0)
+	return c.dados.tom * (0.6 + v / c.dados.vmax * 0.5 + dentro * (0.75 - qual * 0.1))
+
+func rua(carros: Array, viaturas: Array[Carro], ouvinte: Vector3, dt: float) -> void:
+	## Motores dos carros mais perto e a sirene da viatura mais perto, vindo do lugar certo.
+	var d := func(c: Carro) -> float: return c.global_position.distance_squared_to(ouvinte)
+	var perto := carros.filter(func(c: Carro) -> bool: return d.call(c) < 2000.0)
+	perto.sort_custom(func(a: Carro, b: Carro) -> bool: return d.call(a) < d.call(b))
+	var vi: Carro = null
+	for c in viaturas:
+		if not vi or d.call(c) < d.call(vi):
+			vi = c
+	for i in _rua.size():
+		var c: Carro = vi if i == MOTORES else (perto[i] if i < perto.size() else null)
+		var t := _rua[i]
+		if not c:
+			t.stop()
+			continue
+		if not t.playing:
+			t.play()
+		t.global_position = c.global_position + Vector3(0, 0.6, 0)
+		t.volume_db = -7.0 if i < MOTORES else -5.0
+		if i < MOTORES:
+			t.pitch_scale = lerpf(t.pitch_scale, giro_do_motor(c), 1.0 - exp(-dt * 6.0))
 
 func volume(nome: String, v: float) -> void:
 	_tocadores[nome].volume_db = linear_to_db(clampf(v, 0.0001, 1.0))
@@ -29,7 +72,7 @@ func tocar(nome: String, v := 0.5, p := 1.0) -> void:
 	_tocadores[nome].play()
 
 func _fazer(nome: String) -> AudioStreamWAV:
-	var dur: float = {"vento": 4.0, "coracao": 1.0, "motor": 0.5, "chiado": 1.5, "passo": 0.14, "luz": 0.9, "golpe": 0.5, "batida": 0.4, "buzina": 0.5, "ponto": 0.25}[nome]
+	var dur: float = {"vento": 4.0, "coracao": 1.0, "motor": 0.5, "motor_moto": 0.5, "pneu": 0.5, "sirene": 1.6, "chiado": 1.5, "passo": 0.14, "luz": 0.9, "golpe": 0.5, "batida": 0.4, "buzina": 0.5, "ponto": 0.25}[nome]
 	var n := int(HZ * dur)
 	var dados := PackedByteArray()
 	dados.resize(n * 2)
@@ -45,7 +88,9 @@ func _fazer(nome: String) -> AudioStreamWAV:
 		match nome:
 			"vento": s = g2 * 6.0 * (0.6 + 0.4 * sin(TAU * k)) * minf(1.0, minf(k, 1.0 - k) * 12.0)
 			"coracao": s = sin(TAU * 52.0 * t) * (exp(-t * 16.0) + 0.7 * exp(-maxf(0.0, t - 0.28) * 16.0) * float(t > 0.28))
-			"motor": s = 0.5 * (fposmod(t * 44.0, 1.0) - 0.5) + 0.3 * sin(TAU * 88.0 * t) + g * 0.8
+			"sirene": s = 0.22 * signf(sin(TAU * (620.0 if k < 0.5 else 465.0) * t)) + 0.12 * sin(TAU * (1240.0 if k < 0.5 else 930.0) * t)
+			"pneu": s = r * 0.2
+			"motor", "motor_moto": s = 0.5 * (fposmod(t * 44.0, 1.0) - 0.5) + 0.3 * sin(TAU * 88.0 * t) + g * 0.8
 			"chiado": s = r * 0.25 * (0.4 + 0.6 * float(fposmod(t * 7.0, 1.0) > 0.3)) + 0.08 * sin(TAU * 1900.0 * t)
 			"passo": s = g * 3.0 * exp(-t * 34.0)
 			"luz": s = (0.4 * sin(TAU * 120.0 * t) + 0.2 * r) * exp(-t * 4.0)
@@ -58,7 +103,7 @@ func _fazer(nome: String) -> AudioStreamWAV:
 	w.format = AudioStreamWAV.FORMAT_16_BITS
 	w.mix_rate = HZ
 	w.data = dados
-	if nome in ["vento", "coracao", "motor", "chiado"]:
+	if nome in LACOS:
 		w.loop_mode = AudioStreamWAV.LOOP_FORWARD
 		w.loop_end = n
 	return w

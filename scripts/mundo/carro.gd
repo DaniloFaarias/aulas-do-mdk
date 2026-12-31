@@ -103,6 +103,13 @@ func deriva() -> float:
 	## Ângulo entre o bico e o caminho, em radianos. Positivo: o carro escorrega para a direita.
 	return atan2(lateral, velocidade) if velocidade > 1.0 and Vector2(velocidade, lateral).length() > 3.0 else 0.0
 
+func canta() -> float:
+	## Quanto o pneu está cantando, de 0 a 1: escorregando de lado ou com a roda presa no freio de mão.
+	if _ar > 0.0 or _sobre:
+		return 0.0
+	var trava := 0.6 if ultimo_comando().freio_mao and ligado and absf(velocidade) > 4.0 else 0.0
+	return maxf(trava, clampf((absf(lateral) - 1.0) / 5.0, 0.0, 1.0))
+
 func _mudar_plano(v: Vector3) -> void:
 	var l := Basis(Vector3.UP, rotation.y).inverse() * v
 	velocidade = -l.z

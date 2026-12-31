@@ -129,6 +129,19 @@ func _pista() -> void:
 		var j: Dictionary = salto[t]
 		_confere(absf(j.rampa - 14.0) < 2.0, nome + " acompanha a rampa", "%.1f°" % j.rampa)
 		_confere(j.ar > 0.4 and j.ar < 1.4 and j.chao and j.tomba < 5.0 and j.afunda < -0.02 and j.depois > j.antes * 0.7, nome + " pousa e segue", "%.2f s no ar, sobe a %.1f m, afunda %.0f cm, %.0f → %.0f m/s" % [j.ar, j.altura, -j.afunda * 100, j.antes, j.depois])
+	for t in Carro.tipos:
+		var c := pi.carro(t, Vector3(0, 0, 600))
+		var esq: Node3D = c._rodas[0]
+		var pintou := false
+		for m: MeshInstance3D in c.get_node("casco").find_children("*", "MeshInstance3D", true, false):
+			for i in m.mesh.get_surface_count():
+				var mt := m.get_active_material(i) as StandardMaterial3D
+				pintou = pintou or (mt and mt.albedo_color.is_equal_approx(c.cor))
+		var meia: float = 0.0 if c.dados.has("moto") else c.dados.W / 2
+		_confere(pintou and c._rodas.size() == (2 if c.dados.has("moto") else 4) and absf(esq.position.z + c.dados.eixo) < 0.03 and absf(absf(esq.position.x) - meia) < 0.25, Carro.tipos[t].nome + " tem pintura e rodas no lugar")
+		pi.limpa()
+	var pneu := await pi.canto()
+	_confere(pneu[0] < 0.05 and pneu[1] > 0.5, "pneu canta só quando derrapa", "%.2f na reta, %.2f derrapando" % pneu)
 	_confere(fr.onibus.metros > fr.hatch.metros * 1.3 and fr.esportivo.metros < fr.hatch.metros, "cada um freia do seu jeito")
 	var b := await pi.beirada()
 	_confere(b.passou > 12.0 and b.altura < 0.1 and b.tomba < 5.0, "cai do degrau sem travar", "%.0f m" % b.passou)
@@ -177,6 +190,7 @@ func _rua() -> void:
 	for c in jogo.transito._ia:
 		presos += int(jogo.transito._ia[c].travado > 12.0)
 	_confere(presos <= 3, "trânsito não trava", "%d travados" % presos)
+	_confere(["motor", "motor_moto", "pneu", "batida"].all(func(n): return jogo.sons._tocadores[n].stream is AudioStreamOggVorbis) and jogo.sons._tocadores["pneu"].stream.loop and not jogo.sons._tocadores["batida"].stream.loop, "sons do carro carregam")
 	# teclado de verdade
 	jogo.local.set_physics_process(true)
 	var de := p.global_position
@@ -290,6 +304,21 @@ func _fotos_do_carro() -> void:
 		p.comando.freio_mao = false
 		p.comando.mover = Vector2.ZERO
 		await _espera(1.5)
+	# todos os veículos lado a lado, no gramado da praça
+	var vitrine := []
+	for t in Carro.tipos:
+		var i := vitrine.size()
+		var v := jogo.transito.criar(t, jogo.cidade.pontos["praca"] + Vector3(-13 + i % 6 * 5.0, 0.3, 14 + i / 6 * 9.0), PI + 0.5)
+		vitrine.append(v)
+	await _espera(0.5)
+	jogo.local.set_process(false)
+	jogo.local.camera.global_position = jogo.cidade.pontos["praca"] + Vector3(0, 8, 35)
+	jogo.local.camera.look_at(jogo.cidade.pontos["praca"] + Vector3(0, 0, 17))
+	await _foto("21_veiculos")
+	jogo.local.set_process(true)
+	for v in vitrine:
+		v.free()
+	await _foto("22_de_perto", c.rotation.y + 2.6, -0.05)
 
 func _historia() -> void:
 	if jogo.turma.is_empty():  # rodando só esta parte: a turma já estaria na rua

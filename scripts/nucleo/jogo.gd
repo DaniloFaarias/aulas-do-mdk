@@ -16,6 +16,9 @@ var tela: Tela
 var sons: Sons
 var medo := 0.0
 var _passo := 0.0
+var _rotacao := 0.6    ## tom do motor do jogador, suavizado
+var _forca := 0.0      ## volume do motor
+var _pneu := 0.0       ## volume do pneu cantando
 var _marcas := {}
 var _itens: Array[Node3D] = []
 
@@ -287,12 +290,20 @@ func _clima(dt: float) -> void:
 	sons.tom("coracao", 1.0 + medo * 0.7)
 	sons.volume("chiado", maxf(0.0, medo - 0.35) * 0.5)
 	var c := jogador.carro
-	sons.volume("motor", 0.24 if c else 0.0)
+	sons.rua(transito._ia.keys(), transito.viaturas, local.camera.global_position, dt)
+	var moto := c != null and c.dados.has("moto")
+	_forca = lerpf(_forca, 0.13 + 0.13 * maxf(0.0, jogador.comando.mover.y) if c else 0.0, 1.0 - exp(-dt * 6.0))
+	sons.volume("motor", 0.0 if moto else _forca)
+	sons.volume("motor_moto", _forca if moto else 0.0)
+	_pneu = lerpf(_pneu, c.canta() if c else 0.0, 1.0 - exp(-dt * 12.0))
+	sons.volume("pneu", _pneu * 0.55)
 	if c:
 		if c.tranco > 2.0:
 			sons.tocar("batida", clampf(c.tranco * 0.05, 0.12, 0.7), randf_range(0.8, 1.1))
 		c.tranco = 0.0
-		sons.tom("motor", (1.3 if c.dados.has("moto") else 0.75) + absf(c.velocidade) / 13.0 - float(int(absf(c.velocidade) / 9.0)) * 0.35)
+		_rotacao = lerpf(_rotacao, Sons.giro_do_motor(c), 1.0 - exp(-dt * 9.0))
+		sons.tom("motor_moto" if moto else "motor", _rotacao)
+		sons.tom("pneu", 0.85 + clampf(c.plano().length() / 60.0, 0.0, 0.35))
 		return
 	var v := Vector2(jogador.velocity.x, jogador.velocity.z).length()
 	if v > 0.5:
