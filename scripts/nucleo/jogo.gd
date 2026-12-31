@@ -183,7 +183,7 @@ func dica() -> String:
 			return "Volte de noite. T espera até as 22h."
 		return "E  começar: " + Partida.missoes[m].titulo
 	if jogador.carro:
-		return ""
+		return "E  sair do carro" if jogador.carro.capotado else ""
 	var p := Partida.passo_atual()
 	if p.get("tipo", "") == "usar" and _perto(alvo_atual(), 1.7):
 		return "E  " + p.get("verbo", "usar")
@@ -278,6 +278,7 @@ func _physics_process(dt: float) -> void:
 		usar()
 	var o := jogador.global_position
 	ceu.atualizar(dt)
+	Carro.noite = ceu.noite
 	var olho := get_viewport().get_camera_3d().global_position  # na cena, a câmera é outra
 	cidade.atualizar(dt, olho, ceu.noite, maxf(medo, ceu.terror * 0.4))
 	cidade.colegio.atualizar(dt, ceu.hora)

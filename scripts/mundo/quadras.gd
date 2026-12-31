@@ -353,7 +353,7 @@ func _morro() -> void:
 	c.colisor(rampa, Vector3(0, 4.93, 21.33), 0.0, atan2(10.4, 26.0))
 	if so_planta:
 		cid.plantas.append([Rect2(o.x - 1.8, o.z + 7, 3.6, 28), Color(0.7, 0.68, 0.6)])
-	_vaga(Vector3(12, 0, 39.2), PI / 2)
+	_vaga(Vector3(12, 0, 39.2), PI / 2, "sucata" if s.randf() < 0.5 else "")
 
 func _conjunto() -> void:
 	for x in [-20.0, 0.0, 20.0]:
