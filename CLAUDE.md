@@ -8,7 +8,7 @@ Jogo 3D de mundo aberto no estilo dos jogos de 2004, com terror de madrugada e a
 
 ## Comandos
 - Testar: `godot --headless --path . --fixed-fps 60 res://testes/robo.tscn` (o robô joga sozinho e sai com erro se algo quebrar)
-- Partes do robô ao mesmo tempo, cada uma num processo: acrescente `-- pista`, `-- rua`, `-- historia`, `-- cenas` ou `-- poderes`
+- Partes do robô ao mesmo tempo, cada uma num processo: acrescente `-- pista`, `-- rua`, `-- historia`, `-- cenas`, `-- poderes` ou `-- missoes`. As partes `cenas` e `missoes` ainda se dividem: `-- cenas 1de4`, `-- cenas 2de4`...
 - Fotos: `xvfb-run -a godot --path . --rendering-driver opengl3 --resolution 960x540 --fixed-fps 60 res://testes/robo.tscn -- fotos`, salvas em `testes/fotos/`
 - Depois de criar script ou arquivo novo: `godot --headless --import --path .`
 
@@ -29,7 +29,7 @@ Jogo 3D de mundo aberto no estilo dos jogos de 2004, com terror de madrugada e a
 ## Onde fica cada coisa
 | Pasta | O que tem |
 |---|---|
-| `scripts/nucleo` | `jogo.gd` junta tudo, `partida.gd` guarda o estado, sons e teclas |
+| `scripts/nucleo` | `jogo.gd` junta tudo, `partida.gd` guarda o estado, `passos.gd` põe na rua o que a missão pede, sons e teclas |
 | `scripts/mundo` | cidade, quadras, colégio, céu, trânsito, gente e carros |
 | `scripts/personagem` | personagem, câmera e teclado, inspetor, animação |
 | `scripts/poderes` | um arquivo por personagem; `poderes.gd` cuida da recarga e do que dura |

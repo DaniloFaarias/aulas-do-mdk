@@ -34,6 +34,9 @@ func _ready() -> void:
 	_bulbo.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	_janela_acesa.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	_ruas()
+	for nome in d.pontos:  # antes das quadras, para a calçada não pôr nada em cima
+		var l: Array = d.pontos[nome]
+		pontos[nome] = centro(int(l[0]), int(l[1])) + Vector3(l[2], 0, l[3])
 	var q := Quadras.new(self)
 	for j in fileiras:
 		for i in colunas:

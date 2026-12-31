@@ -41,6 +41,18 @@ Abrir porta trancada (Hackear e Bundada) espera a primeira porta trancada do jog
 ## Missões
 Prontas: A primeira noite, Cadê meu capacete?, Bolo de cebola, Regra 67.
 
-Faltam trazer de `docs/referencia/missoes.js`: O procedimento, Jantar da Liga da Justiça, Roda de break, Plantão do Jojo, Força maior, Conquista secreta, Caiu o sistema, Bom dia especial, Rolê do MDK.
+Também prontas, cada uma começando num lugar só dela:
+
+| Missão | Dono | O que se faz |
+|---|---|---|
+| O procedimento | Negueba | quatro passos a pé: ir, olhar para os dois lados, andar agachado, voltar |
+| Jantar da Liga da Justiça | Dias | pegar cinco pernilongos que voam na mata |
+| Roda de break | Davi | acertar a direção no tempo, 10 de 14 |
+| Plantão do Jojo | Jojo | buscar três pacientes de carro, um de cada vez |
+| Força maior | Alizum | de madrugada, derrubar três inspetores do jeito que der |
+| Conquista secreta | Mauro | achar oito cartuchos; o texto só diz o bairro do mais perto |
+| Caiu o sistema | Danilo | religar quatro terminais |
+| Bom dia especial | Kevin | entregar cinco buquês |
+| Rolê do MDK | a turma | quatro no mesmo carro: fliperama, foto no lago, colégio |
 
 As falas são rascunho, inspiradas no jeito de cada um. A turma aprova antes de o jogo ser mostrado para fora.

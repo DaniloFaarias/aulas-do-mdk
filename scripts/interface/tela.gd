@@ -13,6 +13,8 @@ var _radar := Control.new()
 var _barras := Control.new()
 var _mapa := Control.new()
 var _poderes := Control.new()
+var _roda := Control.new()
+var _clarao := 0.0
 var _fala_t := 0.0
 var _bairro_t := 0.0
 var _grande_t := 0.0
@@ -56,6 +58,9 @@ func _ready() -> void:
 	_poderes.position += Vector2(-228, 172)
 	_poderes.draw.connect(_desenha_poderes)
 	add_child(_poderes)
+	_roda.set_anchors_preset(Control.PRESET_CENTER_TOP)
+	_roda.draw.connect(_desenha_roda)
+	add_child(_roda)
 	_mapa.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_mapa.visible = false
 	_mapa.draw.connect(_desenha_mapa)
@@ -114,15 +119,25 @@ func _em_cena(sim: bool) -> void:
 	_radar.visible = not sim
 	_barras.visible = not sim
 	_poderes.visible = not sim
+	_roda.visible = not sim
 
 func _cinema(dt: float) -> void:
+	_clarao = maxf(0.0, _clarao - dt * 1.6)
 	_abre = move_toward(_abre, 1.0 if Partida.cena != "" else 0.0, dt * 4.0)
 	var alto := get_viewport().get_visible_rect().size.y * 0.13 * _abre
 	_faixas[0].offset_bottom = alto
 	_faixas[1].offset_top = -alto
 	# depois da cena a tela clareia sozinha
 	_faixas[2].color.a = jogo.cena.preto if Partida.cena != "" else move_toward(_faixas[2].color.a, 0.0, dt * 3.5)
+	if _clarao > 0.0 and Partida.cena == "":
+		_faixas[2].color = Color(1, 1, 1, _clarao)
+	else:
+		_faixas[2].color = Color(0, 0, 0, _faixas[2].color.a)
 	_txt.legenda.text = jogo.cena.fala() if Partida.cena != "" else ""
+
+func clarao() -> void:
+	## Flash de foto.
+	_clarao = 1.0
 
 func falar(t: String, dura := 6.0) -> void:
 	_txt.fala.text = t
@@ -170,14 +185,58 @@ func _process(dt: float) -> void:
 	_txt.estrelas.text = "★".repeat(n)
 	_txt.dica.text = jogo.dica()
 	if Partida.tempo > 0.0:
-		_txt.objetivo.text = "%s\n%d s" % [Partida.passo_atual().texto, ceili(Partida.tempo)]
-	elif not Partida.itens.is_empty():
-		_txt.objetivo.text = "%s Faltam %d." % [Partida.passo_atual().texto, Partida.itens.size()]
+		_txt.objetivo.text = "%s\n%d s" % [objetivo(), ceili(Partida.tempo)]
+	elif Partida.missao != "":
+		_txt.objetivo.text = objetivo()
 	filme.set_shader_parameter("medo", jogo.medo)
 	filme.set_shader_parameter("terror", jogo.ceu.terror)
 	filme.set_shader_parameter("loucura", jogo.poderes.loucura)
-	for c in [_radar, _barras, _poderes, _mapa]:
+	for c in [_radar, _barras, _poderes, _roda, _mapa]:
 		c.queue_redraw()
+
+func objetivo() -> String:
+	## O texto do passo, com o que falta contar ou cumprir.
+	var p := Partida.passo_atual()
+	if p.is_empty():
+		return ""
+	match p.tipo:
+		"coletar":
+			var t: String = "%s Faltam %d." % [p.texto, Partida.itens.size()]
+			if p.get("escondido", false) and not Partida.itens.is_empty():
+				var perto := Partida.itens[0]
+				for i in Partida.itens:
+					if i.distance_to(jogo.jogador.global_position) < perto.distance_to(jogo.jogador.global_position):
+						perto = i
+				t += "\nO mais perto: %s." % jogo.cidade.bairro(perto)
+			return t
+		"derrubar":
+			return "%s %d de %d." % [p.texto, Partida.conta, int(p.quantos)]
+		"dancar":
+			return "%s %d de %d no ritmo." % [p.texto, Partida.danca.get("acertos", 0), int(p.acertos)]
+	return p.texto if jogo.passos.pode(p) or not p.has("falta") else p.falta
+
+func _desenha_roda() -> void:
+	## Seta grande no alto, com o anel que fecha quando o tempo acaba.
+	if Partida.danca.is_empty():
+		return
+	var d := Partida.danca
+	var c := Vector2(0, 190)
+	var cor := AMARELO if d.veio == 0.0 else (Color(0.45, 0.85, 0.50) if d.veio > 0.0 else Color(0.95, 0.35, 0.25))
+	_roda.draw_circle(c, 62, Color(0.02, 0.03, 0.04, 0.8))
+	_roda.draw_arc(c, 62, 0, TAU, 48, cor, 4.0, true)
+	if d.seta != 0:
+		var k: float = clampf(d.t / d.dura, 0.0, 1.0)
+		_roda.draw_arc(c, 53, -PI / 2, -PI / 2 + TAU * k, 48, Color.WHITE, 7.0, true)
+		var a: float = [-PI / 2, PI, PI / 2, 0.0][d.seta - 1]
+		var s := PackedVector2Array()
+		for q in [[36, 0], [0, 30], [0, 12], [-32, 12], [-32, -12], [0, -12], [0, -30]]:
+			s.append(c + Vector2(q[0], q[1]).rotated(a))
+		_roda.draw_colored_polygon(s, AMARELO)
+		_roda.draw_string(ThemeDB.fallback_font, c + Vector2(-60, 92), "WASD"[d.seta - 1], HORIZONTAL_ALIGNMENT_CENTER, 120, 26, Color.WHITE)
+	var total := int(Partida.passo_atual().quantos)
+	for i in total:
+		_roda.draw_circle(Vector2((i - (total - 1) / 2.0) * 17.0, 312), 5.5, Color(0.02, 0.03, 0.04))
+		_roda.draw_circle(Vector2((i - (total - 1) / 2.0) * 17.0, 312), 4.0, Color(0.45, 0.85, 0.50) if i < d.acertos else (Color(0.95, 0.35, 0.25) if i < d.n else Color(0.5, 0.5, 0.5)))
 
 func _desenha_barras() -> void:
 	var p := jogo.jogador
@@ -210,11 +269,23 @@ func marcas() -> Array:
 	## Tudo que aparece no radar e no mapa: [posição, cor, tamanho, prende na borda, letra]
 	var r := []
 	if Partida.missao == "":
-		for id in Partida.missoes:
+		var o := jogo.jogador.global_position
+		var ids := Partida.missoes.keys()
+		ids.sort_custom(func(a, b): return jogo.cidade.pontos[Partida.missoes[a].inicio].distance_squared_to(o) < jogo.cidade.pontos[Partida.missoes[b].inicio].distance_squared_to(o))
+		var na_borda := 0  # só as quatro mais perto ficam presas na borda do radar; o mapa mostra todas
+		for id in ids:
 			var m: Dictionary = Partida.missoes[id]
-			r.append([jogo.cidade.pontos[m.inicio], AMARELO if not id in Partida.feitas else Color(0.55, 0.58, 0.55), 7.0, not id in Partida.feitas, Partida.personagens[m.dono].nome[0]])
+			var nova: bool = not id in Partida.feitas
+			na_borda += int(nova)
+			r.append([jogo.cidade.pontos[m.inicio], AMARELO if nova else Color(0.55, 0.58, 0.55), 7.0, nova and na_borda <= 4, Partida.personagens[m.dono].nome[0] if m.dono != "turma" else "★"])
+	if Partida.passo_atual().get("tipo", "") == "derrubar":
+		for i in jogo.passos.alvos():
+			if i.na_rua:
+				r.append([i.global_position, Color(0.95, 0.35, 0.25), 5.0, i.global_position.distance_to(jogo.jogador.global_position) < 80.0, ""])
+	var escondido: bool = Partida.passo_atual().get("escondido", false)
 	for i in Partida.itens:
-		r.append([i, Color(0.85, 0.65, 0.80), 4.0, true, ""])
+		if not escondido or i.distance_to(jogo.jogador.global_position) < 55.0:
+			r.append([i, Color(0.85, 0.65, 0.80), 4.0, true, ""])
 	var a: Vector3 = jogo.alvo_atual()
 	if a != Vector3.INF:
 		r.append([a, Color(0.95, 0.35, 0.25), 7.0, true, ""])

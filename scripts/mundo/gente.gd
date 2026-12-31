@@ -166,6 +166,8 @@ func _madrugada(o: Vector3) -> void:
 	if ceu.madrugada() and not foco.carro and ceu.terror > 0.6 and not dentro_do_colegio(o):
 		quer = 3
 	for i in inspetores.duplicate():
+		if i.has_meta("missao"):
+			continue  # quem cuida deste é a missão
 		if (i.global_position.distance_to(o) > 95.0 and not i.efeitos.tem("banido") and not i.efeitos.tem("controlado")) or not ceu.madrugada():
 			inspetores.erase(i)
 			i.queue_free()

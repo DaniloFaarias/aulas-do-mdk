@@ -67,6 +67,11 @@ Trazer os 29 poderes de `docs/referencia/poderes.js`. Um arquivo por personagem 
 ## 3. Missões da turma
 Trazer as nove que faltam. Tipos de passo novos: buscar passageiro, derrubar inspetores e dança no ritmo.
 
+- [x] Passos novos: buscar passageiro, derrubar inspetores e dança no ritmo
+- [x] As nove missões, da abertura ao pagamento
+- [x] Cena de começo e de fim em cada uma
+- [ ] O Danilo jogar e aprovar
+
 ## 4. História de terror
 Hospital velho, estação e cemitério por dentro, uma pista em cada, alucinações e o final no palanque. A porta do hospital é trancada: Danilo hackeia, Negueba arromba, Dias entra voando. O Souza começa sumido e só é liberado no palanque.
 

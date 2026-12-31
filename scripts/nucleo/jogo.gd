@@ -17,13 +17,13 @@ var sons: Sons
 var cena: Cena
 var rastro := Rastro.new()
 var poderes: Poderes
+var passos: Passos              ## o que a missão põe na rua
 var medo := 0.0
 var _passo := 0.0
 var _rotacao := 0.6    ## tom do motor do jogador, suavizado
 var _forca := 0.0      ## volume do motor
 var _pneu := 0.0       ## volume do pneu cantando
 var _marcas := {}
-var _itens: Array[Node3D] = []
 
 func _ready() -> void:
 	randomize()
@@ -71,6 +71,9 @@ func _ready() -> void:
 	poderes = Poderes.new()
 	poderes.jogo = self
 	add_child(poderes)
+	passos = Passos.new()
+	passos.jogo = self
+	add_child(passos)
 	tela = Tela.new()
 	tela.jogo = self
 	add_child(tela)
@@ -87,7 +90,6 @@ func _ready() -> void:
 			inspetor.global_position = base + Vector3(-17, 0.1, -16.6)
 			inspetor.reset_physics_interpolation())
 	Partida.missao_acabou.connect(func(_id, ok): sons.tocar("ponto" if ok else "golpe", 0.5, 0.7 if ok else 0.6))
-	Partida.objetivo_mudou.connect(func(_t): _espalhar())
 	tela.grande("AULAS DO MDK", 5.0)
 	tela.falar("A cidade é de vocês. M abre o mapa, E entra nos carros, Espaço pula, clique soca, botão direito esquiva. Q, R e V são os poderes.", 9.0)
 
@@ -108,34 +110,6 @@ func _marcador(p: Vector3, cor: Color) -> MeshInstance3D:
 	add_child(m)
 	m.position = p + Vector3(0, 0.85, 0)
 	return m
-
-func _espalhar() -> void:
-	for i in _itens:
-		i.queue_free()
-	_itens.clear()
-	Partida.itens.clear()
-	var p := Partida.passo_atual()
-	if p.get("tipo", "") != "coletar":
-		return
-	var meio: Vector3 = cidade.pontos[Partida.missoes[Partida.missao].inicio]
-	var q := Vector2i(int(meio.x / Cidade.P), int(meio.z / Cidade.P))
-	for k in int(p.quantos):
-		var qq := Vector2i(clampi(q.x + k % 2, 0, cidade.colunas - 1), clampi(q.y + k / 3 % 2, 0, cidade.fileiras - 1))
-		var pos: Vector3 = gente._lugar(qq, 0.35 + k * 1.37)[0]
-		Partida.itens.append(pos)
-		var n := MeshInstance3D.new()
-		var s := SphereMesh.new()
-		s.radius = 0.32
-		s.height = 0.58
-		n.mesh = s
-		var mat := StandardMaterial3D.new()
-		mat.albedo_color = Color(0.86, 0.62, 0.76)
-		mat.emission_enabled = true
-		mat.emission = Color(0.4, 0.2, 0.3)
-		n.material_override = mat
-		add_child(n)
-		n.position = pos + Vector3(0, 0.8, 0)
-		_itens.append(n)
 
 func _unhandled_input(e: InputEvent) -> void:
 	if e.is_action_pressed("recomecar"):
@@ -219,10 +193,7 @@ func _perto(onde: Vector3, d: float) -> bool:
 
 func pegar(i: int) -> void:
 	## Alguém recolheu o item i da missão.
-	_itens[i].queue_free()
-	_itens.remove_at(i)
-	sons.tocar("ponto", 0.4)
-	Partida.pegou(i)
+	passos.pegar(i)
 
 func usar() -> void:
 	if jogador.vida <= 0.0:
@@ -297,10 +268,14 @@ func _physics_process(dt: float) -> void:
 		_clima(dt)
 		return
 	var p := Partida.passo_atual()
-	if p.get("tipo", "") == "chegar" and _perto(alvo_atual(), 6.0 if jogador.carro else 3.0):
+	passos.atualizar(dt)
+	if p.get("tipo", "") == "chegar" and p == Partida.passo_atual() and _perto(alvo_atual(), 6.0 if jogador.carro else 3.0) and passos.pode(p):
+		if p.get("foto", false):
+			tela.clarao()
+			sons.tocar("luz", 0.4, 1.6)
 		Partida.aconteceu("chegar", p.alvo)
 	for i in range(Partida.itens.size() - 1, -1, -1):
-		if _perto(Partida.itens[i], 2.4 if jogador.carro else 1.2):
+		if _perto(Partida.itens[i], 2.8 if jogador.carro else 1.6) and absf(Partida.itens[i].y - jogador.global_position.y) < 2.5:
 			pegar(i)
 			break
 	if tela.ponto != Vector3.INF and _perto(tela.ponto, 7.0):

@@ -37,6 +37,8 @@ func _ready() -> void:
 	Partida.cena_comecou.connect(_comecar)
 
 func nome(quem: String) -> String:
+	if _dados.atores.get(quem, {}).has("nome"):
+		return _dados.atores[quem].nome
 	return Partida.personagens[_papel(quem)].nome
 
 func _papel(quem: String) -> String:

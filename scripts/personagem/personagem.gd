@@ -117,7 +117,7 @@ func _physics_process(dt: float) -> void:
 	if efeitos.tem("voando"):
 		_voar(dt)
 		return
-	if efeitos.tem("controlando"):
+	if efeitos.tem("controlando") or efeitos.tem("na_roda"):
 		_largar_acao()  # as teclas agora são do inspetor
 	_decidir(dt)
 	if acao == "subir":
@@ -125,7 +125,7 @@ func _physics_process(dt: float) -> void:
 		_animar(dt, 0.0)
 		return
 	var querer := Vector3(comando.mover.x, 0, -comando.mover.y).limit_length(1.0).rotated(Vector3.UP, comando.olhar)
-	if efeitos.tem("controlando"):
+	if efeitos.tem("controlando") or efeitos.tem("na_roda"):
 		querer = Vector3.ZERO
 	var correndo := comando.correr and not _cansado and not comando.agachar and querer.length() > 0.1
 	folego = clampf(folego + (-16.0 if correndo and not efeitos.tem("folego") else 11.0) * dt, 0.0, 100.0)

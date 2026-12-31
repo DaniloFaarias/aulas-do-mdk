@@ -21,6 +21,8 @@ var cena := ""               ## cutscene passando agora; a partida espera por el
 var passo := 0
 var tempo := 0.0             ## tempo que falta, quando o passo tem relógio
 var itens: Array[Vector3] = []  ## o que falta coletar
+var conta := 0               ## quantos já caíram, no passo de derrubar
+var danca := {}              ## a roda de break: seta pedida, tempo dela, quantas foram e acertos
 var energia := false
 var dinheiro := 0
 var respeito := 0
@@ -85,7 +87,9 @@ func passo_atual() -> Dictionary:
 
 func _entrar_no_passo() -> void:
 	var p := passo_atual()
-	tempo = float(p.get("tempo", 0))
+	conta = 0
+	if not p.get("mesmo_tempo", false):  # senão o relógio do passo anterior continua
+		tempo = float(p.get("tempo", 0))
 	objetivo_mudou.emit(p.texto)
 
 ## Chamado pelo jogo quando algo acontece: ("chegar", "entrada"), ("usar", "disjuntor")...
@@ -105,6 +109,11 @@ func aconteceu(tipo: String, alvo: String) -> bool:
 		_entrar_no_passo()
 	return true
 
+func contar(quantos: int) -> bool:
+	## Mais um. Verdadeiro quando chegou no que o passo pede.
+	conta += 1
+	return conta >= quantos
+
 func pegou(i: int) -> void:
 	itens.remove_at(i)
 	if itens.is_empty():
@@ -118,6 +127,7 @@ func terminar(cumpriu: bool) -> void:
 	passo = 0
 	tempo = 0.0
 	itens.clear()
+	danca.clear()
 	if cumpriu:
 		var repetida := id in feitas
 		dinheiro += int(missoes[id].recompensa * (0.4 if repetida else 1.0))

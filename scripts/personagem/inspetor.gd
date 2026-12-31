@@ -60,6 +60,21 @@ func dormir() -> void:
 	estado = Estado.DORMINDO
 	visible = false
 
+func fora() -> bool:
+	## No chão ou banido: conta como derrubado.
+	return _caido or efeitos.tem("banido")
+
+func _atropelado() -> void:
+	## Carro rápido passa por cima e joga ele longe.
+	for c: Carro in get_tree().get_nodes_in_group("carros"):
+		var v := c.plano()
+		if v.length() > 5.0:
+			var l := c.to_local(global_position)
+			if absf(l.x) < c.dados.W / 2 + 0.35 and absf(l.z) < c.dados.L / 2 + 0.5 and absf(l.y) < 1.5:
+				derrubar(6.0, v * 0.7)
+				c.tranco = maxf(c.tranco, 6.0)
+				return
+
 func perdido() -> bool:
 	return PERDIDO.any(efeitos.tem)
 
@@ -253,6 +268,8 @@ func _physics_process(dt: float) -> void:
 	if efeitos.tem("banido"):
 		return
 	_anim.dancando = efeitos.tem("dancando") and _tonto <= 0.0
+	if not _caido:
+		_atropelado()
 	_golpe = maxf(0.0, _golpe - dt)
 	_empurrao = _empurrao.move_toward(Vector3.ZERO, 12.0 * dt)
 	if _tonto > 0.0:
