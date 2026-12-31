@@ -61,7 +61,7 @@ func _ready() -> void:
 	add_to_group("personagens")
 	collision_layer = 2
 	collision_mask = 1 | 4 | 8 | 16
-	floor_max_angle = deg_to_rad(52)
+	floor_max_angle = deg_to_rad(57)  # o escadão mais íngreme do morro tem 51 graus
 	var forma := CollisionShape3D.new()
 	var capsula := CapsuleShape3D.new()
 	capsula.radius = 0.28

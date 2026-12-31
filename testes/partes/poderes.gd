@@ -24,6 +24,8 @@ func jogar() -> void:
 	# meio da rua, no meio da quadra da praça
 	_quadra = Vector2i(int(jogo.cidade.pontos["praca"].x / Cidade.P), int(jogo.cidade.pontos["praca"].z / Cidade.P))
 	_arena = jogo.cidade.centro(_quadra.x, _quadra.y) + Vector3(0, 0, Cidade.P / 2)
+	if _nova():
+		_arena = jogo.cidade.pontos["campo"]
 	_por(_arena)
 	await _espera(1.0)
 
@@ -167,11 +169,22 @@ func jogar() -> void:
 	await _poder(1)
 	_confere(p.global_position.distance_to(de) > 8.0 and absf(p.global_position.y - de.y) < 0.5, "Força maior reaparece lá na frente", "%.1f m" % p.global_position.distance_to(de))
 	await _palco("alizum")
-	_por(Vector3(-20, 0.2, _arena.z))
-	await _espera(0.2)
-	p.comando.olhar = PI / 2
-	await _poder(1)
-	_confere(p.global_position.x > -24.5, "Força maior não sai da cidade", p.global_position)
+	if _nova():  # na areia, de frente para o mar
+		var beira: Vector3 = jogo.cidade.regiao.ancoras["praia"]
+		while jogo.cidade.regiao.na_terra(beira + Vector3(0, 0, 4)):
+			beira.z += 1.0
+		jogo.cidade.pedacos.garantir(beira, 60.0)
+		_por(Vector3(beira.x, jogo.cidade.chao(beira.x, beira.z) + 0.3, beira.z))
+		await _espera(0.3)
+		p.comando.olhar = PI
+		await _poder(1)
+		_confere(jogo.cidade.regiao.na_terra(p.global_position), "Força maior não sai da cidade", p.global_position)
+	else:
+		_por(Vector3(-20, 0.2, _arena.z))
+		await _espera(0.2)
+		p.comando.olhar = PI / 2
+		await _poder(1)
+		_confere(p.global_position.x > -24.5, "Força maior não sai da cidade", p.global_position)
 	await _palco("alizum")
 	await _poder(2)
 	i = _bicho(Vector3(0, 0, -7))

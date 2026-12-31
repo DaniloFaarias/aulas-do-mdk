@@ -92,6 +92,23 @@ func _dirigir(destino: Vector3, limite := 120.0) -> bool:
 		print("    carro preso em %s, virado %.2f, esbarra em %s, perto %s" % [p.carro.global_position, p.carro.rotation.y, _esbarra(p.carro), get_tree().get_nodes_in_group("carros").filter(func(o): return o != p.carro and o.global_position.distance_to(p.carro.global_position) < 8.0).map(func(o): return o.global_position)])
 	return p.carro != null and p.carro.global_position.distance_to(fim) < 10.0
 
+func _nova() -> bool:
+	return jogo.cidade is CidadeNova
+
+func _cruzamento(i: int, j: int) -> Vector3:
+	## O cruzamento (i, j) da grade; na região, o mais perto de onde ele ficava.
+	var p := jogo.cidade.no(i, j)
+	if not _nova():
+		return p
+	var perto := Vector3.INF
+	for n in jogo.cidade.ruas.nos:
+		if perto == Vector3.INF or _reto(n, p) < _reto(perto, p):
+			perto = n
+	return perto
+
+static func _reto(a: Vector3, b: Vector3) -> float:
+	return Vector2(a.x - b.x, a.z - b.z).length()
+
 func _usa() -> void:
 	jogo.jogador.comando.usar = true
 	await _espera(0.1)

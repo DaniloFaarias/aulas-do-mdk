@@ -17,13 +17,12 @@ func jogar() -> void:
 		_confere(p.global_position.y > -0.5, "chão em " + l[1], p.global_position)
 		await _foto(l[0], l[2], -0.02)
 	# sobe o morro pela escadaria
-	var base := jogo.cidade.centro(0, 3)
-	_por(base + Vector3(0, 0, 36))
-	p.comando.olhar = 0.0
-	p.comando.mover = Vector2(0, 1)
-	await _espera(17.0)
-	p.comando.mover = Vector2.ZERO
-	_confere(p.global_position.y > 7.0, "sobe a escadaria do morro", p.global_position)
+	var pe := 0.0
+	if _nova():
+		pe = await _viela()
+	else:
+		await _escadaria()
+	_confere(p.global_position.y > pe + 7.0, "sobe a escadaria do morro", "de %.1f a %s" % [pe, p.global_position])
 	await _foto("12_morro", PI, -0.2)
 	# coleta
 	jogo.ceu.hora = 18.0
@@ -98,3 +97,45 @@ func jogar() -> void:
 	for id in Jogo.TURMA:
 		jogo.trocar(id)
 	_confere(true, "os dez bonecos carregam")
+
+func _escadaria() -> void:
+	var p := jogo.jogador
+	var base := jogo.cidade.centro(0, 3)
+	_por(base + Vector3(0, 0, 36))
+	p.comando.olhar = 0.0
+	p.comando.mover = Vector2(0, 1)
+	await _espera(17.0)
+	p.comando.mover = Vector2.ZERO
+
+func _viela() -> float:
+	## Na região, sobe a pé o pedaço mais íngreme de uma viela do Morro. Devolve a altura de onde saiu.
+	var d: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://assets/predios/planta.json"))
+	var melhor := []
+	var mais := 0.0
+	for v in d.vielas:
+		var ao_contrario: Array = v.duplicate()
+		ao_contrario.reverse()
+		for volta in [v, ao_contrario]:
+			for i in range(0, volta.size() - 17):
+				var sobe: float = volta[i + 17][1] - volta[i][1]
+				if sobe > mais:
+					mais = sobe
+					melhor = volta.slice(i, i + 18)
+	var p := jogo.jogador
+	var passos := melhor.map(func(q): return Vector3(q[0], q[1], q[2]))
+	jogo.cidade.pedacos.garantir(passos[0], 60.0)
+	_por(passos[0] + Vector3(0, 0.4, 0))
+	await _espera(0.5)
+	var de := p.global_position.y
+	for q: Vector3 in passos.slice(1):
+		var t := 0.0
+		while _reto(q, p.global_position) > 0.7 and t < 4.0:
+			var vai := q - p.global_position
+			p.comando.olhar = atan2(-vai.x, -vai.z)
+			p.comando.mover = Vector2(0, 1)
+			await _espera(1.0 / 60.0)
+			t += 1.0 / 60.0
+		if t >= 4.0:
+			print("    parou a caminho de %s, em %s, esbarra em %s" % [q, p.global_position, _esbarra(p)])
+	p.comando.mover = Vector2.ZERO
+	return de

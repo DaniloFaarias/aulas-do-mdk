@@ -123,7 +123,7 @@ func _zoom_e_arrasto() -> void:
 	for e in [m.menor(), 1.5, 2.2, 3.5, 6.0]:
 		m.escala = e
 		m._quer = e
-		m.ir_para(Vector3(230, 0, 200))
+		m.ir_para(jogo.cidade.pontos["praca"] if _nova() else Vector3(230, 0, 200))
 		await _quadros(3)
 		menos = mini(menos, m.nomes.size())
 		for i in m.nomes.size():
@@ -133,11 +133,11 @@ func _zoom_e_arrasto() -> void:
 	m.escala = m.menor()
 	m._quer = m.escala
 	await _quadros(3)
-	_confere(m.nomes.size() >= 12, "de longe dá para ler quase todos os bairros", "%d de %d" % [m.nomes.size(), jogo.cidade.bairros.size()])
+	_confere(m.nomes.size() >= ceili(jogo.cidade.bairros.size() * 0.8), "de longe dá para ler quase todos os bairros", "%d de %d" % [m.nomes.size(), jogo.cidade.bairros.size()])
 	# arrastar
 	m.escala = 3.0
 	m._quer = 3.0
-	m.ir_para(Vector3(230, 0, 200))
+	m.ir_para(jogo.cidade.pontos["praca"] if _nova() else Vector3(230, 0, 200))
 	await _quadros()
 	var antes := t.ponto
 	mundo = m.para_mundo(p)
@@ -157,6 +157,8 @@ func _zoom_e_arrasto() -> void:
 
 func _na_rua(p: Vector3) -> float:
 	## Distância do ponto até a rua mais perto.
+	if _nova():  # a linha corta a curva de 14 em 14 m, e aí sai um palmo do eixo
+		return maxf(0.0, jogo.cidade.ruas.perto(p).get("longe", 99.0) - 0.8)
 	return minf(absf(p.x - roundf(p.x / Cidade.P) * Cidade.P), absf(p.z - roundf(p.z / Cidade.P) * Cidade.P))
 
 func _rota() -> void:
@@ -212,9 +214,9 @@ func _rota() -> void:
 				await _quadros(1)
 	var falta := Rotas.comprimento(t.rota.resta())
 	_confere(t.rota.refeitas == quantas and falta < inteira * 0.3, "a linha encurta conforme se anda, sem procurar de novo", "%.0f m para %.0f m" % [inteira, falta])
-	_por(c.no(0, 4))
+	_por(_cruzamento(0, 4))
 	await _espera(0.7)
-	_confere(t.rota.refeitas > quantas and _plano(t.rota.resta()[0]).distance_to(_plano(c.no(0, 4))) < 6.0, "fora do caminho, procura outro", "%d vezes" % (t.rota.refeitas - quantas))
+	_confere(t.rota.refeitas > quantas and _plano(t.rota.resta()[0]).distance_to(_plano(_cruzamento(0, 4))) < 6.0, "fora do caminho, procura outro", "%d vezes" % (t.rota.refeitas - quantas))
 	_por(t.ponto + Vector3(3, 0, 0))
 	await _espera(0.3)
 	_confere(t.ponto == Vector3.INF and t.rota.caminho.is_empty() and t.rota.borda.visible_instance_count == 0, "a rota some ao chegar")
@@ -243,7 +245,7 @@ func _rota() -> void:
 
 func _radar() -> void:
 	var r: Radar = t._radar
-	_por(jogo.cidade.no(3, 2))
+	_por(_cruzamento(3, 2))
 	await _espera(0.2)
 	jogo.local.virar_para(0.0)
 	await _quadros(4)
@@ -264,7 +266,7 @@ func _radar() -> void:
 	# velocidade abre o radar
 	_limpar_rua(o, 60.0)
 	var parado := r.escala
-	var carro := jogo.transito.criar("hatch", jogo.cidade.no(1, 2) + Vector3(12, 0.2, 2.3), -PI / 2)
+	var carro := jogo.transito.criar("hatch", Vector3(140, 0.2, 2.3) if _nova() else jogo.cidade.no(1, 2) + Vector3(12, 0.2, 2.3), -PI / 2)
 	jogo.jogador.entrar(carro)
 	for i in 100:
 		carro.velocidade = 26.0

@@ -324,14 +324,14 @@ func _nomes(ocupado: Array[Rect2]) -> void:
 			larg = maxf(larg, Estilo.forte.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, tam).x)
 		var caixa := Vector2(larg + 6, linhas.size() * (tam + 3) + 4)
 		var meio: Vector2 = (b[1].get_center() * Cidade.P - centro) * escala + size / 2
-		for d in [0, 20, -20, 40, -40, 60, -60]:
-			var r := Rect2(meio + Vector2(0, d) - caixa / 2, caixa)
+		for d in [Vector2.ZERO, Vector2(0, 20), Vector2(0, -20), Vector2(0, 40), Vector2(0, -40), Vector2(0, 60), Vector2(0, -60), Vector2(46, 0), Vector2(-46, 0), Vector2(46, 24), Vector2(-46, 24), Vector2(46, -24), Vector2(-46, -24), Vector2(80, 0), Vector2(-80, 0), Vector2(0, 86), Vector2(0, -86), Vector2(110, 0), Vector2(-110, 0), Vector2(100, 50), Vector2(-100, 50)]:
+			var r := Rect2(meio + d - caixa / 2, caixa)
 			if not tela_toda.encloses(r) or ocupado.any(func(o): return o.intersects(r)):
 				continue
 			ocupado.append(r)
 			nomes.append(r)
 			for n in linhas.size():
-				Estilo.escrever(_cima, Vector2(meio.x, r.position.y + 2 + (n + 0.5) * (tam + 3)), linhas[n], tam, Estilo.CLARO, 7)
+				Estilo.escrever(_cima, Vector2(meio.x + d.x, r.position.y + 2 + (n + 0.5) * (tam + 3)), linhas[n], tam, Estilo.CLARO, 7)
 			break
 
 func _etiqueta(ic: Array) -> void:

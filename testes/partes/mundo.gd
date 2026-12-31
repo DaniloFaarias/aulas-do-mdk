@@ -181,7 +181,7 @@ func _pedacos() -> void:
 		vieram[0] += 1
 		perto[0] = minf(perto[0], Pedacos.distancia(pe._tudo[nome].area, jogo.jogador.global_position))
 	pe.chegou.connect(ouve)
-	var cores := Texturas._cache.size()
+	var cores := Texturas._cache.keys()
 	var x := canto_b.x
 	jogo.jogador.set_physics_process(false)
 	while x > 0.0:
@@ -195,7 +195,8 @@ func _pedacos() -> void:
 	await _espera(1.0)
 	var pela_metade: Array = pe._tudo.keys().filter(func(n): return pe.tem(n) and not pe.inteiro(n))
 	_confere(pela_metade.is_empty() and pe.get_child(0).find_children("*", "MeshInstance3D", true, false).size() > 5, "o que chegou termina de aparecer", pela_metade)
-	_confere(Texturas._cache.size() == cores, "montar pedaço não cria material novo", Texturas._cache.size() - cores)
+	var novas := Texturas._cache.keys().filter(func(x): return not x in cores)
+	_confere(novas.is_empty(), "montar pedaço não cria material novo", novas)
 	var fora: Node3D = c._pedaco(3, 1)  # o que a outra linha monta não pode ter malha nem letreiro prontos
 	_confere(fora.find_children("*", "GeometryInstance3D", true, false).is_empty() and fora.get_meta("depois").size() > 10 and fora.find_children("*", "CollisionShape3D", true, false).size() > 10, "fora da linha principal só se montam as contas e o chão")
 	fora.free()

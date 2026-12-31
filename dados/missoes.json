@@ -129,7 +129,7 @@
   "inicio": "lan",
   "convite": "Caiu o sistema da cidade. Quatro terminais para religar, e eu tô bravo.",
   "passos": [
-   {"tipo": "coletar", "alvo": "terminais", "quantos": 4, "tempo": 150, "texto": "Religue os terminais.", "onde": ["terminal_1", "terminal_2", "terminal_3", "terminal_4"], "fala": "Sistema no ar. Era só tirar da tomada e colocar de novo."},
+   {"tipo": "coletar", "alvo": "terminais", "quantos": 4, "tempo": 175, "texto": "Religue os terminais.", "onde": ["terminal_1", "terminal_2", "terminal_3", "terminal_4"], "fala": "Sistema no ar. Era só tirar da tomada e colocar de novo."},
    {"tipo": "chegar", "alvo": "lan", "texto": "Volte e avise o Danilo."}
   ]
  },

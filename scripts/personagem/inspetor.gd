@@ -34,6 +34,7 @@ func _ready() -> void:
 	add_to_group("inimigos")
 	collision_layer = 4
 	collision_mask = 1 | 8
+	floor_max_angle = deg_to_rad(57)  # sobe por onde a turma sobe
 	var forma := CollisionShape3D.new()
 	var capsula := CapsuleShape3D.new()
 	capsula.radius = 0.28
