@@ -11,11 +11,12 @@ const PISO := 0.6            ## altura do piso do prédio principal
 const ALTO := 12.3           ## altura das paredes da frente
 const DORM := Vector3(-55, 0, -56.1)
 const DORM_GIRO := 0.35
+const SOLEIRA := AABB(Vector3(-56.45, -0.4, -58.0), Vector3(5.9, 0.4, 7.45))   ## chão na porta do dormitório, para a navegação
 const LAB := Vector3(60, 0, -54.1)
 const GINASIO := Vector3(-66, 0, -14)
 const GINASIO_GIRO := 0.95
 const QUADRA := Vector3(68, 0, -8)
-const BRECHA := -40.0        ## x do pedaço caído do muro, por onde se pula
+const BRECHA := -27.0        ## x do pedaço caído do muro, por onde se pula
 const RELOGIO := 23.6        ## altura do centro do mostrador
 
 var colegio: Node3D
@@ -267,8 +268,8 @@ func _praca() -> void:
 	letreiro(self, "A CEBOLA\nTEM CAMADAS", PRACA + Vector3(0, 1.45, 1.13), 0.2)
 	# bancos em volta
 	var ripa := ColegioObra.tex("madeira", 1.2)
-	for a in 6:
-		var g := a * TAU / 6.0 + 0.5
+	for a in [35, 64, 116, 145, 215, 244, 296, 325]:  # nenhum em cima dos caminhos
+		var g := deg_to_rad(a)
 		var p := PRACA + Vector3(12.2 * cos(g), 0, 10.4 * sin(g))
 		o.em(p, atan2(PRACA.x - p.x, PRACA.z - p.z))
 		for k in 3:
@@ -462,7 +463,7 @@ func _principal() -> void:
 	o.terminar(p)
 	ocupa(Vector3(0, 0, PRINCIPAL - 6.5), 54, 13)
 	ocupa(Vector3(0, 0, PRINCIPAL - 24), 28, 24)
-	ocupa(Vector3(0, 0, PRINCIPAL + 6.5), 16.6, 13.4)
+	ocupa(Vector3(0, 0, PRINCIPAL + 5.85), 16.6, 11.7)
 
 func _torre(o: ColegioObra, p: Node3D) -> void:
 	var z := -5.0
@@ -549,7 +550,7 @@ func _bloco(p: Vector3, giro: float, larg: float, prof: float, nome: String, por
 func _dormitorio() -> void:
 	var b := _bloco(DORM, DORM_GIRO, 25.0, 11.0, "DORMITÓRIO", true)
 	b[1].terminar(b[0])
-	ocupa(b[0].transform * Vector3(0, 0, 1.5), 4, 4, DORM_GIRO)
+	ocupa(SOLEIRA.get_center(), SOLEIRA.size.x, SOLEIRA.size.z - 3.0)
 
 func _laboratorio() -> void:
 	## Este fica fechado: tábuas na porta e aviso.
@@ -692,7 +693,7 @@ func _verdura() -> void:
 	for k in 4:
 		for s in [-1.0, 1.0]:
 			planta.call(s * 7.0, 3.6 - k * 7.0, _acaso.randf_range(7.0, 8.5), perto)
-	for q in [[-20, -14], [-24, -48], [24, -50], [21, -13], [-34, -13], [33, -22], [-36, -46], [38, -44], [-17, 0.5], [20, 0.5], [-90, -40], [88, -36], [-30, 1.5], [36, 1.5], [-88, -70], [88, -72], [-34, -80], [36, -86], [-50, 1.0], [48, -20], [-22, -86], [24, -78], [-82, -92], [80, -96], [-52, -92], [56, -88]]:
+	for q in [[-20, -14], [-24, -48], [24, -50], [21, -13], [-34, -13], [33, -22], [-36, -46], [38, -44], [-17, 0.5], [20, 0.5], [-90, -40], [88, -36], [-34, 1.5], [36, 1.5], [-88, -70], [88, -72], [-34, -80], [36, -86], [-50, 1.0], [48, -20], [-22, -86], [24, -78], [-82, -92], [80, -96], [-52, -92], [56, -88]]:
 		planta.call(q[0] + _acaso.randf_range(-1, 1), q[1] + _acaso.randf_range(-1, 1), _acaso.randf_range(8.0, 11.0), perto)
 	var tenta := 0
 	var n := 0

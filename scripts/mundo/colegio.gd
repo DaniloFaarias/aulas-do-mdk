@@ -148,56 +148,57 @@ func _malha_vazia() -> NavigationMesh:
 	n.geometry_source_geometry_mode = NavigationMesh.SOURCE_GEOMETRY_GROUPS_EXPLICIT
 	n.cell_size = 0.15
 	n.cell_height = 0.1
-	n.agent_radius = 0.3
+	n.agent_radius = 0.45  # folga: o inspetor corta caminho nas quinas
 	n.agent_height = 1.8
 	n.agent_max_climb = 0.2
 	return n
 
 func _navegacao() -> void:
 	## Três partes: o prédio principal e o dormitório, medidos pelos colisores, e o campus, uma grade
-	## que desvia do que está plantado. Ligações juntam as três nas portas.
+	## que desvia do que está plantado. As três se encostam na frente das portas.
 	var n := _malha_vazia()
 	n.geometry_source_group_name = ColegioDentro.GRUPO
 	n.filter_baking_aabb = AABB(Vector3(-29, -1, ColegioFora.PRINCIPAL - 38), Vector3(58, 7.4, 54))
 	navigation_mesh = n
 	bake_navigation_mesh(false)
 	var r := NavigationRegion3D.new()
-	salas.dormitorio.add_child(r)
+	add_child(r)
 	n = _malha_vazia()
 	n.geometry_source_group_name = ColegioDentro.GRUPO_DORM
-	n.filter_baking_aabb = AABB(Vector3(-13, -1, -12), Vector3(26, 3, 15))
+	n.filter_baking_aabb = AABB(Vector3(-72, -1, -74), Vector3(32, 3, 24))
 	r.navigation_mesh = n
 	r.bake_navigation_mesh(false)
 	r = NavigationRegion3D.new()
 	r.navigation_mesh = _grade()
 	add_child(r)
-	_ligar(Vector3(0, 0, ColegioFora.PRINCIPAL + 12.0), Vector3(0, 0, ColegioFora.PRINCIPAL + 15.5))
-	var t := transform.affine_inverse() * salas.dormitorio.global_transform
-	_ligar(t * Vector3(0, 0.05, 1.5), t * Vector3(0, 0, 5.0))
-
-func _ligar(a: Vector3, b: Vector3) -> void:
-	var l := NavigationLink3D.new()
-	l.start_position = a
-	l.end_position = b
-	add_child(l)
+	NavigationServer3D.map_set_edge_connection_margin(get_world_3d().navigation_map, 0.6)  # a grade é quadrada, e o resto, não
 
 func _grade() -> NavigationMesh:
 	var n := _malha_vazia()
-	var passo := 3.0
+	var passo := 2.0
+	var x0 := -96.0
+	var z0 := 5.0
+	var colunas := 96
+	var fileiras := 55
+	var cheia := PackedByteArray()
+	cheia.resize(colunas * fileiras)
+	for c in fora.cheio:  # cada coisa marca as casas em que encosta
+		var lugar: Transform3D = c[0].affine_inverse()
+		var folga: float = passo / 2 + 0.3
+		var raio: float = c[1].length() + folga * 1.5
+		for j in range(maxi(0, int((z0 - lugar.origin.z - raio) / passo)), mini(fileiras, int((z0 - lugar.origin.z + raio) / passo) + 1)):
+			for i in range(maxi(0, int((lugar.origin.x - raio - x0) / passo)), mini(colunas, int((lugar.origin.x + raio - x0) / passo) + 1)):
+				var q: Vector3 = c[0] * Vector3(x0 + (i + 0.5) * passo, 0, z0 - (j + 0.5) * passo)
+				if absf(q.x) < c[1].x + folga and absf(q.z) < c[1].y + folga:
+					cheia[j * colunas + i] = 1
 	var v := PackedVector3Array()
-	var qual := {}
-	var ponta := func(i: int, j: int) -> int:
-		var k := Vector2i(i, j)
-		if not qual.has(k):
-			qual[k] = v.size()
-			v.append(Vector3(i * passo, 0.0, 5.0 - j * passo))
-		return qual[k]
-	var polis: Array[PackedInt32Array] = []
-	for j in 37:
-		for i in range(-32, 32):
-			if fora.vazio((i + 0.5) * passo, 5.0 - (j + 0.5) * passo, passo / 2 + 0.35):
-				polis.append(PackedInt32Array([ponta.call(i, j), ponta.call(i, j + 1), ponta.call(i + 1, j + 1), ponta.call(i + 1, j)]))
+	for j in fileiras + 1:
+		for i in colunas + 1:
+			v.append(Vector3(x0 + i * passo, 0.15, z0 - j * passo))
 	n.vertices = v
-	for p in polis:
-		n.add_polygon(p)
+	for j in fileiras:
+		for i in colunas:
+			if cheia[j * colunas + i] == 0:
+				var a := j * (colunas + 1) + i
+				n.add_polygon(PackedInt32Array([a, a + colunas + 1, a + colunas + 2, a + 1]))
 	return n

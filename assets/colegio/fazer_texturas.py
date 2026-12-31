@@ -40,7 +40,7 @@ a = np.array([.36, .385, .42]) * v(tom * (1 + ruido(n, 16) * .12)) * v(np.where(
 salva('ardosia', a)
 # piso xadrez: quatro pedras, dois metros de lado
 q = (X // 128 + Y // 128) % 2; m = ruido(n, 4, 6, .62)
-a = np.where(v(q == 1), np.array([.80, .74, .62]) * v(1 + m * .09), np.array([.20, .245, .22]) * v(1 + m * .22))
+a = np.where(v(q == 1), np.array([.80, .74, .62]) * v(1 + m * .09), np.array([.205, .205, .155]) * v(1 + m * .20))
 a *= v(np.where((X % 128 < 2) | (Y % 128 < 2), .72, 1)); salva('xadrez', a)
 # madeira: tábuas de pé
 def madeira(c, tab, forca=.16):

@@ -231,7 +231,7 @@ func _base() -> void:
 	o.terminar(self)
 	o = ColegioObra.new()  # um pedaço do terreno, para a navegação sair pela porta
 	o.grupo = GRUPO
-	o.barreira(Vector3(-8, -0.3, 13), Vector3(8, 0.0, 7.0))
+	o.barreira(Vector3(-8, -0.3, 13.55), Vector3(8, 0.0, 7.0))
 	o.terminar(self)
 
 func _saguao() -> void:
@@ -658,7 +658,7 @@ func _quartos() -> void:
 	var o := _obra("dormitorio", f)
 	_comodo(o, -12.2, 12.2, -10.7, -0.3, f, 3.75, ColegioObra.tex("assoalho", 2.2, Color.WHITE, true, 0.6), {"s": [[0.0, 2.1, 3.0]]})
 	o.colisor(Vector3(24.4, 0.4, 10.4), Vector3(0, f - 0.2, -5.5))
-	o.colisor(Vector3(2.4, 0.4, 3.0), Vector3(0, f - 0.2, 1.0))
+	o.colisor(Vector3(2.4, 0.4, 0.7), Vector3(0, f - 0.2, -0.1))
 	_vigas(o, -12.2, 12.2, -10.7, -0.3, 3.75, 3.4)
 	for i in 7:
 		var x := (i - 3.0) * 3.2
@@ -697,6 +697,11 @@ func _quartos() -> void:
 	p.alcance = 2.2
 	dormitorio.add_child(p)
 	o.terminar(dormitorio, 60.0)
+	o = ColegioObra.new()
+	o.grupo = GRUPO_DORM
+	var s := ColegioFora.SOLEIRA
+	o.barreira(s.position - Vector3(0, 0, ColegioFora.PRINCIPAL), s.end - Vector3(0, 0, ColegioFora.PRINCIPAL))
+	o.terminar(self)
 
 # ---------- o tempo passa ----------
 
