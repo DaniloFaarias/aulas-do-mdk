@@ -1,11 +1,11 @@
 {
  "hatch": {
   "nome": "Quadradinho",
-  "L": 3.9,
-  "W": 1.72,
-  "teto": 1.53,
-  "eixo": 1.229,
-  "roda": 0.313,
+  "L": 3.956,
+  "W": 1.675,
+  "teto": 1.544,
+  "eixo": 1.265,
+  "roda": 0.326,
   "vmax": 30,
   "acel": 7.5,
   "vagas": 4,
@@ -25,15 +25,31 @@
    "#b9a24a",
    "#24486b"
   ],
-  "frequencia": 5
+  "frequencia": 5,
+  "meio": -0.051,
+  "pista": [
+   0.723,
+   0.708
+  ],
+  "banco": [
+   0.35,
+   0.13,
+   0.035
+  ],
+  "fila": 0.8,
+  "farol": [
+   0.557,
+   0.722,
+   -1.969
+  ]
  },
  "seda": {
   "nome": "Diretoria",
-  "L": 4.5,
-  "W": 1.94,
-  "teto": 1.72,
-  "eixo": 1.385,
-  "roda": 0.353,
+  "L": 4.508,
+  "W": 1.747,
+  "teto": 1.539,
+  "eixo": 1.283,
+  "roda": 0.32,
   "vmax": 34,
   "acel": 8.2,
   "vagas": 4,
@@ -50,26 +66,34 @@
    "#1d2126",
    "#8f9499",
    "#d8d8d2",
-   "#27423a"
+   "#27423a",
+   "#7a1c18"
   ],
-  "frequencia": 4
+  "frequencia": 4,
+  "meio": 0.049,
+  "pista": [
+   0.733,
+   0.733
+  ],
+  "banco": [
+   0.37,
+   0.13,
+   0.026
+  ],
+  "fila": 0.84,
+  "farol": [
+   0.708,
+   0.745,
+   -2.105
+  ]
  },
  "besouro": {
   "nome": "Besouro",
-  "L": 3.9,
-  "W": 1.56,
-  "capo": 0.84,
-  "cintura": 0.93,
-  "teto": 1.48,
-  "cab": [
-   -0.72,
-   -0.3,
-   0.62,
-   1.55
-  ],
+  "L": 3.78,
+  "W": 1.6,
+  "teto": 1.65,
   "eixo": 1.2,
   "roda": 0.33,
-  "redondo": 1,
   "vmax": 25,
   "acel": 6.0,
   "vagas": 9,
@@ -86,18 +110,35 @@
    "#e3d9b8",
    "#b5462f"
   ],
-  "frequencia": 2
+  "frequencia": 2,
+  "modelo": "besouro",
+  "meio": -0.005,
+  "pista": [
+   0.68,
+   0.68
+  ],
+  "banco": [
+   0.31,
+   0.13,
+   0.02
+  ],
+  "fila": 0.72,
+  "farol": [
+   0.6,
+   0.66,
+   -1.722
+  ]
  },
  "perua": {
   "nome": "Perua",
-  "L": 4.3,
-  "W": 1.59,
-  "teto": 1.96,
-  "eixo": 1.455,
-  "roda": 0.298,
+  "L": 4.428,
+  "W": 1.739,
+  "teto": 1.566,
+  "eixo": 1.321,
+  "roda": 0.33,
   "vmax": 23,
   "acel": 5.0,
-  "vagas": 9,
+  "vagas": 5,
   "peso": 1.4,
   "freio": 9,
   "aderencia": 9.5,
@@ -108,19 +149,37 @@
   "modelo": "perua",
   "tom": 0.8,
   "cores": [
+   "#8c2018",
    "#d9d6c8",
-   "#7fa8a0",
-   "#c7a24a"
+   "#c7a24a",
+   "#2f5a8c",
+   "#6f948c"
   ],
-  "frequencia": 2
+  "frequencia": 2,
+  "meio": 0.239,
+  "pista": [
+   0.717,
+   0.717
+  ],
+  "banco": [
+   0.36,
+   0.17,
+   0.157
+  ],
+  "fila": 0.86,
+  "farol": [
+   0.59,
+   0.702,
+   -1.873
+  ]
  },
  "picape": {
   "nome": "Caçamba",
-  "L": 4.6,
-  "W": 2.06,
-  "teto": 2.01,
-  "eixo": 1.469,
-  "roda": 0.374,
+  "L": 4.535,
+  "W": 1.979,
+  "teto": 1.885,
+  "eixo": 1.516,
+  "roda": 0.377,
   "vmax": 29,
   "acel": 7.2,
   "vagas": 2,
@@ -136,17 +195,34 @@
   "cores": [
    "#6d2b22",
    "#cfd1cd",
-   "#2f3a2f"
+   "#2f3a2f",
+   "#b9853a"
   ],
-  "frequencia": 2
+  "frequencia": 2,
+  "meio": 0.096,
+  "pista": [
+   0.861,
+   0.845
+  ],
+  "banco": [
+   0.42,
+   0.36,
+   -0.49
+  ],
+  "fila": 0.8,
+  "farol": [
+   0.629,
+   0.826,
+   -1.985
+  ]
  },
  "esportivo": {
   "nome": "Aura",
-  "L": 4.2,
-  "W": 1.67,
-  "teto": 1.32,
-  "eixo": 1.18,
-  "roda": 0.323,
+  "L": 4.197,
+  "W": 1.836,
+  "teto": 1.374,
+  "eixo": 1.247,
+  "roda": 0.315,
   "vmax": 46,
   "acel": 13.5,
   "vagas": 2,
@@ -164,15 +240,31 @@
    "#c4161c",
    "#e8e8e6"
   ],
-  "frequencia": 1
+  "frequencia": 1,
+  "meio": 0.051,
+  "pista": [
+   0.765,
+   0.765
+  ],
+  "banco": [
+   0.36,
+   -0.1,
+   -0.02
+  ],
+  "fila": 0.72,
+  "farol": [
+   0.609,
+   0.562,
+   -2.006
+  ]
  },
  "onibus": {
   "nome": "Circular",
-  "L": 9.6,
+  "L": 9.645,
   "W": 2.34,
-  "teto": 2.97,
-  "eixo": 2.418,
-  "roda": 0.466,
+  "teto": 2.948,
+  "eixo": 2.55,
+  "roda": 0.47,
   "vmax": 20,
   "acel": 3.6,
   "vagas": 30,
@@ -189,15 +281,31 @@
    "#2f6fa8",
    "#b8372c"
   ],
-  "frequencia": 1
+  "frequencia": 1,
+  "meio": -0.012,
+  "pista": [
+   1.0,
+   1.0
+  ],
+  "banco": [
+   0.62,
+   0.8,
+   -3.55
+  ],
+  "fila": 0.85,
+  "farol": [
+   0.853,
+   0.768,
+   -4.716
+  ]
  },
  "viatura": {
   "nome": "Inspetoria",
-  "L": 4.5,
-  "W": 1.94,
-  "teto": 1.72,
-  "eixo": 1.385,
-  "roda": 0.353,
+  "L": 4.898,
+  "W": 1.847,
+  "teto": 1.565,
+  "eixo": 1.353,
+  "roda": 0.337,
   "vmax": 36,
   "acel": 9.5,
   "vagas": 4,
@@ -213,7 +321,23 @@
   "cores": [
    "#17191d"
   ],
-  "frequencia": 0
+  "frequencia": 0,
+  "meio": 0.119,
+  "pista": [
+   0.778,
+   0.778
+  ],
+  "banco": [
+   0.38,
+   0.12,
+   -0.004
+  ],
+  "fila": 0.82,
+  "farol": [
+   0.575,
+   0.818,
+   -2.169
+  ]
  },
  "moto": {
   "nome": "Motocka",
@@ -237,15 +361,21 @@
    "#c4161c",
    "#1d2126"
   ],
-  "frequencia": 1
+  "frequencia": 1,
+  "modelo": "moto",
+  "farol": [
+   0.039,
+   0.87,
+   -0.612
+  ]
  },
  "taxi": {
   "nome": "Táxi da Vila",
-  "L": 4.5,
-  "W": 1.94,
-  "teto": 1.72,
-  "eixo": 1.385,
-  "roda": 0.353,
+  "L": 4.856,
+  "W": 1.847,
+  "teto": 1.565,
+  "eixo": 1.353,
+  "roda": 0.337,
   "vmax": 32,
   "acel": 8.2,
   "vagas": 4,
@@ -261,15 +391,31 @@
   "cores": [
    "#e8b21c"
   ],
-  "frequencia": 2
+  "frequencia": 2,
+  "meio": 0.141,
+  "pista": [
+   0.778,
+   0.778
+  ],
+  "banco": [
+   0.38,
+   0.12,
+   -0.004
+  ],
+  "fila": 0.82,
+  "farol": [
+   0.575,
+   0.818,
+   -2.169
+  ]
  },
  "jipe": {
   "nome": "Jipão",
-  "L": 4.3,
-  "W": 1.93,
-  "teto": 1.95,
-  "eixo": 1.374,
-  "roda": 0.35,
+  "L": 4.11,
+  "W": 1.8,
+  "teto": 1.889,
+  "eixo": 1.21,
+  "roda": 0.4,
   "vmax": 28,
   "acel": 7.0,
   "vagas": 4,
@@ -288,15 +434,31 @@
    "#c9c6bb",
    "#22303f"
   ],
-  "frequencia": 2
+  "frequencia": 2,
+  "meio": -0.055,
+  "pista": [
+   0.77,
+   0.77
+  ],
+  "banco": [
+   0.36,
+   0.44,
+   0.02
+  ],
+  "fila": 0.84,
+  "farol": [
+   0.605,
+   0.791,
+   -1.996
+  ]
  },
  "trovao": {
   "nome": "Trovão",
-  "L": 4.7,
-  "W": 1.75,
-  "teto": 1.47,
-  "eixo": 1.249,
-  "roda": 0.318,
+  "L": 4.677,
+  "W": 1.897,
+  "teto": 1.481,
+  "eixo": 1.292,
+  "roda": 0.322,
   "vmax": 39,
   "acel": 11.0,
   "vagas": 4,
@@ -310,11 +472,152 @@
   "modelo": "trovao",
   "tom": 0.7,
   "cores": [
+   "#1f4a3a",
    "#c98a12",
    "#7a1f1a",
-   "#1f2a24",
    "#d8d2c0"
   ],
-  "frequencia": 1
+  "frequencia": 1,
+  "meio": 0.114,
+  "pista": [
+   0.799,
+   0.799
+  ],
+  "banco": [
+   0.38,
+   0.05,
+   0.032
+  ],
+  "fila": 0.8,
+  "farol": [
+   0.591,
+   0.791,
+   -2.071
+  ]
+ },
+ "van": {
+  "nome": "Lotação",
+  "vmax": 24,
+  "acel": 5.2,
+  "vagas": 9,
+  "peso": 1.6,
+  "freio": 9,
+  "aderencia": 9.5,
+  "resposta": 4,
+  "derrapa": 8,
+  "derrapa_mao": 30,
+  "mola": 0.55,
+  "modelo": "van",
+  "tom": 0.8,
+  "cores": [
+   "#c47a35",
+   "#d9d6c8",
+   "#5b7f96",
+   "#6b3a2a"
+  ],
+  "frequencia": 2,
+  "L": 4.535,
+  "W": 2.014,
+  "teto": 1.92,
+  "eixo": 1.516,
+  "roda": 0.377,
+  "meio": 0.096,
+  "pista": [
+   0.849,
+   0.833
+  ],
+  "banco": [
+   0.42,
+   0.38,
+   -0.49
+  ],
+  "fila": 0.88,
+  "farol": [
+   0.621,
+   0.838,
+   -1.985
+  ]
+ },
+ "bau": {
+  "nome": "Baú",
+  "vmax": 22,
+  "acel": 4.4,
+  "vagas": 2,
+  "peso": 2.6,
+  "freio": 8,
+  "aderencia": 8.5,
+  "resposta": 3.4,
+  "derrapa": 6,
+  "derrapa_mao": 26,
+  "mola": 0.5,
+  "modelo": "bau",
+  "tom": 0.65,
+  "cores": [
+   "#e2e0d8",
+   "#b9c4c8",
+   "#d0b98a"
+  ],
+  "frequencia": 1,
+  "L": 5.238,
+  "W": 1.939,
+  "teto": 2.394,
+  "eixo": 1.497,
+  "roda": 0.43,
+  "meio": 0.244,
+  "pista": [
+   0.808,
+   0.808
+  ],
+  "banco": [
+   0.44,
+   0.62,
+   -0.63
+  ],
+  "fila": 0.8,
+  "farol": [
+   0.766,
+   0.781,
+   -2.254
+  ]
+ },
+ "sucata": {
+  "nome": "Sucata",
+  "vmax": 19,
+  "acel": 3.8,
+  "vagas": 2,
+  "peso": 1.0,
+  "freio": 6.5,
+  "aderencia": 9,
+  "resposta": 5,
+  "derrapa": 14,
+  "derrapa_mao": 42,
+  "mola": 0.6,
+  "modelo": "sucata",
+  "tom": 0.62,
+  "cores": [
+   "#8a5a3c"
+  ],
+  "frequencia": 0,
+  "L": 4.197,
+  "W": 1.836,
+  "teto": 1.374,
+  "eixo": 1.247,
+  "roda": 0.315,
+  "meio": 0.051,
+  "pista": [
+   0.765,
+   0.765
+  ],
+  "banco": [
+   0.36,
+   -0.1,
+   -0.02
+  ],
+  "fila": 0.72,
+  "farol": [
+   0.609,
+   0.562,
+   -2.006
+  ]
  }
 }
