@@ -23,6 +23,7 @@ func jogar() -> void:
 	await _loja_de_armas()
 	await _anda_na_calcada()
 	await _sobe_meio_fio()
+	await _atravessa()
 	await _luzes()
 	await _da_uma_volta()
 	await _ponte()
@@ -498,3 +499,50 @@ func _fotos() -> void:
 		_confere(n > 50 and n < 1500, "peso: " + x[0], "%d desenhos" % n)
 		print("PESO ", x[0], " ", n, " desenhos, ", RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME) / 1000, " mil triângulos")
 		RenderingServer.render_loop_enabled = false
+
+func _atravessa() -> void:
+	## Atravessa ruas a pé, de calçada a calçada, em lugares sorteados. Poste, árvore e banco no
+	## caminho barram de verdade, então algumas falham; parede invisível ou meio-fio alto, não.
+	var p := jogo.jogador
+	var ruins := []
+	var n := 0
+	var r := RandomNumberGenerator.new()
+	r.seed = 7
+	for k in 40:
+		var i := r.randi_range(0, c.ruas.trechos.size() - 1)
+		var e: Dictionary = c.ruas.trechos[i]
+		if e.get("ponte", false) or e.tipo in ["rodovia"] or e.comp < 30.0:
+			continue
+		var d: float = r.randf_range(10.0, e.comp - 10.0)
+		var meio: float = e.largura / 2.0
+		var de := c.ruas.ponto([i, 1], d, meio + 1.6)
+		var ate := c.ruas.ponto([i, 1], d, -(meio + 1.6))
+		c.pedacos.garantir(de, 40.0)
+		await _espera(0.15)
+		var h := _raio(de + Vector3(0, 4, 0), de - Vector3(0, 4, 0))
+		if h.is_empty():
+			continue
+		_limpar_rua(de, 30.0)
+		n += 1
+		p.global_position = h.position + Vector3(0, 0.1, 0)
+		p.velocity = Vector3.ZERO
+		await _espera(0.2)
+		var t := 0.0
+		var dir := (ate - de) * Vector3(1, 0, 1)
+		var total := dir.length()
+		dir = dir.normalized()
+		p.comando.olhar = atan2(-dir.x, -dir.z)
+		p.comando.mover = Vector2(0, 1)
+		var parado := 0.0
+		var ant := p.global_position
+		while t < 10.0 and (p.global_position - de).dot(dir) < total:
+			await _espera(1.0 / 60.0)
+			t += 1.0 / 60.0
+			parado = parado + 1.0 / 60.0 if p.global_position.distance_to(ant) < 0.01 else 0.0
+			ant = p.global_position
+			if parado > 1.0:
+				break
+		p.comando.mover = Vector2.ZERO
+		if (p.global_position - de).dot(dir) < total - 0.3:
+			ruins.append([i, e.tipo, p.global_position.snappedf(0.1), snappedf((p.global_position - de).dot(dir), 0.1), snappedf(total, 0.1), _esbarra(p)])
+	_confere(n >= 20 and ruins.size() <= n / 6, "atravessa a rua a pé, de calçada a calçada", "%d de %d; %s" % [n - ruins.size(), n, ruins.slice(0, 4)])
