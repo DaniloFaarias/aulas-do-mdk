@@ -133,7 +133,7 @@ func _afoga() -> void:
 	_confere(p.vida <= 0.0, "afogou")
 	await _espera(5.0)
 	_solta()
-	_confere(p.vida >= 99.0 and _reto(p.global_position, c.acorda) < 3.0 and not p.nadando, "acorda no hospital", p.global_position)
+	_confere(p.vida >= 99.0 and _reto(p.global_position, c.pontos.get("leito", c.acorda)) < 3.0 and not p.nadando, "acorda no hospital", p.global_position)
 	await _na_agua(MAR)
 	p.em_cena = true
 	var de := p.global_position

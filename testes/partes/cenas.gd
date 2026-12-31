@@ -95,7 +95,7 @@ func jogar() -> void:
 		await get_tree().create_timer(0.1).timeout
 		if p.vida > 0.0:
 			break
-	_confere(p.vida == 100.0 and p.global_position.distance_to(jogo.cidade.pontos["hospital"]) < 2.0, "acorda no hospital")
+	_confere(p.vida == 100.0 and p.global_position.distance_to(jogo.cidade.pontos.get("leito", jogo.cidade.pontos["hospital"])) < 2.0, "acorda no hospital")
 	await _espera(0.5)  # chega um pouco acima do chão
 	# quem puxa a missão pode ser quem já está na cena
 	jogo.trocar("kevin")

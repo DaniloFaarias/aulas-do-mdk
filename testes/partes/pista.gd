@@ -14,7 +14,7 @@ func _poses() -> void:
 	var m: Node3D = (load("res://assets/bonecos/danilo.glb") as PackedScene).instantiate()
 	add_child(m)
 	var a := Animador.new(m)
-	_confere(Animador._clipes.size() == 28, "28 animações carregam", Animador._clipes.size())
+	_confere(Animador._clipes.size() == 30, "30 animações carregam", Animador._clipes.size())
 	var ruins := []
 	for nome in Animador._clipes:
 		for k in 41:

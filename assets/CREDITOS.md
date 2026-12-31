@@ -7,7 +7,7 @@ Só entra aqui material com licença livre conferida. Nada vem de jogo comercial
 | `carros/*.glb` e `carros/*.png` de hatch, seda, perua, van, picape, taxi, viatura, trovao, bau, esportivo e sucata, e parte de `carros/rodas.png` (convertidos, sem emblemas, com vidro, interior e letreiros nossos) | GGBotNet (PSX Style Cars) | CC0 | https://opengameart.org/content/psx-style-cars |
 | `sons/motor.ogg`, `sons/motor_moto.ogg`, `sons/batida.ogg` | Kenney | CC0 | https://github.com/KenneyNL/Starter-Kit-Racing |
 | `sons/pneu.ogg` | Landeplage | CC0 | https://github.com/KenneyNL/Starter-Kit-Racing |
-| `animacoes/turma.json` (28 animações, convertidas para as juntas dos nossos bonecos) | Quaternius | CC0 | https://opengameart.org/content/universal-animation-library e https://opengameart.org/content/universal-animation-library-2 |
+| `animacoes/turma.json` (30 animações, convertidas para as juntas dos nossos bonecos) | Quaternius | CC0 | https://opengameart.org/content/universal-animation-library e https://opengameart.org/content/universal-animation-library-2 |
 | `objetos/` banco, cacamba, cacamba_aberta, palete, blocos, tabuas, conteiner_verde, conteiner_cinza e `objetos/Textures/` | Kenney (Retro Urban Kit) | CC0 | https://opengameart.org/content/retro-urban-kit |
 | `objetos/` palmeira, arbusto, capim, flor_amarela, flor_vermelha | Kenney (Nature Kit) | CC0 | https://opengameart.org/content/nature-kit |
 | `fontes/Inter-Medium.ttf`, `fontes/Inter-Bold.ttf` (licença em `fontes/Inter-LICENSE.txt`) | The Inter Project Authors | SIL OFL 1.1 | https://github.com/rsms/inter (versão 4.1) |
@@ -22,5 +22,8 @@ Só entra aqui material com licença livre conferida. Nada vem de jogo comercial
 | `predios/letreiros.png` (letra Permanent Marker) | autor da fonte | Apache 2.0 | https://github.com/google/fonts |
 | placas verdes de estrada, em `predios/` (imagem nossa, com letra DejaVu Sans Bold) | Bitstream e DejaVu | livre (Bitstream Vera) | https://dejavu-fonts.github.io |
 | `objetos/cachorro.fbx` | Quaternius (Animal Pack Vol. 2) | CC0 | https://opengameart.org/content/animated-animales-low-poly |
+| `barcos/` (boia, boia de alto-mar e caixote) | Poly Haven | CC0 | https://polyhaven.com |
+| `interiores/pecas/` e `interiores/texturas/` (cor e tamanho acertados) | Poly Haven | CC0 | https://polyhaven.com (o nome de cada pasta é o da peça no site) |
+| `musicas/` | doze músicas, um autor em cada | CC0 | lista em `musicas/CREDITOS.md` |
 
 CC0 é domínio público: não exige crédito, mas fica aqui o agradecimento. O Besouro, a Motocka, o Jipão e o Circular são desenhados por `assets/carros/fonte/gera.py`; a sirene e os outros sons são feitos por código. As texturas de `colegio/` são nossas, feitas por `colegio/fazer_texturas.py`. Estilingue, ovo, gude, bombinha, garrafa e os sons de arma são feitos por `armas/fazer_modelos.py`.

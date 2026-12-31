@@ -26,7 +26,7 @@ func jogar() -> void:
 		await _amassa()
 	_pi.free()
 	if not jogo:
-		robo._abrir_cidade()
+		await robo._abrir_cidade(not "grade" in OS.get_cmdline_user_args(), false)
 	await _na_cidade()
 
 func _tamanho(c: Carro) -> AABB:
