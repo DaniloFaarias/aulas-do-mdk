@@ -39,16 +39,17 @@ for y in (10, 12, 14):
     c.P.det(ret(38, y, 43, y + 1), (.60, .60, .60))
 c.cela_roda('perua', f'{PACOTE}/Car 01/car.png')
 do_pacote('perua', c, [(67, 2, 85, 38), (88, 0, 106, 28), (34, 73, 116, 95)],
-    [(bola(57.5, 13, 3.4), FAROL), (ret(110.5, 29.5, 114, 34), LANTERNA), (ret(107, 29.5, 110.4, 34), RE)], 62, 94, .74, .86, 1.95, 'perua', 1.57, .36)
+    [(bola(57.5, 13, 3.4), FAROL), (ret(110.5, 29.5, 114, 34), LANTERNA), (ret(107, 29.5, 110.4, 34), RE)], 62, 94, .74, .86, 1.72, 'perua', 1.57, .36)
 
 # ---- sedã
 c = DoPacote('Car 02', 'Car2', 'car2', ['car2_red', 'car2_black'], (.70, .70, .69))
 for r in ((98, 32, 110, 36), (118, 32, 125, 35), (107, 48, 110, 55)):   # letreiro, emblema e luz no vidro
     c.P.limpa(ret(*r))
 c.P.det(ret(107, 49, 109, 55), (.09, .12, .12))
-c.P.det(ret(0, 115, 11, 121), (.06, .06, .065))      # grade lisa: a do pacote parece um letreiro
+c.P.det(ret(0, 114.5, 11.5, 121.5), (.05, .05, .055))      # grade lisa: a do pacote parece um letreiro
+c.P.det(ret(12.5, 115, 27, 121), (.70, .72, .74)); c.P.det(ret(13, 115.5, 19.5, 120.5), (.88, .89, .88)); c.P.det(ret(20.5, 115.5, 26.5, 120.5), (.92, .93, .90))
 for y in (115.5, 117.5, 119.5):
-    c.P.det(ret(0, y, 11, y + 1), (.42, .42, .43))
+    c.P.det(ret(1, y, 11, y + 1), (.20, .20, .21))
 c.P.base[49:55, 107:110] = .1
 c.cela_roda('seda', f'{PACOTE}/Car 02/car2.png')
 do_pacote('seda', c, [(33, 48, 55, 78), (96, 48, 110, 78), (40, 87, 105, 103)],
@@ -313,7 +314,7 @@ s.m.tubo((-.60, 1.90, .2), (.60, 1.90, .2), .02, .02, PRETO, 5); s.m.tubo((-.60,
 s.m.tubo((0, 1.02, 1.80), (0, 1.02, 1.98), .37, .37, (.045, .045, .05), 14); s.m.tubo((0, 1.02, 1.98), (0, 1.02, 2.0), .22, .20, (.50, .50, .50), 12)
 z = .02
 interior(s.m, .74, .50, 1.13, z - .62, 1.72, [z, z + .84], (.36, 1.84 - 1.40))
-fecha('jipe', s.m, P, 1.21, .40, 'van', .26, [.77, .77], (.36, 1.84 - 1.40, z), .84)
+fecha('jipe', s.m, P, 1.21, .40, 'van', .26, [.77, .77], (.36, 1.84 - 1.40, z), .84, W=1.80)
 # os eixos ficam a 1,21 do meio: a lataria foi desenhada com o meio 3 cm à frente
 
 # ---- besouro
@@ -341,7 +342,7 @@ for l in (1, -1):
     s.m.tubo((l * .60, .66, -1.70), (l * .60, .66, -1.50), .125, .135, CROMO, 12)
     s.m.tubo((l * .60, .66, -1.715), (l * .60, .66, -1.70), .105, .105, (.80, .81, .76), 12)
     s.m.luz += [((np.array([l * .60, .66, -1.722]), np.array([l * .60 + math.cos(a0) * .10, .66 + math.sin(a0) * .10, -1.722]), np.array([l * .60 + math.cos(a0 - math.tau / 10) * .10, .66 + math.sin(a0 - math.tau / 10) * .10, -1.722])), FAROL) for a0 in [k * math.tau / 10 for k in range(10)]]
-    s.m.caixa((.12, .17, .10), (l * .62, .70, 1.68), (.45, .03, .03))
+    s.m.caixa((.12, .17, .10), (l * .62, .70, 1.68), (.70, .05, .04))
     for y, h, q in ((.735, .08, LANTERNA), (.655, .05, RE)):
         a = [np.array([l * .62 + dx * .05, y + dy * h / 2, 1.735]) for dx, dy in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
         s.m.luz += [(t, q) for t in leque(a)]

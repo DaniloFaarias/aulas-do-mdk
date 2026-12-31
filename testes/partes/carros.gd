@@ -111,6 +111,12 @@ func _luzes() -> void:
 	await _pi.passo()
 	var noite: Vector3 = forca.call()
 	_confere(dia == Vector3.ZERO and noite.x == 1.0 and noite.y > 0.2 and noite.y < 0.8 and c.luzes.facho.visible, "farol e lanterna acendem à noite e apagam de dia", [dia, noite])
+	var acesos := []
+	for t in Carro.tipos:
+		var x := _pi.carro(t, Vector3(30.0 + acesos.size() * 12.0, 0, 0))
+		await _pi.passo()
+		acesos.append(x.luzes.farol and x.luzes.facho.visible and (x.get_node("casco/luz") as MeshInstance3D).visible)
+	_confere(not false in acesos, "todo veículo tem farol", acesos)
 	_confere(not estacionado.luzes.farol, "carro estacionado fica apagado")
 	c.comando.mover.y = -1.0
 	await _pi.passo()
@@ -483,13 +489,13 @@ func _vitrine() -> void:
 	var todos := {}
 	var lugares := []
 	for i in Carro.tipos.size():  # duas filas, com o ônibus sozinho atrás
-		lugares.append(Vector3(-14.4 + i % 7 * 4.8, 0.05, -(i / 7) * 8.5))
+		lugares.append(Vector3(-9.9 + i % 7 * 3.3, 0.05, -(i / 7) * 6.5))
 	for t in Carro.tipos:
 		var c := Carro.new()
 		c.tipo = t
 		var i := todos.size()
-		c.cor = Color(Carro.tipos[t].cores[i % Carro.tipos[t].cores.size()])
-		c.position = Vector3(5, 0.05, -21) if t == "onibus" else lugares.pop_front()
+		c.cor = Color(Carro.tipos[t].cores[0])
+		c.position = Vector3(2, 0.05, -14) if t == "onibus" else lugares.pop_front()
 		_pi.add_child(c)
 		todos[t] = c
 	for g in [["frente", PI + 0.55], ["tras", 0.45], ["lado", PI / 2]]:
@@ -497,10 +503,10 @@ func _vitrine() -> void:
 		for t in todos:
 			todos[t].rotation.y = g[1] if t != "onibus" else PI / 2 + 0.1
 			if g[0] == "lado" and t != "onibus":
-				todos[t].position = Vector3(-14.0 + k % 5 * 7.0, 0.05, -(k / 5) * 5.0)
+				todos[t].position = Vector3(-10.6 + k % 5 * 5.3, 0.05, -(k / 5) * 3.6)
 				k += 1
 		await _espera(0.3)
-		await _retrato("carros_" + g[0], Vector3(0, 5.6, 15.5), Vector3(0, 0.2, -4.0), 56.0)
+		await _retrato("carros_" + g[0], Vector3(0, 4.4, 11.5), Vector3(0, 0.2, -1.5), 56.0)
 	var k := 0
 	for t in todos:
 		todos[t].position = Vector3(k * 14.0 - 90, 0.05, 40)

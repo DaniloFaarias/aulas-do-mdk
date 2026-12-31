@@ -66,7 +66,8 @@
    "#1d2126",
    "#8f9499",
    "#d8d8d2",
-   "#27423a"
+   "#27423a",
+   "#7a1c18"
   ],
   "frequencia": 4,
   "meio": 0.049,
@@ -89,7 +90,7 @@
  "besouro": {
   "nome": "Besouro",
   "L": 3.78,
-  "W": 1.615,
+  "W": 1.6,
   "teto": 1.65,
   "eixo": 1.2,
   "roda": 0.33,
@@ -148,9 +149,11 @@
   "modelo": "perua",
   "tom": 0.8,
   "cores": [
+   "#8c2018",
    "#d9d6c8",
-   "#7fa8a0",
-   "#c7a24a"
+   "#c7a24a",
+   "#2f5a8c",
+   "#6f948c"
   ],
   "frequencia": 2,
   "meio": 0.239,
@@ -192,7 +195,8 @@
   "cores": [
    "#6d2b22",
    "#cfd1cd",
-   "#2f3a2f"
+   "#2f3a2f",
+   "#b9853a"
   ],
   "frequencia": 2,
   "meio": 0.096,
@@ -257,8 +261,8 @@
  "onibus": {
   "nome": "Circular",
   "L": 9.645,
-  "W": 2.76,
-  "teto": 3.06,
+  "W": 2.34,
+  "teto": 2.948,
   "eixo": 2.55,
   "roda": 0.47,
   "vmax": 20,
@@ -408,8 +412,8 @@
  "jipe": {
   "nome": "Jipão",
   "L": 4.11,
-  "W": 2.01,
-  "teto": 1.999,
+  "W": 1.8,
+  "teto": 1.889,
   "eixo": 1.21,
   "roda": 0.4,
   "vmax": 28,
@@ -468,9 +472,9 @@
   "modelo": "trovao",
   "tom": 0.7,
   "cores": [
+   "#1f4a3a",
    "#c98a12",
    "#7a1f1a",
-   "#1f2a24",
    "#d8d2c0"
   ],
   "frequencia": 1,
@@ -506,10 +510,10 @@
   "modelo": "van",
   "tom": 0.8,
   "cores": [
+   "#c47a35",
    "#d9d6c8",
-   "#7fa8a0",
-   "#c98a4a",
-   "#5b6b7a"
+   "#5b7f96",
+   "#6b3a2a"
   ],
   "frequencia": 2,
   "L": 4.535,

@@ -4,6 +4,7 @@ Escreve assets/carros/<modelo>.glb, _tinta.png, _desenho.png, rodas.png e as med
 import json, math, os, sys
 import numpy as np
 from PIL import Image
+sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from nucleo import *
 
@@ -368,11 +369,11 @@ def fecha(nome, m, P, eixo, raio, roda_nome, larg_roda, pista, banco=None, fila=
     luz = parte('luz', m.luz, 'luz')
     r = roda(roda_nome, raio, larg_roda)
     grava_glb(f'{SAIDA}/{nome}.glb', {'casco': casc, 'luz': [luz], 'roda': [parte('rodas', r, 'uv')]})
-    todos = np.array([p[:3] for t in (casco or m.tinta) for p in t] + ([] if casco else [p[:3] for t, _ in m.cor for p in t]))
+    todos = np.array([p[:3] for t in (casco or m.tinta) for p in t])
     a, b = todos.min(0), todos.max(0)
-    if casco:                   # para-choque conta no comprimento; espelho não conta na largura
-        z = [p[2] for t in m.tinta for p in t]
-        a[2], b[2] = min(z), max(z)
+    # para-choque conta no comprimento; espelho não conta na largura
+    z = [p[2] for t in m.tinta for p in t] + ([] if casco else [p[2] for t, _ in m.cor for p in t])
+    a[2], b[2] = min(z), max(z)
     med = {'L': b[2] - a[2], 'W': max(b[0], -a[0]) * 2, 'teto': b[1], 'eixo': eixo, 'roda': raio, 'meio': (a[2] + b[2]) / 2, 'modelo': nome, 'pista': pista}
     med.update(mais)
     if banco:

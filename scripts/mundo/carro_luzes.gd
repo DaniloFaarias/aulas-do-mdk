@@ -62,7 +62,7 @@ void fragment() {
 				st.add_vertex(p + x * v[0] + y * v[1])
 		var f: Array = d.farol
 		folha.call(Vector3(0, 0.05, f[2] - 5.2), Vector3(1.0 + f[0] * 1.6, 0, 0), Vector3(0, 0, 5.4), Color(0.34, 0.31, 0.22))
-		folha.call(Vector3(0, 0.05, d.meio + d.L / 2 + 0.9), Vector3(1.1, 0, 0), Vector3(0, 0, 1.1), Color(0.16, 0.012, 0.008))
+		folha.call(Vector3(0, 0.05, d.get("meio", 0.0) + d.L / 2 + 0.9), Vector3(1.1, 0, 0), Vector3(0, 0, 1.1), Color(0.16, 0.012, 0.008))
 		for x in ([0.0] if d.has("moto") else [-f[0], f[0]]):
 			folha.call(Vector3(x, f[1], f[2] - 0.06), Vector3(0.42, 0, 0), Vector3(0, 0.42, 0), Color(0.55, 0.50, 0.38))
 		_fachos[d.modelo] = st.commit()
