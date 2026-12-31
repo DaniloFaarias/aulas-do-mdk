@@ -1,0 +1,35 @@
+class_name Ajustes
+extends RefCounted
+## O que cada um ajusta no seu computador: som, mouse e imagem. Não é estado da partida.
+
+static var arquivo := "user://ajustes.json"
+static var volume := 1.0
+static var sensibilidade := 1.0     ## multiplica o giro da câmera pelo mouse
+static var tela_cheia := false
+static var escala := 0.75           ## resolução do 3D; a interface é sempre inteira
+static var sombra := 1              ## 0 sem, 1 média, 2 alta
+
+static func carregar() -> void:
+	var d = JSON.parse_string(FileAccess.get_file_as_string(arquivo)) if FileAccess.file_exists(arquivo) else null
+	if d is Dictionary:
+		volume = clampf(float(d.get("volume", volume)), 0.0, 1.0)
+		sensibilidade = clampf(float(d.get("sensibilidade", sensibilidade)), 0.2, 3.0)
+		tela_cheia = bool(d.get("tela_cheia", tela_cheia))
+		escala = clampf(float(d.get("escala", escala)), 0.5, 1.0)
+		sombra = clampi(int(d.get("sombra", sombra)), 0, 2)
+
+static func guardar() -> void:
+	var f := FileAccess.open(arquivo, FileAccess.WRITE)
+	if f:
+		f.store_string(JSON.stringify({"volume": volume, "sensibilidade": sensibilidade, "tela_cheia": tela_cheia, "escala": escala, "sombra": sombra}))
+
+static func aplicar(jogo: Jogo) -> void:
+	AudioServer.set_bus_volume_db(0, linear_to_db(maxf(volume, 0.0001)))
+	jogo.get_viewport().scaling_3d_scale = escala
+	jogo.ceu._sol.shadow_enabled = sombra > 0
+	RenderingServer.directional_shadow_atlas_set_size([1024, 2048, 4096][sombra], true)
+	if DisplayServer.get_name() == "headless":
+		return
+	var cheia := DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_FULLSCREEN
+	if cheia != tela_cheia:
+		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN if tela_cheia else DisplayServer.WINDOW_MODE_WINDOWED)

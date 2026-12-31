@@ -17,16 +17,14 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	visible = false
 	var fundo := PanelContainer.new()
-	var cor := StyleBoxFlat.new()
-	cor.bg_color = Color(0.02, 0.03, 0.04, 0.82)
-	cor.set_content_margin_all(10)
-	cor.set_corner_radius_all(6)
-	fundo.add_theme_stylebox_override("panel", cor)
+	fundo.theme = Estilo.tema()
+	fundo.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	fundo.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(fundo)
-	fundo.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
-	fundo.grow_horizontal = Control.GROW_DIRECTION_BOTH
-	fundo.position.y = 12
-	_txt.add_theme_font_size_override("font_size", 17)
+	fundo.set_anchors_and_offsets_preset(Control.PRESET_CENTER_LEFT)  # entre o objetivo e o radar
+	fundo.offset_left = 20
+	fundo.offset_top = 10
+	_txt.add_theme_font_size_override("font_size", 13)
 	fundo.add_child(_txt)
 
 func _unhandled_input(e: InputEvent) -> void:

@@ -1,0 +1,263 @@
+class_name Paginas
+extends Control
+## As abas que não são o mapa: missões, turma, poderes e ajustes. Refeitas cada vez que abrem.
+
+const LARGURA := 1040.0
+## O que cada poder faz, em ordem de tecla. Alcance, duração e recarga saem de dados/poderes.json.
+const FAZ := {
+	"danilo": ["Apaga as luzes da cidade. Inspetor e viatura perdem todo mundo de vista.", "Inspetores e gente da rua por perto ficam encantados e param de atacar.", "Some da vista de todos. Falha uma vez em cada cinco."],
+	"enzo": ["Enche o fôlego da turma, que não cansa enquanto durar.", "Gira e joga longe os inspetores em volta.", "Corre muito e não leva dano. No fim, fica sem fôlego."],
+	"jojo": ["Cura toda a turma que estiver perto.", "Some da vista de todos.", "Não leva dano, e inspetor que encosta voa."],
+	"davi": ["Quatro filhos distraem os inspetores, pegam itens e correm até o objetivo.", "Gira de cabeça para baixo e solta ondas que derrubam.", "Zera o procurado na conversa e manda os inspetores embora."],
+	"alizum": ["Tira os inspetores de perto da cidade por um bom tempo.", "Some e reaparece lá na frente, para onde a câmera olha.", "Faz no chão um círculo onde inspetor não entra."],
+	"kevin": ["Chama o fusca. Cabe a turma.", "Chama a moto.", "A turma fica rápida, não cansa e não leva dano. Derruba quem estiver perto."],
+	"dias": ["Voa e leva junto o amigo mais perto.", "A aranha corre até o inspetor mais perto e o prende na teia."],
+	"negueba": ["Inspetores e pedestres largam tudo e dançam.", "Avança de costas, derruba inspetor e empurra carro vazio.", "Cada pessoa por perto paga por uma foto, e os inspetores vão embora."],
+	"mauro": ["Congela inspetores e gente da rua.", "Joga com o inspetor mais perto. Se você apanhar, a conexão cai.", "Surfa em qualquer chão, depressa e sem cansar."],
+	"souza": ["A cidade alucina, e inspetor e viatura se perdem.", "Grita, e todo mundo sai correndo.", "Deixa lento quem persegue e recupera a sua vida e o seu fôlego."],
+}
+
+var mapa: TelaMapa
+var _rola := ScrollContainer.new()
+var _lista: VBoxContainer
+
+func _ready() -> void:
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	offset_top = TelaMapa.ALTO
+	offset_bottom = -TelaMapa.BAIXO
+	var fundo := ColorRect.new()
+	fundo.color = Color8(30, 34, 39)
+	fundo.set_anchors_preset(Control.PRESET_FULL_RECT)
+	add_child(fundo)
+	add_child(_rola)
+	_rola.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_rola.offset_top = 14
+	_rola.offset_bottom = -10
+	_rola.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+
+func mostrar(aba: int) -> void:
+	visible = aba > 0
+	if _lista:
+		_rola.remove_child(_lista)
+		_lista.queue_free()
+		_lista = null
+	if aba == 0:
+		return
+	_lista = VBoxContainer.new()
+	_lista.custom_minimum_size.x = LARGURA
+	_lista.size_flags_horizontal = Control.SIZE_EXPAND | Control.SIZE_SHRINK_CENTER
+	_lista.add_theme_constant_override("separation", 5)
+	_rola.add_child(_lista)
+	_rola.scroll_vertical = 0
+	[_missoes, _turma, _poderes, _ajustes][aba - 1].call()
+
+# ---------- peças ----------
+
+func _linha(ao_clicar := Callable(), alto := 40.0) -> HBoxContainer:
+	## Uma faixa arredondada; clicável, se tiver o que fazer.
+	var p := PanelContainer.new()
+	p.custom_minimum_size.y = alto
+	var normal := Estilo.caixa(Color(1, 1, 1, 0.07), 8, 6)
+	p.add_theme_stylebox_override("panel", normal)
+	if ao_clicar.is_valid():
+		p.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+		p.mouse_entered.connect(func(): p.add_theme_stylebox_override("panel", Estilo.caixa(Color(1, 1, 1, 0.16), 8, 6)))
+		p.mouse_exited.connect(func(): p.add_theme_stylebox_override("panel", normal))
+		p.gui_input.connect(func(e):
+			if e is InputEventMouseButton and e.button_index == MOUSE_BUTTON_LEFT and not e.pressed and Rect2(Vector2.ZERO, p.size).has_point(e.position):
+				ao_clicar.call())
+	p.mouse_filter = Control.MOUSE_FILTER_PASS  # a roda do mouse continua rolando a lista
+	_lista.add_child(p)
+	var h := HBoxContainer.new()
+	h.add_theme_constant_override("separation", 12)
+	h.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var folga := MarginContainer.new()
+	folga.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	for lado in ["left", "right"]:
+		folga.add_theme_constant_override("margin_" + lado, 6)
+	p.add_child(folga)
+	folga.add_child(h)
+	return h
+
+func _sinal(h: HBoxContainer, m: Dictionary) -> void:
+	var c := Control.new()
+	c.custom_minimum_size = Vector2(28, 24)
+	c.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	c.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	c.draw.connect(func(): Estilo.icone(c, Vector2(14, 12), m))
+	h.add_child(c)
+
+func _coluna(h: HBoxContainer, l: Label, larg := 0.0) -> Label:
+	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	if larg > 0.0:
+		l.custom_minimum_size.x = larg
+		l.clip_text = true
+	else:
+		l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	h.add_child(l)
+	return l
+
+func _texto(h: HBoxContainer, titulo: String, lado: String, corpo: String) -> void:
+	## Título com um complemento cinza e, embaixo, um texto que quebra linha.
+	var v := VBoxContainer.new()
+	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	v.alignment = BoxContainer.ALIGNMENT_CENTER
+	v.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	v.add_theme_constant_override("separation", 1)
+	h.add_child(v)
+	var t := HBoxContainer.new()
+	t.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	t.add_theme_constant_override("separation", 10)
+	t.add_child(Estilo.rotulo(titulo, 17, Estilo.CLARO, true))
+	t.add_child(Estilo.rotulo(lado, 13, Estilo.CINZA))
+	v.add_child(t)
+	var c := Estilo.rotulo(corpo, 14, Color(0.84, 0.85, 0.82))
+	c.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	v.add_child(c)
+
+# ---------- missões ----------
+
+static func estado(id: String) -> String:
+	if Partida.missao == id:
+		return "Em andamento"
+	if id in Partida.feitas:
+		return "Feita"
+	return "Só de noite" if Partida.missoes[id].get("so_a_noite", false) else "Nova"
+
+func _missoes() -> void:
+	var cid := mapa.tela.jogo.cidade
+	var topo := _linha(Callable(), 30.0)
+	_coluna(topo, Estilo.rotulo("%d de %d feitas. Clique numa missão para marcar a rota até ela." % [Partida.feitas.size(), Partida.missoes.size()], 13, Estilo.CINZA))
+	for id in Partida.missoes:
+		var m: Dictionary = Partida.missoes[id]
+		var e := estado(id)
+		var h := _linha(marcar_missao.bind(id), 39.0)
+		h.get_parent().get_parent().name = "missao_" + id
+		var feita := e == "Feita"
+		_sinal(h, {"forma": "o", "raio": 10.0, "cor": Estilo.CINZA if feita else (Estilo.ROXO if e == "Em andamento" else Estilo.AMARELO), "letra": Tela.letra_da_missao(m)})
+		_coluna(h, Estilo.rotulo(m.titulo, 16, Estilo.CLARO, true))
+		_coluna(h, Estilo.rotulo("A turma" if m.dono == "turma" else Partida.personagens[m.dono].nome, 14), 120)
+		_coluna(h, Estilo.rotulo(cid.bairro(cid.pontos[m.inicio]), 14, Estilo.CINZA), 200)
+		_coluna(h, Estilo.rotulo(e, 14, {"Feita": Estilo.VERDE, "Em andamento": Estilo.ROXO}.get(e, Estilo.AMARELO)), 120)
+		_coluna(h, Estilo.rotulo(Estilo.dinheiro(int(m.recompensa * (0.4 if feita else 1.0))), 15, Estilo.CLARO, true), 80).horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+
+func marcar_missao(id: String) -> void:
+	var t := mapa.tela
+	# a que já começou segue o objetivo; as outras, o lugar onde começam
+	t.ponto = Vector3.INF if Partida.missao == id else t.jogo.cidade.pontos[Partida.missoes[id].inicio] * Vector3(1, 0, 1)
+	mapa.trocar_aba(0)
+	var fim := t.rota.destino()
+	if fim != Vector3.INF:
+		mapa.enquadrar(t.jogo.jogador.global_position, fim)
+
+# ---------- turma e poderes ----------
+
+func _turma() -> void:
+	for k in Jogo.TURMA.size():
+		var id: String = Jogo.TURMA[k]
+		var d: Dictionary = Partida.personagens[id]
+		var eu: bool = mapa.tela.jogo.jogador.id == id
+		var h := _linha(_trocar.bind(id), 52.0)
+		h.get_parent().get_parent().name = "turma_" + id
+		_sinal(h, {"forma": "q", "raio": 11.0, "cor": Estilo.AMARELO if eu else Estilo.CLARO, "letra": str((k + 1) % 10)})
+		_texto(h, d.nome, d.papel + (", é você agora" if eu else ""), d.jeito)
+
+func _trocar(id: String) -> void:
+	var j := mapa.tela.jogo
+	if j.jogador.vida > 0.0 and j.jogador.id != id:
+		j.trocar(id)
+		mostrar(2)
+
+func _poderes() -> void:
+	var j := mapa.tela.jogo.jogador
+	var topo := _linha(Callable(), 30.0)
+	_coluna(topo, Estilo.rotulo("Poderes de %s. Só funcionam a pé. Troque de personagem na aba Turma ou com os números." % Partida.personagens[j.id].nome, 13, Estilo.CINZA))
+	var l := Poderes.lista(j.id)
+	for i in l.size():
+		var d: Dictionary = l[i]
+		var h := _linha(Callable(), 84.0)
+		_sinal(h, {"forma": "q", "raio": 12.0, "cor": Estilo.AMARELO, "letra": "QRV"[i]})
+		var n := ["recarga %d s" % int(d.recarga)]
+		if d.has("dura"):
+			n.append("dura %s s" % str(d.dura).trim_suffix(".0").replace(".", ","))
+		if d.has("raio"):
+			n.append("alcança %s m" % str(d.raio).trim_suffix(".0").replace(".", ","))
+		var falta := mapa.tela.jogo.poderes.falta(j, i)
+		_texto(h, d.nome, ", ".join(n), "%s\n“%s”" % [FAZ[j.id][i], d.fala])
+		var r := _coluna(h, Estilo.rotulo("Pronto" if falta <= 0.0 else "volta em %d s" % ceili(falta), 14, Estilo.VERDE if falta <= 0.0 else Estilo.CINZA), 110)
+		r.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+
+# ---------- ajustes ----------
+
+func _ajustes() -> void:
+	_deslizador("Volume", "volume", 0.0, 1.0)
+	_deslizador("Sensibilidade do mouse", "sensibilidade", 0.2, 3.0)
+	_escolha("Tela cheia", "tela_cheia", [["Não", false], ["Sim", true]])
+	_escolha("Resolução do 3D", "escala", [["50%", 0.5], ["75%", 0.75], ["100%", 1.0]])
+	_escolha("Sombra do sol", "sombra", [["Sem", 0], ["Média", 1], ["Alta", 2]])
+	var h := _linha(Callable(), 30.0)
+	_coluna(h, Estilo.rotulo("Se o jogo estiver lento, baixe a resolução e a sombra. F3 mostra os quadros por segundo.", 13, Estilo.CINZA))
+
+static func _valor(campo: String) -> Variant:
+	match campo:
+		"volume": return Ajustes.volume
+		"sensibilidade": return Ajustes.sensibilidade
+		"tela_cheia": return Ajustes.tela_cheia
+		"escala": return Ajustes.escala
+	return Ajustes.sombra
+
+func _mudar(campo: String, v: Variant) -> void:
+	match campo:
+		"volume": Ajustes.volume = v
+		"sensibilidade": Ajustes.sensibilidade = v
+		"tela_cheia": Ajustes.tela_cheia = v
+		"escala": Ajustes.escala = v
+		"sombra": Ajustes.sombra = v
+	Ajustes.aplicar(mapa.tela.jogo)
+	Ajustes.guardar()
+
+func _deslizador(nome: String, campo: String, de: float, ate: float) -> void:
+	var h := _linha(Callable(), 52.0)
+	_coluna(h, Estilo.rotulo(nome, 16))
+	var s := HSlider.new()
+	s.name = campo
+	s.min_value = de
+	s.max_value = ate
+	s.step = 0.05
+	s.value = _valor(campo)
+	s.scrollable = false
+	s.focus_mode = Control.FOCUS_NONE
+	s.custom_minimum_size.x = 340
+	s.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	var trilho := StyleBoxFlat.new()
+	trilho.bg_color = Color(1, 1, 1, 0.18)
+	trilho.set_corner_radius_all(4)
+	trilho.content_margin_top = 4
+	trilho.content_margin_bottom = 4
+	var cheio := trilho.duplicate()
+	cheio.bg_color = Estilo.AMARELO
+	s.add_theme_stylebox_override("slider", trilho)
+	s.add_theme_stylebox_override("grabber_area", cheio)
+	s.add_theme_stylebox_override("grabber_area_highlight", cheio)
+	h.add_child(s)
+	var v := _coluna(h, Estilo.rotulo("%d%%" % roundi(s.value * 100), 15, Estilo.CLARO, true), 60)
+	v.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	s.value_changed.connect(func(x):
+		v.text = "%d%%" % roundi(x * 100)
+		_mudar(campo, x))
+
+func _escolha(nome: String, campo: String, opcoes: Array) -> void:
+	var h := _linha(Callable(), 52.0)
+	_coluna(h, Estilo.rotulo(nome, 16))
+	var grupo := ButtonGroup.new()
+	for o in opcoes:
+		var b := Button.new()
+		b.name = "%s_%s" % [campo, str(o[1]).replace(".", "_")]
+		b.text = o[0]
+		b.toggle_mode = true
+		b.button_group = grupo
+		b.button_pressed = _valor(campo) == o[1]
+		b.focus_mode = Control.FOCUS_NONE
+		b.custom_minimum_size.x = 84
+		b.pressed.connect(_mudar.bind(campo, o[1]))
+		h.add_child(b)
