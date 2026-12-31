@@ -552,6 +552,9 @@ func _barulho(_dt: float) -> void:
 	if not _ronco.playing:
 		_ronco.stream = jogo.sons._tocadores.trem.stream
 		_ronco.play()
+	if not fantasma:  # ninguém sentado tapa a câmera de quem viaja
+		for g in _gente:
+			g.visible = g.global_position.distance_squared_to(cam.global_position - Vector3(0, 0.9, 0)) > 1.7
 	var perto: Dictionary = carros[0]  # o som vem do carro mais perto de quem ouve: chega, passa e vai embora
 	for c in carros:
 		if c.no.global_position.distance_squared_to(cam.global_position) < perto.no.global_position.distance_squared_to(cam.global_position):

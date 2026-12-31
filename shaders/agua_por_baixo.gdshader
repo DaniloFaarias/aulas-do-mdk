@@ -8,8 +8,8 @@ void vertex() { mundo = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; }
 void fragment() {
 	float a = texture(onda, mundo.xz * 0.05 + TIME * vec2(0.013, 0.009)).r;
 	float b = texture(onda, mundo.xz * 0.13 - TIME * vec2(0.017, 0.022)).r;
-	float brilho = smoothstep(0.42, 0.62, a * 0.6 + b * 0.45);
+	float brilho = smoothstep(0.30, 0.78, a * 0.45 + b * 0.40 + 0.22 * texture(onda, mundo.xz * 0.41 + TIME * vec2(0.03, -0.02)).r);
 	float perto = 1.0 - smoothstep(2.0, 26.0, length(VERTEX));
-	ALBEDO = cor * (0.45 + 0.9 * brilho * perto + 0.35 * perto);
+	ALBEDO = cor * (0.45 + 0.7 * brilho * perto + 0.35 * perto);
 	ALPHA = 0.92;
 }

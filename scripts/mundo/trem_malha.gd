@@ -173,7 +173,7 @@ static func formas_passageiros(comp: float) -> Array:
 
 static func locomotiva(pai: Node3D, comp: float, cores: Dictionary, luz: Material) -> void:
 	var m := Molde.new()
-	var pinta := Molde.tinta("pintura", Color(cores.locomotiva) * 1.7, 0.35, 0.5)
+	var pinta := Molde.tinta("pintura", Color(cores.locomotiva) * 1.25, 0.35, 0.5)
 	var creme := Molde.tinta("pintura", Color(cores.passageiros) * 1.45, 0.35, 0.5)
 	var escuro := Molde.tinta("", Color(0.085, 0.085, 0.085), 1.0, 0.75)
 	var grade := Molde.tinta("porta_enrolar", Color(0.45, 0.42, 0.40), 2.2, 0.8)

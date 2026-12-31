@@ -301,10 +301,9 @@ func _estacao() -> void:
 	o.peca("porta", Vector3(0.0, 0, d / 2), 0.0, Vector3(1.6, 1.15, 1), Color(0.26, 0.40, 0.32))
 	_letreiro("ESTAÇÃO MANDRAKE", 0, 3.75, d / 2, 7.0)
 	var z := -d / 2 - 2.2
-	o.caixa("calcada", Vector3(52, 0.9, 3.2), Vector3(0, 0.25, z), Color(0.48, 0.46, 0.42))
-	o.caixa("tinta", Vector3(52, 0.02, 0.25), Vector3(0, 0.71, z - 1.35), AMARELO_, 0.0, 16)
-	o.colide(Vector3(52, 0.9, 3.2), Vector3(0, 0.25, z))
-	o.colide(Vector3(3.0, 0.2, 2.4), Vector3(-14.5, 0.30, z + 2.4), 0.0, 0.30)
+	o.caixa("calcada", Vector3(52, 0.9, 3.2), Vector3(0, 0.40, z), Color(0.48, 0.46, 0.42))
+	o.colide(Vector3(52, 0.9, 3.2), Vector3(0, 0.40, z))
+	o.colide(Vector3(3.0, 0.2, 2.4), Vector3(-14.5, 0.42, z + 2.4), 0.0, 0.36)
 	o.caixa("cimento", Vector3(3.0, 0.35, 1.2), Vector3(-14.5, 0.17, z + 2.0), LAJE)
 	o.caixa("zinco", Vector3(44, 0.12, 4.0), Vector3(0, 3.9, z), Color(0.44, 0.50, 0.48))
 	f.caixa("longe", Vector3(44, 0.12, 4.0), Vector3(0, 3.9, z), Color(0.44, 0.50, 0.48))
@@ -314,7 +313,7 @@ func _estacao() -> void:
 		o.vara("ferro", Vector3(x, 3.2, z + 0.9), Vector3(x, 3.85, z - 0.6), 0.10, Color(0.24, 0.38, 0.32))
 		o.colide(Vector3(0.2, 3, 0.2), Vector3(x, 2.3, z + 0.9))
 		if k % 2:
-			o.peca("carga_banco", Vector3(x + 3.0, 0.7, z + 0.6), PI, Vector3.ONE * 3.0)
+			o.peca("carga_banco", Vector3(x + 3.0, 0.85, z + 0.6), PI, Vector3.ONE * 3.0)
 
 func _estacao_velha() -> void:
 	_abre("estacao_velha", 18.0, 6.0, 5.0)

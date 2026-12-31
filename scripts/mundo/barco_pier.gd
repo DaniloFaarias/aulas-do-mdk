@@ -25,8 +25,8 @@ func montar(a: Agua, x: Dictionary) -> void:
 	de = Vector3(p.x, piso, p.z) - rumo * 0.6
 	comp = x.comp
 	var c := Construtor.new()
-	var tabua := Texturas.material("madeira", 0.55, Color(1.05, 0.98, 0.9))
-	var escura := Texturas.material("madeira", 0.5, Color(0.62, 0.56, 0.50))
+	var tabua := Texturas.material("madeira", 0.55, Color(0.74, 0.80, 0.88))
+	var escura := Texturas.material("madeira", 0.5, Color(0.44, 0.47, 0.52))
 	var giro := atan2(-rumo.x, -rumo.z)
 	var b := Basis(Vector3.UP, giro)
 	var lado := b.x

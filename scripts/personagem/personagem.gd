@@ -378,7 +378,7 @@ func _nadar(dt: float, agua: float) -> void:
 	_anim.no_ar = 0.0
 	_anim.amassa = 0.0
 	_anim.nado = move_toward(_anim.nado, clampf(anda / 1.0, 0.0, 1.0), dt * 3.0)
-	_visual.position.y = 0.42 * _anim.nado if nadando else 0.0  # deitado, o corpo todo vai para a tona
+	_visual.position.y = lerpf(0.14, 0.58, _anim.nado) if nadando else 0.0  # deitado, o corpo todo vai para a tona
 	_visual.rotation.x = lerpf(_visual.rotation.x, clampf(velocity.y * -0.22, -0.7, 0.7) if submerso else 0.0, 1.0 - exp(-dt * 4.0)) if nadando else 0.0
 	_anim.atualizar(dt, anda, Animador.NADANDO)
 

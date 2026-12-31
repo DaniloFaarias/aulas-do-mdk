@@ -223,6 +223,7 @@ func _ready() -> void:
 	_teto.visible = false
 	add_child(_teto)
 	_por_barcos()
+	add_child(AguaBichos.new())
 	trem = Trem.new()
 	trem.jogo = jogo
 	trem.cid = cid
@@ -516,5 +517,6 @@ func _som_do_mar(dt: float) -> void:
 				if reg.altura(o.x + cos(k * PI / 4) * d, o.z + sin(k * PI / 4) * d) < reg.mar:
 					tem += {12.0: 0.09, 35.0: 0.035, 70.0: 0.012}[d]
 		_mar = clampf(tem, 0.0, 0.55)
+		BarcoPier.acender(get_tree(), jogo.ceu.noite > 0.4)
 	var agora := db_to_linear(jogo.sons._tocadores.mar.volume_db)
 	jogo.sons.volume("mar", move_toward(agora, _mar, dt * 0.3))

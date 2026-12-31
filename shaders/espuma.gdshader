@@ -12,7 +12,7 @@ void fragment() {
 	float forma;
 	if (roda) {
 		float d = length(UV - 0.5) * 2.0;
-		forma = smoothstep(0.62, 0.86, d) * (1.0 - smoothstep(0.86, 1.0, d)) * (1.0 - some);
+		forma = (smoothstep(0.55, 0.88, d) * (1.0 - smoothstep(0.88, 1.0, d)) + 0.5 * smoothstep(0.30, 0.48, d) * (1.0 - smoothstep(0.48, 0.60, d))) * (1.0 - some) * 0.75;
 	} else {
 		float x = abs(UV.x - 0.5) * 2.0;
 		float borda = smoothstep(0.45, 0.85, x) * (1.0 - smoothstep(0.9, 1.0, x));
@@ -20,5 +20,5 @@ void fragment() {
 		forma = max(borda, meio) * (1.0 - UV.y) * COLOR.a;
 	}
 	ALBEDO = vec3(0.86, 0.90, 0.90) * claro;
-	ALPHA = clamp(forma * smoothstep(0.32, 0.72, n + forma * 0.25), 0.0, 0.85);
+	ALPHA = clamp(forma * smoothstep(roda ? 0.42 : 0.32, roda ? 0.80 : 0.72, n + forma * 0.25), 0.0, 0.85);
 }

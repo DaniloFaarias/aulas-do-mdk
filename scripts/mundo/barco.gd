@@ -137,7 +137,7 @@ func _physics_process(dt: float) -> void:
 	# o casco: arfa na onda, empina quando acelera e deita para dentro da curva
 	var corre := clampf(absf(velocidade) / 12.0, 0.0, 1.0)
 	var onda := sin(_t * 1.15) * 0.05 + sin(_t * 0.7 + global_position.x * 0.2) * 0.04
-	var alvo := Vector3(sin(_t * 0.9) * 0.018 + clampf((velocidade - antes) / dt, -8.0, 8.0) * 0.012 + corre * 0.055 + sin(_t * 7.0) * 0.012 * corre, onda + corre * 0.10, sin(_t * 0.8 + 1.0) * 0.025 + _giro * corre * 0.30)
+	var alvo := Vector3(sin(_t * 0.9) * 0.018 + clampf((velocidade - antes) / dt, -8.0, 8.0) * 0.012 + corre * 0.045 + sin(_t * 7.0) * 0.012 * corre, onda + corre * 0.05, sin(_t * 0.8 + 1.0) * 0.025 + _giro * corre * 0.30)
 	_arfa = _arfa.lerp(alvo, 1.0 - exp(-dt * 4.0))
 	global_position.y = agua
 	_casco.position.y = _arfa.y

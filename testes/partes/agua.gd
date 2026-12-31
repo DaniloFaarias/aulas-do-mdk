@@ -24,6 +24,7 @@ func jogar() -> void:
 		return
 	c = jogo.cidade
 	p = jogo.jogador
+	p.visible = true
 	var f := _fatia()
 	var partes := [_agua, _barcos, _trem] if not fotos else [_fotos_agua, _fotos_barco, _fotos_trem]
 	for i in partes.size():
@@ -247,6 +248,17 @@ func _barcos() -> void:
 		_solta()
 		await _espera(0.4)
 		_confere(absf(p.global_position.y - x[3]) < 0.2 and (p.global_position - x[0]).dot(x[1]) > x[2] * 0.6, "anda da terra até a ponta do píer", "%.1f de %.0f m, altura %.2f" % [(p.global_position - x[0]).dot(x[1]), x[2], p.global_position.y - x[3]])
+	var bichos: Array = Agua.mundo.find_children("*", "AguaBichos", false, false)
+	_confere(bichos.size() == 1 and bichos[0].bandos.size() == 5, "gaivotas no mar e peixes em todo píer")
+	var r: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://dados/barcos.json")).subida  # da estrada até a represa, a pé
+	_por(Vector3(r.de[0], c.chao(r.de[0], r.de[1]), r.de[1]))
+	c.pedacos.garantir(p.global_position, 80.0)
+	p.folego = 100.0
+	p.comando.olhar = atan2(r.de[0] - r.ate[0], r.de[1] - r.ate[1])
+	p.comando.mover = Vector2(0, 1)
+	await _espera(27.0)
+	_solta()
+	_confere(p.global_position.y > 34.5, "sobe a pé da estrada até a represa", p.global_position)
 	for tipo in ["lancha", "bote", "pesqueiro"]:
 		await _navegar(tipo)
 	var b := _barco("lancha")
@@ -522,8 +534,9 @@ func _fotos_barco() -> void:
 	var bote := _barco("bote")
 	await _tira("bote", bote.global_position + Vector3(4.0, 2.6, 3.2), bote.global_position + Vector3(0, 0.3, 0))
 	var b := _barco("lancha")
-	await _tira("lancha_parada", b.global_position + Vector3(5.0, 2.6, -4.0), b.global_position + Vector3(0, 0.6, 0))
+	await _tira("lancha_parada", b.global_position + Vector3(4.6, 2.8, 5.0), b.global_position + Vector3(0, 0.6, 0))
 	p.entrar(b)
+	p.lanterna.visible = false
 	p.comando.mover = Vector2(0, 1)
 	await _espera(3.0)
 	p.comando.mover = Vector2(0.7, 1)
@@ -557,8 +570,10 @@ func _fotos_trem() -> void:
 				c.pedacos.garantir(q, 300.0)
 				_por_trem(t, k * 2.0 + 18.0, 12.0)
 				await _espera(0.1)
-				var w: Vector3 = c.marcos._trilho[k][1].cross(Vector3.UP)
-				await _tira(n, q + w * 30.0 + c.marcos._trilho[k][1] * 16.0 - Vector3(0, 3.6, 0), q + Vector3(0, 1.5, 0))
+				var r := c.ruas.perto(q - Vector3(0, 8, 0), 20.0)
+				var rua := c.ruas.direcao([r.trecho, 1], r.d)
+				await _tira(n, r.em - rua * 40.0 + Vector3(0, 4.5, 0), q + Vector3(0, 0.5, 0))
+				await _tira("viaduto_2", r.em + rua * 34.0 + rua.cross(Vector3.UP) * 5.0 + Vector3(0, 12.5, 0), q)
 			"tunel":
 				for qual in 2:
 					var k := c.marcos.boca(qual)
@@ -578,7 +593,7 @@ func _fotos_trem() -> void:
 				jogo.local._pe = Vector3.INF
 				await _foto("agua_trem_dentro", v.rotation.y + 0.25, -0.05)
 			"cancela":
-				var x: Dictionary = t.passagens[3]
+				var x: Dictionary = t.passagens[4]
 				_por(x.em + Vector3(0, 0.5, 9.0))
 				c.pedacos.garantir(x.em, 200.0)
 				_por_trem(t, x.d - 26.0, 11.0)
@@ -588,7 +603,8 @@ func _fotos_trem() -> void:
 				for q in x.bracos:
 					q.rotation.z = 0.0
 				var b: Node3D = x.barra[0]
-				await _tira(n, b.global_position + (b.global_position - x.em).normalized() * 9.0 + Vector3(0, 4.4, 0), x.em + Vector3(0, 1.0, 0))
+				var fora: Vector3 = ((b.global_position - x.em) * Vector3(1, 0, 1)).normalized()
+				await _tira(n, x.em + fora * 17.0 + Vector3(0, 3.4, 0), x.em + Vector3(0, 1.0, 0))
 			"madrugada":
 				var s: Dictionary = t.paradas[0]
 				_por(s.em + Vector3(0, 1.5, 0) + t._ponto(s.d)[1].cross(Vector3.UP) * s.lado * 3.0)

@@ -6,10 +6,14 @@ static func _borda(d: Dictionary, k: float) -> Vector3:
 	## Meia largura, altura da borda e altura da quilha; k vai de 0 (popa) a 1 (proa).
 	var fecha := pow(maxf(0.0, (k - 0.42) / 0.58), 2.3)
 	var larg: float = d.W / 2 * (lerpf(0.90, 1.0, smoothstep(0.0, 0.35, k)) * (1.0 - fecha))
-	var alto: float = d.borda + 0.32 * d.borda * k * k
+	var alto: float = d.borda + d.get("sobe", 0.25) * d.borda * k * k
 	var quilha: float = lerpf(-0.42, -0.50, smoothstep(0.0, 0.4, k)) * minf(1.0, d.W / 2.2)
-	quilha = lerpf(quilha, alto - 0.12, pow(maxf(0.0, (k - 0.6) / 0.4), 2.6))
+	quilha = lerpf(quilha, alto - 0.30, pow(maxf(0.0, (k - 0.55) / 0.45), 2.0))
 	return Vector3(larg, alto, quilha)
+
+static func _z(d: Dictionary, k: float, y: float) -> float:
+	## A proa se inclina para a frente: quanto mais alto, mais adiante.
+	return d.L * (0.5 - k * 0.93) - d.L * 0.07 * pow(k, 5.0) * clampf((y + 0.4) / (d.borda * 1.2 + 0.4), 0.0, 1.0)
 
 static func _casco(m: Molde, d: Dictionary, fundo: Material, lado: Material, faixa: Material, dentro: Material, redondo: float) -> void:
 	var n := 22
@@ -21,7 +25,7 @@ static func _casco(m: Molde, d: Dictionary, fundo: Material, lado: Material, fai
 	for i in n + 1:
 		var k := float(i) / n
 		var b := _borda(d, k)
-		var z: float = d.L * (0.5 - k) - 0.35 * pow(k, 6.0)
+		var z: float = _z(d, k, b.y)
 		var quina := lerpf(b.z, b.y, lerpf(0.30, 0.42, k))  # onde o fundo vira costado
 		for e in 2:
 			var s := 1.0 - e * 2.0
@@ -29,7 +33,8 @@ static func _casco(m: Molde, d: Dictionary, fundo: Material, lado: Material, fai
 			var l := PackedVector3Array()
 			for j in 5:
 				var t := j / 4.0
-				l.append(Vector3(s * xq * t, lerpf(b.z, quina, pow(t, lerpf(1.0, 2.0, redondo))), z))
+				var yy := lerpf(b.z, quina, pow(t, lerpf(1.0, 2.0, redondo)))
+				l.append(Vector3(s * xq * t, yy, _z(d, k, yy)))
 			baixo[e].append(l)
 			var y1: float = lerpf(quina, b.y, 0.66)
 			l = PackedVector3Array()
@@ -37,19 +42,19 @@ static func _casco(m: Molde, d: Dictionary, fundo: Material, lado: Material, fai
 			for j in 5:
 				var t := j / 4.0
 				var x := lerpf(xq, b.x, sin(t * PI / 2))
-				l.append(Vector3(s * lerpf(xq, b.x, sin(t * 0.66 * PI / 2)), lerpf(quina, y1, t), z))
-				l2.append(Vector3(s * lerpf(xq, b.x, sin((0.66 + 0.34 * t) * PI / 2)), lerpf(y1, b.y, t), z))
+				l.append(Vector3(s * lerpf(xq, b.x, sin(t * 0.66 * PI / 2)), lerpf(quina, y1, t), _z(d, k, lerpf(quina, y1, t))))
+				l2.append(Vector3(s * lerpf(xq, b.x, sin((0.66 + 0.34 * t) * PI / 2)), lerpf(y1, b.y, t), _z(d, k, lerpf(y1, b.y, t))))
 			meio[e].append(l)
 			cima[e].append(l2)
 			var xi := maxf(0.0, b.x - 0.13)
 			tapa[e].append(PackedVector3Array([Vector3(s * b.x, b.y, z), Vector3(s * (b.x + 0.02), b.y + 0.05, z), Vector3(s * xi, b.y + 0.05, z), Vector3(s * xi, b.y - 0.02, z)]))
-			parede[e].append(PackedVector3Array([Vector3(s * xi, b.y - 0.02, z), Vector3(s * xi * 0.96, minf(d.piso, b.y - 0.02), z)]))
+			parede[e].append(PackedVector3Array([Vector3(s * xi, b.y - 0.02, z), Vector3(s * xi * 0.96, minf(maxf(d.piso, b.z + 0.10), b.y - 0.03), z + 0.10 * k)]))
 	for e in 2:
-		m.costura(fundo, baixo[e], e == 0)
-		m.costura(lado, meio[e], e == 0)
-		m.costura(faixa, cima[e], e == 0)
-		m.costura(faixa, tapa[e], e == 0)
-		m.costura(dentro, parede[e], e == 0)
+		m.costura(fundo, baixo[e], e == 1)
+		m.costura(lado, meio[e], e == 1)
+		m.costura(faixa, cima[e], e == 1)
+		m.costura(faixa, tapa[e], e == 1)
+		m.costura(dentro, parede[e], e == 1)
 	# espelho da popa, dos dois lados
 	var z0: float = d.L / 2
 	for q in [baixo, meio, cima]:
@@ -70,7 +75,7 @@ static func _casco(m: Molde, d: Dictionary, fundo: Material, lado: Material, fai
 		var c := _borda(d, k2)
 		if c.z > d.piso:
 			break
-		m.quad(dentro, Vector3(-a.x + 0.1, d.piso, d.L * (0.5 - k)), Vector3(-c.x + 0.1, d.piso, d.L * (0.5 - k2)), Vector3(c.x - 0.1, d.piso, d.L * (0.5 - k2)), Vector3(a.x - 0.1, d.piso, d.L * (0.5 - k)))
+		m.quad(dentro, Vector3(-a.x + 0.1, d.piso, _z(d, k, b0.y)), Vector3(-c.x + 0.1, d.piso, _z(d, k2, b0.y)), Vector3(c.x - 0.1, d.piso, _z(d, k2, b0.y)), Vector3(a.x - 0.1, d.piso, _z(d, k, b0.y)))
 
 static func _formas(b: Barco, d: Dictionary) -> void:
 	## Piso para ficar em pé e borda baixa em volta.
@@ -164,7 +169,7 @@ static func _lancha(m: Molde, d: Dictionary, cor: Color) -> void:
 	for i in 12:
 		var k := lerpf(0.55, 0.995, i / 11.0)
 		var b := _borda(d, k)
-		var z: float = d.L * (0.5 - k) - 0.35 * pow(k, 6.0)
+		var z: float = _z(d, k, b.y)
 		var l := PackedVector3Array()
 		for j in 9:
 			var x := (j / 8.0 * 2.0 - 1.0)
@@ -172,10 +177,9 @@ static func _lancha(m: Molde, d: Dictionary, cor: Color) -> void:
 		tampa.append(l)
 	m.costura(branco, tampa)
 	var frente := _borda(d, 0.55)
-	var zf: float = d.L * (0.5 - 0.55)
+	var zf: float = _z(d, 0.55, frente.y)
 	m.quad(branco, Vector3(-frente.x + 0.1, d.piso, zf), Vector3(-frente.x + 0.1, frente.y + 0.06, zf), Vector3(frente.x - 0.1, frente.y + 0.06, zf), Vector3(frente.x - 0.1, d.piso, zf))
 	m.caixa(Vector3(1.9, 0.16, 0.42), Vector3(0, frente.y + 0.10, zf + 0.16), preto, false)  # painel
-	m.quad(pinta, Vector3(-0.10, frente.y + 0.21, zf - 0.1), Vector3(-0.03, 1.36, -2.95), Vector3(0.03, 1.36, -2.95), Vector3(0.10, frente.y + 0.21, zf - 0.1))
 	for x: float in [0.36, 0.52, 0.68]:
 		m.caixa(Vector3(0.10, 0.10, 0.02), Vector3(x, frente.y + 0.13, zf + 0.375), Molde.tinta("", Color(0.7, 0.72, 0.7), 1.0, 0.3), false)
 	_volante(m, Vector3(0.52, frente.y + 0.12, zf + 0.52), 0.17)
@@ -194,7 +198,7 @@ static func _lancha(m: Molde, d: Dictionary, cor: Color) -> void:
 		for i in 6:  # corrimão da proa
 			var k := lerpf(0.60, 0.95, i / 5.0)
 			var b := _borda(d, k)
-			corre.append(Vector3(s * (b.x - 0.08), b.y + 0.30, d.L * (0.5 - k) - 0.35 * pow(k, 6.0)))
+			corre.append(Vector3(s * (b.x - 0.08), b.y + 0.30, _z(d, k, b.y)))
 			m.cano(corre[-1] - Vector3(0, 0.26, 0), corre[-1], 0.012, cromo, 6)
 		m.canos(corre, 0.016, cromo, 6)
 	var creme := Color(0.80, 0.76, 0.66)
@@ -216,10 +220,10 @@ static func _bote(m: Molde, d: Dictionary, cor: Color) -> void:
 			for i in 9:
 				var t := i / 10.0
 				var b := _borda(d, t)
-				l.append(Vector3(s * (b.x * 0.985 + 0.006), b.y - 0.10 - k * 0.09, d.L * (0.5 - t) - 0.35 * pow(t, 6.0)))
+				l.append(Vector3(s * (b.x * 0.985 + 0.006), b.y - 0.10 - k * 0.09, _z(d, t, b.y - 0.1)))
 			if k < 2:
 				m.canos(l, 0.010, lata, 5)
-	var tabua := Molde.tinta("madeira", Color(1.0, 0.9, 0.78), 1.2, 0.8)
+	var tabua := Molde.tinta("madeira", Color(0.85, 0.85, 0.82), 1.2, 0.8)
 	for z: float in [1.50, 0.22, -0.88]:
 		var b := _borda(d, 0.5 - z / d.L)
 		m.caixa(Vector3(b.x * 2 - 0.2, 0.05, 0.34), Vector3(0, 0.50, z), tabua, false)
@@ -230,10 +234,10 @@ static func _bote(m: Molde, d: Dictionary, cor: Color) -> void:
 	m.caixa(Vector3(0.15, 0.03, 0.5), Vector3(-0.41, 0.56, -1.5), tabua, false)
 
 static func _pesqueiro(m: Molde, d: Dictionary, cor: Color) -> void:
-	var pinta := Molde.tinta("madeira", cor.lightened(0.15) * 1.7, 0.7, 0.75)
-	var claro := Molde.tinta("madeira", Color(2.0, 2.0, 1.85), 0.7, 0.75)
-	var fundo := Molde.tinta("madeira", Color(0.95, 0.42, 0.32), 0.7, 0.85)
-	var tabua := Molde.tinta("madeira", Color(1.15, 1.0, 0.85), 0.8, 0.85)
+	var pinta := Molde.tinta("madeira*", cor, 0.55, 0.6)
+	var claro := Molde.tinta("madeira*", Color(0.80, 0.78, 0.70), 0.55, 0.6)
+	var fundo := Molde.tinta("madeira*", Color(0.42, 0.14, 0.10), 0.55, 0.7)
+	var tabua := Molde.tinta("madeira", Color(0.78, 0.80, 0.80), 0.8, 0.85)
 	var ferro := Molde.tinta("", Color(0.32, 0.33, 0.33), 1.0, 0.5, 0.4)
 	_casco(m, d, fundo, pinta, claro, tabua, 0.8)
 	# cabine

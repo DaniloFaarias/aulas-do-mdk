@@ -6,7 +6,8 @@ extends Construtor
 static var _mats := {}
 
 static func tinta(nome: String, cor := Color.WHITE, escala := 1.0, aspero := 0.5, metal := 0.0) -> StandardMaterial3D:
-	## nome vazio é tinta lisa; senão, a textura de assets/texturas ou assets/predios.
+	## nome vazio é tinta lisa; senão, a textura de assets/texturas ou assets/predios. Com * no fim, só o
+	## relevo dela: tábua pintada.
 	var chave := "%s|%s|%s|%s|%s" % [nome, cor, escala, aspero, metal]
 	if not _mats.has(chave):
 		var m := StandardMaterial3D.new()
@@ -16,10 +17,11 @@ static func tinta(nome: String, cor := Color.WHITE, escala := 1.0, aspero := 0.5
 		m.metallic_specular = 0.45
 		m.vertex_color_use_as_albedo = true
 		if nome != "":
-			var arq := "res://assets/texturas/%s.jpg" % nome
+			var arq := "res://assets/texturas/%s.jpg" % nome.trim_suffix("*")
 			if not ResourceLoader.exists(arq):
-				arq = "res://assets/predios/%s.jpg" % nome
-			m.albedo_texture = load(arq)
+				arq = "res://assets/predios/%s.jpg" % nome.trim_suffix("*")
+			if not nome.ends_with("*"):
+				m.albedo_texture = load(arq)
 			m.normal_enabled = true
 			m.normal_texture = load(arq.replace(".jpg", "_n.jpg"))
 			m.uv1_triplanar = true
