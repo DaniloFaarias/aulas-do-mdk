@@ -37,28 +37,28 @@ func instalar(cidade: Cidade, d: Dictionary) -> void:
 	var giro := Basis(Vector3.UP, deg_to_rad(d.giro))
 	rotation.y = deg_to_rad(d.giro)
 	position = Vector3(d.em[0], 0.07, d.em[1])
-	var rua := 0.07
+	var rua := INF        ## altura da calçada, medida do chão da loja; na grade os dois são iguais
 	if cidade.has_method("chao"):  # o piso fica acima do ponto mais alto do lote
 		var alto := -INF
 		for x in range(-8, 9, 4):
 			for z in range(-6, 7, 3):
 				var q := position + giro * Vector3(x, 0, z)
 				alto = maxf(alto, cidade.chao(q.x, q.z))
-		var f := position + giro * Vector3(0, 0, 7.5)
+		var f := position + giro * Vector3(0, 0, 7.4)
 		position.y = alto
-		rua = cidade.chao(f.x, f.z)
-	_montar(position.y - rua)
+		rua = cidade.chao(f.x, f.z) - alto
+	_montar(rua)
 	cidade.lugares.append({"nome": d.nome, "em": to_global(Vector3(0, 0, 5.5)), "tipo": "armas"})
 	var a := giro.x.abs() * float(d.lote[0]) + giro.z.abs() * 11.0
 	cidade.plantas.append([Rect2(position.x - a.x / 2, position.z - a.z / 2, a.x, a.z), Color(0.62, 0.36, 0.22)])
 
-func _montar(degrau: float) -> void:
+func _montar(entrada: float) -> void:
 	c = Construtor.new()
 	m = Construtor.new()
 	m.camada = 16
 	_tubo.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	_tubo.albedo_color = Color(1.0, 0.96, 0.86)
-	_casca(degrau)
+	_casca(entrada)
 	_porta()
 	_fachada()
 	_painel_de_armas()
@@ -73,7 +73,7 @@ func _montar(degrau: float) -> void:
 
 # ---------- obra ----------
 
-func _casca(degrau: float) -> void:
+func _casca(entrada: float) -> void:
 	var tijolo := Texturas.material("tijolo", 0.45, Color(1.0, 0.92, 0.85))
 	var fora := Texturas.material("reboco", 0.45, Color(1.12, 0.80, 0.42))
 	var dentro := Texturas.material("reboco", 0.5, Color(0.80, 0.88, 0.74))
@@ -81,11 +81,12 @@ func _casca(degrau: float) -> void:
 	var forro := Texturas.material("reboco", 0.4, Color(1.15, 1.13, 1.05))
 	var laje := Texturas.material("cimento", 0.5)
 	c.caixa(Vector3(17.0, 1.6, 11.5), Vector3(0, PISO - 0.81, -0.75), laje)
-	if degrau > 0.12:  # terreno torto: rampa até a calçada
-		var h := degrau + PISO
-		var l := clampf(h * 3.2, 1.5, 6.0)
-		c.quad(laje, Vector3(-2.2, -degrau, 5.0 + l), Vector3(-2.2, PISO, 5.0), Vector3(2.2, PISO, 5.0), Vector3(2.2, -degrau, 5.0 + l))
-		c.colisor(Vector3(4.4, 0.2, Vector2(l, h).length()), Vector3(0, PISO - h / 2 - 0.1, 5.0 + l / 2), 0.0, atan2(h, l))
+	if entrada != INF:  # terreno torto: um pano de calçada liga a porta à rua, subindo ou descendo
+		var h := PISO - entrada
+		var l := maxf(2.4, absf(h) * 3.2)
+		var e := entrada + 0.01
+		c.quad(laje, Vector3(-3.0, e, 5.0 + l), Vector3(-3.0, PISO, 5.0), Vector3(3.0, PISO, 5.0), Vector3(3.0, e, 5.0 + l))
+		c.colisor(Vector3(6.0, 0.3, Vector2(l, h).length()), Vector3(0, (PISO + e) / 2 - 0.15, 5.0 + l / 2), 0.0, atan2(h, l))
 	# piso xadrez
 	var claro := Texturas.material("cimento", 0.7, Color(1.12, 1.08, 0.98))
 	var escuro := Texturas.material("cimento", 0.7, Color(0.44, 0.40, 0.38))

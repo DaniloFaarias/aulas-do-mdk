@@ -21,10 +21,6 @@ func jogar() -> void:
 		await _fotos_da_loja()
 		return
 	_palco_em = jogo.cidade.pontos["praca"] + Vector3(2, 0, 21)
-	if "SO" in OS.get_environment("ARMAS"):
-		await _fotos_da_loja()
-		await _fotos_da_rua()
-		return
 	_dados()
 	await _limpo()
 	await _compras()
@@ -826,4 +822,33 @@ func _fotos_da_rua() -> void:
 		p.comando.atirar = true
 		await _espera(0.12)
 		await _de(_palco_em + Vector3(4.6, 1.9, 0.4), _palco_em + Vector3(0, 1.0, -2), "arma_extintor")
+	if _parte_da_foto(4):
+		await _limpo()
+		_por(_palco_em + Vector3(0, 0, 12))
+		var fila: Array[Personagem] = []
+		for k in Armas.ordem.size():
+			var q := Personagem.new()
+			q.id = Jogo.TURMA[k % 10]
+			jogo.add_child(q)
+			q.lanterna.visible = false
+			q.global_position = _palco_em + Vector3((k % 6 - 2.5 + k / 6 * 0.5) * 1.35, 0.1, -5.0 - k / 6 * 2.0)
+			q.comando.olhar = PI + 0.75
+			q.rotation.y = q.comando.olhar
+			q.reset_physics_interpolation()
+			a.dar(q, Armas.ordem[k])
+			q.comando.sacar = Armas.ordem[k]
+			fila.append(q)
+		jogo.tela.visible = false
+		await _espera(0.8)
+		await _de(_palco_em + Vector3(0, 2.1, 0.6), _palco_em + Vector3(0, 0.75, -5.5), "arma_todas")
+		for q in fila:
+			q.comando.mirar = true
+		await _espera(0.6)
+		await _foto("arma_todas_mirando")
+		for q in fila:
+			q.free()
+		jogo.tela.visible = true
+		jogo.tela.abrir_mapa(true)
+		await _foto("arma_mapa")
+		jogo.tela.abrir_mapa(false)
 	jogo.local.set_process(true)
