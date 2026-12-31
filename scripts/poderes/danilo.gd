@@ -7,6 +7,7 @@ func hackear(p: Personagem, d: Dictionary) -> String:
 		i.enfeiticar("cego", d.dura, p)
 	jogo.transito.cegas = d.dura
 	poderes.apagar_luzes(d.dura)
+	Interiores.destrancar_perto(p.get_tree(), p.global_position, 9.0, "hack")
 	onda(p, 9.0, Color(0.3, 1.0, 0.5))
 	return ""
 

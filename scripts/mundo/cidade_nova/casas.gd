@@ -58,6 +58,9 @@ func _lote(q: Dictionary) -> void:
 	d = q.fundo
 	o.em(q.em, q.giro)
 	f.em(q.em, q.giro)
+	if q.has("lugar"):
+		_casa_oca(cid.interiores[q.lugar], q.lugar)
+		return
 	match q.bairro:
 		"Vila", "Baixada", "Morro": _quebrada()
 		"Centro": _centro()
@@ -102,6 +105,103 @@ func _corpo(mat: String, tam: Vector3, base: Vector3, cor: Color, topo := false)
 	if mat == "tijolo":
 		c = TIJOLO_LONGE
 	f.caixa("longe", tam, base + Vector3(0, tam.y / 2, 0), c, 0.0, 31)
+
+func _oca(mat: String, h: float, x: Dictionary, cor: Color) -> void:
+	## Corpo de prédio em que se entra: a parede da frente tem os vãos de dados/interiores.json, e o oco vai
+	## até o forro dele. Por dentro quem monta é scripts/mundo/interiores.
+	var g := Lugar.PAREDE
+	var y1: float = x.alto + x.piso
+	var vaos: Array = x.vaos.map(func(v): return [v[0], v[1], v[2] + x.piso, v[3] + x.piso])
+	var fundo: float = maxf(0.6, l.em.y - l.baixo + 0.6)
+	for k in 3:  # trás e lados
+		var de: Vector3 = [Vector3(w / 2, 0, -d / 2), Vector3(w / 2, 0, d / 2), Vector3(-w / 2, 0, -d / 2)][k]
+		var vai: Vector3 = [Vector3(-w, 0, 0), Vector3(0, 0, -d), Vector3(0, 0, d)][k]
+		o.face(mat, de, vai, Vector3(0, h, 0), cor)
+	for r in Lugar.furada(-w / 2, w / 2, 0.0, h, vaos):
+		o.face(mat, Vector3(r.position.x, r.position.y, d / 2), Vector3(r.size.x, 0, 0), Vector3(0, r.size.y, 0), cor, r.position + Vector2(w, 0))
+		if r.position.y < y1:
+			var t := minf(r.end.y, y1) - r.position.y
+			o.colide(Vector3(r.size.x, t, g), Vector3(r.get_center().x, r.position.y + t / 2, d / 2 - g / 2))
+	o.colide(Vector3(w, y1 + fundo, g), Vector3(0, (y1 - fundo) / 2, -d / 2 + g / 2))
+	for e: float in [-1.0, 1.0]:
+		o.colide(Vector3(g, y1 + fundo, d), Vector3(e * (w / 2 - g / 2), (y1 - fundo) / 2, 0))
+	o.colide(Vector3(w, fundo + x.piso, d), Vector3(0, (x.piso - fundo) / 2 - 0.02, 0))
+	o.colide(Vector3(w, h - y1, d), Vector3(0, (h + y1) / 2, 0))
+	if not cid.planta.pisos.has(x.get("reserva", "")) and x.has("reserva"):
+		_rampa(x)
+	f.caixa("longe", Vector3(w, h, d), Vector3(0, h / 2, 0), TIJOLO_LONGE if mat == "tijolo" else cor, 0.0, 31)
+	for v in vaos:
+		f.face("longe", Vector3(v[0] - v[1] / 2.0, v[2], d / 2 + 0.04), Vector3(v[1], 0, 0), Vector3(0, v[3] - v[2], 0), Color(0.13, 0.15, 0.17))
+
+func _rampa(x: Dictionary) -> void:
+	## Terreno torto na frente: um pano de cimento liga a porta à terra, subindo ou descendo.
+	for v in x.vaos:
+		if v[2] > 0.0:
+			continue
+		var comp := 2.2
+		var baixo := 0.0
+		for k in 4:
+			var q: Vector3 = o.t * Vector3(v[0], 0, d / 2 + comp)
+			baixo = cid.regiao.altura(q.x, q.z) - l.em.y + 0.02
+			comp = maxf(2.2, absf(baixo - x.piso) * 2.6)
+		var m: float = v[1] / 2.0 + 0.5
+		var cor := LAJE.darkened(0.1)
+		var a := [Vector3(v[0] - m, baixo, d / 2 + comp), Vector3(v[0] - m, x.piso, d / 2 - 0.05), Vector3(v[0] + m, x.piso, d / 2 - 0.05), Vector3(v[0] + m, baixo, d / 2 + comp)]
+		o.quad("cimento", a[0], a[1], a[2], a[3], cor)
+		for e in [[a[0], a[1], -1.0], [a[3], a[2], 1.0]]:
+			var saia := Vector3(0, -1.6, 0)
+			if e[2] < 0.0:
+				o.quad("cimento", e[1] + saia, e[1], e[0], e[0] + saia, cor.darkened(0.2))
+			else:
+				o.quad("cimento", e[0] + saia, e[0], e[1], e[1] + saia, cor.darkened(0.2))
+		var desce: float = x.piso - baixo
+		var inc := atan2(desce, comp + 0.05)
+		o.colide(Vector3(m * 2, 0.3, Vector2(desce, comp + 0.05).length() + 0.1), Vector3(v[0], (x.piso + baixo) / 2, d / 2 + comp / 2) - Vector3(0, cos(inc), sin(inc)) * 0.15, 0.0, inc)
+
+func _casa_oca(x: Dictionary, nome: String) -> void:
+	## Os lugares que tomaram o lote de uma casa: padaria, boteco e a casa da turma.
+	var cor: Color = {"padaria": Color(0.72, 0.62, 0.46), "boteco": Color(0.42, 0.52, 0.46), "casa": Color(0.58, 0.64, 0.62)}.get(nome, Color(0.7, 0.6, 0.5))
+	var z := d / 2
+	_sapata(Vector2(w, d), 0.0)
+	_chao_da_frente(0.0)
+	var h: float = x.alto + x.piso + 0.35
+	_oca("pintura", h, x, cor)
+	for r in Lugar.furada(-w / 2, w / 2, 0.0, 0.95, x.vaos):  # barra pintada
+		o.caixa("pintura", Vector3(r.size.x, r.size.y, 0.03), Vector3(r.get_center().x, r.get_center().y, z + 0.012), cor.darkened(0.42), 0.0, 17)
+	o.caixa("cimento", Vector3(w + 0.02, 0.16, d + 0.5), Vector3(0, h + 0.08, 0.2), LAJE)
+	h += 0.16
+	if nome == "casa":  # guia rebaixada: sem ela o carro devagar para no meio-fio
+		var v: Array = x.vaos[0]
+		var guia: float = z + l.recuo + Vias.CALCADA + 0.12
+		var q := [Vector3(v[0] - 1.6, -0.17, guia + 1.2), Vector3(v[0] - 1.6, 0.012, guia), Vector3(v[0] + 1.6, 0.012, guia), Vector3(v[0] + 1.6, -0.17, guia + 1.2)]
+		o.quad("cimento", q[0], q[1], q[2], q[3], LAJE.darkened(0.08))
+		var inc := atan2(0.182, 1.2)
+		o.colide(Vector3(3.2, 0.3, 1.24), Vector3(v[0], -0.079, guia + 0.6) - Vector3(0, cos(inc), sin(inc)) * 0.15, 0.0, inc)
+	if nome == "casa":  # sobradinho: quarto de cima com varanda, e a laje da turma
+		o.peca("carga_planter_box_01", Vector3(1.85, 0.02, d / 2 + 0.35), 0.0, Vector3.ONE * 0.8)
+		var fr := z - 2.4
+		_corpo("tijolo", Vector3(w, 2.8, d - 2.4), Vector3(0, h, -1.2), TIJOLO)
+		o.colide(Vector3(w, 2.8, d - 2.4), Vector3(0, h + 1.4, -1.2))
+		_guarda_corpo(h, z, fr, cor)
+		_janela(Vector3(-2.4, h + 1.5, fr), Vector3.BACK, true)
+		o.peca("porta", Vector3(0.4, h, fr), 0.0, Vector3.ONE, PORTA[1])
+		_janela(Vector3(2.7, h + 1.5, fr), Vector3.BACK, false, true)
+		h += 2.8
+		o.caixa("cimento", Vector3(w + 0.02, 0.16, d - 2.0), Vector3(0, h + 0.08, -1.1), LAJE)
+		h += 0.16
+		_laje(h, w, d - 2.4, -1.2, "pintura", cor, true)
+		o.placa("p_mdk", Vector3(-1.0, h - 1.1, fr + 0.02), Vector3.BACK, 1.5)
+	else:
+		_letreiro(x.letreiro, 0.0 if nome == "padaria" else -0.4, x.alto + x.piso + 0.12, z + 0.02, 4.4)
+		_toldo(0.0, z + 0.02, 2.95, w - 0.3, Color(0.74, 0.30, 0.16) if nome == "padaria" else Color(0.16, 0.42, 0.28), 1.25)
+		_guarda_corpo(h, z, -z, cor)
+		_coisas_da_laje(h, w, d, 0.0)
+		if nome == "boteco":
+			o.placa("gelada", Vector3(-4.25, 1.5, z + 0.03), Vector3.BACK, 0.8)
+		else:
+			o.placa("fiado", Vector3(-0.45, 1.6, z + 0.03), Vector3.BACK, 0.55)
+	o.peca("medidor", Vector3(w / 2 - 0.3, 0, z), 0.0)
+	_quintal()
 
 func _sapata(tam: Vector2, z: float) -> void:
 	## A base desce até a terra: na ladeira ninguém fica no ar.
@@ -521,11 +621,16 @@ func _centro() -> void:
 	var claro := Color(0.68, 0.65, 0.59)
 	var h0 := 3.7
 	var h := h0 + a * 3.05
-	_sapata(Vector2(w, d), 0.0)
+	if not l.has("oca"):  # quem se entra já está no piso do largo, e a base taparia o chão de dentro
+		_sapata(Vector2(w, d), 0.0)
 	_chao_da_frente(0.0)
-	_corpo(mat, Vector3(w, h, d), Vector3.ZERO, cor)
-	_solido(Vector3(w, h, d), Vector3.ZERO)
-	_lojas(LOJAS_CENTRO, h0, cor)
+	if l.has("oca"):
+		_oca(mat, h, cid.interiores[l.oca], cor)
+		_loja_oca(h0, cor)
+	else:
+		_corpo(mat, Vector3(w, h, d), Vector3.ZERO, cor)
+		_solido(Vector3(w, h, d), Vector3.ZERO)
+		_lojas(LOJAS_CENTRO, h0, cor)
 	var z := d / 2
 	var tipo := s.randi() % 4
 	if w < 9.0:
@@ -612,6 +717,18 @@ func _lojas(nomes: Array, h0: float, cor: Color) -> void:
 		o.caixa("cimento", Vector3(w - 0.1, 0.24, 1.7), Vector3(0, 3.18, z + 0.85), LAJE.lightened(0.08))
 		o.caixa("tinta", Vector3(w - 0.08, 0.10, 0.03), Vector3(0, 3.18, z + 1.715), Color(0.70, 0.30, 0.18), 0.0, 1)
 		f.caixa("longe", Vector3(w - 0.1, 0.24, 1.7), Vector3(0, 3.18, z + 0.85), LAJE)
+
+func _loja_oca(h0: float, cor: Color) -> void:
+	## O térreo de quem se entra: revestimento em volta dos vãos, marquise e o letreiro.
+	var z := d / 2
+	var x: Dictionary = cid.interiores[l.oca]
+	var barra := cor.darkened(0.45)
+	for r in Lugar.furada(-w / 2, w / 2, 0.0, h0 - 0.1, x.vaos.map(func(v): return [v[0], v[1] + 0.12, v[2], v[3] + 0.1])):
+		o.face("pastilha", Vector3(r.position.x, r.position.y, z + 0.02), Vector3(r.size.x, 0, 0), Vector3(0, r.size.y, 0), barra)
+	o.caixa("cimento", Vector3(w - 0.1, 0.24, 1.7), Vector3(0, 3.18, z + 0.85), LAJE.lightened(0.08))
+	o.caixa("tinta", Vector3(w - 0.08, 0.10, 0.03), Vector3(0, 3.18, z + 1.715), Color(0.70, 0.30, 0.18), 0.0, 1)
+	f.caixa("longe", Vector3(w - 0.1, 0.24, 1.7), Vector3(0, 3.18, z + 0.85), LAJE)
+	_letreiro(l.nome, 0.0, 3.95, z + 0.1, 5.4)
 
 func _topo_de_predio(h: float, cor: Color, mat: String, alto: bool) -> void:
 	for e: float in [1.0, -1.0]:

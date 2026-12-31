@@ -21,6 +21,8 @@ var cena: Cena
 var rastro := Rastro.new()
 var poderes: Poderes
 var armas: Armas
+var interiores: Interiores      ## lojas, casa da turma e lugares do terror, por dentro
+var radio: Radio                ## o rádio dos carros
 var passos: Passos              ## o que a missão põe na rua
 var medo := 0.0
 var _passo := 0.0
@@ -36,6 +38,8 @@ func _ready() -> void:
 	add_child(cidade)
 	ceu = Ceu.new()
 	ceu.ar = 0.5 if cidade is CidadeNova else 1.0
+	if Partida.hora >= 0.0:
+		ceu.hora = Partida.hora
 	add_child(ceu)
 	jogador = Personagem.new()
 	add_child(jogador)
@@ -78,6 +82,12 @@ func _ready() -> void:
 	armas = Armas.new()
 	armas.jogo = self
 	add_child(armas)
+	interiores = Interiores.new()
+	interiores.jogo = self
+	add_child(interiores)
+	radio = Radio.new()
+	radio.jogo = self
+	add_child(radio)
 	passos = Passos.new()
 	passos.jogo = self
 	add_child(passos)
@@ -275,10 +285,14 @@ func _caiu() -> void:
 	while Partida.cena != "":  # a ambulância não entra no meio de uma cena
 		await get_tree().process_frame
 	jogador.vida = 100.0
-	jogador.global_position = cidade.acorda + Vector3(0, 0.3, 0)
+	var onde := cidade.acorda
+	if cidade.pontos.has("leito"):  # na região, acorda na enfermaria, do lado da cama
+		interiores.garantir("hospital")
+		onde = cidade.pontos["leito"]
+	jogador.global_position = onde + Vector3(0, 0.3, 0)
 	jogador.reset_physics_interpolation()
 	Partida.dinheiro = maxi(0, Partida.dinheiro - 50)
-	tela.falar("O Jojo remendou você no hospital velho. Foram R$ 50.", 6.0)
+	tela.falar("O Jojo remendou você, e o hospital cobrou. Foram R$ 50.", 6.0)
 
 func _physics_process(dt: float) -> void:
 	if jogador.comando.usar and Partida.cena == "":

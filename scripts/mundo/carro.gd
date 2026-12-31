@@ -345,6 +345,25 @@ func _estragar(v: Vector3, onde: Vector3) -> void:
 	if estrago > FUMACA and not _casco.has_node("fumaca"):
 		_casco.add_child(_fumaca())
 
+func pintar(nova: Color) -> void:
+	cor = nova
+	CarroMalha.pintar(_casco, dados.modelo, nova)
+
+func consertar() -> void:
+	## Como novo: lataria no lugar, motor sem fumaça e pneu cheio.
+	estrago = 0.0
+	_mossas = 0
+	CarroMalha.desamassar(_casco, dados.modelo)
+	var f := _casco.get_node_or_null("fumaca")
+	if f:
+		_casco.remove_child(f)
+		f.queue_free()
+	if has_meta("furados"):
+		remove_meta("furados")
+		dados = tipos[tipo]
+		for r in _rodas:
+			r.scale = Vector3.ONE
+
 func _fumaca() -> CPUParticles3D:
 	var f := CPUParticles3D.new()
 	f.name = "fumaca"
