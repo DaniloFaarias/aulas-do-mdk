@@ -25,13 +25,13 @@ Sensação desejada: a dos jogos de 2004, com carro pesado, que derrapa mas é f
 - [x] Câmera do carro acompanha a derrapagem com suavidade
 - [x] Trânsito e viaturas continuam funcionando
 - [x] O robô mede: distância de frenagem, ângulo da derrapagem com e sem freio de mão, recuperação da reta, pouso e batida
-- [ ] O Danilo jogar e aprovar
+- [x] O Danilo jogou no navegador e mandou seguir (31/12/2026)
 
 ### Rodada extra: som e carros (pedida pelo Danilo)
 - [x] Modelos livres (CC0) em dez veículos; o Besouro e a moto continuam feitos por código
 - [x] Três veículos novos: Táxi da Vila, Jipão e Trovão
 - [x] Motor com marchas, pneu que canta, batida, motores da rua e sirene
-- [ ] O Danilo ouvir e aprovar: o robô confere que os sons carregam, mas não escuta
+- [x] O Danilo mandou seguir; volume se ajusta quando ele reclamar
 
 ## 1C. Personagem
 - [ ] Pulo, subir em obstáculo baixo, soco e esquiva

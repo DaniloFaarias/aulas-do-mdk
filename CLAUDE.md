@@ -19,8 +19,9 @@ Jogo 3D de mundo aberto no estilo dos jogos de 2004, com terror de madrugada e a
 - Nada pode supor que existe um jogador só. O multiplayer vem depois.
 - O estado da partida (missão, dinheiro, procurado) mora só em `Partida`.
 - Mapa, carros, missões e personagens saem de `dados/*.json`. Mude o dado antes de mudar o código.
-- Cidade, carros, marcas e músicas são originais. Não copie nada de jogo comercial.
+- Cidade, marcas e músicas são originais. Não copie nada de jogo comercial. Arquivo de fora, só com licença livre conferida e anotada em `assets/CREDITOS.md`.
 - As falas são inspiradas no jeito de cada um. Não ponha no repositório a conversa do grupo, fotos nem assunto pessoal.
+- O Danilo não quer ser consultado a cada alteração pequena: siga e conte no fim. Pergunte só em decisão grande, como gastar dinheiro, apagar trabalho ou mudar o rumo do jogo.
 - Rode o robô antes de terminar. Se criar uma função nova, ponha uma conferência nele.
 - No fim da tarefa, escreva `docs/diario/AAAA-MM-DD.md`: o que mudou, por quê e o que ficou faltando.
 - No PC do Danilo, no fim de cada tarefa, atualize também o cérebro (Obsidian): a nota do projeto e a cópia do diário. Os caminhos estão em `CLAUDE.local.md`, que não vai para o Git; se ele não existir (na nuvem, por exemplo), pule este passo. A cópia vai sempre do projeto para o cérebro, nunca ao contrário, e o cofre nunca entra no repositório.
