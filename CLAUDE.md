@@ -3,7 +3,7 @@
 Jogo 3D de mundo aberto no estilo dos jogos de 2004, com terror de madrugada e a turma do MDK como elenco. Godot 4.5.1, GDScript, renderizador `gl_compatibility`. Responda e escreva comentários em português do Brasil.
 
 ## Antes de mexer
-1. Leia `docs/JOGO.md` (o que é o jogo) e `docs/ETAPAS.md` (o que fazer agora).
+1. Leia `docs/JOGO.md` (o que é o jogo) e `docs/ETAPAS.md` (o que fazer agora). O plano do mundo novo e a divisão entre agentes estão em `docs/PLANO.md`.
 2. Na nuvem, rode `bash ferramentas/nuvem.sh` para baixar o Godot e importar o projeto.
 
 ## Comandos

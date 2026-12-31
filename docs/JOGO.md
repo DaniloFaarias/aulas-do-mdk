@@ -36,7 +36,7 @@ Tomar carro com gente dentro ou quase atropelar dá estrela. Com duas ou mais, v
 
 Teclas Q, R e V, na ordem da tabela. Alcance, duração, recarga e fala estão em `dados/poderes.json`. A pé apenas. Quem ataca alguém protegido é jogado longe, e inspetor não alcança quem voa. A viatura também perde de vista quem sumiu.
 
-Abrir porta trancada (Hackear e Bundada) espera a primeira porta trancada do jogo, na etapa 4.
+Abrir porta trancada (Hackear e Bundada) espera a primeira porta trancada do jogo, na etapa 5.
 
 ## Missões
 Prontas: A primeira noite, Cadê meu capacete?, Bolo de cebola, Regra 67.

@@ -61,7 +61,7 @@ Trazer os 29 poderes de `docs/referencia/poderes.js`. Um arquivo por personagem 
 - [x] Funcionam para qualquer personagem, não só para o primeiro jogador
 - [x] O robô usa os 29 e confere o efeito de cada um
 - [x] Comparado com o protótipo do navegador: os 29 são os mesmos
-- [ ] Abrir porta trancada com Hackear e Bundada, e passar voando com as Asas: junto da porta do hospital, na etapa 4
+- [ ] Abrir porta trancada com Hackear e Bundada, e passar voando com as Asas: junto da porta do hospital, na etapa 5
 - [x] O Danilo mandou seguir (31/12/2026)
 
 ## 3. Missões da turma
@@ -70,13 +70,21 @@ Trazer as nove que faltam. Tipos de passo novos: buscar passageiro, derrubar ins
 - [x] Passos novos: buscar passageiro, derrubar inspetores e dança no ritmo
 - [x] As nove missões, da abertura ao pagamento
 - [x] Cena de começo e de fim em cada uma
-- [ ] O Danilo jogar e aprovar
+- [x] O Danilo jogou e aprovou (31/12/2026)
 
-## 4. História de terror
+## 4. Mundo novo (é a próxima)
+O plano completo, com a divisão entre agentes, está em `docs/PLANO.md`; as imagens aprovadas, em `docs/conceito/`.
+- [ ] Rodada A: a base. Região em dados, mundo que carrega andando, âncoras com nome, robô em partes
+- [ ] Rodada B: colégio por dentro e por fora, carros novos, mapa e radar
+- [ ] O Danilo jogar o colégio e aprovar
+- [ ] Rodada C: quebrada e centro, armas e loja, trânsito e gente
+- [ ] Rodada D: orla, vila, serra, Cidade Nova, interiores e as missões nos lugares novos
+
+## 5. História de terror
 Hospital velho, estação e cemitério por dentro, uma pista em cada, alucinações e o final no palanque. A porta do hospital é trancada: Danilo hackeia, Negueba arromba, Dias entra voando. O Souza começa sumido e só é liberado no palanque.
 
-## 5. Mais San Andreas
-Rádio nos carros com músicas livres, oficina que pinta o carro e zera o procurado (R$ 50), padaria que enche a vida da turma (R$ 20), outras lojas, mais interiores, rampas e saltos.
+## 6. Mais San Andreas
+O que a etapa 4 já trouxer sai daqui. Rádio nos carros com músicas livres, oficina que pinta o carro e zera o procurado (R$ 50), padaria que enche a vida da turma (R$ 20), outras lojas, mais interiores, rampas e saltos.
 
-## 6. Multiplayer
+## 7. Multiplayer
 Um jogador hospeda e os outros entram. O código já separa comando de personagem para isso.

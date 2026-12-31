@@ -1,8 +1,7 @@
-# A cada envio: o robô joga e, se passar, a versão web vai para a branch gh-pages, que o GitHub Pages mostra.
+# Só roda quando alguém manda, na aba Actions: o Danilo decidiu fechar o repositório e largar a página (31/12/2026).
+# O robô joga e, se passar, a versão web vai para a branch gh-pages, que o GitHub Pages mostra.
 name: Página do jogo
 on:
-  push:
-    branches: [main, "claude/**"]
   workflow_dispatch:
 permissions:
   contents: write
