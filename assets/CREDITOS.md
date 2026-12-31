@@ -10,5 +10,6 @@ Só entra aqui material com licença livre conferida. Nada vem de jogo comercial
 | `animacoes/turma.json` (28 animações, convertidas para as juntas dos nossos bonecos) | Quaternius | CC0 | https://opengameart.org/content/universal-animation-library e https://opengameart.org/content/universal-animation-library-2 |
 | `objetos/` banco, cacamba, cacamba_aberta, palete, blocos, tabuas, conteiner_verde, conteiner_cinza e `objetos/Textures/` | Kenney (Retro Urban Kit) | CC0 | https://opengameart.org/content/retro-urban-kit |
 | `objetos/` palmeira, arbusto, capim, flor_amarela, flor_vermelha | Kenney (Nature Kit) | CC0 | https://opengameart.org/content/nature-kit |
+| `fontes/Inter-Medium.ttf`, `fontes/Inter-Bold.ttf` (licença em `fontes/Inter-LICENSE.txt`) | The Inter Project Authors | SIL OFL 1.1 | https://github.com/rsms/inter (versão 4.1) |
 
-CC0 é domínio público: não exige crédito, mas fica aqui o agradecimento. O Besouro, a Motocka, o Jipão e o Circular são desenhados por `assets/carros/fonte/gera.py`; a sirene e os outros sons são feitos por código.
+CC0 é domínio público: não exige crédito, mas fica aqui o agradecimento. O Besouro, a Motocka, o Jipão e o Circular são desenhados por `assets/carros/fonte/gera.py`; a sirene e os outros sons são feitos por código. As texturas de `colegio/` são nossas, feitas por `colegio/fazer_texturas.py`.

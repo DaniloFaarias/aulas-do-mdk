@@ -127,12 +127,12 @@ func terminar(pai: Node3D, longe := 0.0) -> void:
 		_corpo.free()
 	for mat in _malhas:
 		if depois == null:
-			_malha(pai, mat, _malhas[mat], longe)
+			_soltar_malha(pai, mat, _malhas[mat], longe)
 		else:
-			depois.append(Construtor._malha.bind(pai, mat, _malhas[mat], longe))
+			depois.append(Construtor._soltar_malha.bind(pai, mat, _malhas[mat], longe))
 	_malhas = {}
 
-static func _malha(pai: Node3D, mat: Material, g: Dictionary, longe: float) -> void:
+static func _soltar_malha(pai: Node3D, mat: Material, g: Dictionary, longe: float) -> void:
 	var arr := []
 	arr.resize(Mesh.ARRAY_MAX)
 	arr[Mesh.ARRAY_VERTEX] = g.v

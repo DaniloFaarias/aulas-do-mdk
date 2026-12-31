@@ -36,8 +36,8 @@ func _unhandled_input(e: InputEvent) -> void:
 			get_viewport().set_input_as_handled()
 		return
 	if e is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
-		_giro -= e.relative.x * 0.0026
-		_incl = clampf(_incl - e.relative.y * 0.0022, -1.1, 0.75)
+		_giro -= e.relative.x * 0.0026 * Ajustes.sensibilidade
+		_incl = clampf(_incl - e.relative.y * 0.0022 * Ajustes.sensibilidade, -1.1, 0.75)
 		_sem_mouse = 0.0
 	elif e.is_action_pressed("soltar_mouse"):
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE

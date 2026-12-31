@@ -81,7 +81,7 @@ func _ready() -> void:
 	add_child(medidor)
 	for id in Partida.missoes:
 		_marcas[id] = _marcador(cidade.pontos[Partida.missoes[id].inicio], Color(0.96, 0.84, 0.36))
-	_marcas["alvo"] = _marcador(Vector3.ZERO, Color(0.95, 0.35, 0.25))
+	_marcas["alvo"] = _marcador(Vector3.ZERO, Estilo.ROXO)
 	Partida.energia_mudou.connect(func(_l):
 		sons.tocar("luz", 0.5)
 		inspetor.acordar())
