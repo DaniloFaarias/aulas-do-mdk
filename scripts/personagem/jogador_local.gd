@@ -12,6 +12,11 @@ var _perto := false    ## câmera colada: o boneco some para não tapar tudo
 var _bola := SphereShape3D.new()
 var _sem_mouse := 0.0
 var _vira := 0.0       ## rapidez com que a câmera do carro está girando, em rad/s
+var roda := false             ## escolhendo a arma: o mouse aponta para uma delas em vez de virar a câmera
+var roda_mira := Vector2.ZERO
+var mira := 0.0               ## de 0 a 1, quanto a câmera já chegou no ombro
+var _gatilho := false         ## o clique começou no jogo, e não num botão da tela
+var _coice := 0.0             ## o que a câmera subiu com o tiro e ainda vai descer
 var _alt := INF        ## altura suavizada do carro, para o meio-fio não sacudir a tela
 
 func _ready() -> void:
@@ -29,13 +34,59 @@ func virar_para(angulo: float, inclinacao := -0.12) -> void:
 	_giro = angulo
 	_incl = inclinacao
 
+func tranco(graus: float) -> void:
+	## O coice da arma. Metade volta sozinha.
+	var a := deg_to_rad(graus)
+	_incl = clampf(_incl + a, -1.1, 0.75)
+	_giro += a * randf_range(-0.35, 0.35)
+	_coice += a * 0.5
+
+func _na_mao() -> Dictionary:
+	## A arma que os botões do mouse comandam agora; vazio se eles são do soco e da esquiva.
+	if not alvo or alvo.carro or alvo.controla or not Partida.bolsas.has(alvo):
+		return {}
+	return Armas.tabela.get(Partida.bolsas[alvo].mao, {})
+
+func _para_onde() -> Vector3:
+	## O que está no meio da tela, sem contar o que fica entre a câmera e quem joga.
+	var frente := -camera.global_basis.z
+	var de := camera.global_position + frente * maxf(0.0, (alvo.global_position + Vector3(0, 1.3, 0) - camera.global_position).dot(frente))
+	var h := Armas.raio(self, de, de + frente * 120.0, Armas.amigos(alvo))
+	return h.em
+
+func _tecla_de_arma(e: InputEvent) -> bool:
+	var c := alvo.comando
+	if e.is_action_pressed("arma_proxima") or e.is_action_pressed("arma_anterior"):
+		c.arma = 1 if e.is_action("arma_proxima") else -1
+	elif e.is_action_pressed("arma_guardar"):
+		c.sacar = "mao" if Partida.bolsa(alvo).mao != "" else "ultima"
+	elif e.is_action_pressed("recarregar"):
+		c.recarregar = true
+	elif e.is_action_pressed("arma_roda"):
+		roda = not Partida.bolsa(alvo).itens.is_empty() and not alvo.carro
+		roda_mira = Vector2.ZERO
+	elif e.is_action_released("arma_roda"):
+		if roda and roda_mira.length() > 20.0:
+			c.sacar = Armas.na_roda(Partida.bolsa(alvo), roda_mira)
+		roda = false
+	elif e is InputEventMouseButton and e.is_action_pressed("atirar") and not _na_mao().is_empty():
+		_gatilho = true
+		c.atirar = true
+	elif e is InputEventMouseButton and e.is_action_pressed("mirar") and _na_mao().get("uso", "pancada") != "pancada":
+		pass  # quem segura o botão é lido em _physics_process
+	else:
+		return false
+	return true
+
 func _unhandled_input(e: InputEvent) -> void:
 	if Partida.cena != "":
 		if e.is_action_pressed("pular_cena"):
 			alvo.comando.pular = true
 			get_viewport().set_input_as_handled()
 		return
-	if e is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
+	if roda and e is InputEventMouseMotion:
+		roda_mira = (roda_mira + e.relative).limit_length(90.0)
+	elif e is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 		_giro -= e.relative.x * 0.0026 * Ajustes.sensibilidade
 		_incl = clampf(_incl - e.relative.y * 0.0022 * Ajustes.sensibilidade, -1.1, 0.75)
 		_sem_mouse = 0.0
@@ -43,6 +94,8 @@ func _unhandled_input(e: InputEvent) -> void:
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	elif e is InputEventMouseButton and e.pressed and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED and DisplayServer.get_name() != "headless":
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED  # este clique só prende o mouse
+	elif _tecla_de_arma(e):
+		get_viewport().set_input_as_handled()
 	elif e.is_action_pressed("golpear"):
 		alvo.comando.golpear = true
 	elif e.is_action_pressed("esquivar"):
@@ -63,12 +116,25 @@ func _physics_process(dt: float) -> void:
 	if Partida.cena != "":
 		c.mover = Vector2.ZERO
 		c.freio_mao = false
+		c.mirar = false
+		c.atirar = false
+		_gatilho = false
+		roda = false
 		return
 	c.mover = Vector2(Input.get_axis("esquerda", "direita"), Input.get_axis("tras", "frente"))
 	c.correr = Input.is_action_pressed("correr")
 	c.agachar = Input.is_action_pressed("agachar")
 	c.freio_mao = Input.is_action_pressed("freio_mao")
 	c.olhar = _giro
+	var a := _na_mao()
+	roda = roda and Input.is_action_pressed("arma_roda")
+	c.mirar = a.get("uso", "pancada") != "pancada" and Input.is_action_pressed("mirar")
+	c.atirar = _gatilho and not a.is_empty()
+	_gatilho = _gatilho and Input.is_action_pressed("atirar")
+	c.alvo = _para_onde() if not a.is_empty() else Vector3.INF
+	var volta := _coice * (1.0 - exp(-dt * 7.0))
+	_coice -= volta
+	_incl -= volta
 	_sem_mouse += dt
 	if alvo.carro and _sem_mouse > 1.2 and alvo.carro.plano().length() > 1.0:
 		# olha entre o bico e o caminho: na derrapagem dá para ver o carro de lado e a rua à frente
@@ -108,10 +174,11 @@ func _process(dt: float) -> void:
 		var falta := base - _pe
 		_pe += Vector3(falta.x * (1.0 - exp(-dt * 9.0)), falta.y * (1.0 - exp(-dt * 13.0)), falta.z * (1.0 - exp(-dt * 9.0)))
 		base = _pe + Vector3(0, lerpf(1.5, 1.1, alvo._agacha), 0)
+	mira = lerpf(mira, 1.0 if alvo.comando.mirar and alvo.mirando else 0.0, 1.0 - exp(-dt * 12.0))
 	var b := Basis.from_euler(Vector3(_incl, _giro, 0))
 	# primeiro o ombro, depois para trás; em cada trecho uma bolinha vê até onde dá para ir
-	var ombro := base if no_carro else _ate_onde(base, base + b.x * 0.42)
-	var longe := 6.2 + grande * 1.1 + ritmo * 0.05 if no_carro else 3.1
+	var ombro := base if no_carro else _ate_onde(base, base + b.x * lerpf(0.42, 0.72, mira))
+	var longe := 6.2 + grande * 1.1 + ritmo * 0.05 if no_carro else lerpf(3.1, 2.15, mira)
 	var volta := b.z * longe + Vector3(0, 0.12 if not no_carro else 0.5, 0)
 	var livre := longe * _quanto(ombro, volta)
 	# chega na hora quando tem parede e volta devagar quando ela acaba
@@ -128,7 +195,7 @@ func _process(dt: float) -> void:
 	for p: Node3D in get_tree().get_nodes_in_group("personagens") + get_tree().get_nodes_in_group("pedestres"):
 		if p != alvo:  # ninguém tapa a câmera
 			p.visible = p.global_position.distance_to(camera.global_position - Vector3(0, 1.3, 0)) > 1.3
-	camera.fov = lerpf(camera.fov, 68.0 + ritmo * 0.35, 1.0 - exp(-dt * 4.0))
+	camera.fov = lerpf(camera.fov, 68.0 + ritmo * 0.35 - mira * 16.0, 1.0 - exp(-dt * (4.0 if mira < 0.05 else 14.0)))
 
 func _quanto(de: Vector3, vai: Vector3) -> float:
 	## Fração do caminho que uma bolinha percorre sem encostar no cenário.

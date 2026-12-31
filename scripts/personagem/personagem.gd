@@ -54,6 +54,7 @@ var vaga := 0
 var efeitos := Efeitos.new() ## poderes agindo nele: protegido, rapido, folego, invisivel, voando, surfando...
 var controla: Inspetor = null  ## inspetor que ele dirige com o poder do Mauro
 var levado_por: Personagem = null  ## quem voa com ele
+var mirando := false         ## de arma apontada: anda devagar, virado para onde olha
 var em_cena := false         ## parado e a salvo enquanto passa uma cutscene
 
 func _ready() -> void:
@@ -127,7 +128,7 @@ func _physics_process(dt: float) -> void:
 	var querer := Vector3(comando.mover.x, 0, -comando.mover.y).limit_length(1.0).rotated(Vector3.UP, comando.olhar)
 	if efeitos.tem("controlando") or efeitos.tem("na_roda"):
 		querer = Vector3.ZERO
-	var correndo := comando.correr and not _cansado and not comando.agachar and querer.length() > 0.1
+	var correndo := comando.correr and not _cansado and not comando.agachar and not mirando and querer.length() > 0.1
 	folego = clampf(folego + (-16.0 if correndo and not efeitos.tem("folego") else 11.0) * dt, 0.0, 100.0)
 	if folego <= 0.0:
 		_cansado = true
@@ -150,7 +151,7 @@ func _physics_process(dt: float) -> void:
 			plano = _dir * 15.0
 		"soco":
 			plano = plano.move_toward(-global_basis.z * (1.6 if _t < 0.16 else 0.2), 30.0 * dt)
-		"apanhar":
+		"apanhar", "escorrega":
 			plano = plano.move_toward(Vector3.ZERO, 14.0 * dt)
 		_:
 			var alvo := querer * v
@@ -168,7 +169,9 @@ func _physics_process(dt: float) -> void:
 	else:
 		_fora += dt
 	var giro := 0.0
-	if acao == "" and querer.length() > 0.1:
+	if mirando and acao in ["", "arremessa"]:
+		rotation.y = lerp_angle(rotation.y, comando.olhar, 1.0 - exp(-dt * 20.0))
+	elif acao == "" and querer.length() > 0.1:
 		var antes_y := rotation.y
 		var rapido := 11.0 if plano.length() < 3.0 else 8.0
 		rotation.y = lerp_angle(rotation.y, atan2(-querer.x, -querer.z), 1.0 - exp(-dt * (rapido if is_on_floor() else 3.0)))
@@ -180,7 +183,7 @@ func _physics_process(dt: float) -> void:
 	_agacha = move_toward(_agacha, 1.0 if comando.agachar else 0.0, dt * 5.0)
 	var real := Vector2(get_real_velocity().x, get_real_velocity().z).length()
 	barulho = 0.0 if real < 0.4 else (2.5 if comando.agachar else (14.0 if correndo else 6.0))
-	_animar(dt, real if acao == "" else 0.0)
+	_animar(dt, real if acao in ["", "arremessa", "tacada"] else 0.0)
 
 func _animar(dt: float, vel: float) -> void:
 	_anim.acao = acao
@@ -392,6 +395,12 @@ func _balancar(v: Vector3) -> void:
 	velocity.z = v.z
 	_anim.lado = -_anim.lado
 	_comecar("apanhar", 0.35)
+
+func escorregar() -> void:
+	## Pisou no que não devia: vai ao chão e levanta sozinho.
+	if intocavel() or carro or vida <= 0.0 or acao in ["subir", "escorrega"]:
+		return
+	_comecar("escorrega", 1.5)
 
 func mostrar(sim: bool) -> void:
 	_visual.visible = sim

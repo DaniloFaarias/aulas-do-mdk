@@ -41,6 +41,10 @@ var _asa: Array[Node3D] = []
 var magia := 0.0             ## 1 na hora em que o poder sai; vai baixando
 var na_prancha := false
 var batendo_asas := false
+var arma := ""               ## jeito de segurar: curta, longa, joga, estilingue, taco, jato ou nada
+var mira := 0.0              ## de 0 a 1, quanto está apontando
+var sobe := 0.0              ## para cima ou para baixo, em radianos
+var recarga := 0.0           ## de 0 a 1 enquanto troca o pente
 var _centro := QUADRIL   ## altura do quadril deste boneco; o inspetor é mais alto
 var _pernas := [Vector3.ZERO, Vector3.ZERO]
 var _q: Array[Quaternion] = []       ## pose pedida
@@ -191,7 +195,43 @@ func _abrir() -> void:
 	_q[2] = Quaternion(Vector3.BACK, SOLTO) * _q[2]
 	_q[3] = Quaternion(Vector3.BACK, -SOLTO) * _q[3]
 
+func _armar() -> void:
+	## Os braços de quem está com alguma coisa na mão direita. O resto do corpo segue a vida.
+	var alto := -1.5 - sobe
+	match arma:
+		"curta", "estilingue", "jato":
+			if arma == "jato":  # pesado: o cotovelo fica dobrado até quando aponta
+				_poe(3, Vector3(-0.55, 0, 0.1), 0.8)
+				_poe(5, Vector3(-0.7, 0, 0), 0.8)
+				alto = -1.15 - sobe
+			_poe(3, Vector3(alto, 0, 0.12), mira)
+			_poe(5, Vector3(-0.05, 0, 0), mira)
+			var puxa := arma == "estilingue"
+			_poe(2, Vector3(alto + (0.1 if puxa else 0.05), 0, -0.10 if puxa else -0.42), mira)
+			_poe(4, Vector3(-1.5 if puxa else -0.12, 0, 0), mira)
+		"longa":
+			_poe(3, Vector3(lerpf(-0.35, alto + 0.45, mira), 0, lerpf(0.05, 0.10, mira)))
+			_poe(5, Vector3(lerpf(-0.95, -0.45, mira), 0, 0))
+			_poe(2, Vector3(lerpf(-0.75, alto + 0.05, mira), 0, lerpf(-0.45, -0.50, mira)))
+			_poe(4, Vector3(lerpf(-0.75, -0.15, mira), 0, 0))
+		"taco":
+			_poe(3, Vector3(-0.5, 0, 0.05), 0.85)
+			_poe(5, Vector3(-1.5, 0, 0), 0.85)
+		"joga":
+			_poe(3, Vector3(-2.45 - sobe * 0.3, 0, -0.5), mira)
+			_poe(5, Vector3(-0.75, 0, 0), mira)
+			_poe(2, Vector3(-1.35 - sobe, 0, 0.1), mira * 0.9)
+			_poe(4, Vector3(-0.1, 0, 0), mira * 0.9)
+	if recarga > 0.0:  # a mão esquerda vai buscar o pente e volta
+		var k := sin(recarga * PI)
+		_poe(3, Vector3(-0.75, 0, 0.1), minf(1.0, k * 3.0))
+		_poe(5, Vector3(-0.8, 0, 0), minf(1.0, k * 3.0))
+		_poe(2, Vector3(lerpf(-0.2, -0.95, absf(cos(recarga * PI * 2.0))), 0, -0.35), minf(1.0, k * 3.0))
+		_poe(4, Vector3(-0.9, 0, 0), minf(1.0, k * 3.0))
+
 func _agir(vel: float) -> void:
+	if arma != "" and acao in ["", "tacada", "arremessa"]:
+		_armar()
 	if na_prancha:  # de lado, joelho dobrado e braços abertos
 		_clipe("agacha", tempo / _clipes.agacha.dura, 0.4)
 		_poe(0, Vector3(0.12, 0.9, sin(tempo * 3.0) * 0.08))
@@ -224,6 +264,20 @@ func _agir(vel: float) -> void:
 			_clipe("escala", acao_k)
 		"apanhar":
 			_clipe("apanha" if lado > 0.0 else "apanha_2", acao_k)
+		"tacada":  # o corpo gira e os braços vão junto
+			var k := smoothstep(0.08, 0.55, acao_k)
+			var w := 1.0 - smoothstep(0.7, 1.0, acao_k)
+			_soma(0, Vector3(0.08, lerpf(-1.0, 1.15, k) * w, 0))
+			for i in 2:
+				_poe(2 + i, Vector3(-1.45, 0, (1.0 - i * 2.0) * -0.28), w)
+				_poe(4 + i, Vector3(-0.1, 0, 0), w)
+		"arremessa":
+			var w := 1.0 - smoothstep(0.6, 1.0, acao_k)
+			_poe(3, Vector3(lerpf(-2.75, -0.7, smoothstep(0.0, 0.45, acao_k)), 0, 0.1), w)
+			_poe(5, Vector3(-0.1, 0, 0), w)
+			_soma(0, Vector3(0.18 * w, 0.25 * w, 0))
+		"escorrega":
+			_clipe("cai", 0.12 + minf(acao_k, 0.6) * 1.4, 1.0 - smoothstep(0.68, 1.0, acao_k))
 		"recuo":
 			var f := sin(acao_k * PI)
 			_soma(0, Vector3(-0.35 * f, 0, 0))

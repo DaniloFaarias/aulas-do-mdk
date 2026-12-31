@@ -243,12 +243,22 @@ func ve(p: Personagem) -> bool:
 	return get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(olho, dele, 1)).is_empty()
 
 func levar_golpe(d: Vector3, forte: bool, quem: Node3D) -> void:
-	## Ele não é gente: soco atrasa, não acaba. Cinco derrubam por 7 segundos.
+	atingir(d, 2 if forte else 1, 5.0 if forte else 2.5, quem)
+
+func ouvir(p: Vector3) -> void:
+	## Um barulho longe dos passos de alguém: vai ver o que é.
+	if estado in [Estado.PATRULHA, Estado.INVESTIGA] and not perdido() and not _caido:
+		estado = Estado.INVESTIGA
+		_espera = 0.0
+		_nav.target_position = p
+
+func atingir(d: Vector3, dano: int, empurra: float, quem: Node3D) -> void:
+	## Ele não é gente: soco e tiro atrasam, não acabam. Cinco derrubam por 7 segundos.
 	if estado == Estado.DORMINDO or _caido:
 		return
-	_aguenta -= 2 if forte else 1
+	_aguenta -= dano
 	_arma = -1.0
-	_empurrao = d * (5.0 if forte else 2.5)
+	_empurrao = d * empurra
 	_caido = _aguenta <= 0
 	_tonto = 7.0 if _caido else 0.7
 	_anim.lado = -_anim.lado

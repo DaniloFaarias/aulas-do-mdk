@@ -10,9 +10,11 @@ const TECLAS := {
 	"lanterna": [KEY_F], "mapa": [KEY_M, KEY_TAB], "turma": [KEY_G], "buzina": [KEY_H],
 	"poder_1": [KEY_Q], "poder_2": [KEY_R], "poder_3": [KEY_V],
 	"dormir": [KEY_T], "soltar_mouse": [KEY_ESCAPE], "recomecar": [KEY_F5], "fluidez": [KEY_F3],
+	"recarregar": [KEY_N], "arma_guardar": [KEY_Z], "arma_roda": [KEY_B],
 }
 
-const MOUSE := {"golpear": MOUSE_BUTTON_LEFT, "esquivar": MOUSE_BUTTON_RIGHT}
+const MOUSE := {"golpear": MOUSE_BUTTON_LEFT, "esquivar": MOUSE_BUTTON_RIGHT,
+	"atirar": MOUSE_BUTTON_LEFT, "mirar": MOUSE_BUTTON_RIGHT, "arma_proxima": MOUSE_BUTTON_WHEEL_DOWN, "arma_anterior": MOUSE_BUTTON_WHEEL_UP}
 
 func _enter_tree() -> void:
 	for acao in TECLAS:
@@ -25,6 +27,8 @@ func _enter_tree() -> void:
 			e.physical_keycode = t
 			InputMap.action_add_event(acao, e)
 	for acao in MOUSE:
+		if not InputMap.has_action(acao):
+			InputMap.add_action(acao, 0.2)
 		var e := InputEventMouseButton.new()
 		e.button_index = MOUSE[acao]
 		InputMap.action_add_event(acao, e)
