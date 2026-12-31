@@ -744,6 +744,59 @@ print('mato', quantas, 'postes', len(postes), 'vagas', len(vagas))
 for k, l in coisas.items():
     onde.setdefault(k, {})['coisas'] = [guarda(l), len(l)]
 tf = np.clip(np.round(T * 100), -32000, 32000).astype('<i2')
+def piso():
+    """O asfalto de pisar: a mesma figura em triângulos grandes. Onde é plano, um quadrado de 20 m vale por
+    dezesseis de 5, que é o passo do asfalto de ver; a física paga por triângulo perto do carro. A beirada entra um pouco debaixo do meio-fio."""
+    pol = fechado.buffer(0.12, join_style='mitre').simplify(0.1)
+    pp = prep(pol)
+    junta = defaultdict(list)
+
+    def altura(x, z):
+        y = altura_rua(x, z)
+        return np.where(np.isnan(y), altura_rua(x, z, 14.0), y)
+
+    def corta(x, z, lado):
+        c = box(x, z, x + lado, z + lado)
+        if not pp.intersects(c):
+            return
+        if lado > 5.1:  # nos pontos do asfalto de ver, que é de 5 em 5, os dois têm de bater
+            g = np.arange(0, lado + 0.1, 5.0)
+            px, pz = [q.ravel() for q in np.meshgrid(x + g, z + g)]
+            if not pp.contains(c):
+                v = tri(c.intersection(pol))
+                if v:
+                    px, pz = np.r_[px, v[0][:, 0]], np.r_[pz, v[0][:, 1]]
+            d = contains_xy(pol, px, pz) | (np.arange(len(px)) >= len(g) ** 2)
+            if d.sum() > 3:
+                px, pz = px[d], pz[d]
+                y = altura(px, pz)
+                m = np.c_[px - x, pz - z, np.ones(len(px))]
+                torto = np.abs(m @ np.linalg.lstsq(m, y, rcond=None)[0] - y).max()
+                if torto > 0.012:
+                    for i in (0, 1):
+                        for j in (0, 1):
+                            corta(x + i * lado / 2, z + j * lado / 2, lado / 2)
+                    return
+        r = tri(c if pp.contains(c) else c.intersection(pol))
+        if r:
+            junta[ladr(x + lado / 2, z + lado / 2)].append(r)
+
+    x0, z0, x1, z1 = pol.bounds
+    for i in range(math.floor(x0 / 20), math.ceil(x1 / 20)):
+        for j in range(math.floor(z0 / 20), math.ceil(z1 / 20)):
+            corta(i * 20.0, j * 20.0, 20.0)
+    total = 0
+    for k, l in junta.items():
+        t = np.vstack([v[f.ravel()] for v, f in l])
+        y = altura(t[:, 0], t[:, 1])
+        assert not np.isnan(y).any()
+        onde.setdefault(k, {})['piso'] = [guarda(np.c_[t[:, 0], y, t[:, 1]]), len(t)]
+        total += len(t) // 3
+    print('piso', total, 'triângulos, contra', sum(c[4] // 3 for o in onde.values() for c in o.get('chao', []) if c[0] == 'asfalto'))
+
+
+piso()
+
 tf.tofile(SAI + '/altura.bin')
 np.hstack(dados).astype('<f4').tofile(SAI + '/planta.bin')
 pisos = {}
