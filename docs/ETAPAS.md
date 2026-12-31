@@ -62,7 +62,7 @@ Trazer os 29 poderes de `docs/referencia/poderes.js`. Um arquivo por personagem 
 - [x] O robô usa os 29 e confere o efeito de cada um
 - [x] Comparado com o protótipo do navegador: os 29 são os mesmos
 - [ ] Abrir porta trancada com Hackear e Bundada, e passar voando com as Asas: junto da porta do hospital, na etapa 4
-- [ ] O Danilo jogar e aprovar
+- [x] O Danilo mandou seguir (31/12/2026)
 
 ## 3. Missões da turma
 Trazer as nove que faltam. Tipos de passo novos: buscar passageiro, derrubar inspetores e dança no ritmo.
