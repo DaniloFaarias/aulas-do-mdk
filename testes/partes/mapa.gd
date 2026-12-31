@@ -13,6 +13,9 @@ func jogar() -> void:
 	jogo.ceu.hora = 15.0
 	var antes := Ajustes.arquivo
 	Ajustes.arquivo = "user://ajustes_teste.json"
+	var janela := get_window().size
+	get_window().size = Vector2i(1280, 720)  # sem janela, a tela nasce quadrada
+	await _quadros()
 	await _abrir()
 	await _zoom_e_arrasto()
 	await _rota()
@@ -23,6 +26,7 @@ func jogar() -> void:
 	await _livre_para_o_clique()
 	if fotos:
 		await _fotos()
+	get_window().size = janela
 	DirAccess.remove_absolute(Ajustes.arquivo)
 	Ajustes.arquivo = antes
 
@@ -178,12 +182,14 @@ func _rota() -> void:
 	_confere(t.ponto == Vector3.INF and t.rota.caminho.is_empty(), "clicar em cima da marca tira a rota")
 	# em cima de um ícone, a marca vai para o lugar dele
 	var ic: Array = m._no_mapa().filter(func(i): return i[4] == "$" and Rect2(60, 80, 850, 560).has_point(i[6]))
-	if not ic.is_empty():
-		_mover(ic[0][6] + Vector2(3, 2))
-		await _quadros(3)
-		_confere(m.etiqueta in jogo.cidade.lugares.map(func(l): return l.nome), "o cursor em cima do ícone mostra o nome", m.etiqueta)
-		await _clicar(ic[0][6] + Vector2(3, 2))
-		_confere(_plano(t.ponto).distance_to(_plano(ic[0][0])) < 0.1, "clicar num ícone marca o lugar dele")
+	_confere(not ic.is_empty(), "há loja no mapa perto da praça")
+	if ic.is_empty():
+		return
+	_mover(ic[0][6] + Vector2(3, 2))
+	await _quadros(3)
+	_confere(m.etiqueta in jogo.cidade.lugares.map(func(l): return l.nome), "o cursor em cima do ícone mostra o nome", m.etiqueta)
+	await _clicar(ic[0][6] + Vector2(3, 2))
+	_confere(_plano(t.ponto).distance_to(_plano(ic[0][0])) < 0.1, "clicar num ícone marca o lugar dele")
 	# o painel cobre o mapa: clique nele não marca
 	t.ponto = Vector3.INF
 	await _clicar(m._painel.get_global_rect().get_center())
