@@ -90,25 +90,18 @@ func _dirigir(destino: Vector3, limite := 120.0) -> bool:
 	## Dirige pelas ruas, cruzamento por cruzamento.
 	var p := jogo.jogador
 	var t := 0.0
-	var pontos := []
-	var o := p.carro.global_position
-	var n := Vector2i(roundi(o.x / Cidade.P), roundi(o.z / Cidade.P))
-	var m := Vector2i(roundi(destino.x / Cidade.P), roundi(destino.z / Cidade.P))
-	pontos.append(n)
-	while n != m:
-		n += Vector2i(signi(m.x - n.x), 0) if m.x != n.x else Vector2i(0, signi(m.y - n.y))
-		pontos.append(n)
-	while t < limite and not pontos.is_empty():
-		var a := jogo.cidade.no(pontos[0].x, pontos[0].y)
-		if p.carro.global_position.distance_to(a) < 10.0:
-			pontos.pop_front()
-			continue
+	var fim := jogo.cidade.no(roundi(destino.x / Cidade.P), roundi(destino.z / Cidade.P))
+	p.carro.remove_meta("para")
+	while t < limite and p.carro and p.carro.global_position.distance_to(fim) >= 10.0:
+		var alvo := jogo.transito._pela_rua(p.carro, fim)
+		var para: Vector2i = p.carro.get_meta("para")
+		var reta := p.carro.global_position.distance_to(jogo.cidade.no(para.x, para.y)) > 25.0
 		if not jogo.transito.desencalhar(p.carro, 1.0 / 60.0, 7.0, p.comando):
-			jogo.transito._mirar(p.carro, a, 13.0 if p.carro.global_position.distance_to(a) > 25.0 else 7.0, p.comando)
+			jogo.transito._mirar(p.carro, alvo, 13.0 if reta else 7.0, p.comando)
 		await _espera(1.0 / 60.0)
 		t += 1.0 / 60.0
 	p.comando.mover = Vector2.ZERO
-	return pontos.is_empty()
+	return p.carro != null and p.carro.global_position.distance_to(fim) < 10.0
 
 func _usa() -> void:
 	jogo.jogador.comando.usar = true
@@ -246,8 +239,9 @@ func _rua() -> void:
 		p.carro.acender(false)
 		p.carro.global_position = Vector3(Cidade.P * 5 - 20, 0.2, Cidade.P * 3 - 2.3)  # sempre o mesmo caminho
 		p.carro.rotation.y = PI / 2
+		var saiu := _tempo
 		var ok := await _dirigir(pt["praca"])
-		_confere(ok, "dirige pela cidade até a praça", p.global_position)
+		_confere(ok, "dirige pela cidade até a praça", "%s, %.0f s" % [p.global_position.snappedf(0.1), _tempo - saiu])
 		await _foto("03_carro", p.carro.rotation.y + 0.12, -0.17)
 	Partida.procurado = 0.0
 	Partida.aprontou(3.0)

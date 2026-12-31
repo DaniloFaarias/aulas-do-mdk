@@ -202,31 +202,62 @@ func _inspetoria(o: Vector3) -> void:
 		if not t.is_empty():
 			var c := criar("viatura", t[2] + Vector3(0, 0.05, 0), t[3])
 			c.ligado = true
+			c.set_meta("de", t[0])
+			c.set_meta("para", t[1])
 			viaturas.append(c)
+
+func _pela_rua(c: Carro, o: Vector3) -> Vector3:
+	## Ponto a seguir no eixo da rua, de cruzamento em cruzamento, até perto de o.
+	var limite_no := Vector2i(cid.colunas, cid.fileiras)
+	var p := c.global_position
+	var m := Vector2i(roundi(o.x / Cidade.P), roundi(o.z / Cidade.P)).clamp(Vector2i.ZERO, limite_no)
+	var perto := Vector2i(roundi(p.x / Cidade.P), roundi(p.z / Cidade.P)).clamp(Vector2i.ZERO, limite_no)
+	if not c.has_meta("para"):
+		c.set_meta("de", perto)
+		c.set_meta("para", perto)
+		var falta := cid.no(perto.x, perto.y) - p
+		var bico := -c.global_basis.z
+		if falta.length() > 10.0 and falta.dot(bico) < 0.0:  # já passou dele: segue para o da frente
+			var frente := perto + (Vector2i(int(signf(bico.x)), 0) if absf(bico.x) > absf(bico.z) else Vector2i(0, int(signf(bico.z))))
+			c.set_meta("para", frente.clamp(Vector2i.ZERO, limite_no))
+	var de: Vector2i = c.get_meta("de", perto)
+	var para: Vector2i = c.get_meta("para", perto)
+	if p.distance_to(cid.no(para.x, para.y)) > Cidade.P * 1.3:  # saiu do caminho: recomeça
+		de = perto
+		para = perto
+	if p.distance_to(cid.no(para.x, para.y)) < 10.0 and para != m:
+		var melhor := INF
+		var vai := para
+		for q in cid.vizinhos(para):  # voltar por onde veio custa caro: a rua é estreita
+			var custo := Vector2(m - q).length() + (2.5 if q == de else 0.0)
+			if custo < melhor:
+				melhor = custo
+				vai = q
+		de = para
+		para = vai
+	c.set_meta("de", de)
+	c.set_meta("para", para)
+	var fim := cid.no(para.x, para.y)
+	if de == para:
+		return fim
+	var a := cid.no(de.x, de.y)
+	var d := (fim - a).normalized()
+	var s := (p - a).dot(d)
+	var fora := (p - a - d * s).length()
+	return a + d * clampf(s + maxf(3.0, 13.0 - fora), 0.0, Cidade.P)  # longe do eixo, volta primeiro para a rua
 
 func _perseguir(c: Carro, dt: float) -> void:
 	var o := foco.global_position
 	var alvo := o
 	var d := c.global_position.distance_to(o)
+	var reta := d
 	if d > 26.0:  # longe: vai pelas ruas
-		var m := Vector2i(clampi(roundi(o.x / Cidade.P), 0, cid.colunas), clampi(roundi(o.z / Cidade.P), 0, cid.fileiras))
-		var n := Vector2i(roundi(c.global_position.x / Cidade.P), roundi(c.global_position.z / Cidade.P))
-		n = n.clamp(Vector2i.ZERO, Vector2i(cid.colunas, cid.fileiras))
-		# lembra para qual cruzamento está indo; sem isso, voltava para o último assim que saía dele
-		var ia: Vector2i = c.get_meta("no", n)
-		if c.global_position.distance_to(cid.no(ia.x, ia.y)) < Cidade.P * 1.2:
-			n = ia
-		var pn := cid.no(n.x, n.y)
-		if c.global_position.distance_to(pn) < 9.0 and n != m:
-			var q := m - n
-			n += Vector2i(signi(q.x), 0) if absi(q.x) > absi(q.y) else Vector2i(0, signi(q.y))
-			pn = cid.no(n.x, n.y)
-		c.set_meta("no", n)
-		if n != m or c.global_position.distance_to(pn) > 9.0:
-			alvo = pn
+		alvo = _pela_rua(c, o)
+		var para: Vector2i = c.get_meta("para")
+		reta = c.global_position.distance_to(cid.no(para.x, para.y))
 	else:
-		c.remove_meta("no")
-	var v := 21.0 if c.global_position.distance_to(alvo) > 18.0 else 9.0
+		c.remove_meta("para")
+	var v := 21.0 if reta > 24.0 else 9.0  # corre na reta e freia para o cruzamento
 	if not foco.carro and d < 9.0:
 		v = 0.0
 	if desencalhar(c, dt, v, c.comando):
