@@ -4,8 +4,8 @@ extends Node3D
 ## Os lugares saem do desenho das ruas e dos pesos de dados/rotina.json, sempre os mesmos.
 ## Também moram aqui a mochila de quem vai para a aula e o cachorro de quem passeia.
 
-const CHEGA := 95.0
-const SAI := 125.0
+const CHEGA := 85.0
+const SAI := 105.0
 
 var gente: Gente
 var trama: Trama
@@ -37,7 +37,8 @@ func _ready() -> void:
 			while s < c - 15.0:
 				var tipo := _sorteia(r, d.pesos) if nova else ("roda" if r.randf() < 0.35 else "nada")
 				var em := trama.calcada(t, lado, s)
-				if tipo != "nada" and lista.all(func(x): return x.em.distance_to(em) > 12.0) and gente.cid.pontos.values().all(func(x): return x.distance_to(em) > 7.0):
+				var ladeira := absf(trama.calcada(t, lado, s + 2.0).y - trama.calcada(t, lado, s - 2.0).y) > 0.4
+				if tipo != "nada" and not ladeira and lista.all(func(x): return x.em.distance_to(em) > 12.0) and gente.cid.pontos.values().all(func(x): return x.distance_to(em) > 7.0):
 					_por(tipo, t, lado, s)
 				s += d.vao * r.randf_range(0.8, 1.4)
 	for i in lista.size():
@@ -106,6 +107,8 @@ func atualizar(js: Array, enche: bool) -> void:
 		if not enche and gente._na_tela(l.em, 70.0):
 			continue
 		var abre := aberto(l.tipo)
+		if l.tipo == "roda" and _cheio(js):
+			continue
 		if abre or l.tipo in ["ponto", "banco"]:
 			_vivos[i] = true
 			nasceu += 1
@@ -124,9 +127,13 @@ func _montar(l: Dictionary) -> void:
 	add_child(n)
 	l.pecas = n
 
+func _cheio(js: Array) -> bool:
+	## Parte da gente fica parada nos lugares; o resto é para andar.
+	var cabe := roundi(Rotina.quantos("gente", Rotina.hora, "avenida", "") * 0.55 * js.size())
+	return gente.lista.filter(func(p): return not p.fixo.is_empty()).size() >= cabe
+
 func _povoar(l: Dictionary, js: Array) -> void:
-	var cabe := roundi(Rotina.quantos("gente", Rotina.hora, "avenida", "") * 0.5 * js.size())
-	if l.tipo != "ponto" and gente.lista.filter(func(p): return not p.fixo.is_empty()).size() >= cabe:
+	if l.tipo != "ponto" and _cheio(js):
 		return
 	l.quem = []
 	match l.tipo:
@@ -161,7 +168,9 @@ func _povoar(l: Dictionary, js: Array) -> void:
 
 func _alguem(l: Dictionary, ao_lado: float, para_fora: float, olha: Vector3, senta: bool, jeito: String) -> Dictionary:
 	var p := gente._novo(l.q, l.s, "gente_%d" % randi_range(1, 12), 0.0)
-	p.fixo = {"em": l.em + l.junto * ao_lado + l.fora * para_fora, "giro": atan2(olha.x, olha.z), "senta": senta}
+	var desce := trama.calcada(l.q.x, l.q.y, l.s + 1.0) - trama.calcada(l.q.x, l.q.y, l.s - 1.0)
+	var y := desce.y / 2.0 * ao_lado * signf(desce.dot(l.junto))
+	p.fixo = {"em": l.em + l.junto * ao_lado + l.fora * para_fora + Vector3(0, y, 0), "giro": atan2(olha.x, olha.z), "senta": senta}
 	p.anim.parado = jeito
 	p.lugar = l.tipo
 	p.no.global_position = p.fixo.em
@@ -241,14 +250,14 @@ func _molde(tipo: String) -> Node3D:
 			c.caixa(Vector3(0.07, 0.42, 0.34), Vector3(0.8, 0.21, -1.12), ferro, false)
 			c.colisor(Vector3(2.3, 0.45, 0.4), Vector3(-0.1, 0.22, -1.12))
 			c.cilindro(0.045, 0.045, 2.7, Vector3(2.0, 0, 1.1), ferro)
-			c.caixa(Vector3(0.62, 0.62, 0.05), Vector3(2.0, 2.5, 1.1), azul, false)
+			c.caixa(Vector3(0.62, 0.62, 0.12), Vector3(2.0, 2.5, 1.1), azul, false)
 			for q in [0.0, PI]:
 				var t := Label3D.new()
 				t.text = "ÔNIBUS\nCIRCULAR"
 				t.font_size = 40
 				t.pixel_size = 0.0028
 				t.outline_size = 0
-				t.position = Vector3(2.0, 2.5, 1.1) + Vector3(0, 0, 0.035).rotated(Vector3.UP, q)
+				t.position = Vector3(2.0, 2.5, 1.1) + Vector3(0, 0, 0.065).rotated(Vector3.UP, q)
 				t.rotation.y = q
 				t.visibility_range_end = 45.0
 				n.add_child(t)
@@ -327,6 +336,10 @@ func cachorro(p: Dictionary) -> void:
 	var n: Node3D = (load("res://assets/objetos/cachorro.fbx") as PackedScene).instantiate()
 	n.scale = Vector3.ONE * randf_range(0.075, 0.1)
 	n.position = Vector3(0.5, 0, 0.55)
+	var pelo := Texturas.liso([Color(0.62, 0.38, 0.17), Color(0.62, 0.38, 0.17), Color(0.13, 0.11, 0.10), Color(0.78, 0.74, 0.66)].pick_random())  # o caramelo é o mais comum
+	for m: MeshInstance3D in n.find_children("*", "MeshInstance3D", true, false):
+		m.material_override = pelo
+		m.visibility_range_end = 80.0
 	p.no.add_child(n)
 	var a: AnimationPlayer = n.find_children("*", "AnimationPlayer", true, false)[0]
 	for nome in a.get_animation_list():

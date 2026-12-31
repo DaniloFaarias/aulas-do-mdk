@@ -6,7 +6,8 @@ extends Node3D
 ## perto, encosta ou fica na frente, ele solta do trilho e obedece a um Comando, como qualquer outro.
 
 const PERTO := 65.0
-const LONGE := 190.0
+const LONGE := 190.0          ## na estrada se vê longe
+const LONGE_NA_CIDADE := 150.0  ## entre as casas não, e o mesmo tanto de carro enche mais a rua
 const SAIU := 3.2             ## metros fora da pista para se dar por perdido
 
 var cid: Cidade
@@ -155,8 +156,12 @@ func _povoar() -> void:
 			_enche = 3
 		_onde[j] = agora
 	var teto := {}
+	var alcance := {}
 	for j in js:
-		teto[j] = _cabem(j.global_position)
+		var r := cid.ruas.perto(j.global_position, 90.0)
+		var via: String = cid.ruas.trechos[r.trecho].tipo if not r.is_empty() else "longe"
+		alcance[j] = LONGE_NA_CIDADE if via in ["rua", "avenida"] else LONGE
+		teto[j] = _cabem(j.global_position, via)
 	var conta := {}
 	for c: Carro in _ia.keys():
 		var p := c.global_position
@@ -167,7 +172,7 @@ func _povoar() -> void:
 			if j.global_position.distance_to(p) < dono.global_position.distance_to(p):
 				dono = j
 		var sobra: bool = conta.get(dono, 0) >= teto[dono] and d > (60.0 if limite > 2 else 30.0) and (not e.has("linha") or limite <= 2) and not na_tela(p, 110.0)
-		if d > LONGE or p.y < e.y - 8.0 or (e.travado > 18.0 and (d > 40.0 or not na_tela(p, 60.0))) or sobra:
+		if d > alcance[dono] or p.y < e.y - 8.0 or (e.travado > 18.0 and (d > 40.0 or not na_tela(p, 60.0))) or sobra:
 			_esquecer(c)
 			c.queue_free()
 			continue
@@ -176,16 +181,14 @@ func _povoar() -> void:
 		_no_trilho(c, e, d)
 	for j in js:
 		for k in (12 if _enche > 0 else 2):
-			if conta.get(j, 0) < teto[j] and _nascer(j.global_position):
+			if conta.get(j, 0) < teto[j] and _nascer(j.global_position, alcance[j] - 20.0):
 				conta[j] = conta.get(j, 0) + 1
 	_estacionados(js)
 	_onibus(js)
 	_inspetoria(js)
 	_enche = maxi(0, _enche - 1)
 
-func _cabem(p: Vector3) -> int:
-	var r := cid.ruas.perto(p, 90.0)
-	var via: String = cid.ruas.trechos[r.trecho].tipo if not r.is_empty() else "longe"
+func _cabem(p: Vector3, via: String) -> int:
 	var n := Rotina.quantos("transito", Rotina.hora, via, cid.bairro(p))
 	return n if limite > 2 else mini(n, limite)
 
@@ -210,6 +213,9 @@ func _lugar(o: Vector3, perto: float, longe: float) -> Array:
 		if ali.is_empty():
 			continue
 		var t: int = ali.pick_random()
+		var outra: int = ali.pick_random()
+		if Trama.PESO.get(trama.tipo(outra * 2), 1) > Trama.PESO.get(trama.tipo(t * 2), 1):
+			t = outra  # rua maior, mais carro
 		if trama.enterrada.has(t):
 			continue
 		var x := trama._curvas[t].get_closest_offset(Vector3(q.x, trama.ponto(t * 2, trama.comp[t * 2] / 2).y, q.z))
@@ -225,8 +231,8 @@ func _lugar(o: Vector3, perto: float, longe: float) -> Array:
 			return [s, d, p]
 	return []
 
-func _nascer(o: Vector3) -> bool:
-	var l := _lugar(o, PERTO, 165.0)
+func _nascer(o: Vector3, longe: float) -> bool:
+	var l := _lugar(o, PERTO, longe)
 	if l.is_empty() or longe_de(l[2], olhos()) < PERTO or (_enche == 0 and na_tela(l[2], 130.0)):
 		return false
 	por_na_rua(_sorteio.pick_random(), l[0], l[1])
@@ -269,6 +275,11 @@ func _escolhe(s: int) -> int:
 	return l[-1]
 
 func _no_trilho(c: Carro, e: Dictionary, d: float) -> void:
+	if not e.trilho and e.travado > (3.0 if e.fora < 1.0 else 7.0) and e.barra == null and e.fora < SAIU and d > 5.0:
+		e.travado = 0.0
+		c.set_meta("re", 0.0)
+		_soltar_do_trilho(c, e, false)  # enroscou no chão: o trilho leva
+		return
 	var quer: bool = d > trilho + (0.0 if e.trilho else 8.0) and (e.barra == null or d > 70.0) and e.susto <= 0.0
 	if quer == e.trilho or (quer and (c.capotado or e.fora > 0.8 or c.get_meta("re", 0.0) > 0.0)):
 		return
@@ -280,6 +291,8 @@ func _soltar_do_trilho(c: Carro, e: Dictionary, solta: bool) -> void:
 	c.set_physics_process(solta)
 	if solta:
 		c.velocity = c.plano()
+	elif e.vira.is_empty():  # volta de onde está, sem pulo
+		e.lado = (c.global_position - trama.ponto(e.s, e.d)).dot(trama.rumo(e.s, e.d).cross(Vector3.UP))
 
 func _tem_chao(p: Vector3) -> bool:
 	return not get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(p + Vector3(0, 1.5, 0), p - Vector3(0, 1.5, 0), 1)).is_empty()
@@ -320,7 +333,7 @@ func _onibus(js: Array) -> void:
 			l.passar(o, 0.25)
 			var p := l.em(o.q)
 			var d := longe_de(p, js)
-			if not roda or d > LONGE - 10.0 or (_enche == 0 and (d < 60.0 or na_tela(p, 120.0))) or not _livre(p, 14.0):
+			if not roda or d > LONGE_NA_CIDADE - 10.0 or (_enche == 0 and (d < 60.0 or na_tela(p, 120.0))) or not _livre(p, 14.0):
 				continue
 			var x := l.onde(o.q)
 			var s: int = l.rota[x[0]]
@@ -417,6 +430,7 @@ func _medir(c: Carro, e: Dictionary, dt: float) -> void:
 	e.v = c.velocidade
 	if c.tranco > 2.0 and not c.capotado and e.susto <= 0.0:  # bateu: para e liga o alerta
 		e.susto = randf_range(3.5, 6.0)
+		e.bateu = _quadro
 		efeitos.bateu(c)
 	c.tranco = 0.0
 	if e.fora > SAIU + 2.0 or absf(falta.dot(r)) > 14.0:  # foi parar longe: acha a rua de novo
@@ -514,6 +528,11 @@ func _quanto_acelera(c: Carro, e: Dictionary, dt: float) -> float:
 		var par: float = trama.pare(e.s, L) - e.d
 		if par > v * v / 11.0 + 0.5 and not cid.ruas.aberto(trama.sent[e.s]):
 			e.vez = false  # fechou e ainda dá para parar
+	elif not na_rua and trama.grau(trama.ate[e.vira.para]) > 2:  # a próxima rua pode ser curta e já estar fechada
+		var p2: int = e.vira.para
+		var par: float = e.vira.comp - e.u + trama.pare(p2, L) - trama.entrada(p2)
+		if par < v * v / 5.0 + 7.0 and not cid.ruas.aberto(trama.sent[p2]):
+			a = minf(a, _seguir(v, alvo, maxf(0.2, par + 1.6), 0.0))
 	if por_sinal and v < 1.0:
 		e.no_sinal = true
 	# ponto de ônibus
@@ -700,6 +719,8 @@ func _pedalar(c: Carro, e: Dictionary, a: float) -> void:
 	cmd.freio_mao = false
 	if c.get_meta("re", 0.0) > 0.0:
 		desencalhar(c, 1.0 / 60.0, a, cmd)
+		if v < -2.5:
+			cmd.mover.y = 0.0
 		return
 	if a < 0.0 and v < 0.25 and v > -0.5:
 		c.velocidade = 0.0
@@ -719,6 +740,9 @@ func _pedalar(c: Carro, e: Dictionary, a: float) -> void:
 	if l.z > 0.0:
 		roda = signf(l.x) * 0.6
 	cmd.mover.x = clampf(roda / lerpf(0.62, 0.11, sqrt(clampf(absf(v) / 26.0, 0.0, 1.0))), -1.0, 1.0)
+	if v > 1.0 and l.z < 0.0 and absf(c.lateral) < 3.0:  # motorista daqui conhece a esquina: o volante sozinho abriria a curva
+		var quer := clampf(-2.0 * v * (l.x / dist) / dist, -c.dados.aderencia / v, c.dados.aderencia / v)
+		c._giro = lerpf(c._giro, quer, 0.35)
 	if e.fora > 1.8 or (e.travado > 3.0 and e.livre == INF and a > 0.5):
 		desencalhar(c, 1.0 / 60.0, a, cmd)
 

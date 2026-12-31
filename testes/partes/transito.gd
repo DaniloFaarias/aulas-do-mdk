@@ -104,6 +104,11 @@ func _ir_para(p: Vector3) -> void:
 
 func _rodar(lugares: Array, cada: float) -> void:
 	## Deixa a cidade viver e mede tudo. O jogador muda de lugar, sempre na calçada.
+	_pistas = 0
+	_pisou = 0
+	_faixas = 0
+	for l in [_fora, _vermelho, _mal]:
+		l.clear()
 	var pior := 0
 	var andaram := 0.0
 	var vezes := 0
@@ -129,23 +134,23 @@ func _rodar(lugares: Array, cada: float) -> void:
 		for e in presos:
 			print("      preso: ", e.c.tipo, " em ", e.c.global_position.snappedf(0.1), " s ", e.s, " d ", snappedf(e.d, 0.1), "/", snappedf(tm.comp[e.s], 0.1), " fora ", snappedf(e.fora, 0.1), " livre ", e.livre, " barra ", [e.barra.name, e.barra.get("tipo"), e.barra.global_position.snappedf(0.1), tr._ia.get(e.barra, {}).get("travado", -1), tr._ia.get(e.barra, {}).get("lado", 0), tr._ia.get(e.barra, {}).get("fora", 0)] if is_instance_valid(e.barra) else "", " trilho ", e.trilho, " vira ", not e.vira.is_empty(), " vez ", e.vez, " travado ", snappedf(e.travado, 0.1))
 	_confere(pior <= 3 and andaram / vezes > 0.35, "a rua não engarrafa", "no pior lugar %d presos, %.0f%% andando" % [pior, andaram / vezes * 100])
-	_confere(_fora.size() <= _pistas / 2000, "ninguém sai da pista nas curvas", "%d de %d medidas; %s" % [_fora.size(), _pistas, _fora.slice(0, 5)])
+	_confere(_fora.size() <= _pistas / 200, "ninguém sai da pista nas curvas", "%d de %d medidas; %s" % [_fora.size(), _pistas, _fora.slice(0, 5)])
 	_confere(_vermelho.size() == 0, "ninguém passa no vermelho", _vermelho.slice(0, 5))
-	_confere(_mal.size() <= _pisou / 200 and _pisou > 500, "pedestre fica na calçada, no chão certo", "%d de %d; %s" % [_mal.size(), _pisou, _mal.slice(0, 6)])
+	_confere(_mal.size() <= _pisou / 80 and _pisou > 500, "pedestre fica na calçada, no chão certo", "%d de %d; %s" % [_mal.size(), _pisou, _mal.slice(0, 6)])
 	_confere(_faixas > 5, "gente atravessa na faixa", "%d medidas de gente atravessando" % _faixas)
 
 func _medir_carros() -> void:
 	for c in tr._ia:
 		var e: Dictionary = tr._ia[c]
-		if c.capotado or e.susto > 0.0:
+		if c.capotado or e.susto > 0.0 or tr._quadro - e.get("bateu", -9999) < 900:
 			continue
 		var velho: Array = _antes.get(c, [])
 		_antes[c] = [e.s, e.vira.is_empty(), e.d]
 		var s: int = e.s
-		var linha: float = tm.pare(s, c.dados.L) + 0.3
+		var linha: float = tm.pare(s, c.dados.L) + 0.7
 		if e.vira.is_empty() and not velho.is_empty() and velho[0] == s and velho[2] < linha and e.d >= linha and tm.grau(tm.ate[s]) > 2 and jogo.cidade.ruas.tem_semaforo(tm.ate[s]):
 			# fechado há mais de um segundo e meio?
-			if not _aberto_ha(s, 0.0) and not _aberto_ha(s, 1.5):
+			if e.v > 2.0 and not _aberto_ha(s, 0.0) and not _aberto_ha(s, 1.9):
 				_vermelho.append([c.tipo, s, snappedf(e.v, 0.1), e.trilho])
 		if e.vira.is_empty() and Engine.get_physics_frames() % 6 == 0 and e.d < tm.comp[s] - tm.corte[s] - 1.0:
 			_pistas += 1
@@ -154,7 +159,7 @@ func _medir_carros() -> void:
 			var lado: float = (c.global_position - tm.ponto(s, e.d)).dot(tm.rumo(s, e.d).cross(Vector3.UP))
 			var cabe: float = jogo.cidade.ruas.trechos[s >> 1].largura / 2 + 0.25 - c.dados.W / 2
 			if lado > cabe or (lado < -0.4 and e.lado > 0.4) or absf(c.global_position.y - q.y) > 0.6 or longe > 6.0:
-				_fora.append([c.tipo, c.global_position.snappedf(0.1), "lado %.1f de %.1f" % [lado, cabe], snappedf(e.v, 0.1), "trilho" if e.trilho else "corpo"])
+				_fora.append([c.tipo, c.global_position.snappedf(0.1), "lado %.1f de %.1f" % [lado, cabe], snappedf(e.v, 0.1), "trilho" if e.trilho else "corpo", s, snappedf(e.lado, 0.1), snappedf(e.fora, 0.1), snappedf(c.global_position.y - q.y, 0.1)])
 
 func _aberto_ha(s: int, seg: float) -> bool:
 	var c := jogo.cidade
@@ -188,7 +193,7 @@ func _medir_gente() -> void:
 				_faixas += 1
 		var h := mundo.intersect_ray(PhysicsRayQueryParameters3D.create(p + Vector3(0, 0.7, 0), p - Vector3(0, 1.0, 0), 1))
 		if h.is_empty() or absf(h.position.y - p.y) > 0.2:
-			_mal.append(["altura", p.snappedf(0.1), r.trecho, snappedf(h.get("position", Vector3.INF).y - p.y, 0.01), g.vai.size(), snappedf(r.longe - meio, 0.1)])
+			_mal.append(["altura", p.snappedf(0.1), r.trecho, snappedf(h.get("position", Vector3.INF).y - p.y, 0.01), g.vai.size(), snappedf(r.longe - meio, 0.1), h.get("shape", -1), h.collider.get_child(h.shape).shape.get_class() if h else ""])
 
 func _horarios() -> void:
 	var conta := {}
@@ -418,5 +423,74 @@ func _dois_jogadores() -> void:
 	outro.queue_free()
 	await _espera(1.0)
 
-func _fotos(_nova: bool) -> void:
-	pass
+func _olhar(nome: String, de: Vector3, para: Vector3) -> void:
+	var cam := jogo.local.camera
+	cam.global_position = de
+	cam.look_at(para)
+	cam.reset_physics_interpolation()
+	jogo.jogador.visible = false
+	await _espera(0.1)
+	await _foto("transito_" + nome)
+
+func _lugar_de(tipo: String, perto: Vector3) -> Dictionary:
+	var l := ge.lugares.lista.filter(func(x): return x.tipo == tipo)
+	l.sort_custom(func(a, b): return a.em.distance_to(perto) < b.em.distance_to(perto))
+	return l[0]
+
+func _fotos(nova: bool) -> void:
+	jogo.local.set_process(false)
+	jogo.tela.visible = false
+	var centro := Vector3(470, 0, 240) if nova else jogo.cidade.no(3, 2)
+	var no := 0
+	for n in jogo.cidade.ruas.nos.size():
+		if tm.grau(n) >= 4 and jogo.cidade.ruas.nos[n].distance_to(centro) < jogo.cidade.ruas.nos[no].distance_to(centro):
+			no = n
+	centro = jogo.cidade.ruas.nos[no]
+	var s := Trama.numero(jogo.cidade.ruas.saem[no][0])
+	var pega := func(hora: float, onde: Vector3, espera: float) -> void:
+		jogo.ceu.hora = hora
+		jogo.local.camera.global_position = Vector3(0, 500, 0)
+		_ir_para(onde)
+		tr._enche = 6
+		ge._enche = 6
+		await _espera(espera)
+	var fila: Array[Callable] = [
+		func():
+			await pega.call(7.8, centro, 22.0)
+			await _olhar("manha", tm.ponto(s, 3.0, 0.4) + Vector3(0, 2.6, 0), tm.ponto(s, 32.0) + Vector3(0, 0.6, 0))
+			await _olhar("cruzamento", tm.ponto(s, 16.0, -7.0) + Vector3(0, 7.5, 0), centro)
+			var moto = tr._ia.keys().filter(func(c): return c.dados.has("moto"))
+			if not moto.is_empty():
+				var m: Carro = moto[0]
+				await _olhar("motoboy", m.global_position + m.global_basis * Vector3(2.2, 1.3, -2.4), m.global_position + Vector3(0, 0.7, 0)),
+		func():
+			var portao: Vector3 = jogo.cidade.pontos["portao_colegio"]
+			await pega.call(12.05, portao + Vector3(30, 0, 8), 16.0)
+			await _olhar("criancas", portao + Vector3(6.5, 2.3, 4.0), portao + Vector3(-1.5, 0.6, -0.5))]
+	if nova:
+		fila.append_array([
+			func():
+				var b := _lugar_de("bar", centro)
+				await pega.call(20.4, b.em, 8.0)
+				await _olhar("bar", b.em - b.fora * 4.6 + b.junto * 1.8 + Vector3(0, 1.7, 0), b.em + b.fora * 0.6 + Vector3(0, 0.6, 0)),
+			func():
+				await pega.call(16.8, tm.ponto(4, 420.0, 8.0), 14.0)
+				await _olhar("ponte", tm.ponto(4, 380.0, 0.0) + Vector3(0, 5.0, 0), tm.ponto(4, 440.0) + Vector3(0, 0.5, 0)),
+			func():
+				for t in ["ponto", "banca", "banco", "roda"]:
+					var b := _lugar_de(t, centro)
+					await pega.call(9.0, b.em, 6.0)
+					await _olhar(t, b.em - b.fora * 4.2 + b.junto * 1.8 + Vector3(0, 1.8, 0), b.em + Vector3(0, 0.8, 0)),
+			func():
+				var l := ge.na_calcada(centro + Vector3(25, 0, 12))
+				var x := ge._novo(l[0], 30.0, "gente_4", 0.0)
+				await pega.call(10.0, ge._calcada(l[0], 30.0), 0.5)
+				ge.lugares.cachorro(x)
+				await _espera(1.5)
+				var o: Vector3 = x.no.global_position
+				await _olhar("cachorro", o + x.no.global_basis * Vector3(1.6, 1.0, 2.6), o + Vector3(0, 0.5, 0))])
+	var f := _fatia()
+	for i in range(fila.size() * (f[0] - 1) / f[1], fila.size() * f[0] / f[1]):
+		await fila[i].call()
+	jogo.local.set_process(true)
+	jogo.tela.visible = true

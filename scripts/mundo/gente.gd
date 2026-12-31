@@ -5,7 +5,7 @@ extends Node3D
 ## Na quina passa para a calçada vizinha; para o outro lado, só pela faixa, com o sinal fechado.
 
 const ANEL := 35.95   ## distância do meio da quadra até onde se anda na calçada, na cidade em grade
-const LONGE := 120.0
+const LONGE := 105.0
 const PERTO := 35.0
 
 var cid: Cidade
@@ -156,7 +156,7 @@ func na_calcada(p: Vector3, longe := 90.0) -> Array:
 func _nascer(o: Vector3) -> bool:
 	for tenta in 6:
 		var a := randf() * TAU
-		var r := randf_range(PERTO, 105.0)
+		var r := randf_range(PERTO, 88.0)
 		var m := o + Vector3(cos(a), 0, sin(a)) * r
 		var ali: Array = cid.ruas._celas.get(Vector2i(floori(m.x / 40.0), floori(m.z / 40.0)), [])
 		if ali.is_empty():
@@ -169,7 +169,7 @@ func _nascer(o: Vector3) -> bool:
 		var q := Vector2i(t, [1, -1].pick_random())
 		var p := _calcada(q, s)
 		var d := Transito.longe_de(p, olhos())
-		if d < PERTO or d > 110.0:
+		if d < PERTO or d > 95.0:
 			continue
 		var porta := _porta(p) if randf() < Rotina.dados().de_casa else Vector3.INF
 		if _enche == 0 and porta == Vector3.INF and _na_tela(p, 75.0):
@@ -346,7 +346,7 @@ func _andar(p: Dictionary, dt: float) -> void:
 	if p.para < -14.0 and p.vai.is_empty() and p.cruza.is_empty() and not p.has("escola") and randf() < dt * 0.15:
 		p.para = randf_range(2.0, 5.0)
 	var v: float = 5.2 if p.medo > 0.0 else (0.0 if p.para > 0.0 else p.v)
-	var antes := no.global_position
+	var antes := no.global_position - Vector3(0, p.get("sobe", 0.0), 0)
 	var alvo: Vector3
 	var olha := Vector3.ZERO
 	_pular(p, dt)
@@ -371,10 +371,8 @@ func _andar(p: Dictionary, dt: float) -> void:
 		alvo = trama.ponto(p.q.x * 2, p.s, (trama.meio_da_calcada(p.q.x) + p.beira) * p.q.y) + Vector3(0, trama.meio_fio, 0) + p.fora
 		if not p.vai.is_empty():
 			alvo = antes
-	if cid is CidadeNova:  # onde o barranco entra na calçada, anda por cima dele
-		var h: float = cid.regiao.altura(alvo.x, alvo.z)
-		if h > alvo.y and h < alvo.y + 0.9 and not cid.colegio.terreno.has_point(Vector2(alvo.x, alvo.z)):
-			alvo.y = h
+	if cid is CidadeNova:
+		alvo.y += _pisar(p, alvo, dt)
 	no.global_position = alvo
 	no.set_meta("asfalto", p.get("na_faixa", false) and not p.vai.is_empty() or p.fora.length_squared() > 2.0)
 	if p.vai.is_empty():
@@ -388,6 +386,16 @@ func _andar(p: Dictionary, dt: float) -> void:
 	if p.has("cao"):
 		p.cao.speed_scale = clampf(v / 1.4, 0.0, 2.5)
 	p.anim.atualizar(dt, v)
+
+func _pisar(p: Dictionary, alvo: Vector3, dt: float) -> float:
+	## Na região tem barranco e esquina em ladeira: de vez em quando, um raio diz onde está o chão mesmo.
+	p.olha_chao = p.get("olha_chao", 0) - 1
+	if p.olha_chao <= 0:
+		p.olha_chao = 8 if p.perto else 3
+		var h := get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(alvo + Vector3(0, 1.1, 0), alvo - Vector3(0, 1.2, 0), 1))
+		p.degrau = h.position.y - alvo.y if h and absf(h.position.y - alvo.y) < 0.9 else 0.0
+	p.sobe = lerpf(p.get("sobe", p.degrau), p.degrau, 1.0 - exp(-dt * 10.0))
+	return p.sobe
 
 func _pular(p: Dictionary, dt: float) -> bool:
 	## Pula para o lado quando vem carro. Verdadeiro se pulou.
