@@ -8,7 +8,7 @@
   "pesqueiro": {"nome": "Barco de pesca", "L": 9.2, "W": 3.0, "piso": 0.42, "teto": 3.2, "roda": 0.0, "peso": 2.4, "vmax": 8.0, "acel": 2.0, "volta": 0.55, "calado": 0.95, "tom": 0.55, "vagas": 4, "fila": 1.0, "meio": 0.0, "borda": 1.12, "de_pe": true,
    "bancos": [[0.0, 0.42, -0.35], [0.95, 0.42, 1.7], [-0.95, 0.42, 1.7], [0.0, 0.42, 3.3]]}
  },
- "subida": {"de": [997, -371], "ate": [1001, -421]},
+ "subida": {"de": [997, -374.5], "ate": [1001, -421]},
  "pieres": [
   {"nome": "Píer da praia", "em": [330, 575], "para": [330, 700], "comp": 34.0, "barcos": [["lancha", 28.0, 1, "#c8452e"], ["pesqueiro", 24.0, -1, "#2f6a78"]]},
   {"nome": "Píer da orla", "em": [1500, 535], "para": [1500, 700], "comp": 36.0, "barcos": [["lancha", 28.0, -1, "#2c5fa0"], ["pesqueiro", 28.0, 1, "#a63f2f"]]},
