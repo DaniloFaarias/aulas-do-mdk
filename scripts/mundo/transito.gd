@@ -21,7 +21,6 @@ var cegas := 0.0              ## enquanto dura, as viaturas não acham ninguém
 var custo := 0.0              ## microssegundos por quadro, sem contar a física dos carros
 var trama: Trama
 var linhas: Array[LinhaDeOnibus] = []
-var furou := 0                ## quantos passaram no vermelho, para o robô
 var efeitos: TransitoEfeitos
 var _conta := 0.0
 var _pisca := 0.0
@@ -455,8 +454,6 @@ func _andar_no_caminho(e: Dictionary) -> void:
 		var fim: float = trama.comp[e.s] - trama.corte[e.s]
 		if e.d < fim:
 			return
-		if trama.grau(trama.ate[e.s]) > 2 and not e.vez:
-			furou += 1
 		e.vira = trama.virada(e.s, e.prox)
 		e.u = e.d - fim
 	elif e.u >= e.vira.comp:

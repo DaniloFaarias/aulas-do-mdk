@@ -8,7 +8,6 @@ var tm: Trama
 var _pistas := 0          ## medidas de carro na pista
 var _fora := []
 var _vermelho := []
-var _presos := 0
 var _pisou := 0
 var _mal := []            ## gente fora da calçada e da faixa
 var _faixas := 0
@@ -39,10 +38,6 @@ func jogar() -> void:
 		partes.append(_rodar.bind([jogo.cidade.no(2, 3), jogo.cidade.no(4, 2)], 90.0))
 	partes.append_array([_peso, _dois_jogadores])
 	var f := _fatia()  # "1de3" faz um terço
-	if "so" in OS.get_environment("SO"):
-		for x in OS.get_environment("SO").split(" ").slice(1):
-			await call(x)
-		return
 	for i in range(partes.size() * (f[0] - 1) / f[1], partes.size() * f[0] / f[1]):
 		await partes[i].call()
 
@@ -203,8 +198,6 @@ func _horarios() -> void:
 		_ir_para(jogo.cidade.pontos["portao_colegio"] + Vector3(randf_range(-8, 8), 0, 60))
 		await _espera(12.0)
 		conta[h[1]] = [tr.quantos(), ge.lista.size()]
-		if conta[h[1]][0] > 3 and h[1] == "madrugada":
-			for e in tr._ia.values(): print("      ", e.c.tipo, " a ", int(e.c.global_position.distance_to(jogo.jogador.global_position)), " v ", e.v, tr.na_tela(e.c.global_position, 110.0), e.has("linha"))
 		_ir_para(jogo.cidade.pontos["portao_colegio"])
 	for i in ge.inspetores:
 		i.queue_free()
@@ -277,7 +270,7 @@ func _escola() -> void:
 	jogo.ceu.hora = 6.7
 	_ir_para(portao + Vector3(70, 0, 8))
 	var conta := 0
-	var entrou := 0
+	var entrou := {}
 	var vistos := {}
 	for i in 60 * 70:
 		await _espera(1.0 / 60.0)
@@ -287,11 +280,10 @@ func _escola() -> void:
 					vistos[g.no.get_instance_id()] = g
 			for k in vistos.keys():
 				if vistos[k].get("some_no_fim", false):
-					entrou += 1
-					vistos.erase(k)
+					entrou[k] = true
 			conta = maxi(conta, vistos.size())
 	_confere(conta >= 4, "às sete os alunos vão para o colégio", "%d a caminho" % conta)
-	_confere(entrou >= 1, "e entram pelo portão", entrou)
+	_confere(entrou.size() >= 1, "e entram pelo portão", entrou.size())
 	jogo.ceu.hora = 12.1
 	await _espera(10.0)
 	_confere(ge.lista.any(func(g): return g.get("escola", "") == "volta"), "ao meio-dia eles saem")
@@ -405,7 +397,7 @@ func _peso() -> void:
 		fisica = (Time.get_ticks_usec() - t0) / 60.0
 	var tudo := tr.custo + ge.custo + fisica * corpos
 	print("    trânsito %.0f us, gente %.0f us, %d corpos a %.0f us: %.2f ms" % [tr.custo, ge.custo, corpos, fisica, tudo / 1000.0])
-	_confere(tudo < 4500.0, "trânsito e gente são leves", "%.2f ms com %d carros e %d pessoas" % [tudo / 1000.0, tr.quantos(), ge.lista.size()])
+	_confere(tudo < 3000.0, "trânsito e gente são leves", "%.2f ms com %d carros e %d pessoas" % [tudo / 1000.0, tr.quantos(), ge.lista.size()])
 
 func _dois_jogadores() -> void:
 	## Longe do primeiro, o segundo também tem rua viva.
