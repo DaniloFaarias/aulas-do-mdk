@@ -6,6 +6,7 @@ extends Node
 var robo: Node                  ## quem conta as falhas
 var ordem := 50                 ## quando roda tudo junto, da menor para a maior
 var precisa_da_cidade := true
+var na_grade := false           ## só faz sentido na cidade antiga, em grade; o robô abre ela
 var jogo: Jogo:
 	get: return robo.jogo
 var fotos: bool:

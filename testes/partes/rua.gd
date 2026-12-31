@@ -3,6 +3,7 @@ extends ParteRobo
 
 func _init() -> void:
 	ordem = 2
+	na_grade = true
 
 func jogar() -> void:
 	var p := jogo.jogador

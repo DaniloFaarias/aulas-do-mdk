@@ -4,6 +4,7 @@ extends Node
 ## Com "-- fotos" (e janela), salva imagens em testes/fotos/
 ## Sem mais nada, roda tudo. Para ter resposta mais cedo, rode as partes ao mesmo tempo, cada uma num
 ## processo: "-- pista", "-- rua"... Cada arquivo de testes/partes/ é uma parte, com o nome do arquivo.
+## O mundo é a região grande; "-- grade" roda na cidade antiga, e as partes que são só dela abrem ela sozinhas.
 ## Um "1de3" depois do nome faz só a primeira terça parte, nas partes que se dividem (cenas e missoes).
 
 var jogo: Jogo
@@ -36,7 +37,7 @@ func _ready() -> void:
 	Partida.salvar = false
 	var quais := partes()
 	for a in pede:
-		if not (a in quais or a == "fotos" or a == "nova" or (a.length() == 4 and a.substr(1, 2) == "de")):
+		if not (a in quais or a == "fotos" or a in ["nova", "grade"] or (a.length() == 4 and a.substr(1, 2) == "de")):
 			_confere(false, "não existe a parte '%s'" % a, quais)  # erro de digitação não passa por sucesso
 	if quais.any(func(q): return q in pede):
 		quais = quais.filter(func(q): return q in pede)
@@ -50,10 +51,11 @@ func _ready() -> void:
 		p.robo = self
 		p.name = q
 		fila.append(p)
-	fila.sort_custom(func(a, b): return a.ordem < b.ordem)
+	# as da cidade antiga por último, para trocar de mundo uma vez só
+	fila.sort_custom(func(a, b): return a.ordem + 1000 * int(a.na_grade) < b.ordem + 1000 * int(b.na_grade))
 	for p in fila:
-		if p.precisa_da_cidade and not jogo:
-			_abrir_cidade()
+		if p.precisa_da_cidade:
+			await _abrir_cidade(not ("grade" in pede or p.na_grade), p.na_grade)
 		add_child(p)
 		await p.jogar()
 		p.queue_free()
@@ -64,7 +66,14 @@ func _ready() -> void:
 		printerr("ROBO: FALHOU ", f)
 	get_tree().quit(0 if _falhas.is_empty() else 1)
 
-func _abrir_cidade() -> void:
+func _abrir_cidade(nova: bool, do_zero: bool) -> void:
+	if jogo:
+		if (jogo.cidade is CidadeNova) == nova and not do_zero:
+			return
+		jogo.queue_free()  # muda de mundo, ou a parte confere o começo da partida
+		await get_tree().process_frame
+		await get_tree().process_frame
+	Jogo.mundo_novo = nova
 	jogo = (load("res://cenas/jogo.tscn") as PackedScene).instantiate()
 	add_child(jogo)
 	jogo.local.set_physics_process(false)

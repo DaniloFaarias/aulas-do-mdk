@@ -4,8 +4,8 @@ extends Node3D
 
 const TURMA := ["danilo", "enzo", "jojo", "davi", "alizum", "kevin", "dias", "negueba", "mauro", "souza"]
 
-## A região grande. Até ela ficar pronta, abre com "-- nova" depois do nome do projeto, ou no robô.
-static var mundo_novo := "nova" in OS.get_cmdline_user_args()
+## A região grande é o mundo do jogo. A cidade antiga, em grade, abre com "-- grade" depois do nome do projeto.
+static var mundo_novo := not "grade" in OS.get_cmdline_user_args()
 
 var cidade: Cidade
 var ceu: Ceu

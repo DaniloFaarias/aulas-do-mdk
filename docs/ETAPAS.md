@@ -80,7 +80,11 @@ O plano completo, com a divisão entre agentes, está em `docs/PLANO.md`; as ima
 - [ ] O Danilo jogar o colégio e aprovar
   - Jogou em 31/12/2026: está mais avançado, mas sem acabamento, com coisa muito quadrada e coisa muito redonda. Espera que melhore ao longo do desenvolvimento.
 - [ ] Rodada de acabamento: primeira leva feita (texturas, quinas, árvores, capim, calçada, janelas); faltam postes, morros, água, vitrines e noite
-- [ ] Rodada C: quebrada e centro, armas e loja, trânsito e gente
+- [ ] Rodada C
+  - [x] Região grande jogável, com quebrada e centro; é o mundo que abre no F5
+  - [x] Armas, loja, munição e o inspetor que toma arma de fogo no portão
+  - [x] As doze missões, as cenas, os poderes e o colégio funcionam na região
+  - [ ] Trânsito e gente nas ruas curvas: já rodam, mas o robô ainda reprova semáforo, curva e engarrafamento
 - [ ] Rodada D: orla, vila, serra, Cidade Nova, interiores e as missões nos lugares novos
 
 ## 5. História de terror

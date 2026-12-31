@@ -62,7 +62,7 @@ Falta: postes, semáforos e orelhões, morros do horizonte, água, interior das 
 Peça pronta vem antes de peça desenhada por código: Poly Haven e OpenGameArt. O itch.io recusa robô; de lá, só o que o Danilo baixar e mandar.
 
 #### A base da rodada C (31/12/2026)
-- **Região jogável:** `CidadeNova` (em `scripts/mundo/cidade_nova/`) responde às mesmas perguntas que `Cidade`. Abre com `-- nova`; a cidade em grade segue como padrão até as missões mudarem de lugar. As duas ocupam o mesmo pedaço do mundo.
+- **Região jogável:** `CidadeNova` (em `scripts/mundo/cidade_nova/`) responde às mesmas perguntas que `Cidade`. É o padrão desde 31/12/2026; a cidade em grade abre com `-- grade`. As duas ocupam o mesmo pedaço do mundo.
 - **Dados:** `ferramentas/regiao.py` agora liga as ruas em cruzamentos, corta lotes de frente para a rua e grava o terreno em `dados/regiao_altura.bin` (5 em 5 m, já na altura do jogo; o mar fica em -7).
 - **Ruas:** `cidade.ruas` é o grafo que serve para as duas cidades: `ponto()`, `direcao()`, `perto()`, `proximos()`, `aberto()`.
 - **Lugares:** `dados/cidade_nova.json`. Âncora que falta cai na calçada mais perto de onde ficava.
