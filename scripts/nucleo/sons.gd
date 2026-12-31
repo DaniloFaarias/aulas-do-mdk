@@ -4,14 +4,14 @@ extends Node
 ## A origem de cada arquivo está em assets/CREDITOS.md.
 
 const HZ := 22050
-const LACOS := ["vento", "coracao", "motor", "motor_moto", "pneu", "sirene", "chiado"]  ## tocam sem parar; só o volume muda
+const LACOS := ["vento", "coracao", "motor", "motor_moto", "pneu", "sirene", "chiado", "mar", "trem"]  ## tocam sem parar; só o volume muda
 const ARMAS := ["tiro", "escopeta", "matraca", "fuzil", "vazio", "recarrega", "bomba_escopeta", "estouro", "pavio", "ploft", "vidro", "gude", "elastico", "arremesso", "tacada", "jato", "compra", "ricochete", "sininho"]
 const MOTORES := 3        ## quantos carros da rua se ouvem ao mesmo tempo
 var _tocadores := {}
 var _rua: Array[AudioStreamPlayer3D] = []   ## os últimos são da sirene
 
 func _ready() -> void:
-	for nome in LACOS + ["passo", "luz", "golpe", "batida", "buzina", "ponto", "poder", "sumir", "gelo", "trovao", "asas", "batidao", "vento_giro"] + ARMAS:
+	for nome in LACOS + ["passo", "luz", "golpe", "batida", "buzina", "ponto", "poder", "sumir", "gelo", "trovao", "asas", "batidao", "vento_giro", "respingo", "bracada", "bolhas", "apito", "sino"] + ARMAS:
 		var t := AudioStreamPlayer.new()
 		var arq := "res://assets/%s/%s.ogg" % ["armas/sons" if nome in ARMAS else "sons", nome]
 		t.stream = load(arq) if ResourceLoader.exists(arq) else _fazer(nome)
@@ -20,7 +20,7 @@ func _ready() -> void:
 		t.volume_db = -80.0
 		add_child(t)
 		_tocadores[nome] = t
-		if nome in LACOS and nome != "sirene":
+		if nome in LACOS and not nome in ["sirene", "trem"]:
 			t.play()
 	for i in MOTORES + 1:
 		var t := AudioStreamPlayer3D.new()
@@ -64,6 +64,14 @@ func rua(carros: Array, viaturas: Array[Carro], ouvinte: Vector3, dt: float) -> 
 func volume(nome: String, v: float) -> void:
 	_tocadores[nome].volume_db = linear_to_db(clampf(v, 0.0001, 1.0))
 
+static func abafar(sim: bool) -> void:
+	## Debaixo da água só se ouve o grave.
+	if AudioServer.get_bus_effect_count(0) == 0:
+		var f := AudioEffectLowPassFilter.new()
+		f.cutoff_hz = 480.0
+		AudioServer.add_bus_effect(0, f)
+	AudioServer.set_bus_effect_enabled(0, 0, sim)
+
 func tom(nome: String, p: float) -> void:
 	_tocadores[nome].pitch_scale = maxf(0.05, p)
 
@@ -73,7 +81,7 @@ func tocar(nome: String, v := 0.5, p := 1.0) -> void:
 	_tocadores[nome].play()
 
 func _fazer(nome: String) -> AudioStreamWAV:
-	var dur: float = {"vento": 4.0, "coracao": 1.0, "motor": 0.5, "motor_moto": 0.5, "pneu": 0.5, "sirene": 1.6, "chiado": 1.5, "passo": 0.14, "luz": 0.9, "golpe": 0.5, "batida": 0.4, "buzina": 0.5, "ponto": 0.25, "poder": 0.6, "sumir": 0.6, "gelo": 0.7, "trovao": 0.8, "asas": 1.0, "batidao": 1.6, "vento_giro": 0.6}[nome]
+	var dur: float = {"vento": 4.0, "coracao": 1.0, "motor": 0.5, "motor_moto": 0.5, "pneu": 0.5, "sirene": 1.6, "chiado": 1.5, "passo": 0.14, "luz": 0.9, "golpe": 0.5, "batida": 0.4, "buzina": 0.5, "ponto": 0.25, "poder": 0.6, "sumir": 0.6, "gelo": 0.7, "trovao": 0.8, "asas": 1.0, "batidao": 1.6, "vento_giro": 0.6, "mar": 9.0, "trem": 1.2, "respingo": 0.7, "bracada": 0.55, "bolhas": 0.8, "apito": 2.4, "sino": 0.55}[nome]
 	var n := int(HZ * dur)
 	var dados := PackedByteArray()
 	dados.resize(n * 2)
@@ -105,6 +113,15 @@ func _fazer(nome: String) -> AudioStreamWAV:
 			"asas": s = 0.22 * signf(sin(TAU * (118.0 + 8.0 * sin(TAU * 6.0 * t)) * t)) * sin(PI * k)
 			"batidao": s = 0.8 * sin(TAU * 58.0 * t) * exp(-fposmod(t, 0.4) * 14.0) + r * 0.25 * exp(-fposmod(t + 0.2, 0.4) * 30.0) + 0.14 * signf(sin(TAU * [220.0, 262.0, 220.0, 330.0][int(t / 0.2) % 4] * t)) * exp(-fposmod(t, 0.2) * 10.0)
 			"vento_giro": s = g * 4.0 * absf(sin(TAU * 4.0 * t)) * sin(PI * k)
+			"mar": s = (g * 1.6 + r * 0.10) * (0.10 + 0.55 * pow(maxf(0.0, sin(TAU * k)), 3.0) + 0.40 * pow(maxf(0.0, sin(TAU * (k * 2.0 + 0.55))), 4.0)) * minf(1.0, minf(k, 1.0 - k) * 40.0)
+			"trem":  # ronco do motor e as rodas na emenda do trilho, de duas em duas
+				var bate := exp(-t * 26.0) + 0.8 * exp(-absf(t - 0.17) * 30.0) * float(t > 0.17) + 0.7 * exp(-absf(t - 0.6) * 26.0) * float(t > 0.6) + 0.6 * exp(-absf(t - 0.77) * 30.0) * float(t > 0.77)
+				s = g * 1.5 + 0.18 * sin(TAU * 55.0 * t) + 0.12 * sin(TAU * 82.5 * t) + bate * (g * 3.0 + 0.3 * sin(TAU * 95.0 * t))
+			"respingo": s = (r * 0.5 * exp(-t * 9.0) + g * 3.4 * exp(-t * 5.0)) * minf(1.0, t * 90.0)
+			"bracada": s = (r * 0.22 + g * 2.2) * sin(PI * minf(1.0, k * 1.3)) * exp(-t * 3.5)
+			"bolhas": s = 0.3 * sin(TAU * (260.0 + 420.0 * fposmod(t * 7.3, 1.0)) * t) * exp(-fposmod(t * 7.3, 1.0) * 5.0) * (1.0 - k) + g * 0.5 * (1.0 - k)
+			"apito": s = (0.20 * sin(TAU * 311.0 * t) + 0.17 * sin(TAU * 370.0 * t) + 0.16 * sin(TAU * 466.0 * t) + 0.06 * signf(sin(TAU * 311.0 * t)) + g * 0.25) * minf(1.0, t * 9.0) * minf(1.0, (dur - t) * 4.0)
+			"sino": s = (0.35 * sin(TAU * 880.0 * t) + 0.22 * sin(TAU * 2217.0 * t) + 0.12 * sin(TAU * 3520.0 * t)) * exp(-t * 9.0)
 			"golpe": s = (g * 4.0 + 0.6 * sin(TAU * 60.0 * t)) * exp(-t * 9.0)
 		dados.encode_s16(i * 2, int(clampf(s, -1.0, 1.0) * 30000))
 	var w := AudioStreamWAV.new()

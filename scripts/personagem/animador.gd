@@ -5,11 +5,12 @@ extends RefCounted
 ## corpo, cabeca, braco/antebraco e perna/canela (_L e _R).
 ## Quem está perto se mexe suave; quem está longe faz 12 poses por segundo, para pesar menos.
 
-enum { DE_PE, SENTADO, NA_MOTO, CAIDO }
+enum { DE_PE, SENTADO, NA_MOTO, CAIDO, NADANDO, NO_LEME }
 
 const POSES := 12.0
 const QUADRIL := 0.53    ## altura do quadril para a qual as poses foram convertidas
 const SOLTO := 0.10      ## braço um pouco aberto, porque o tronco dos bonecos é largo
+const BRACADA := 2.6     ## metros por ciclo de nado
 const PASSO := {"anda": 1.35, "anda_formal": 1.35, "corre": 2.35, "dispara": 2.9, "agacha_anda": 1.0, "zumbi_anda": 1.3}  ## metros por ciclo
 
 static var _clipes := {}
@@ -44,6 +45,7 @@ var batendo_asas := false
 var arma := ""               ## jeito de segurar: curta, longa, joga, estilingue, taco, jato ou nada
 var mira := 0.0              ## de 0 a 1, quanto está apontando
 var sobe := 0.0              ## para cima ou para baixo, em radianos
+var nado := 0.0              ## de 0 a 1: em pé boiando ou deitado nadando
 var recarga := 0.0           ## de 0 a 1 enquanto troca o pente
 var _centro := QUADRIL   ## altura do quadril deste boneco; o inspetor é mais alto
 var _pernas := [Vector3.ZERO, Vector3.ZERO]
@@ -118,7 +120,7 @@ func atualizar(dt: float, vel: float, estado := DE_PE, agachado := 0.0) -> void:
 	_caindo = _caindo + dt if estado == CAIDO else 0.0
 	var ciclo := lerpf(PASSO[andar], PASSO.corre, clampf((vel - 2.0) / 1.6, 0.0, 1.0))
 	ciclo = lerpf(ciclo, PASSO.dispara, clampf((vel - 4.4) / 1.6, 0.0, 1.0))
-	fase = fposmod(fase + dt * vel / lerpf(ciclo, PASSO.agacha_anda, agachado), 1.0)
+	fase = fposmod(fase + dt * vel / (BRACADA if estado == NADANDO else lerpf(ciclo, PASSO.agacha_anda, agachado)), 1.0)
 	if not suave:
 		_conta += dt * POSES
 		if _conta < 1.0:
@@ -129,6 +131,16 @@ func atualizar(dt: float, vel: float, estado := DE_PE, agachado := 0.0) -> void:
 			_sentar(estado == NA_MOTO)
 		CAIDO:
 			_clipe("cai", 0.12 + _caindo / 1.5)
+		NADANDO:
+			_clipe("boia", tempo / _clipes.boia.dura)
+			if nado > 0.0:
+				_clipe("nada", fase, smoothstep(0.0, 1.0, nado))
+			_abrir()
+		NO_LEME:  # em pé, com as mãos no volante do barco
+			_em_pe(0.0, 0.0)
+			for i in 2:
+				_poe(2 + i, Vector3(-0.95 + sin(tempo * 1.3 + i) * 0.05, 0, (1.0 - i * 2.0) * 0.05))
+				_poe(4 + i, Vector3(-0.5, 0, 0))
 		_:
 			_em_pe(vel, agachado)
 	var ligeiro := acao != "" or _estado != estado

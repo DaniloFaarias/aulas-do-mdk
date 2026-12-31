@@ -6,6 +6,7 @@ extends RefCounted
 
 var mover := Vector2.ZERO  ## x = direita, y = frente
 var olhar := 0.0           ## direção da câmera, em radianos
+var inclinar := 0.0        ## para cima ou para baixo, em radianos: serve a quem mergulha
 var correr := false
 var agachar := false
 var usar := false

@@ -1,0 +1,16 @@
+{
+ "_leia": "O trem da região. velocidade em m/s, arranca e freia em m/s². vagoes: tipo de cada um, da locomotiva para trás. paradas: na = índice de reserva em cidade_nova.json, lado = lado da plataforma olhando para onde o trem vai (1 direita, -1 esquerda), tempo = segundos parado. madrugada: das 22h às 5h passa apagado e sem ninguém.",
+ "velocidade": 13.0,
+ "arranca": 0.8,
+ "freia": 1.1,
+ "comboio": ["locomotiva", "passageiros", "passageiros", "gondola"],
+ "comprimentos": {"locomotiva": 11.0, "passageiros": 12.4, "gondola": 10.4},
+ "engate": 0.9,
+ "tunel": 110.0,
+ "paradas": [
+  {"nome": "Estação Mandrake", "na": "estacao", "lado": -1, "tempo": 14.0, "comp": 52.0},
+  {"nome": "Estação da Cebola", "na": "estacao_velha", "lado": -1, "tempo": 12.0, "comp": 46.0}
+ ],
+ "madrugada": {"velocidade": 8.0, "tempo": 9.0},
+ "cores": {"locomotiva": "#7a2a22", "passageiros": "#c9b98c", "faixa": "#7a2a22", "gondola": "#5b4a3a"}
+}

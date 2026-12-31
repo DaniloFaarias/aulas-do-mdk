@@ -16,6 +16,7 @@ const QUAIS := {
 	"apanha": ["Hit_Chest", false], "apanha_2": ["Hit_Head", false], "cai": ["Death01", false], "levanta": ["LayToIdle", false],
 	"escala": ["ClimbUp_1m_RM", false], "danca": ["Dance_Loop", true],
 	"zumbi": ["Zombie_Idle_Loop", true], "zumbi_anda": ["Zombie_Walk_Fwd_Loop", true], "zumbi_golpe": ["Zombie_Scratch", false],
+	"boia": ["Swim_Idle_Loop", true], "nada": ["Swim_Fwd_Loop", true],
 	"sim": ["Yes", false], "nao": ["Idle_No_Loop", true], "mexe": ["Interact", false],
 }
 ## os dois arquivos dão nomes diferentes aos ossos

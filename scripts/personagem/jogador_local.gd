@@ -27,6 +27,8 @@ func _ready() -> void:
 	camera.far = 900.0
 	add_child(camera)
 	camera.make_current()
+	if get_parent() is Jogo:  # o mar, os barcos e o trem vêm com a cidade nova
+		Agua.ligar(get_parent())
 	if DisplayServer.get_name() != "headless":
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
@@ -43,7 +45,7 @@ func tranco(graus: float) -> void:
 
 func _na_mao() -> Dictionary:
 	## A arma que os botões do mouse comandam agora; vazio se eles são do soco e da esquiva.
-	if not alvo or alvo.carro or alvo.controla or not Partida.bolsas.has(alvo):
+	if not alvo or alvo.carro or alvo.nadando or alvo.controla or not Partida.bolsas.has(alvo):
 		return {}
 	return Armas.tabela.get(Partida.bolsas[alvo].mao, {})
 
@@ -125,7 +127,9 @@ func _physics_process(dt: float) -> void:
 	c.correr = Input.is_action_pressed("correr")
 	c.agachar = Input.is_action_pressed("agachar")
 	c.freio_mao = Input.is_action_pressed("freio_mao")
+	_giro += alvo.embalo_giro * dt  # no trem, a câmera faz a curva junto
 	c.olhar = _giro
+	c.inclinar = _incl
 	var a := _na_mao()
 	roda = roda and Input.is_action_pressed("arma_roda")
 	c.mirar = a.get("uso", "pancada") != "pancada" and Input.is_action_pressed("mirar")
@@ -170,7 +174,7 @@ func _process(dt: float) -> void:
 		if _pe == Vector3.INF or _pe.distance_to(base) > 2.5:
 			_pe = base
 		# segue a velocidade e corrige a diferença aos poucos: sem atraso na reta e sem tranco na quina
-		_pe += Vector3(olha.velocity.x, 0, olha.velocity.z) * dt
+		_pe += (Vector3(olha.velocity.x, 0, olha.velocity.z) + (alvo.embalo if olha == alvo else Vector3.ZERO)) * dt
 		var falta := base - _pe
 		_pe += Vector3(falta.x * (1.0 - exp(-dt * 9.0)), falta.y * (1.0 - exp(-dt * 13.0)), falta.z * (1.0 - exp(-dt * 9.0)))
 		base = _pe + Vector3(0, lerpf(1.5, 1.1, alvo._agacha), 0)
@@ -184,6 +188,7 @@ func _process(dt: float) -> void:
 	# chega na hora quando tem parede e volta devagar quando ela acaba
 	_dist = minf(livre, lerpf(_dist, livre, 1.0 - exp(-dt * 5.0)))
 	camera.global_position = ombro + volta * (_dist / longe)
+	_na_agua()
 	var cola := olha == alvo and _dist < (0.75 if not _perto else 0.95)
 	if not no_carro and cola != _perto:
 		_perto = cola
@@ -193,9 +198,21 @@ func _process(dt: float) -> void:
 		alvo.mostrar(true)
 	camera.global_basis = b
 	for p: Node3D in get_tree().get_nodes_in_group("personagens") + get_tree().get_nodes_in_group("pedestres"):
-		if p != alvo:  # ninguém tapa a câmera
+		if p != alvo and not p.has_meta("anteparo"):  # ninguém tapa a câmera
 			p.visible = p.global_position.distance_to(camera.global_position - Vector3(0, 1.3, 0)) > 1.3
 	camera.fov = lerpf(camera.fov, 68.0 + ritmo * 0.35 - mira * 16.0, 1.0 - exp(-dt * (4.0 if mira < 0.05 else 14.0)))
+
+func _na_agua() -> void:
+	## A câmera fica do mesmo lado da água que a cabeça de quem joga, nunca no meio.
+	var agua := Agua.nivel(camera.global_position)
+	var fundo := false
+	if agua > -INF:
+		var dele := Agua.nivel(alvo.global_position)
+		fundo = alvo.submerso and absf(dele - agua) < 1.0
+		var y := camera.global_position.y
+		camera.global_position.y = minf(y, agua - 0.35) if fundo else maxf(y, agua + 0.3)
+	if Agua.mundo:
+		Agua.mundo.olhar_de_baixo(camera, fundo)
 
 func _quanto(de: Vector3, vai: Vector3) -> float:
 	## Fração do caminho que uma bolinha percorre sem encostar no cenário.
