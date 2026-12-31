@@ -45,7 +45,7 @@ Sensação desejada: a dos jogos de 2004, com carro pesado, que derrapa mas é f
 - [x] Faixas pretas, legenda e tecla para pular; no fim, o controle volta para o jogador
 - [x] Começo e fim de "A primeira noite"; depois, as outras três missões prontas
 - [x] O robô confere que cada cena começa, termina, pode ser pulada e devolve o controle
-- [ ] O Danilo assistir e aprovar as falas
+- [ ] A turma aprovar as falas (antes de gerar as vozes)
 
 ## 2. Poderes
 Trazer os 29 poderes de `docs/referencia/poderes.js`. Um arquivo por personagem em `scripts/poderes/`, com teclas Q, R e V, e o tempo de recarga na tela.
