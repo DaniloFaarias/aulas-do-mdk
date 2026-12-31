@@ -99,6 +99,7 @@ func atualizar(dt: float, olho: Vector3, noite: float, medo: float) -> void:
 		_luzes[i].visible = i < perto.size()
 		if i < perto.size():
 			_luzes[i].position = perto[i][1]
+			_luzes[i].reset_physics_interpolation()
 			var falha := medo > 0.25 and randf() < medo * 0.35
 			_luzes[i].light_energy = 0.1 if falha else 5.0 * noite
 

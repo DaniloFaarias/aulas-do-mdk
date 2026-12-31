@@ -335,3 +335,193 @@ func camera() -> Dictionary:
 	p.free()
 	limpa()
 	return r
+
+# ---------- personagem ----------
+
+func pessoa(p: Vector3, giro := 0.0) -> Personagem:
+	var g := Personagem.new()
+	g.position = p + Vector3(0, 0.02, 0)
+	g.rotation.y = giro
+	add_child(g)
+	g.comando.olhar = giro
+	return g
+
+func pulo() -> Dictionary:
+	var g := pessoa(Vector3(0, 0, 900))
+	for i in 20:
+		await passo()
+	var r := {"altura": 0.0, "ar": 0.0, "duplo": 0.0}
+	g.comando.pular = true
+	for i in 90:
+		await passo()
+		r.altura = maxf(r.altura, g.global_position.y)
+		r.ar += 0.0 if g.is_on_floor() else DT
+		if i == 18:
+			g.comando.pular = true  # no ar não vale
+	r.duplo = r.altura
+	g.free()
+	return r
+
+func corrida() -> Dictionary:
+	## Segundos até 90% da corrida, metros para parar e segundos para dar meia-volta.
+	var g := pessoa(Vector3(0, 0, 900))
+	for i in 20:
+		await passo()
+	var r := {"arranca": 0.0, "para": 0.0, "volta": 0.0}
+	g.comando.mover = Vector2(0, 1)
+	g.comando.correr = true
+	while -g.velocity.z < Personagem.CORRER * 0.9 and r.arranca < 3.0:
+		await passo()
+		r.arranca += DT
+	g.comando.olhar = PI
+	while g.velocity.z < Personagem.CORRER * 0.9 and r.volta < 3.0:
+		await passo()
+		r.volta += DT
+	g.comando.mover = Vector2.ZERO
+	var de := g.global_position
+	for i in 60:
+		await passo()
+	r.para = g.global_position.distance_to(de)
+	g.free()
+	return r
+
+func escalada(alto: float) -> float:
+	## Corre contra um bloco e aperta o pulo na frente dele. Devolve a altura em que ficou.
+	var x := 1400.0 + alto * 40.0
+	bloco(Vector3(6, alto, 6), Vector3(x, alto / 2, 900))
+	var g := pessoa(Vector3(x, 0, 906))
+	g.comando.mover = Vector2(0, 1)
+	for i in 110:
+		await passo()
+	g.comando.pular = true
+	for i in 90:
+		await passo()
+		if i == 50:
+			g.comando.mover = Vector2.ZERO
+	var y := g.global_position.y
+	g.free()
+	return y
+
+func inspetor(p: Vector3, giro: float) -> Inspetor:
+	var n := Inspetor.new()
+	n.na_rua = true
+	n.position = p
+	n.rotation.y = giro
+	add_child(n)
+	return n
+
+func briga() -> Dictionary:
+	## Soco em inspetor na frente e nas costas; cinco derrubam; depois a esquiva contra o braço dele.
+	var r := {"frente": 0, "costas": 0, "empurra": 0.0, "cai": false, "levanta": false, "dano": 0.0, "esquivou": 0.0, "andou": 0.0, "recuo": 0.0, "folego": 0.0}
+	var g := pessoa(Vector3(0, 0, 900))
+	var a := inspetor(Vector3(0, 0, 898.9), PI)
+	var b := inspetor(Vector3(0, 0, 901.0), 0.0)
+	for n in [a, b]:
+		n.visible = true
+		n.estado = Inspetor.Estado.PATRULHA
+	await passo()
+	var de := a.global_position
+	g.comando.golpear = true
+	for i in 40:
+		await passo()
+	r.frente = 5 - a._aguenta
+	r.costas = 5 - b._aguenta
+	r.empurra = a.global_position.distance_to(de)
+	b.free()
+	for i in 12:
+		g.vida = 100.0
+		g.comando.mover = Vector2(0, 1) if g.global_position.distance_to(a.global_position) > 1.0 else Vector2.ZERO
+		g.comando.golpear = true
+		for k in 20:
+			await passo()
+		if a._caido:
+			break
+	r.cai = a._caido
+	g.comando.mover = Vector2.ZERO
+	for i in 440:
+		await passo()
+	r.levanta = not a._caido
+	a.free()
+	g.free()
+	# parado, apanha; esquivando quando o braço sobe, não
+	for esquiva in [false, true]:
+		g = pessoa(Vector3(0, 0, 900))
+		a = inspetor(Vector3(0, 0, 898.9), PI)
+		a.acordar()
+		var fez := false
+		for i in 80:
+			await passo()
+			if esquiva and not fez and a._arma >= 0.0 and a._arma < 0.2:
+				fez = true
+				g.comando.esquivar = true
+			if a._golpe > 0.0:
+				break
+		if esquiva:
+			r.esquivou = 100.0 - g.vida
+		else:
+			r.dano = 100.0 - g.vida
+		a.free()
+		g.free()
+	for anda in [true, false]:
+		g = pessoa(Vector3(0, 0, 900))
+		for i in 10:
+			await passo()
+		var onde := g.global_position
+		g.comando.mover = Vector2(1, 0) if anda else Vector2.ZERO
+		g.comando.esquivar = true
+		await passo()
+		r.folego = 100.0 - g.folego if anda else r.folego
+		g.comando.mover = Vector2.ZERO
+		for i in 50:
+			await passo()
+		r["andou" if anda else "recuo"] = g.global_position.distance_to(onde)
+		g.free()
+	return r
+
+func camera_a_pe() -> Dictionary:
+	## Encostado num canto, a câmera dá a volta inteira: nunca pode entrar na parede.
+	## Depois a pessoa corre em linha reta e passa por degraus: o passo da câmera tem de ser liso.
+	bloco(Vector3(12, 4, 1), Vector3(2000, 2, 899.0))
+	bloco(Vector3(1, 4, 12), Vector3(2001.0, 2, 905.0))
+	var g := pessoa(Vector3(2000.1, 0, 899.9))
+	var local := JogadorLocal.new()
+	local.alvo = g
+	add_child(local)
+	local.set_physics_process(false)
+	var r := {"dentro": 0, "tapada": 0, "minimo": 9.0, "treme": 0.0, "sobe": 0.0}
+	var espaco := get_world_3d().direct_space_state
+	var ponto := PhysicsPointQueryParameters3D.new()
+	ponto.collision_mask = 1
+	for i in 360:
+		local.virar_para(deg_to_rad(i * 2.0), -0.5 + 0.9 * absf(sin(i * 0.05)))
+		await passo()
+		await get_tree().process_frame
+		var c := local.camera.global_position
+		var olho := g.global_position + Vector3(0, 1.5, 0)
+		ponto.position = c
+		r.dentro += int(not espaco.intersect_point(ponto, 1).is_empty())
+		r.tapada += int(not espaco.intersect_ray(PhysicsRayQueryParameters3D.create(olho, c, 1)).is_empty())
+		r.minimo = minf(r.minimo, c.distance_to(olho))
+	for k in 6:
+		bloco(Vector3(4, 0.07 + k * 0.07, 40), Vector3(2100, 0.035 + k * 0.035, 860 - k * 1.5))
+	g.position = Vector3(2100, 0.02, 900)
+	g.reset_physics_interpolation()
+	local.virar_para(0.0, -0.1)
+	g.comando.olhar = 0.0
+	g.comando.mover = Vector2(0, 1)
+	g.comando.correr = true
+	var ant := Vector3.ZERO
+	var dv := Vector3.ZERO
+	for i in 420:
+		await passo()
+		await get_tree().process_frame
+		var c := local.camera.global_position
+		var v := c - ant
+		if i > 90:
+			r.treme = maxf(r.treme, Vector2(v.x - dv.x, v.z - dv.z).length() * 100.0)
+			r.sobe = maxf(r.sobe, absf(v.y) * 100.0)
+		ant = c
+		dv = v
+	local.free()
+	g.free()
+	return r

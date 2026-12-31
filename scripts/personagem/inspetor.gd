@@ -19,6 +19,11 @@ var _i := 0
 var _perdeu := 0.0
 var _espera := 0.0
 var _golpe := 0.0
+var _arma := -1.0        ## tempo até o braço descer; dá para esquivar
+var _tonto := 0.0
+var _caido := false
+var _aguenta := 5        ## socos até cair
+var _empurrao := Vector3.ZERO
 
 func _ready() -> void:
 	add_to_group("inimigos")
@@ -59,6 +64,22 @@ func ve(p: Personagem) -> bool:
 		return false
 	return get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(olho, dele, 1)).is_empty()
 
+func levar_golpe(d: Vector3, forte: bool, quem: Node3D) -> void:
+	## Ele não é gente: soco atrasa, não acaba. Cinco derrubam por 7 segundos.
+	if estado == Estado.DORMINDO or _caido:
+		return
+	_aguenta -= 2 if forte else 1
+	_arma = -1.0
+	_empurrao = d * (5.0 if forte else 2.5)
+	_caido = _aguenta <= 0
+	_tonto = 7.0 if _caido else 0.7
+	_anim.lado = -_anim.lado
+	if quem is Personagem:
+		presa = quem
+		estado = Estado.PERSEGUE
+		_perdeu = 0.0
+		_nav.target_position = quem.global_position
+
 func _chegou() -> bool:
 	return global_position.distance_to(_nav.target_position) < 1.2 if na_rua else _nav.is_navigation_finished()
 
@@ -66,6 +87,20 @@ func _physics_process(dt: float) -> void:
 	if estado == Estado.DORMINDO:
 		return
 	_golpe = maxf(0.0, _golpe - dt)
+	_empurrao = _empurrao.move_toward(Vector3.ZERO, 12.0 * dt)
+	if _tonto > 0.0:
+		_tonto -= dt
+		if _tonto <= 0.0 and _caido:
+			_caido = false
+			_aguenta = 5
+		velocity = Vector3(_empurrao.x, velocity.y - 18.0 * dt if not is_on_floor() else -0.5, _empurrao.z)
+		move_and_slide()
+		_anim.acao = "" if _caido else "apanhar"
+		_anim.acao_k = 1.0 - clampf(_tonto / 0.7, 0.0, 1.0)
+		_anim.atualizar(dt, 0.0, Animador.CAIDO if _caido else Animador.DE_PE)
+		return
+	_anim.acao = "soco" if _arma >= 0.0 else ""
+	_anim.acao_k = clampf(1.0 - _arma / 0.45, 0.0, 1.0) * 0.5
 	for p: Personagem in get_tree().get_nodes_in_group("personagens"):
 		if ve(p):
 			presa = p
@@ -109,9 +144,18 @@ func _physics_process(dt: float) -> void:
 					estado = Estado.INVESTIGA
 				if global_position.distance_to(presa.global_position) < 1.15:
 					v = 0.0
-					if _golpe <= 0.0:
-						_golpe = 1.4
-						presa.levar_dano(34.0)
+					if _golpe <= 0.0 and _arma < 0.0:
+						_arma = 0.45
+	if _arma >= 0.0:
+		v = 0.0
+		_arma -= dt
+		if _arma < 0.0:
+			_golpe = 1.4
+			if is_instance_valid(presa) and not presa.carro and not presa.intocavel() and global_position.distance_to(presa.global_position) < 1.6:
+				var d := presa.global_position - global_position
+				d.y = 0.0
+				presa.levar_dano(34.0)
+				presa._balancar(d.normalized() * 4.0)
 	_anim.perseguindo = estado == Estado.PERSEGUE
 	var dir := Vector3.ZERO
 	if v > 0.0:

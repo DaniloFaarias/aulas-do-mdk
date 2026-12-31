@@ -34,10 +34,11 @@ Sensação desejada: a dos jogos de 2004, com carro pesado, que derrapa mas é f
 - [x] O Danilo mandou seguir; volume se ajusta quando ele reclamar
 
 ## 1C. Personagem
-- [ ] Pulo, subir em obstáculo baixo, soco e esquiva
-- [ ] Arrancada, parada e virada com peso; animação mais suave, com os mesmos modelos
-- [ ] Câmera que não atravessa parede nem treme
-- [ ] O robô mede: altura do pulo, golpe que acerta, esquiva e câmera
+- [x] Pulo, subir em obstáculo baixo, soco e esquiva
+- [x] Arrancada, parada e virada com peso; animação mais suave, com os mesmos modelos
+- [x] Câmera que não atravessa parede nem treme
+- [x] O robô mede: altura do pulo, golpe que acerta, esquiva e câmera
+- [ ] O Danilo jogar e dizer o que ajustar
 
 ## 1D. Cutscenes
 - [ ] Cenas descritas em `dados/cutscenes.json`: câmeras, posições, falas e tempo

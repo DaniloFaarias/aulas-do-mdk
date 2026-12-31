@@ -56,6 +56,7 @@ func criar(q: Vector2i, s: float, modelo: String, medo: float) -> Node3D:
 	add_child(n)
 	lista.append({"no": n, "anim": Animador.new(n), "q": q, "s": s, "sent": 1.0 if randf() < 0.5 else -1.0, "v": randf_range(1.1, 1.7), "medo": medo, "fora": Vector3.ZERO, "para": 0.0})
 	n.global_position = _lugar(q, s)[0]
+	n.reset_physics_interpolation()
 	return n
 
 func expulsar(c: Carro) -> void:
@@ -71,6 +72,7 @@ func expulsar(c: Carro) -> void:
 			melhor = k / 8.0
 	var n := criar(q, melhor, "gente_%d" % randi_range(1, 12), 9.0)
 	n.global_position = p
+	n.reset_physics_interpolation()
 	lista[-1].fora = p - _lugar(q, melhor)[0]
 
 func assustar(p: Vector3, raio: float) -> void:
@@ -78,7 +80,25 @@ func assustar(p: Vector3, raio: float) -> void:
 		if g.no.global_position.distance_to(p) < raio:
 			g.medo = 6.0
 
+func levar_golpe(no: Node3D, d: Vector3, quem: Node3D) -> void:
+	## Pedestre cai, levanta e sai correndo. A inspetoria não gosta.
+	for p in lista:
+		if p.no == no and p.get("caido", 0.0) <= 0.0:
+			p.caido = 3.5
+			p.fora += d * 0.8
+			no.global_position += d * 0.8
+			no.rotation.y = atan2(-d.x, -d.z)
+			assustar(no.global_position, 9.0)
+			if quem in Partida.jogadores:
+				Partida.aprontou(0.5)
+
 func _andar(p: Dictionary, dt: float, o: Vector3) -> void:
+	p.anim.suave = p.no.global_position.distance_squared_to(o) < 900.0
+	if p.get("caido", 0.0) > 0.0:
+		p.caido -= dt
+		p.medo = 8.0
+		p.anim.atualizar(dt, 0.0, Animador.CAIDO)
+		return
 	p.medo = maxf(0.0, p.medo - dt)
 	p.para -= dt
 	if p.para < -14.0 and randf() < dt * 0.15:
@@ -124,6 +144,7 @@ func _madrugada(o: Vector3) -> void:
 			i.rota = [p, o + Vector3(randf_range(-20, 20), 0, randf_range(-20, 20))]
 			add_child(i)
 			i.global_position = p
+			i.reset_physics_interpolation()
 			i.acordar()
 			inspetores.append(i)
 

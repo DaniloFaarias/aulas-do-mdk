@@ -7,3 +7,4 @@ Ideias boas que não são da etapa atual.
 - Chuva
 - Marca de pneu no asfalto
 - Fumaça e lataria amassada na batida
+- A turma ajudar na briga, cada um do seu jeito

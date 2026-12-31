@@ -3,10 +3,23 @@ extends CharacterBody3D
 ## Qualquer um da turma. Obedece a um Comando e não sabe quem está mandando.
 
 signal caiu
+signal acertou(forte: bool)
+signal pousou(queda: float)
+signal agiu(nome: String)   ## pular, soco, esquiva, recuo ou subir
 
 const ANDAR := 2.0
 const CORRER := 6.2
 const AGACHADO := 1.2
+const ARRANCA := 15.0        ## m/s² para ganhar velocidade
+const FREIA := 21.0          ## para perder
+const NO_AR := 5.0           ## quanto dá para corrigir no pulo
+const PULO := 6.0            ## sobe 1 m
+const SOBE := 18.0           ## gravidade subindo
+const DESCE := 27.0          ## e caindo, para o pulo ter peso
+const ALCANCE := 1.45        ## do soco
+const T_SOCO := 0.40
+const T_ESQUIVA := 0.44
+const T_SUBIR := 0.50
 
 @export var id := "danilo"
 
@@ -20,6 +33,19 @@ var _visual: Node3D
 var _anim: Animador
 var _agacha := 0.0
 var _cansado := false
+var acao := ""               ## "", soco, esquiva, recuo, subir ou apanhar
+var _t := 0.0                ## tempo da ação
+var _dura := 1.0
+var _dir := Vector3.ZERO     ## para onde vai a esquiva
+var _bateu := false
+var _combo := 0              ## o terceiro soco seguido é o forte
+var _desde_soco := 9.0
+var _descanso := 0.0         ## entre uma esquiva e outra
+var _fora := 0.0             ## tempo sem pisar no chão
+var _quer_pular := 0.0       ## pulo apertado um pouco antes de pisar também vale
+var _pulou := false
+var _de := Vector3.ZERO
+var _ate := Vector3.ZERO
 var amigo_de: Personagem = null  ## se for da turma, segue este
 var vaga := 0
 
@@ -57,18 +83,26 @@ func vestir(novo: String) -> void:
 
 func _physics_process(dt: float) -> void:
 	if carro:
+		_largar_acao()
+		_fora = 0.0
 		global_transform = carro.assento(self)
 		_visual.scale = Vector3.ONE * (1.0 if carro.dados.has("moto") else 0.72)  # cabeção tem que caber
 		_anim.atualizar(dt, 0.0, Animador.NA_MOTO if carro.dados.has("moto") else Animador.SENTADO)
 		barulho = 25.0 if absf(carro.velocidade) > 2.0 else 0.0
 		return
 	if vida <= 0.0:
-		velocity = Vector3(0, velocity.y - 18.0 * dt, 0)
+		_largar_acao()
+		velocity = Vector3(0, velocity.y - DESCE * dt, 0)
 		move_and_slide()
 		_anim.atualizar(dt, 0.0, Animador.CAIDO)
 		return
 	if amigo_de:
 		_seguir()
+	_decidir(dt)
+	if acao == "subir":
+		_subir()
+		_animar(dt, 0.0)
+		return
 	var querer := Vector3(comando.mover.x, 0, -comando.mover.y).limit_length(1.0).rotated(Vector3.UP, comando.olhar)
 	var correndo := comando.correr and not _cansado and not comando.agachar and querer.length() > 0.1
 	folego = clampf(folego + (-16.0 if correndo else 11.0) * dt, 0.0, 100.0)
@@ -77,15 +111,217 @@ func _physics_process(dt: float) -> void:
 	elif folego > 25.0:
 		_cansado = false
 	var v := AGACHADO if comando.agachar else (CORRER if correndo else ANDAR)
-	var plano := Vector3(velocity.x, 0, velocity.z).lerp(querer * v, 1.0 - exp(-dt * 9.0))
-	velocity = Vector3(plano.x, velocity.y - 18.0 * dt if not is_on_floor() else -0.5, plano.z)
+	var plano := Vector3(velocity.x, 0, velocity.z)
+	var antes := plano
+	var chao := is_on_floor()
+	match acao:
+		"esquiva", "recuo":
+			var k := _t / _dura
+			plano = _dir * (9.0 if acao == "esquiva" else 6.0) * (1.0 - k * k)
+		"soco":
+			plano = plano.move_toward(-global_basis.z * (1.6 if _t < 0.16 else 0.2), 30.0 * dt)
+		"apanhar":
+			plano = plano.move_toward(Vector3.ZERO, 14.0 * dt)
+		_:
+			var alvo := querer * v
+			# mudar de direção correndo custa: o corpo precisa frear antes
+			plano = plano.move_toward(alvo, (NO_AR if not chao else (FREIA if alvo.length() < plano.length() or alvo.dot(plano) < 0.0 else ARRANCA)) * dt)
+	var queda := velocity.y
+	velocity = Vector3(plano.x, (-0.5 if chao and velocity.y <= 0.0 else velocity.y - (SOBE if velocity.y > 0.0 else DESCE) * dt), plano.z)
 	move_and_slide()
-	if querer.length() > 0.1:
-		rotation.y = lerp_angle(rotation.y, atan2(-querer.x, -querer.z), 1.0 - exp(-dt * 11.0))
+	if is_on_floor():
+		if _fora > 0.12 and queda < -2.0:
+			_anim.amassa = clampf(-queda / 9.0, 0.25, 1.0)
+			pousou.emit(-queda)
+		_fora = 0.0
+		_pulou = false
+	else:
+		_fora += dt
+	var giro := 0.0
+	if acao == "" and querer.length() > 0.1:
+		var antes_y := rotation.y
+		var rapido := 11.0 if plano.length() < 3.0 else 8.0
+		rotation.y = lerp_angle(rotation.y, atan2(-querer.x, -querer.z), 1.0 - exp(-dt * (rapido if is_on_floor() else 3.0)))
+		giro = angle_difference(antes_y, rotation.y) / dt
+	# o corpo pende para onde a força vai
+	var forca := global_basis.inverse() * ((plano - antes) / dt)
+	var pende := Vector2(clampf(-forca.z * 0.014, -0.22, 0.22), clampf(-giro * plano.length() * 0.012, -0.25, 0.25)) if acao == "" and is_on_floor() else Vector2.ZERO
+	_anim.inclina = _anim.inclina.lerp(pende, 1.0 - exp(-dt * 9.0))
 	_agacha = move_toward(_agacha, 1.0 if comando.agachar else 0.0, dt * 5.0)
 	var real := Vector2(get_real_velocity().x, get_real_velocity().z).length()
 	barulho = 0.0 if real < 0.4 else (2.5 if comando.agachar else (14.0 if correndo else 6.0))
-	_anim.atualizar(dt, real, Animador.DE_PE, _agacha)
+	_animar(dt, real if acao == "" else 0.0)
+
+func _animar(dt: float, vel: float) -> void:
+	_anim.acao = acao
+	_anim.acao_k = clampf(_t / _dura, 0.0, 1.0)
+	_anim.no_ar = move_toward(_anim.no_ar, 1.0 if _fora > 0.08 and acao == "" else 0.0, dt * 9.0)
+	_anim.amassa = move_toward(_anim.amassa, 0.0, dt * 5.0)
+	_anim.atualizar(dt, vel, Animador.DE_PE, _agacha)
+	# a cambalhota gira o boneco inteiro em torno da cintura
+	var g := smoothstep(0.0, 0.9, _t / _dura) * TAU if acao == "esquiva" else 0.0
+	var b := Basis(Vector3.RIGHT, -g)
+	var baixa := 0.50 * sin(clampf(_t / _dura, 0.0, 1.0) * PI) if acao == "esquiva" else 0.0
+	var meio := Vector3(0, Animador.CENTRO, 0)
+	_visual.transform = Transform3D(b * Basis(Vector3.UP, PI), meio - b * meio - Vector3(0, baixa, 0))
+
+func _largar_acao() -> void:
+	acao = ""
+	_t = 0.0
+	_quer_pular = 0.0
+	comando.pular = false
+	comando.golpear = false
+	comando.esquivar = false
+
+func _comecar(nome: String, dura: float) -> void:
+	acao = nome
+	_t = 0.0
+	_dura = dura
+	agiu.emit(nome)
+
+func intocavel() -> bool:
+	## Na maior parte da esquiva nenhum golpe pega.
+	return acao in ["esquiva", "recuo"] and _t < _dura * 0.8
+
+func _decidir(dt: float) -> void:
+	## Lê os toques do Comando e troca de ação.
+	_t += dt
+	_desde_soco += dt
+	_descanso = maxf(0.0, _descanso - dt)
+	_quer_pular = 0.13 if comando.pular else maxf(0.0, _quer_pular - dt)
+	comando.pular = false
+	if acao == "soco" and not _bateu and _t >= 0.15:
+		_bateu = true
+		_acertar()
+	if acao != "" and _t >= _dura:
+		if acao == "subir":
+			global_position = _ate
+		acao = ""
+	var livre := acao == ""
+	if comando.esquivar and (livre or acao == "soco") and _descanso <= 0.0 and _fora < 0.1 and folego >= 15.0 and not _cansado:
+		var querer := Vector3(comando.mover.x, 0, -comando.mover.y).rotated(Vector3.UP, comando.olhar)
+		folego -= 15.0
+		_descanso = T_ESQUIVA + 0.25
+		if querer.length() > 0.2:
+			_dir = querer.normalized()
+			rotation.y = atan2(-_dir.x, -_dir.z)
+			_comecar("esquiva", T_ESQUIVA)
+		else:  # sem direção, pula para trás de olho no perigo
+			_dir = global_basis.z
+			_comecar("recuo", T_ESQUIVA * 0.8)
+	elif comando.golpear and (livre or (acao == "soco" and _t > T_SOCO * 0.7)) and _fora < 0.1:
+		_combo = _combo + 1 if _desde_soco < 0.9 else 0
+		_desde_soco = 0.0
+		_bateu = false
+		_anim.lado = 1.0 if _combo % 2 == 0 else -1.0
+		var a := _alvo_do_soco(2.4, 0.0)
+		if a:  # vira para quem está na frente
+			var d := a.global_position - global_position
+			rotation.y = atan2(-d.x, -d.z)
+		_comecar("soco", T_SOCO)
+	elif livre and _quer_pular > 0.0:
+		if _fora < 0.1 and _achar_borda(1.45):
+			_quer_pular = 0.0
+			_comecar("subir", T_SUBIR)
+		elif _fora < 0.1 and not _pulou:
+			_quer_pular = 0.0
+			_pulou = true
+			velocity.y = PULO
+			agiu.emit("pular")
+	elif livre and _fora > 0.15 and velocity.y < 2.0 and comando.mover.length() > 0.3 and _achar_borda(1.05):
+		_comecar("subir", T_SUBIR)  # no ar, agarra a beirada
+	comando.esquivar = false
+	comando.golpear = false
+
+# ---------- subir ----------
+
+func _achar_borda(ate: float) -> bool:
+	## Procura um obstáculo baixo bem na frente, com lugar para ficar em pé em cima.
+	var espaco := get_world_3d().direct_space_state
+	var f := -global_basis.z
+	var topo := Vector3.INF
+	for longe in [0.55, 0.8]:
+		var p: Vector3 = global_position + f * longe
+		var h := espaco.intersect_ray(PhysicsRayQueryParameters3D.create(p + Vector3(0, ate + 0.05, 0), p + Vector3(0, 0.35, 0), 1 | 8))
+		if h and h.normal.y > 0.7:
+			topo = h.position
+			if h.collider is Carro and h.collider.plano().length() > 1.0:
+				return false
+			break
+	if topo == Vector3.INF:
+		return false
+	var forma := CapsuleShape3D.new()
+	forma.radius = 0.24
+	forma.height = 1.6
+	var cabe := PhysicsShapeQueryParameters3D.new()
+	cabe.shape = forma
+	cabe.collision_mask = 1 | 8
+	cabe.transform.origin = topo + Vector3(0, 0.90, 0)
+	if not espaco.intersect_shape(cabe, 1).is_empty():
+		return false
+	# e o caminho para cima tem de estar livre
+	if espaco.intersect_ray(PhysicsRayQueryParameters3D.create(global_position + Vector3(0, 1.0, 0), Vector3(global_position.x, topo.y + 1.6, global_position.z), 1)):
+		return false
+	_de = global_position
+	_ate = topo + Vector3(0, 0.03, 0)
+	return true
+
+func _subir() -> void:
+	var k := clampf(_t / _dura, 0.0, 1.0)
+	var alto := smoothstep(0.1, 0.7, k)
+	var frente := smoothstep(0.45, 1.0, k)
+	global_position = Vector3(lerpf(_de.x, _ate.x, frente), lerpf(_de.y, _ate.y, alto), lerpf(_de.z, _ate.z, frente))
+	velocity = Vector3.ZERO
+	_fora = 0.0
+
+# ---------- briga ----------
+
+func _alvo_do_soco(alcance: float, abertura: float) -> Node3D:
+	## O mais perto na frente: inspetor, pedestre ou alguém que não seja da mesma turma.
+	var melhor: Node3D = null
+	for g in ["inimigos", "pedestres", "personagens"]:
+		for o: Node3D in get_tree().get_nodes_in_group(g):
+			if o == self or not o.visible or (o is Personagem and (o.carro or o.vida <= 0.0 or o.amigo_de == self or amigo_de == o or (amigo_de and o.amigo_de == amigo_de))):
+				continue
+			var d := o.global_position - global_position
+			if absf(d.y) > 1.2:
+				continue
+			d.y = 0.0
+			if d.length() < alcance and (d.length() < 0.3 or d.normalized().dot(-global_basis.z) > abertura):
+				alcance = d.length()
+				melhor = o
+	return melhor
+
+func _acertar() -> void:
+	var o := _alvo_do_soco(ALCANCE, 0.45)
+	if not o:
+		return
+	var forte := _combo % 3 == 2
+	var d := o.global_position - global_position
+	d.y = 0.0
+	d = d.normalized()
+	if o.has_method("levar_golpe"):
+		o.levar_golpe(d, forte, self)
+	elif o.get_parent() is Gente:
+		o.get_parent().levar_golpe(o, d, self)
+	acertou.emit(forte)
+
+func levar_golpe(d: Vector3, forte: bool, _quem: Node3D) -> void:
+	if intocavel() or carro:
+		return
+	levar_dano(16.0 if forte else 8.0)
+	_balancar(d * (5.0 if forte else 2.5))
+
+func _balancar(v: Vector3) -> void:
+	if carro or vida <= 0.0 or acao == "subir":
+		return
+	velocity.x = v.x
+	velocity.z = v.z
+	_anim.lado = -_anim.lado
+	_comecar("apanhar", 0.35)
+
+func mostrar(sim: bool) -> void:
+	_visual.visible = sim
 
 func apontar_lanterna(inclinacao: float) -> void:
 	lanterna.rotation = Vector3(inclinacao, comando.olhar - rotation.y, 0)
@@ -108,8 +344,11 @@ func _seguir() -> void:
 	comando.correr = d.length() > 2.5
 	if d.length() > 28.0:
 		global_position = amigo_de.global_position + Vector3(-sin(a), 0.3, -cos(a)) * 2.0
+		reset_physics_interpolation()
 
 func entrar(c: Carro) -> void:
+	_largar_acao()
+	_visual.transform = Transform3D(Basis(Vector3.UP, PI), Vector3.ZERO)
 	carro = c
 	if c.motorista:
 		c.passageiros.append(self)

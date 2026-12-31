@@ -7,11 +7,16 @@ var camera := Camera3D.new()
 var _giro := 0.0
 var _incl := -0.12
 var _dist := 2.6
+var _pe := Vector3.INF  ## posição suavizada de quem está a pé: degrau não sacode a tela
+var _perto := false    ## câmera colada: o boneco some para não tapar tudo
+var _bola := SphereShape3D.new()
 var _sem_mouse := 0.0
 var _vira := 0.0       ## rapidez com que a câmera do carro está girando, em rad/s
 var _alt := INF        ## altura suavizada do carro, para o meio-fio não sacudir a tela
 
 func _ready() -> void:
+	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF  # a câmera já anda em todo quadro
+	_bola.radius = 0.2
 	camera.fov = 68.0
 	camera.near = 0.08
 	camera.far = 900.0
@@ -31,8 +36,14 @@ func _unhandled_input(e: InputEvent) -> void:
 		_sem_mouse = 0.0
 	elif e.is_action_pressed("soltar_mouse"):
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-	elif e is InputEventMouseButton and e.pressed:
-		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	elif e is InputEventMouseButton and e.pressed and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED and DisplayServer.get_name() != "headless":
+		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED  # este clique só prende o mouse
+	elif e.is_action_pressed("golpear"):
+		alvo.comando.golpear = true
+	elif e.is_action_pressed("esquivar"):
+		alvo.comando.esquivar = true
+	elif e.is_action_pressed("pular") and not alvo.carro:
+		alvo.comando.pular = true
 	elif e.is_action_pressed("usar"):
 		alvo.comando.usar = true
 	elif e.is_action_pressed("lanterna") and not alvo.carro:
@@ -69,20 +80,52 @@ func _process(dt: float) -> void:
 	var no_carro := alvo.carro != null
 	var grande := 0.0 if not no_carro else maxf(0.0, alvo.carro.dados.L - 3.9)
 	var ritmo := alvo.carro.plano().length() if no_carro else 0.0
-	var base := alvo.carro.global_position + Vector3(0, 1.7 + grande * 0.3, 0) if no_carro else alvo.global_position + Vector3(0, 1.1 if alvo.comando.agachar else 1.5, 0)
-	if no_carro and _alt < INF:
-		base.y += _alt - alvo.carro.global_position.y
+	var base: Vector3
+	if no_carro:
+		base = alvo.carro.get_global_transform_interpolated().origin
+		if _alt < INF:
+			base.y += _alt - alvo.carro.global_position.y
+		base.y += 1.7 + grande * 0.3
+		_pe = Vector3.INF
+	else:
+		base = alvo.get_global_transform_interpolated().origin
+		if _pe == Vector3.INF or _pe.distance_to(base) > 2.5:
+			_pe = base
+		# segue a velocidade e corrige a diferença aos poucos: sem atraso na reta e sem tranco na quina
+		_pe += Vector3(alvo.velocity.x, 0, alvo.velocity.z) * dt
+		var falta := base - _pe
+		_pe += Vector3(falta.x * (1.0 - exp(-dt * 9.0)), falta.y * (1.0 - exp(-dt * 13.0)), falta.z * (1.0 - exp(-dt * 9.0)))
+		base = _pe + Vector3(0, lerpf(1.5, 1.1, alvo._agacha), 0)
 	var b := Basis.from_euler(Vector3(_incl, _giro, 0))
-	var ombro := base if no_carro else base + b.x * 0.42
+	# primeiro o ombro, depois para trás; em cada trecho uma bolinha vê até onde dá para ir
+	var ombro := base if no_carro else _ate_onde(base, base + b.x * 0.42)
 	var longe := 6.2 + grande * 1.1 + ritmo * 0.05 if no_carro else 3.1
-	var fim := ombro + b.z * longe + Vector3(0, 0.12 if not no_carro else 0.5, 0)
-	var q := PhysicsRayQueryParameters3D.create(base, fim, 1)
-	var bate := get_world_3d().direct_space_state.intersect_ray(q)
-	var livre := longe if bate.is_empty() else maxf(0.35, base.distance_to(bate.position) - 0.25)
-	_dist = minf(livre, lerpf(_dist, livre, 1.0 - exp(-dt * 6.0)))
-	camera.global_position = ombro.lerp(fim, clampf(_dist / longe, 0.0, 1.0)) if bate.is_empty() else base.lerp(fim, clampf(_dist / base.distance_to(fim), 0.0, 1.0))
+	var volta := b.z * longe + Vector3(0, 0.12 if not no_carro else 0.5, 0)
+	var livre := longe * _quanto(ombro, volta)
+	# chega na hora quando tem parede e volta devagar quando ela acaba
+	_dist = minf(livre, lerpf(_dist, livre, 1.0 - exp(-dt * 5.0)))
+	camera.global_position = ombro + volta * (_dist / longe)
+	var cola := _dist < (0.75 if not _perto else 0.95)
+	if not no_carro and cola != _perto:
+		_perto = cola
+		alvo.mostrar(not cola)
+	elif no_carro and _perto:
+		_perto = false
+		alvo.mostrar(true)
 	camera.global_basis = b
 	for p: Node3D in get_tree().get_nodes_in_group("personagens") + get_tree().get_nodes_in_group("pedestres"):
 		if p != alvo:  # ninguém tapa a câmera
 			p.visible = p.global_position.distance_to(camera.global_position - Vector3(0, 1.3, 0)) > 1.3
 	camera.fov = lerpf(camera.fov, 68.0 + ritmo * 0.35, 1.0 - exp(-dt * 4.0))
+
+func _quanto(de: Vector3, vai: Vector3) -> float:
+	## Fração do caminho que uma bolinha percorre sem encostar no cenário.
+	var q := PhysicsShapeQueryParameters3D.new()
+	q.shape = _bola
+	q.collision_mask = 1
+	q.transform.origin = de
+	q.motion = vai
+	return get_world_3d().direct_space_state.cast_motion(q)[0]
+
+func _ate_onde(de: Vector3, ate: Vector3) -> Vector3:
+	return de.lerp(ate, _quanto(de, ate - de))

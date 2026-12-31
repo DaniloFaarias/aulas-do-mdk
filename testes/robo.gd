@@ -10,7 +10,17 @@ var fotos := false
 var _tempo := 0.0
 var _falhas: Array[String] = []
 
+class Vigia extends Logger:
+	## Erro de script também reprova: uma prova que nem rodou não pode contar como passada.
+	var erros: Array[String] = []
+	func _log_error(_f: String, arquivo: String, linha: int, _c: String, porque: String, _e: bool, tipo: int, _p: Array[ScriptBacktrace]) -> void:
+		if tipo == ERROR_TYPE_SCRIPT:
+			erros.append("%s:%d %s" % [arquivo, linha, porque])
+
+var _vigia := Vigia.new()
+
 func _ready() -> void:
+	OS.add_logger(_vigia)
 	var pede := OS.get_cmdline_user_args()
 	fotos = "fotos" in pede
 	Partida.salvar = false
@@ -19,6 +29,7 @@ func _ready() -> void:
 		await _pista()
 	if tudo or "rua" in pede or "historia" in pede:
 		await _cidade(tudo or "rua" in pede, tudo or "historia" in pede)
+	_confere(_vigia.erros.is_empty(), "nenhum erro de script", ", ".join(_vigia.erros.slice(0, 3)))
 	if _falhas.is_empty():
 		print("ROBO: passou, %.0f s de jogo" % _tempo)
 	for f in _falhas:
@@ -63,6 +74,7 @@ func _foto(nome: String, giro := INF, incl := -0.15) -> void:
 func _por(p: Vector3) -> void:
 	jogo.jogador.global_position = p + Vector3(0, 0.2, 0)
 	jogo.jogador.velocity = Vector3.ZERO
+	jogo.jogador.reset_physics_interpolation()
 
 func _ir(destino: Vector3, chega := 0.8, limite := 40.0) -> bool:
 	## Anda dentro do colégio pelo caminho navegável.
@@ -164,7 +176,22 @@ func _pista() -> void:
 	var cam := await pi.camera()
 	_confere(cam.mao and cam.graus > 20.0, "Espaço puxa o freio de mão pelo Comando", "%.0f° de deriva" % cam.graus)
 	_confere(cam.passo < 2.0 and cam.tranco < 0.2 and cam.atraso < 55.0 and cam.fim < 3.0, "câmera acompanha a derrapagem sem tranco", "gira até %.0f°/s, fica a até %.0f° do bico e volta a %.1f°" % [cam.passo * 60, cam.atraso, cam.fim])
-	_tempo += 35.0
+	var pu := await pi.pulo()
+	_confere(pu.altura > 0.85 and pu.altura < 1.15 and pu.ar > 0.4 and pu.ar < 0.8, "pulo sobe um metro e não repete no ar", "%.2f m, %.2f s" % [pu.altura, pu.ar])
+	var co := await pi.corrida()
+	_confere(co.arranca > 0.2 and co.arranca < 0.7 and co.para > 0.4 and co.para < 1.6 and co.volta > 0.4 and co.volta < 1.1, "corrida tem peso", "arranca em %.2f s, para em %.1f m, meia-volta em %.2f s" % [co.arranca, co.para, co.volta])
+	var baixo := await pi.escalada(1.2)
+	var alto := await pi.escalada(2.8)
+	_confere(absf(baixo - 1.2) < 0.08 and alto < 0.1, "sobe em obstáculo baixo, não em muro alto", "%.2f m e %.2f m" % [baixo, alto])
+	var lu := await pi.briga()
+	_confere(lu.frente == 1 and lu.costas == 0 and lu.empurra > 0.1, "soco acerta só quem está na frente", "empurra %.1f m" % lu.empurra)
+	_confere(lu.cai and lu.levanta, "inspetor cai com cinco socos e levanta depois")
+	_confere(lu.dano > 30.0 and lu.esquivou == 0.0, "esquiva na hora certa evita o golpe", "parado perde %.0f, esquivando perde %.0f" % [lu.dano, lu.esquivou])
+	_confere(lu.andou > 1.8 and lu.andou < 3.6 and lu.recuo > 0.8 and lu.recuo < 2.4 and lu.folego > 10.0, "esquiva anda e gasta fôlego", "%.1f m, para trás %.1f m, fôlego %.0f" % [lu.andou, lu.recuo, lu.folego])
+	var ca := await pi.camera_a_pe()
+	_confere(ca.dentro == 0 and ca.tapada == 0, "câmera não atravessa parede", "360 giros num canto, chega a %.2f m da cabeça" % ca.minimo)
+	_confere(ca.treme < 1.0 and ca.sobe < 4.0, "câmera não treme", "%.2f cm de tranco, %.1f cm por quadro nos degraus" % [ca.treme, ca.sobe])
+	_tempo += 75.0
 	pi.free()
 
 func _rua() -> void:
@@ -200,6 +227,31 @@ func _rua() -> void:
 	Input.action_release("frente")
 	Input.action_release("correr")
 	_confere(p.global_position.distance_to(de) > 4.0, "teclado move o jogador", "%.1f m" % p.global_position.distance_to(de))
+	for t in [["pular", KEY_SPACE], ["golpear", KEY_J], ["esquivar", KEY_X]]:
+		var fez := [""]
+		var ouve := func(n): fez[0] = n
+		p.agiu.connect(ouve)
+		for liga in [true, false]:
+			var e := InputEventKey.new()
+			e.physical_keycode = t[1]
+			e.pressed = liga
+			Input.parse_input_event(e)
+			await _espera(0.1)
+		await _espera(1.2)
+		p.agiu.disconnect(ouve)
+		_confere(fez[0] in {"pular": ["pular", "subir"], "golpear": ["soco"], "esquivar": ["recuo", "esquiva"]}[t[0]], "tecla faz " + t[0], fez[0])
+	var g: Dictionary = jogo.gente.lista[0]
+	_por(g.no.global_position + Vector3(0, 0, 1.0))
+	p.rotation.y = 0.0
+	Partida.procurado = 0.0
+	p.comando.golpear = true
+	await _espera(0.5)
+	_confere(g.get("caido", 0.0) > 0.0 and Partida.procurado > 0.0, "pedestre leva soco, cai e a inspetoria sabe")
+	Partida.procurado = 0.0
+	for o: Carro in get_tree().get_nodes_in_group("carros"):  # ninguém passando na vaga
+		if o.global_position.distance_to(pt["portao_colegio"]) < 25.0:
+			jogo.transito.largar(o)
+			o.free()
 	var meu := jogo.transito.criar("hatch", pt["portao_colegio"] + Vector3(0, 0.1, 6.5), -PI / 2)
 	_por(meu.global_position + Vector3(0, 0, -1.7))
 	await _espera(0.2)
@@ -213,7 +265,11 @@ func _rua() -> void:
 	Input.action_press("frente")
 	await _espera(1.5)
 	Input.action_release("frente")
-	_confere(p.carro == meu and meu.global_position.distance_to(de) > 3.0, "E entra no carro e W acelera")
+	_confere(p.carro == meu and meu.global_position.distance_to(de) > 3.0, "E entra no carro e W acelera", "%s, andou %.1f m" % [p.carro.dados.nome if p.carro else "a pé", meu.global_position.distance_to(de)])
+	if p.carro != meu or meu.global_position.distance_to(de) <= 3.0:
+		for o: Carro in get_tree().get_nodes_in_group("carros"):
+			if o.global_position.distance_to(meu.global_position) < 8.0:
+				print("    perto: ", o.dados.nome, " ", o.global_position - meu.global_position, " v ", o.velocidade, " meu" if o == meu else "")
 	jogo.local.set_physics_process(false)
 	meu.velocidade = 0.0
 	if p.carro:
@@ -319,6 +375,23 @@ func _fotos_do_carro() -> void:
 	for v in vitrine:
 		v.free()
 	await _foto("22_de_perto", c.rotation.y + 2.6, -0.05)
+	if fotos:
+		if p.carro:
+			p.sair()
+		await _espera(0.5)
+		var sala: Vector3 = jogo.cidade.pontos["praca"] + Vector3(0, 0.1, 22)
+		for t in [["23_pulo", "pular", 0.2, 0.0], ["24_soco", "golpear", 0.17, 0.0], ["25_cambalhota", "esquivar", 0.2, 1.0]]:
+			_por(sala)
+			p.rotation.y = 0.0
+			p.comando.olhar = 0.0
+			p.comando.mover = Vector2(0, 1.0 if t[1] != "golpear" else 0.0)
+			await _espera(0.4)
+			p.comando.set(t[1], true)
+			await _espera(t[2])
+			jogo.local.virar_para(1.9, -0.05)
+			await _foto(t[0])
+			p.comando.mover = Vector2.ZERO
+			await _espera(1.0)
 
 func _historia() -> void:
 	if jogo.turma.is_empty():  # rodando só esta parte: a turma já estaria na rua

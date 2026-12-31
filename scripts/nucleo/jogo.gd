@@ -32,7 +32,11 @@ func _ready() -> void:
 	jogador = Personagem.new()
 	add_child(jogador)
 	jogador.global_position = cidade.pontos["portao_colegio"] + Vector3(0, 0.1, 1.5)
+	jogador.reset_physics_interpolation()
 	jogador.caiu.connect(_caiu)
+	jogador.acertou.connect(func(forte): sons.tocar("batida", 0.45 if forte else 0.28, 1.3 if forte else 1.7))
+	jogador.pousou.connect(func(queda): sons.tocar("passo", clampf(queda * 0.08, 0.25, 0.8), 0.7))
+	jogador.agiu.connect(func(nome): sons.tocar("passo", 0.3, {"soco": 2.2, "pular": 1.2}.get(nome, 0.9)))
 	Partida.jogadores.append(jogador)
 	local = JogadorLocal.new()
 	local.alvo = jogador
@@ -68,12 +72,13 @@ func _ready() -> void:
 		sons.tocar("ponto", 0.4)
 		if inspetor.estado != Inspetor.Estado.DORMINDO or not Partida.energia:
 			inspetor.global_position = base + Vector3(-17, 0.1, -16.6)
+			inspetor.reset_physics_interpolation()
 			inspetor.estado = Inspetor.Estado.DORMINDO
 			inspetor.visible = false)
 	Partida.missao_acabou.connect(func(_id, ok): sons.tocar("ponto" if ok else "golpe", 0.5, 0.7 if ok else 0.6))
 	Partida.objetivo_mudou.connect(func(_t): _espalhar())
 	tela.grande("AULAS DO MDK", 5.0)
-	tela.falar("A cidade é de vocês. M abre o mapa, E entra nos carros, G chama a turma.", 9.0)
+	tela.falar("A cidade é de vocês. M abre o mapa, E entra nos carros, Espaço pula, clique soca, botão direito esquiva.", 9.0)
 
 func _marcador(p: Vector3, cor: Color) -> MeshInstance3D:
 	var m := MeshInstance3D.new()
@@ -161,6 +166,7 @@ func chamar_turma() -> void:
 		add_child(a)
 		a.lanterna.visible = false
 		a.global_position = jogador.global_position + Vector3(cos(k * 2.1), 0.2, sin(k * 2.1)) * 2.0
+		a.reset_physics_interpolation()
 		turma.append(a)
 
 func alvo_atual() -> Vector3:
@@ -241,6 +247,7 @@ func _caiu() -> void:
 	await get_tree().create_timer(4.0).timeout
 	jogador.vida = 100.0
 	jogador.global_position = cidade.pontos["hospital"] + Vector3(0, 0.3, 0)
+	jogador.reset_physics_interpolation()
 	Partida.dinheiro = maxi(0, Partida.dinheiro - 50)
 	tela.falar("O Jojo remendou você no hospital velho. Foram R$ 50.", 6.0)
 
