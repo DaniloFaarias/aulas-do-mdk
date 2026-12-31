@@ -38,7 +38,7 @@ Sensação desejada: a dos jogos de 2004, com carro pesado, que derrapa mas é f
 - [x] Arrancada, parada e virada com peso; animação mais suave, com os mesmos modelos
 - [x] Câmera que não atravessa parede nem treme
 - [x] O robô mede: altura do pulo, golpe que acerta, esquiva e câmera
-- [ ] O Danilo jogar e dizer o que ajustar
+- [x] O Danilo mandou seguir (31/12/2026)
 
 ## 1D. Cutscenes
 - [ ] Cenas descritas em `dados/cutscenes.json`: câmeras, posições, falas e tempo
