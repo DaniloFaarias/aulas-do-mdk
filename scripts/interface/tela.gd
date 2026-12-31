@@ -16,6 +16,7 @@ var _poderes := Control.new()
 var _fala_t := 0.0
 var _bairro_t := 0.0
 var _grande_t := 0.0
+var _versao_t := 15.0        ## a versão aparece no começo e no mapa
 var _bairro := ""
 var _faixas: Array[ColorRect] = []   ## em cima, embaixo e a tela toda
 var _abre := 0.0                     ## 0 a 1, quanto as faixas já entraram
@@ -41,6 +42,8 @@ func _ready() -> void:
 	_txt.fala.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	_texto("bairro", 36, Color(0.97, 0.95, 0.86), Control.PRESET_BOTTOM_RIGHT, Vector2(-32, -74), HORIZONTAL_ALIGNMENT_RIGHT)
 	_texto("grande", 58, AMARELO, Control.PRESET_CENTER, Vector2(0, -90), HORIZONTAL_ALIGNMENT_CENTER)
+	_texto("versao", 15, Color(0.85, 0.88, 0.84), Control.PRESET_TOP_LEFT, Vector2(28, 100), HORIZONTAL_ALIGNMENT_LEFT)
+	_txt.versao.text = versao()
 	_radar.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
 	_radar.position += Vector2(30, -230)
 	_radar.draw.connect(_desenha_radar)
@@ -80,6 +83,13 @@ func _ready() -> void:
 	Partida.falou.connect(falar)
 	Partida.missao_comecou.connect(func(id): grande(Partida.missoes[id].titulo, 3.0))
 	Partida.missao_acabou.connect(func(id, ok): grande("MISSÃO CUMPRIDA!\nR$ %d" % Partida.missoes[id].recompensa if ok else "MISSÃO FALHOU", 5.0))
+
+static func versao() -> String:
+	## Dia e hora em que a página foi publicada; no PC fica vazio.
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("versao="):
+			return "Versão de " + a.trim_prefix("versao=")
+	return ""
 
 func _texto(nome: String, tam: int, cor: Color, ancora: int, desvio: Vector2, alinha: int) -> void:
 	var l := Label.new()
@@ -143,6 +153,8 @@ func _process(dt: float) -> void:
 		return
 	_fala_t -= dt
 	_grande_t -= dt
+	_versao_t -= dt
+	_txt.versao.visible = _versao_t > 0.0 or mapa_aberto
 	_bairro_t -= dt
 	_txt.fala.visible = _fala_t > 0.0 and not mapa_aberto
 	_txt.grande.visible = _grande_t > 0.0 and not mapa_aberto

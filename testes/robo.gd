@@ -283,6 +283,7 @@ func _rua() -> void:
 	jogo.ceu.hora = 10.0
 	await _espera(1.0)
 	_confere(p.is_on_floor(), "jogador pisa na calçada", p.global_position)
+	_confere(Tela.versao() == "" and jogo.tela._txt.versao.visible, "versão só aparece no site")
 	for id in Partida.missoes:
 		_confere(pt.has(Partida.missoes[id].inicio), "missão %s tem lugar" % id)
 		for s in Partida.missoes[id].passos:
