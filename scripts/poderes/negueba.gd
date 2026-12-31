@@ -23,6 +23,7 @@ func bundada(p: Personagem, d: Dictionary) -> String:
 	p.bundada()
 	poderes.durante(p, {"dura": 0.38}, ["protegido"], Callable(), func():
 		derrubar(p, d, d.raio)
+		Interiores.destrancar_perto(p.get_tree(), p.global_position, 2.6, "bundada")
 		for g in jogo.gente.perto(p.global_position, 1.8):
 			jogo.gente.levar_golpe(g.no, para_fora(p, g.no), p)
 		for c: Carro in p.get_tree().get_nodes_in_group("carros"):

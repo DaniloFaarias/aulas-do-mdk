@@ -1,0 +1,18 @@
+{
+ "_leia": "As estações do rádio dos carros. musicas: arquivo em assets/musicas, título e autor (aparecem na tela; a licença está em assets/CREDITOS.md). vinhetas: o que a rádio diz na tela, escrito por nós, sem voz.",
+ "ordem": ["baile", "cebola", "laje", "rock"],
+ "estacoes": {
+  "baile": {"nome": "Baile 67 FM", "freq": "67,0", "cor": "#d2468f", "estilo": "eletrônica de paredão",
+   "musicas": [["baile_1", "Funky House", "Of Far Different Nature"], ["baile_2", "Danza D' Bots II", "LushoGames"], ["baile_3", "Sewer Nightclub", "section31"]],
+   "vinhetas": ["Baile 67: o vizinho já ligou para reclamar. Mandamos um abraço.", "Se o vidro do carro tremeu, está no volume certo.", "Sessenta e sete graves por minuto."]},
+  "cebola": {"nome": "Rádio Cebola", "freq": "98,3", "cor": "#8a5fb0", "estilo": "violão e bossa",
+   "musicas": [["cebola_1", "Etirwer", "Kistol"], ["cebola_2", "Which Brand Of Mustard Shall I Buy", "congusbongus"], ["cebola_3", "Wasteland Caravan", "vitalezzz"]],
+   "vinhetas": ["Rádio Cebola: a única que faz você chorar sem motivo.", "Previsão do tempo: de madrugada, não saia.", "Direto da Vila da Cebola, onde nada acontece. Que a gente possa contar."]},
+  "laje": {"nome": "Laje Rap", "freq": "103,1", "cor": "#d9952c", "estilo": "batida de rap",
+   "musicas": [["laje_1", "lofi hip hop", "omfgdude"], ["laje_2", "Cute Bass", "Pro Sensory (Alex McCulloch)"], ["laje_3", "Piano hip hop tune", "Rami99"]],
+   "vinhetas": ["Laje Rap, transmitindo da caixa d'água do seu Antônio.", "Só instrumental: a rima é por sua conta.", "Se chover, a rádio sai do ar. A laje não tem telha."]},
+  "rock": {"nome": "Mandrake Rock", "freq": "89,9", "cor": "#b03a2e", "estilo": "guitarra",
+   "musicas": [["rock_1", "Plomo", "LushoGames"], ["rock_2", "Fast Cheerful punk rock lo-fi", "annandistance"], ["rock_3", "Super Wreck Roadway", "Umplix"]],
+   "vinhetas": ["Mandrake Rock: três acordes, dois deles certos.", "Ouvinte da inspetoria, sabemos que é você.", "Rock de garagem. A garagem é da mãe do locutor."]}
+ }
+}

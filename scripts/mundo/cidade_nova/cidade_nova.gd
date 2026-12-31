@@ -16,6 +16,7 @@ var planta: Dictionary           ## assets/predios/planta.json
 var dados: PackedFloat32Array    ## planta.bin: pontos, triângulos e o lugar de cada coisa
 var dados_json: Dictionary       ## dados/cidade_nova.json
 var reservas := {}               ## nome -> [x, z, giro em graus, frente, fundo]
+var interiores := {}             ## lugares em que se entra: nome -> dados/interiores.json, mais w, d, piso e onde
 var formas: Array = []           ## para o mapa: [PackedVector2Array, Color, tipo]
 var _lotes := {}                 ## ladrilho -> lotes
 var _celas := {}                 ## Vector2i de 20 m -> [lote, ...], para saber o que está ocupado
@@ -38,6 +39,7 @@ func _ready() -> void:
 	vias = Vias.new(self)
 	casas = Casas.new(self)
 	marcos = Marcos.new(self)
+	_interiores()
 	_ancoras()
 	for l in regiao.lotes:
 		var k := ladrilho(l.em)
@@ -92,6 +94,34 @@ func _regiao() -> void:
 		var l := {"n": regiao.lotes.size(), "em": Vector3(q[0], q[6], q[1]), "frente": float(q[2]), "fundo": float(q[3]), "giro": deg_to_rad(q[4]), "bairro": q[5], "recuo": float(q[7]), "vao_e": float(q[8]), "vao_d": float(q[9]), "tras": float(q[10]), "rua_e": int(q[11]), "rua_d": int(q[12]), "baixo": float(q[13]), "alto_tras": float(q[14])}
 		if not _reservado(l):
 			regiao.lotes.append(l)
+
+func _interiores() -> void:
+	## Onde fica cada lugar de dados/interiores.json: numa reserva, ou no lugar da casa mais perto do ponto.
+	interiores = Interiores.ler()
+	for nome in interiores:
+		var x: Dictionary = interiores[nome]
+		if x.has("lote"):
+			var de: Dictionary = {}
+			for l in regiao.lotes:
+				if l.bairro in ["Vila", "Centro", "Baixada"] and l.frente >= 9.0 and l.fundo >= 11.0 and not l.has("lugar") and (de.is_empty() or Vector2(l.em.x - x.lote[0], l.em.z - x.lote[1]).length() < Vector2(de.em.x - x.lote[0], de.em.z - x.lote[1]).length()):
+					de = l
+			de.lugar = nome
+			x.w = de.frente - 0.06
+			x.d = de.fundo
+			x.base = de.em.y
+			x.piso = 0.14
+			x.onde = Transform3D(Basis(Vector3.UP, de.giro), de.em + Vector3(0, x.piso, 0))
+		else:
+			var r: Array = reservas[x.reserva]
+			var b := Basis(Vector3.UP, deg_to_rad(r[2]))
+			x.w = float(x.tam[0])
+			x.d = float(x.tam[1])
+			x.base = float(planta.planos[x.reserva])
+			x.piso = 0.04 if planta.pisos.has(x.reserva) else 0.14
+			x.onde = Transform3D(b, Vector3(r[0], x.base + x.piso, r[1]) + b * Vector3(0, 0, r[4] / 2.0 - x.recuo - x.d / 2))
+		for n in x.get("ancoras", {}):
+			var a: Array = x.ancoras[n]
+			pontos[n] = x.onde * Vector3(a[0], a[1], a[2])
 
 func _reservado(l: Dictionary) -> bool:
 	## Reserva nova vale na hora, mesmo antes de rodar planta.py de novo.
@@ -182,6 +212,10 @@ func _ancoras() -> void:
 	acorda = pontos[velha.acorda]
 	for l in dados_json.lugares:
 		lugares.append({"nome": l.nome, "em": pontos[l.ancora], "tipo": l.tipo})
+	for n in interiores:
+		var x: Dictionary = interiores[n]
+		if x.get("mapa", "") != "":
+			lugares.append({"nome": x.nome, "em": x.onde * Vector3(0, 0, x.d / 2 + 1.5), "tipo": x.mapa})
 
 func calcada(p: Vector3) -> Vector3:
 	## O ponto de calçada mais perto.

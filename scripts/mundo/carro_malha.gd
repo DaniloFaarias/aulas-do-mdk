@@ -197,3 +197,23 @@ static func amassar(pai: Node3D, onde: Vector3, para: Vector3, fundo: float) -> 
 		m.mesh = nova
 		for i in mats.size():
 			m.set_surface_override_material(i, mats[i])
+
+static func desamassar(pai: Node3D, modelo: String) -> void:
+	## Volta para a malha de fábrica, com os materiais que o carro tem.
+	var malhas := _modelo(modelo)
+	for q in [["lataria", "casco"], ["luz", "luz"]]:
+		var m := pai.get_node_or_null(q[0]) as MeshInstance3D
+		if not m or not malhas.has(q[1]) or m.mesh == malhas[q[1]]:
+			continue
+		var mats := range(m.mesh.get_surface_count()).map(func(i): return m.get_surface_override_material(i))
+		m.mesh = malhas[q[1]]
+		for i in mats.size():
+			m.set_surface_override_material(i, mats[i])
+
+static func pintar(pai: Node3D, modelo: String, cor: Color) -> void:
+	## Só a tinta muda; grade, friso e farol vêm no desenho por cima.
+	var m := pai.get_node_or_null("lataria") as MeshInstance3D
+	var nomes: Array = _modelo(modelo).nomes
+	for i in nomes.size():
+		if m and nomes[i] == "tinta":
+			m.set_surface_override_material(i, _material("tinta", modelo, cor))

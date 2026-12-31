@@ -30,8 +30,13 @@ var feitas: Array = []
 var procurado := 0.0         ## 0 a 5 estrelas
 var bolsas := {}             ## quem -> {itens: {arma: {pente, reserva}}, mao: arma ou "", guardadas: o que ficou no portão}
 var _bolsas_lidas: Array = []  ## as do arquivo, na ordem dos jogadores
+var radio := ""              ## última estação que alguém escolheu num carro
+var garagem := {}            ## o carro guardado na casa da turma: {tipo, cor}; vazio se não tem
+var abertas: Array = []      ## portas trancadas que alguém já abriu
+var hora := -1.0             ## a hora em que dormiram; -1 = começa na de sempre
 var _calmo := 0.0
 var salvar := true
+var arquivo := ARQUIVO       ## o robô usa outro, para não mexer no de quem joga
 
 func _ready() -> void:
 	personagens = _ler("res://dados/personagens.json")
@@ -55,19 +60,30 @@ func zerar() -> void:
 	itens.clear()
 	bolsas.clear()
 	_bolsas_lidas = []
-	if salvar and FileAccess.file_exists(ARQUIVO):
-		var d = JSON.parse_string(FileAccess.get_file_as_string(ARQUIVO))
+	radio = ""
+	garagem = {}
+	abertas = []
+	hora = -1.0
+	if salvar and FileAccess.file_exists(arquivo):
+		var d = JSON.parse_string(FileAccess.get_file_as_string(arquivo))
 		if d is Dictionary:
 			dinheiro = int(d.get("dinheiro", 0))
 			respeito = int(d.get("respeito", 0))
 			feitas = d.get("feitas", [])
 			var l = d.get("bolsas", [])
 			_bolsas_lidas = l if l is Array else []
+			radio = str(d.get("radio", ""))
+			var g = d.get("garagem", {})
+			garagem = g if g is Dictionary else {}
+			var a = d.get("abertas", [])
+			abertas = a if a is Array else []
+			hora = float(d.get("hora", -1.0))
 
 func _guardar() -> void:
 	if salvar:
-		var f := FileAccess.open(ARQUIVO, FileAccess.WRITE)
-		f.store_string(JSON.stringify({"dinheiro": dinheiro, "respeito": respeito, "feitas": feitas, "bolsas": jogadores.map(bolsa)}))
+		var f := FileAccess.open(arquivo, FileAccess.WRITE)
+		f.store_string(JSON.stringify({"dinheiro": dinheiro, "respeito": respeito, "feitas": feitas, "bolsas": jogadores.map(bolsa),
+			"radio": radio, "garagem": garagem, "abertas": abertas, "hora": hora}))
 
 func bolsa(p: Node) -> Dictionary:
 	## As armas de cada um. A do jogador vem do arquivo; a dos outros nasce vazia.

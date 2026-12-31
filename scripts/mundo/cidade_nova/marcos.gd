@@ -119,7 +119,15 @@ func _piso(q: Obra, nome: String) -> void:
 func _loja(nome: String, titulo: String, frente: float, fundo: float) -> void:
 	_abre(nome, frente, fundo, 7.0)
 	l.nome = titulo
+	if cid.interiores.has(nome):
+		l.oca = nome
 	_centro()
+
+func _abre_oca(nome: String, reserva := "") -> Dictionary:
+	## O terreno de um lugar em que se entra: as medidas estão em dados/interiores.json.
+	var x: Dictionary = cid.interiores[nome]
+	_abre(x.reserva if reserva == "" else reserva, x.w, x.d, x.recuo)
+	return x
 
 func _mercado() -> void:
 	_loja("mercado", "MERCADO", 19.0, 15.0)
@@ -136,18 +144,12 @@ func _lan() -> void:
 	_loja("lan", "LAN HOUSE", 14.0, 12.0)
 
 func _fliperama() -> void:
-	_abre("fliperama", 26.0, 18.0, 7.5)
+	var oca := _abre_oca("fliperama")
 	var cor := Color(0.34, 0.38, 0.60)
-	_corpo("pintura", Vector3(w, 8.4, d), Vector3.ZERO, cor)
-	_solido(Vector3(w, 8.4, d), Vector3.ZERO)
+	_oca("pintura", 8.4, oca, cor)
 	var z := d / 2
-	o.caixa("pastilha", Vector3(w + 0.05, 3.4, 0.06), Vector3(0, 1.7, z + 0.01), Color(0.24, 0.16, 0.34), 0.0, 1)
-	for x: float in [-8.6, 8.6]:
-		_vitrine(x, z + 0.04, 6.2, Color(0.80, 0.30, 0.50))
-	o.face("acesa", Vector3(-2.6, 0.05, z + 0.08), Vector3(5.2, 0, 0), Vector3(0, 2.7, 0))
-	f.face("acesa", Vector3(-2.6, 0.05, z + 0.08), Vector3(5.2, 0, 0), Vector3(0, 2.7, 0))
-	for x: float in [-2.7, 0.0, 2.7]:
-		o.caixa("ferro", Vector3(0.12, 2.8, 0.14), Vector3(x, 1.4, z + 0.08), Color(0.14, 0.12, 0.18))
+	for r in Lugar.furada(-w / 2, w / 2, 0.0, 3.4, oca.vaos.map(func(v): return [v[0], v[1] + 0.12, v[2], v[3] + 0.1])):
+		o.face("pastilha", Vector3(r.position.x, r.position.y, z + 0.03), Vector3(r.size.x, 0, 0), Vector3(0, r.size.y, 0), Color(0.24, 0.16, 0.34))
 	_letreiro("FLIPERAMA", 0, 5.6, z, 13.0)
 	for e: float in [-1.0, 1.0]:  # moldura de lâmpada
 		for k in 22:
@@ -155,7 +157,7 @@ func _fliperama() -> void:
 	o.caixa("cimento", Vector3(w, 0.24, 1.8), Vector3(0, 3.35, z + 0.9), LAJE)
 	_fila(6.0, w / 2, Vector3.RIGHT, d, 4.0)
 	_fila(6.0, w / 2, Vector3.LEFT, d, 4.0)
-	o.placa("show", Vector3(-11.4, 1.7, z + 0.09), Vector3.BACK, 1.5)
+	o.placa("show", Vector3(-11.9, 1.7, z + 0.09), Vector3.BACK, 1.5)
 	_topo_de_predio(8.4, cor, "pintura", false)
 
 func _dormitorio() -> void:
@@ -176,13 +178,15 @@ func _dormitorio() -> void:
 		o.peca("carga_banco", Vector3(x, 0.0, d / 2 + 1.0), 0.0, Vector3.ONE * 3.0)
 
 func _hospital() -> void:
-	_abre("hospital", 46.0, 15.0, 15.0)
+	var oca := _abre_oca("hospital")
 	var cor := Color(0.64, 0.68, 0.62)
 	var claro := Color(0.74, 0.74, 0.70)
-	_corpo("pastilha", Vector3(w, 13.0, d), Vector3.ZERO, cor)
-	_solido(Vector3(w, 13.0, d), Vector3.ZERO)
-	_corpo("pintura", Vector3(12.0, 16.0, 3.0), Vector3(0, 0, d / 2 + 0.2), claro, true)
-	o.colide(Vector3(12, 16, 3), Vector3(0, 8, d / 2 + 0.2))
+	_oca("pastilha", 13.0, oca, cor)
+	_corpo("pintura", Vector3(12.0, 12.4, 3.0), Vector3(0, 3.6, d / 2 + 0.2), claro, true)  # a torre fica em cima da entrada
+	o.colide(Vector3(12, 12.4, 3), Vector3(0, 9.8, d / 2 + 0.2))
+	o.caixa("pintura", Vector3(12.0, 0.1, 1.8), Vector3(0, 3.6, d / 2 + 0.85), claro)
+	for x: float in [-6.7, 6.7]:
+		o.caixa("pintura", Vector3(0.45, 3.6, 0.45), Vector3(x, 1.8, d / 2 + 0.3), claro)
 	var z := d / 2
 	for a in 4:
 		for e: float in [-1.0, 1.0]:
@@ -192,7 +196,6 @@ func _hospital() -> void:
 		_fila(1.75 + a * 3.1, w / 2, Vector3.LEFT, d, 4.0, 0.0, true)
 		o.caixa("pintura", Vector3(w + 0.1, 0.22, d + 0.1), Vector3(0, 3.1 * a + 3.0, 0), claro, 0.0, 15)
 	var zf := z + 1.7
-	_vitrine(0, zf + 0.03, 7.0, Color(0.70, 0.20, 0.18))
 	o.caixa("cimento", Vector3(14, 0.35, 6.4), Vector3(0, 3.7, zf + 3.0), claro)
 	for x: float in [-6.2, 6.2]:
 		o.caixa("pintura", Vector3(0.4, 3.6, 0.4), Vector3(x, 1.8, zf + 5.6), claro)
@@ -204,21 +207,22 @@ func _hospital() -> void:
 	_topo_de_predio(13.0, cor, "pastilha", true)
 
 func _oficina() -> void:
-	_abre("oficina", 22.0, 12.0, 8.0)
+	var oca := _abre_oca("oficina")
 	var cor := Color(0.60, 0.55, 0.66)
-	_corpo("pintura", Vector3(w, 5.6, d), Vector3.ZERO, cor)
-	_solido(Vector3(w, 5.6, d), Vector3.ZERO)
+	_oca("pintura", 5.6, oca, cor)
 	_duas_aguas(Vector3(0, 5.6, 0), w + 0.6, d + 0.6, 2.0, "zinco", Color(0.58, 0.58, 0.56))
 	var z := d / 2
 	for e: float in [1.0, -1.0]:
 		o.quad("pintura", Vector3(-e * w / 2, 5.6, e * z), Vector3(0, 7.5, e * z), Vector3(e * w / 2, 5.6, e * z), Vector3(e * w / 2, 5.6, e * z), cor)
-	for x: float in [-7.0, 0.0]:
-		_enrolar(x, z + 0.02, 5.2, 3.6, Color(0.50, 0.52, 0.55))
-	o.face("tinta", Vector3(4.2, 0.05, z + 0.04), Vector3(5.4, 0, 0), Vector3(0, 3.6, 0), Color(0.12, 0.11, 0.10))
-	o.caixa("ferro", Vector3(1.8, 0.9, 0.5), Vector3(8.2, 0.45, z + 0.5), Color(0.62, 0.16, 0.12))
-	_letreiro("OFICINA DO FUSCA", -1.0, 4.8, z, 10.0)
+	for x: float in [-6.6, -0.6]:  # caixa da porta de aço e faixa de para-choque dos lados
+		o.caixa("tinta", Vector3(5.0, 0.42, 0.34), Vector3(x, 3.86, z + 0.17), Color(0.40, 0.42, 0.45))
+		for e: float in [-1.0, 1.0]:
+			o.caixa("tinta", Vector3(0.24, 1.0, 0.24), Vector3(x + e * 2.5, 0.5, z + 0.14), AMARELO_)
+			o.caixa("tinta", Vector3(0.25, 0.2, 0.25), Vector3(x + e * 2.5, 0.55, z + 0.14), Color(0.10, 0.10, 0.10))
+			o.colide(Vector3(0.24, 1.0, 0.24), Vector3(x + e * 2.5, 0.5, z + 0.14))
+	_letreiro("OFICINA DO FUSCA", 0.0, 4.85, z, 9.0)
 	for k in 7:
-		o.peca("carga_old_tyre", Vector3(-10.3, 0.09 + (k % 4) * 0.17, z + 0.8 + (k / 4) * 0.7), 0.0, Vector3(1, 1, 1))
+		o.peca("carga_old_tyre", Vector3(-10.2, 0.09 + (k % 4) * 0.17, z + 0.8 + (k / 4) * 0.7), 0.0, Vector3(1, 1, 1))
 	_picho(w / 2, 1.8, 0, Vector3.RIGHT, 5.0)
 	_picho(-w / 2, 1.8, 0, Vector3.LEFT, 5.0)
 
@@ -259,17 +263,14 @@ func _posto() -> void:
 	o.peca("carga_cacamba", Vector3(8.6, 0, 0), 0.0, Vector3.ONE * 2.8)
 
 func _atacadao() -> void:
-	_abre("atacadao", 42.0, 20.0, 19.0)
+	var oca := _abre_oca("atacadao")
 	var cor := Color(0.66, 0.46, 0.22)
-	_corpo("zinco", Vector3(w, 9.0, d), Vector3.ZERO, cor)
-	_solido(Vector3(w, 9.0, d), Vector3.ZERO)
+	_oca("zinco", 9.0, oca, cor)
 	var z := d / 2
 	o.caixa("tinta", Vector3(w + 0.6, 1.4, d + 0.6), Vector3(0, 8.6, 0), Color(0.78, 0.30, 0.18))
 	f.caixa("longe", Vector3(w + 0.6, 1.4, d + 0.6), Vector3(0, 8.6, 0), Color(0.78, 0.30, 0.18), 0.0, 31)
 	_letreiro("ATACADÃO CÓSMICO", 0, 6.2, z, 17.0)
 	_letreiro("PROMOÇÃO FINAL: SOBREVIVA", 0, 4.0, z, 8.0)
-	for x: float in [-4.4, 4.4]:
-		_vitrine(x, z + 0.02, 7.6, Color(0.70, 0.24, 0.16))
 	for x: float in [-15.0, 15.0]:
 		_enrolar(x, z + 0.02, 6.0, 4.2)
 	o.caixa("cimento", Vector3(20, 0.25, 2.2), Vector3(0, 3.0, z + 1.1), LAJE)
@@ -306,15 +307,15 @@ func _estacao() -> void:
 			o.peca("carga_banco", Vector3(x + 3.0, 0.7, z + 0.6), PI, Vector3.ONE * 3.0)
 
 func _estacao_velha() -> void:
-	_abre("estacao_velha", 18.0, 6.0, 5.0)
-	_corpo("gasto", Vector3(w, 4.4, d), Vector3.ZERO, Color(0.66, 0.56, 0.48))
-	_solido(Vector3(w, 4.4, d), Vector3.ZERO)
+	var oca := _abre_oca("estacao_velha")
+	_sapata(Vector2(w, d), 0.0)
+	_oca("gasto", 4.4, oca, Color(0.66, 0.56, 0.48))
 	_quatro_aguas(Vector3(0, 4.4, 0), w + 1.4, d + 1.4, 2.0)
-	for x: float in [-6.0, -2.0, 6.0]:  # janela pregada com tábua
-		o.caixa("tinta", Vector3(1.4, 1.5, 0.03), Vector3(x, 1.9, d / 2 + 0.01), Color(0.07, 0.06, 0.06), 0.0, 1)
+	for x: float in [-8.6, -5.0, 7.0]:  # janela pregada com tábua
+		if x < -8.0:
+			o.caixa("tinta", Vector3(1.4, 1.5, 0.03), Vector3(x, 1.9, d / 2 + 0.01), Color(0.07, 0.06, 0.06), 0.0, 1)
 		for k in 3:
-			o.caixa("madeira", Vector3(1.7, 0.2, 0.05), Vector3(x, 1.4 + k * 0.5, d / 2 + 0.05), Color(0.42, 0.32, 0.23))
-	o.caixa("tinta", Vector3(1.6, 2.5, 0.03), Vector3(2.0, 1.25, d / 2 + 0.01), Color(0.05, 0.04, 0.04), 0.0, 1)
+			o.caixa("madeira", Vector3(1.8, 0.2, 0.05), Vector3(x, 1.4 + k * 0.5, d / 2 + 0.05), Color(0.42, 0.32, 0.23), 0.0)
 	_letreiro("ESTAÇÃO DA CEBOLA", 0, 3.6, d / 2, 6.0)
 	_picho(-w / 2, 1.8, 0, Vector3.LEFT, 4.0)
 	for k in 9:
@@ -322,25 +323,26 @@ func _estacao_velha() -> void:
 
 func _hospital_velho() -> void:
 	## Abandonado: reboco caindo, janela preta, muro e mato.
-	_abre("hospital_velho", 30.0, 12.0, 8.0)
-	_corpo("gasto", Vector3(w, 9.6, d), Vector3.ZERO, Color(0.62, 0.60, 0.54))
-	_solido(Vector3(w, 9.6, d), Vector3.ZERO)
+	var oca := _abre_oca("hospital_velho")
+	_sapata(Vector2(w, d), 0.0)
+	_oca("gasto", 10.4, oca, Color(0.62, 0.60, 0.54))
 	for a in 3:
 		for k in 9:
-			var x := -13.0 + k * 3.25
-			if a == 0 and k == 4:
+			var x := -14.4 + k * 3.6
+			if a == 0 and k == 4 or a == 1 and k == 6:
 				continue
-			o.caixa("tinta", Vector3(1.3, 1.7, 0.03), Vector3(x, 1.8 + a * 3.1, d / 2 + 0.012), Color(0.04, 0.045, 0.05), 0.0, 1)
-			o.caixa("cimento", Vector3(1.6, 0.10, 0.2), Vector3(x, 0.9 + a * 3.1, d / 2 + 0.06), LAJE.darkened(0.2))
-			f.face("longe", Vector3(x - 0.65, 0.95 + a * 3.1, d / 2 + 0.03), Vector3(1.3, 0, 0), Vector3(0, 1.7, 0), Color(0.05, 0.05, 0.05))
+			o.caixa("tinta", Vector3(1.3, 1.7, 0.03), Vector3(x, 1.9 + a * 3.45, d / 2 + 0.012), Color(0.04, 0.045, 0.05), 0.0, 1)
+			o.caixa("cimento", Vector3(1.6, 0.10, 0.2), Vector3(x, 1.0 + a * 3.45, d / 2 + 0.06), LAJE.darkened(0.2))
+			f.face("longe", Vector3(x - 0.65, 1.05 + a * 3.45, d / 2 + 0.03), Vector3(1.3, 0, 0), Vector3(0, 1.7, 0), Color(0.05, 0.05, 0.05))
 			if s.randf() < 0.25:
-				o.caixa("madeira", Vector3(1.6, 0.18, 0.05), Vector3(x, 1.8 + a * 3.1, d / 2 + 0.05), Color(0.40, 0.31, 0.23), 0.0)
-	o.caixa("tinta", Vector3(2.4, 2.8, 0.03), Vector3(0, 1.4, d / 2 + 0.012), Color(0.03, 0.03, 0.03), 0.0, 1)
-	o.caixa("cimento", Vector3(6, 0.3, 3.4), Vector3(0, 3.1, d / 2 + 1.7), LAJE.darkened(0.15))
+				o.caixa("madeira", Vector3(1.6, 0.18, 0.05), Vector3(x, 1.9 + a * 3.45, d / 2 + 0.05), Color(0.40, 0.31, 0.23), 0.0)
+	o.caixa("cimento", Vector3(w + 0.3, 0.4, d + 0.3), Vector3(0, 10.5, 0), LAJE.darkened(0.2))
+	o.caixa("cimento", Vector3(6, 0.3, 3.4), Vector3(0, 3.2, d / 2 + 1.7), LAJE.darkened(0.15))
+	o.colide(Vector3(6, 0.3, 3.4), Vector3(0, 3.2, d / 2 + 1.7))
 	for x: float in [-2.7, 2.7]:
-		o.caixa("gasto", Vector3(0.4, 3.0, 0.4), Vector3(x, 1.5, d / 2 + 3.0), Color(0.6, 0.58, 0.52))
-		o.colide(Vector3(0.4, 3, 0.4), Vector3(x, 1.5, d / 2 + 3.0))
-	o.placa("HOSPITAL SANTA AURORA", Vector3(0, 9.0, d / 2 + 0.05), Vector3.BACK, 9.0, Color(0.50, 0.46, 0.40))
+		o.caixa("gasto", Vector3(0.4, 3.1, 0.4), Vector3(x, 1.55, d / 2 + 3.0), Color(0.6, 0.58, 0.52))
+		o.colide(Vector3(0.4, 3.1, 0.4), Vector3(x, 1.55, d / 2 + 3.0))
+	o.placa("HOSPITAL SANTA AURORA", Vector3(0, 9.7, d / 2 + 0.05), Vector3.BACK, 7.0, Color(0.50, 0.46, 0.40))
 	_picho(-10.0, 1.6, d / 2 + 0.05, Vector3.BACK, 4.0)
 	for e: float in [-1.0, 1.0]:
 		_muro(Vector3(e * 19.6 if e < 0 else 3.5, 0, d / 2 + 7.6), Vector3(-3.5 if e < 0 else 19.6, 0, d / 2 + 7.6), 2.2, "gasto", Color(0.56, 0.52, 0.46), true)
@@ -367,13 +369,16 @@ func _cemiterio() -> void:
 				o.peca("carga_flor_" + ("amarela" if s.randf() < 0.5 else "vermelha"), p + Vector3(0, 0.35, 0.3), 0.0, Vector3.ONE * 2.0)
 	# capela no fundo
 	var c := Vector3(0, 0, -17.0)
-	_corpo("gasto", Vector3(6.0, 4.4, 6.6), c, Color(0.86, 0.84, 0.76))
-	o.colide(Vector3(6, 5, 6.6), c + Vector3(0, 2.4, 0))
-	_duas_aguas(c + Vector3(0, 4.4, 0), 6.6, 7.2, 2.2, "telha", Color.WHITE)
-	o.quad("gasto", c + Vector3(-3, 4.4, 3.3), c + Vector3(0, 6.5, 3.3), c + Vector3(3, 4.4, 3.3), c + Vector3(3, 4.4, 3.3), Color(0.86, 0.84, 0.76))
-	o.caixa("madeira", Vector3(1.4, 2.4, 0.1), c + Vector3(0, 1.2, 3.33), Color(0.34, 0.22, 0.15))
-	o.caixa("ferro", Vector3(0.12, 1.4, 0.12), c + Vector3(0, 7.2, 3.2), Pecas3D.FERRO)
-	o.caixa("ferro", Vector3(0.7, 0.12, 0.12), c + Vector3(0, 7.4, 3.2), Pecas3D.FERRO)
+	var cal := Color(0.86, 0.84, 0.76)
+	_duas_aguas(c + Vector3(0, 4.7, 0), 7.7, 8.6, 2.5, "telha", Color.WHITE)
+	for e: float in [1.0, -1.0]:
+		o.quad("gasto", c + Vector3(-3.5 * e, 4.7, 4.0 * e), c + Vector3(0, 7.1, 4.0 * e), c + Vector3(3.5 * e, 4.7, 4.0 * e), c + Vector3(3.5 * e, 4.7, 4.0 * e), cal)
+	o.caixa("ferro", Vector3(0.12, 1.4, 0.12), c + Vector3(0, 7.8, 3.9), Pecas3D.FERRO)
+	o.caixa("ferro", Vector3(0.7, 0.12, 0.12), c + Vector3(0, 8.0, 3.9), Pecas3D.FERRO)
+	_abre_oca("cripta")
+	_sapata(Vector2(w, d), 0.0)
+	_oca("gasto", 4.7, cid.interiores["cripta"], cal)
+	_abre("cemiterio", 46.0, 44.0, 0.0)
 	# muro e portão
 	var m := Color(0.62, 0.58, 0.52)
 	_muro(Vector3(-22.6, 0, 21.6), Vector3(-2.4, 0, 21.6), 1.9, "gasto", m, true)
