@@ -1,0 +1,44 @@
+{
+ "_leia": "O horário da cidade. hora: pontos [hora, fração do pico], com reta entre eles. via e bairro multiplicam. lojas: períodos [abre, fecha]; tipo que faltar usa o de loja. linhas: a volta do ônibus na região, com os pontos em [x, z] do jogo (cada um cai na rua mais perto). lugares: o que se sorteia pelas calçadas da região, por bairro.",
+ "transito": {
+  "pico": 30,
+  "hora": [[0, 0.03], [5, 0.06], [6, 0.5], [7, 1.0], [8.5, 1.0], [10, 0.72], [12, 0.8], [14, 0.66], [16.5, 0.8], [17.5, 1.0], [19, 1.0], [20.5, 0.55], [21.9, 0.3], [22, 0.05]],
+  "via": {"rua": 0.85, "avenida": 1.0, "rodovia": 0.9, "estrada": 0.4, "longe": 0.3},
+  "bairro": {"Morro": 0.6, "Quebrada": 0.9, "Vila da Cebola": 0.6, "Fazenda": 0.3, "Mirante": 0.5, "Represa": 0.5, "Hospital Velho": 0.6, "Cemitério": 0.4, "Estação velha": 0.5, "Praia": 0.8}
+ },
+ "gente": {
+  "pico": 45,
+  "hora": [[0, 0.0], [4.9, 0.0], [5, 0.1], [6.5, 0.8], [7.2, 1.0], [8.5, 0.75], [11, 0.7], [12, 1.0], [13.5, 0.75], [17, 1.0], [19, 0.9], [20.5, 0.62], [21.8, 0.45], [22, 0.0]],
+  "via": {"rua": 0.9, "avenida": 1.0, "rodovia": 0.4, "estrada": 0.35, "longe": 0.6},
+  "bairro": {"Porto": 0.6, "Hospital Velho": 0.3, "Cemitério": 0.3, "Estação velha": 0.35, "Fazenda": 0.3, "Mirante": 0.5, "Represa": 0.5}
+ },
+ "lojas": {
+  "padaria": [[5.5, 20.5]],
+  "bar": [[11, 22]],
+  "loja": [[8, 19]],
+  "mercado": [[7, 21]],
+  "posto": [[5, 24]],
+  "armas": [[9, 20]],
+  "farmacia": [[7, 22]],
+  "oficina": [[8, 18]],
+  "fliperama": [[12, 22]],
+  "colegio": [[6.5, 18]]
+ },
+ "colegio": {"entra": [6.4, 7.6], "sai": [[12.0, 12.7], [17.0, 17.8]], "longe": 420, "parte": 0.5},
+ "cachorro": 0.09,
+ "de_casa": 0.4,
+ "lugares": {
+  "vao": 46,
+  "banca": [8, 19],
+  "roda": [7.5, 21.5],
+  "banco": [6.5, 21],
+  "bar": [16.5, 22],
+  "pesos": {"banco": 3, "roda": 3, "banca": 2, "bar": 2, "nada": 3},
+  "vias": ["rua", "avenida"]
+ },
+ "onibus": [5, 21.9],
+ "linhas": [
+  {"nome": "Circular", "carros": 4, "pontos": [[200, 2], [20, 25], [-78, 270], [10, 455], [300, 470], [560, 385], [560, 200], [461, 222], [326, 162], [296, 60]]},
+  {"nome": "Baía", "carros": 3, "pontos": [[230, 2], [470, 88], [1375, 100], [1366, 316], [1500, 490], [1690, 350], [1690, 80], [1500, -50], [420, -260]]}
+ ]
+}
