@@ -45,6 +45,8 @@ func _ready() -> void:
 	_visual.scale = Vector3.ONE * 0.74
 	add_child(_visual)
 	_anim = Animador.new(_visual)
+	_anim.parado = "zumbi"
+	_anim.andar = "anda_formal"
 	visible = false
 
 func acordar() -> void:
@@ -99,8 +101,9 @@ func _physics_process(dt: float) -> void:
 		_anim.acao_k = 1.0 - clampf(_tonto / 0.7, 0.0, 1.0)
 		_anim.atualizar(dt, 0.0, Animador.CAIDO if _caido else Animador.DE_PE)
 		return
-	_anim.acao = "soco" if _arma >= 0.0 else ""
-	_anim.acao_k = clampf(1.0 - _arma / 0.45, 0.0, 1.0) * 0.5
+	# arma o braço, acerta em 1 e ainda completa o movimento
+	_anim.acao = "golpe" if _arma >= 0.0 or _golpe > 1.1 else ""
+	_anim.acao_k = 1.0 - _arma / 0.45 if _arma >= 0.0 else 1.0 + (1.4 - _golpe) / 0.45
 	for p: Personagem in get_tree().get_nodes_in_group("personagens"):
 		if ve(p):
 			presa = p

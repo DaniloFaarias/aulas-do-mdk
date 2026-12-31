@@ -9,6 +9,7 @@ const PISCA := 0.3      ## escurece no começo e no fim
 
 var cidade: Cidade
 var sons: Sons
+var transito: Transito
 var camera := Camera3D.new()
 var atores := {}        ## nome -> {no, anim, vai, v, olha, faz, so}
 var plano := -1
@@ -89,6 +90,8 @@ func _escalar(n: String, d: Dictionary) -> void:
 			m.scale = Vector3.ONE * 0.74
 		no.add_child(m)
 		a.anim = Animador.new(m)
+		if d.get("modelo", "") == "inspetor":
+			a.anim.parado = "zumbi"
 	atores[n] = a
 	no.position = _chao(d.em)
 
@@ -187,6 +190,8 @@ func _atuar(n: String, a: Dictionary, p: Dictionary, dt: float) -> void:
 	_virar(a, 1.0 - exp(-dt * 8.0))
 	var fala_agora: bool = p.get("quem", "") == n and not p.get("voz", false)
 	a.anim.dancando = a.faz == "danca"
+	if a.faz in ["bracos", "telefone"]:
+		a.anim.parado = a.faz
 	a.anim.acao = a.faz if a.faz in ["aponta", "recuo"] else ("fala" if fala_agora else "")
 	a.anim.acao_k = clampf(_t / 0.8, 0.0, 0.5)
 	a.anim.atualizar(dt, v, Animador.CAIDO if a.faz == "cai" and _t > 0.7 else Animador.DE_PE)
@@ -215,6 +220,7 @@ func _acabar() -> void:
 			o.visible = true
 			o.set_physics_process(true)
 	_sumidos.clear()
+	_abrir_espaco()
 	for p: Personagem in get_tree().get_nodes_in_group("personagens"):
 		p.em_cena = false
 		p.visible = true
@@ -227,6 +233,20 @@ func _acabar() -> void:
 	_limpar()
 	set_process(false)
 	Partida.fechar_cena()
+
+func _abrir_espaco() -> void:
+	## O trânsito não para durante a cena. Carro que acabou em cima de um jogador sai do mapa,
+	## senão o empurrava longe na hora em que o controle volta.
+	for c: Carro in get_tree().get_nodes_in_group("carros"):
+		if c.motorista or not c.passageiros.is_empty():
+			continue
+		for p: Personagem in Partida.jogadores:
+			var l := c.to_local(p.global_position)
+			if not p.carro and absf(l.x) < c.dados.W / 2 + 0.4 and absf(l.z) < c.dados.L / 2 + 0.4 and absf(l.y) < 2.5:
+				transito.largar(c)
+				c.collision_layer = 0
+				c.queue_free()
+				break
 
 func _limpar() -> void:
 	for n in atores:

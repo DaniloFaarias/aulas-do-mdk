@@ -7,5 +7,8 @@ Só entra aqui material com licença livre conferida. Nada vem de jogo comercial
 | `carros/*.fbx` | Raphael Gonçalves (rgsdev) | CC0 | https://opengameart.org/content/free-low-poly-vehicles-pack |
 | `sons/motor.ogg`, `sons/motor_moto.ogg`, `sons/batida.ogg` | Kenney | CC0 | https://github.com/KenneyNL/Starter-Kit-Racing |
 | `sons/pneu.ogg` | Landeplage | CC0 | https://github.com/KenneyNL/Starter-Kit-Racing |
+| `animacoes/turma.json` (28 animações, convertidas para as juntas dos nossos bonecos) | Quaternius | CC0 | https://opengameart.org/content/universal-animation-library e https://opengameart.org/content/universal-animation-library-2 |
+| `objetos/` banco, cacamba, cacamba_aberta, palete, blocos, tabuas, conteiner_verde, conteiner_cinza e `objetos/Textures/` | Kenney (Retro Urban Kit) | CC0 | https://opengameart.org/content/retro-urban-kit |
+| `objetos/` palmeira, arbusto, capim, flor_amarela, flor_vermelha | Kenney (Nature Kit) | CC0 | https://opengameart.org/content/nature-kit |
 
 CC0 é domínio público: não exige crédito, mas fica aqui o agradecimento. O Besouro, a Motocka, a sirene e os outros sons são feitos por código.

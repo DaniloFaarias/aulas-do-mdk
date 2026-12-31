@@ -1,182 +1,208 @@
 class_name Animador
 extends RefCounted
-## Anima os bonecos por código. Quem está perto se mexe suave; quem está longe faz 12 poses por segundo, para pesar menos.
-## Todos os modelos têm as mesmas juntas: corpo, cabeca, braco/antebraco e perna/canela (_L e _R).
+## Anima os bonecos com as poses de assets/animacoes/turma.json (Quaternius, CC0),
+## convertidas por ferramentas/assar_animacoes.gd. Os modelos são só juntas:
+## corpo, cabeca, braco/antebraco e perna/canela (_L e _R).
+## Quem está perto se mexe suave; quem está longe faz 12 poses por segundo, para pesar menos.
 
 enum { DE_PE, SENTADO, NA_MOTO, CAIDO }
 
 const POSES := 12.0
-const FIRME := 24.0      ## rapidez com que a junta chega na pose
-const CENTRO := 0.85     ## altura em torno da qual o corpo gira na cambalhota
+const QUADRIL := 0.53    ## altura do quadril para a qual as poses foram convertidas
+const SOLTO := 0.10      ## braço um pouco aberto, porque o tronco dos bonecos é largo
+const PASSO := {"anda": 1.35, "anda_formal": 1.35, "corre": 2.35, "dispara": 2.9, "agacha_anda": 1.0, "zumbi_anda": 1.3}  ## metros por ciclo
 
-var fase := 0.0
+static var _clipes := {}
+static var _ordem: Array = []
+
 var tempo := randf() * 10.0
+var fase := randf()          ## 0 a 1 dentro do passo
 var perseguindo := false
 var dancando := false
 var suave := true
-var acao := ""           ## "", soco, esquiva, recuo, subir ou apanhar
-var acao_k := 0.0        ## de 0 a 1, quanto da ação já passou
-var lado := 1.0          ## braço do soco: 1 direito, -1 esquerdo
-var no_ar := 0.0         ## de 0 a 1
-var amassa := 0.0        ## pouso: joelhos dobram
+var parado := "parado"       ## como fica quando não anda: parado, bracos, telefone, conversa, zumbi
+var andar := "anda"
+var acao := ""               ## soco, esquiva, recuo, subir, apanhar, golpe, fala, aponta
+var acao_k := 0.0            ## de 0 a 1, quanto da ação já passou
+var lado := 1.0              ## alterna o soco e a pancada
+var forte := false
+var no_ar := 0.0             ## de 0 a 1
+var amassa := 0.0            ## pouso
 var inclina := Vector2.ZERO  ## x = para a frente (acelera, freia), y = para o lado (curva)
-var _j := {}
-var _alvo := {}
-var _alvo_y := 0.0
-var _alvo_cai := 0.0
-var _cai := 0.0
-var _sobe := 0.0
-var _quadril := {}       ## altura de descanso das pernas
+var _j: Array[Node3D] = []
+var _asa: Array[Node3D] = []
+var _centro := QUADRIL   ## altura do quadril deste boneco; o inspetor é mais alto
+var _pernas := [Vector3.ZERO, Vector3.ZERO]
+var _q: Array[Quaternion] = []       ## pose pedida
+var _h := Vector3.ZERO               ## quadril pedido
+var _agora: Array[Quaternion] = []   ## pose na tela
+var _hagora := Vector3.ZERO
 var _conta := 0.0
+var _caindo := 0.0
+var _estado := DE_PE
+var _comecou := false
+
+static func _carregar() -> void:
+	var d: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://assets/animacoes/turma.json"))
+	_ordem = d.juntas
+	for nome in d.poses:
+		var c: Dictionary = d.poses[nome]
+		c.d = PackedFloat32Array(c.d)
+		c.n = int(c.n)
+		_clipes[nome] = c
+
+static func impacto(nome: String) -> float:
+	if _clipes.is_empty():
+		_carregar()
+	return _clipes[nome].impacto
 
 func _init(modelo: Node3D) -> void:
-	for nome in ["corpo", "cabeca", "braco_L", "braco_R", "antebraco_L", "antebraco_R", "perna_L", "perna_R", "canela_L", "canela_R", "asa_L", "asa_R"]:
+	if _clipes.is_empty():
+		_carregar()
+	for nome in _ordem:
+		_j.append(modelo.find_child(nome, true, false))
+		_q.append(Quaternion.IDENTITY)
+		_agora.append(Quaternion.IDENTITY)
+	_pernas = [_j[6].position, _j[7].position]
+	_centro = _pernas[0].y
+	for nome in ["asa_L", "asa_R"]:
 		var n := modelo.find_child(nome, true, false)
 		if n:
-			_j[nome] = n
-			if nome.begins_with("perna"):
-				_quadril[nome] = n.position.y
+			_asa.append(n)
 
-func _poe(nome: String, r: Vector3) -> void:
-	_alvo[nome] = r
+# ---------- poses ----------
+
+func _clipe(nome: String, k: float, peso := 1.0, de := 0, ate := 10) -> void:
+	## Mistura na pose pedida o clipe no ponto k (0 a 1). de e ate escolhem as juntas.
+	var c: Dictionary = _clipes[nome]
+	var x: float = fposmod(k, 1.0) * c.n if c.laco else clampf(k, 0.0, 1.0) * (c.n - 1)
+	var i := int(x)
+	var f := x - i
+	i = mini(i, c.n - 1)
+	var i2: int = (i + 1) % c.n if c.laco else mini(i + 1, c.n - 1)
+	var d: PackedFloat32Array = c.d
+	var a := i * 43
+	var b := i2 * 43
+	if de == 0:
+		_h = _h.lerp(Vector3(lerpf(d[a], d[b], f), lerpf(d[a + 1], d[b + 1], f), lerpf(d[a + 2], d[b + 2], f)), peso)
+	for j in range(de, ate):
+		var p := a + 3 + j * 4
+		var r := b + 3 + j * 4
+		var q := Quaternion(lerpf(d[p], d[r], f), lerpf(d[p + 1], d[r + 1], f), lerpf(d[p + 2], d[r + 2], f), lerpf(d[p + 3], d[r + 3], f)).normalized()
+		_q[j] = q if peso >= 1.0 else _q[j].slerp(q, peso)
+
+func _poe(j: int, r: Vector3, peso := 1.0) -> void:
+	_q[j] = _q[j].slerp(Quaternion.from_euler(r), peso)
+
+func _soma(j: int, r: Vector3) -> void:
+	_q[j] = _q[j] * Quaternion.from_euler(r)
 
 func atualizar(dt: float, vel: float, estado := DE_PE, agachado := 0.0) -> void:
 	tempo += dt
-	var corre := clampf((vel - 2.4) / 2.6, 0.0, 1.0)
-	fase += dt * vel * TAU / lerpf(1.35, 2.5, corre)
+	_caindo = _caindo + dt if estado == CAIDO else 0.0
+	var ciclo := lerpf(PASSO[andar], PASSO.corre, clampf((vel - 2.0) / 1.6, 0.0, 1.0))
+	ciclo = lerpf(ciclo, PASSO.dispara, clampf((vel - 4.4) / 1.6, 0.0, 1.0))
+	fase = fposmod(fase + dt * vel / lerpf(ciclo, PASSO.agacha_anda, agachado), 1.0)
 	if not suave:
 		_conta += dt * POSES
 		if _conta < 1.0:
 			return
 		_conta = fmod(_conta, 1.0)
-	_alvo_cai = 0.0
-	_posar(vel, corre, estado, agachado)
-	if estado == DE_PE and not dancando:
-		_agir()
-	var k := 1.0 - exp(-dt * (FIRME if acao == "" else 40.0)) if suave else 1.0
-	for nome in _alvo:
-		if _j.has(nome):
-			_j[nome].rotation = _j[nome].rotation.lerp(_alvo[nome], k)
-	_sobe = lerpf(_sobe, _alvo_y, k)
-	_cai = lerpf(_cai, _alvo_cai, k)
-	_j.corpo.position.y = _sobe
-	for nome in _quadril:
-		_j[nome].position.y = _quadril[nome] + _cai
-
-func _posar(vel: float, corre: float, estado: int, agachado: float) -> void:
-	var anda := clampf(vel / 1.4, 0.0, 1.0)
-	var s := sin(fase)
-	var amp := lerpf(0.60, 1.05, corre) * anda
-	var y := absf(s) * lerpf(0.03, 0.08, corre) * anda
 	match estado:
 		SENTADO, NA_MOTO:
-			var m := estado == NA_MOTO
-			_poe("corpo", Vector3(0.22 if m else -0.08, 0, 0))
-			_poe("cabeca", Vector3(-0.1 if m else 0.0, sin(tempo * 0.6) * 0.15, 0))
-			for l in ["L", "R"]:
-				var q := 1.0 if l == "L" else -1.0
-				_poe("perna_" + l, Vector3(-1.3, 0, q * (0.30 if m else 0.08)))
-				_poe("canela_" + l, Vector3(1.35 if m else 1.0, 0, 0))
-				_poe("braco_" + l, Vector3(-1.1, 0, q * 0.12))
-				_poe("antebraco_" + l, Vector3(-0.3, 0, 0))
-			_alvo_y = 0.0
-			return
+			_sentar(estado == NA_MOTO)
 		CAIDO:
-			_poe("corpo", Vector3(-1.45, 0, 0))
-			for l in ["L", "R"]:
-				_poe("perna_" + l, Vector3(-1.45, 0, 0))
-				_poe("braco_" + l, Vector3(0, 0, 0.9 if l == "L" else -0.9))
-			_alvo_y = 0.17
-			_alvo_cai = -0.36  # o tronco gira no chão e as pernas na cintura: acerta os dois para deitar
-			return
+			_clipe("cai", 0.12 + _caindo / 1.5)
+		_:
+			_em_pe(vel, agachado)
+	var ligeiro := acao != "" or _estado != estado
+	_estado = estado
+	var k := 1.0
+	if suave and _comecou:
+		k = 1.0 - exp(-dt * (26.0 if ligeiro else 17.0))
+	_comecou = true
+	_hagora = _hagora.lerp(_h, k)
+	for i in _j.size():
+		_agora[i] = _agora[i].slerp(_q[i], k)
+		_j[i].quaternion = _agora[i]
+	# o tronco gira no quadril, mas a junta dele fica no chão
+	var meio := Vector3(0, _centro, 0)
+	var h := _hagora * (_centro / QUADRIL)
+	_j[0].position = meio + h - _agora[0] * meio
+	_j[6].position = _pernas[0] + h
+	_j[7].position = _pernas[1] + h
+	for i in _asa.size():
+		var q := 1.0 - i * 2.0
+		_asa[i].rotation = Vector3(0, q * (0.45 + sin(tempo * 4.0) * 0.1), q * 0.42)
+
+func _sentar(moto: bool) -> void:
+	_h = Vector3.ZERO
+	_poe(0, Vector3(0.22 if moto else -0.08, 0, 0))
+	_poe(1, Vector3(-0.1 if moto else 0.0, sin(tempo * 0.6) * 0.15, 0))
+	for i in 2:
+		var q := 1.0 - i * 2.0
+		_poe(2 + i, Vector3(-1.1, 0, q * 0.12))
+		_poe(4 + i, Vector3(-0.3, 0, 0))
+		_poe(6 + i, Vector3(-1.3, 0, q * (0.30 if moto else 0.08)))
+		_poe(8 + i, Vector3(1.35 if moto else 1.0, 0, 0))
+
+func _em_pe(vel: float, agachado: float) -> void:
 	if dancando:
-		_poe("corpo", Vector3(0, sin(tempo * 5.5) * 0.5, -sin(tempo * 11.0) * 0.16))
-		for l in ["L", "R"]:
-			var q := 1.0 if l == "L" else -1.0
-			_poe("braco_" + l, Vector3(0, 0, q * (2.0 + sin(tempo * 11.0 + q) * 0.4)))
-			_poe("antebraco_" + l, Vector3(0, 0, q * 0.8))
-			_poe("perna_" + l, Vector3(-0.3 - 0.2 * sin(tempo * 11.0 + q * 2.0), 0, q * 0.15))
-			_poe("canela_" + l, Vector3(0.5, 0, 0))
+		_clipe("danca", tempo)
+		_abrir()
 		return
-	_alvo_y = y
-	_poe("corpo", Vector3(corre * 0.22 + anda * 0.04 + agachado * 0.55, s * 0.12 * anda, 0))
-	_poe("cabeca", Vector3(-corre * 0.12 - agachado * 0.45, sin(tempo * 0.8) * 0.28 * (1.0 - anda), sin(tempo * 1.7) * 0.03))
-	for l in ["L", "R"]:
-		var q := 1.0 if l == "L" else -1.0
-		var w := s * q
-		_poe("perna_" + l, Vector3(-w * amp - agachado * 0.9, 0, 0))
-		_poe("canela_" + l, Vector3(maxf(0.0, cos(fase) * q) * amp * 1.35 + agachado * 1.3, 0, 0))
-		if perseguindo:
-			_poe("braco_" + l, Vector3(-1.45 + sin(tempo * 9.0 + q) * 0.2, 0, q * 0.25))
-			_poe("antebraco_" + l, Vector3(-0.35, 0, 0))
-		else:
-			_poe("braco_" + l, Vector3(w * amp * 0.9, 0, q * 0.12))
-			_poe("antebraco_" + l, Vector3(-lerpf(0.12, 1.3, corre), 0, 0))
-		_poe("asa_" + l, Vector3(0, q * (0.45 + sin(tempo * 4.0) * 0.1), q * 0.42))
-
-func _soma(nome: String, r: Vector3) -> void:
-	_alvo[nome] = _alvo.get(nome, Vector3.ZERO) + r
-
-func _agir() -> void:
-	## Por cima do andar: peso do corpo, pulo, pouso e golpes.
-	_soma("corpo", Vector3(inclina.x, 0, inclina.y))
+	var fala := acao == "fala"
+	var base := "conversa" if fala else parado
+	var anda := clampf(vel / 1.1, 0.0, 1.0)
+	if anda < 1.0:
+		_clipe(base, tempo / _clipes[base].dura)
+	if anda > 0.0:
+		_clipe(andar, fase, anda)
+		if vel > 2.0:
+			_clipe("corre", fase, clampf((vel - 2.0) / 1.6, 0.0, 1.0))
+		if vel > 4.4:
+			_clipe("dispara", fase, clampf((vel - 4.4) / 1.6, 0.0, 1.0))
+	if agachado > 0.0:
+		_clipe("agacha", tempo / _clipes.agacha.dura, agachado * (1.0 - anda))
+		_clipe("agacha_anda", fase, agachado * anda)
+	if perseguindo:  # braços de quem quer pegar
+		_clipe("zumbi_anda", fase, 0.9, 1, 6)
 	if no_ar > 0.0:
-		for l in ["L", "R"]:
-			var q := 1.0 if l == "L" else -1.0
-			_alvo["perna_" + l] = _alvo["perna_" + l].lerp(Vector3(-0.75 if l == "L" else 0.15, 0, 0), no_ar)
-			_alvo["canela_" + l] = _alvo["canela_" + l].lerp(Vector3(1.0 if l == "L" else 0.55, 0, 0), no_ar)
-			_alvo["braco_" + l] = _alvo["braco_" + l].lerp(Vector3(-0.5, 0, q * 0.95), no_ar)
-			_alvo["antebraco_" + l] = _alvo["antebraco_" + l].lerp(Vector3(-0.5, 0, 0), no_ar)
+		_clipe("no_ar", tempo / _clipes.no_ar.dura, no_ar)
 	if amassa > 0.0:
-		_alvo_y -= 0.16 * amassa
-		_soma("corpo", Vector3(0.30 * amassa, 0, 0))
-		for l in ["L", "R"]:
-			_soma("perna_" + l, Vector3(-0.8 * amassa, 0, 0))
-			_soma("canela_" + l, Vector3(1.3 * amassa, 0, 0))
-	var a := "R" if lado > 0.0 else "L"
-	var b := "L" if lado > 0.0 else "R"
+		_clipe("pousa", 0.10 + (1.0 - amassa) * 0.35, minf(1.0, amassa * 1.6))
+	_agir(vel)
+	_soma(0, Vector3(inclina.x, 0, inclina.y))
+	_abrir()
+
+func _abrir() -> void:
+	_q[2] = Quaternion(Vector3.BACK, SOLTO) * _q[2]
+	_q[3] = Quaternion(Vector3.BACK, -SOLTO) * _q[3]
+
+func _agir(vel: float) -> void:
 	match acao:
-		"soco":  # recolhe, estica e volta
-			var vai := smoothstep(0.12, 0.38, acao_k) * (1.0 - smoothstep(0.55, 1.0, acao_k))
-			var arma := smoothstep(0.0, 0.14, acao_k) * (1.0 - smoothstep(0.16, 0.36, acao_k))
-			_soma("corpo", Vector3(0.18 * vai, lado * (0.55 * vai - 0.35 * arma), 0))
-			_alvo["braco_" + a] = Vector3(-1.55 * vai + 0.7 * arma, 0, -lado * 0.12)
-			_alvo["antebraco_" + a] = Vector3(-0.08 - 1.9 * arma, 0, 0)
-			_alvo["braco_" + b] = Vector3(-0.75, 0, lado * 0.15)  # guarda
-			_alvo["antebraco_" + b] = Vector3(-1.75, 0, 0)
-			_soma("perna_" + b, Vector3(-0.35 * vai, 0, 0))
-			_soma("perna_" + a, Vector3(0.35 * vai, 0, 0))
-		"esquiva":  # bolinha: a cambalhota é o personagem que gira
-			for l in ["L", "R"]:
-				_alvo["perna_" + l] = Vector3(-1.7, 0, 0)
-				_alvo["canela_" + l] = Vector3(1.9, 0, 0)
-				_alvo["braco_" + l] = Vector3(-1.2, 0, 0)
-				_alvo["antebraco_" + l] = Vector3(-1.3, 0, 0)
-			_alvo["corpo"] = Vector3(0.5, 0, 0)
-			_alvo["cabeca"] = Vector3(0.5, 0, 0)
+		"soco":  # o punho chega no fim do clipe exatamente quando o golpe acerta
+			var nome := "soco_2" if forte or lado < 0.0 else "soco_1"
+			var bate: float = _clipes[nome].impacto
+			var k := acao_k / 0.375 * bate if acao_k < 0.375 else lerpf(bate, minf(1.0, bate + 0.35), (acao_k - 0.375) / 0.625)
+			_clipe(nome, k, 1.0 if vel < 1.0 else 0.8)
+			if forte:  # põe o corpo inteiro
+				_soma(0, Vector3(0.28, 0, 0) * sin(minf(acao_k, 1.0) * PI))
+		"golpe":  # inspetor: 1 é a hora em que o braço desce
+			_clipe("zumbi_golpe", _clipes.zumbi_golpe.impacto * minf(acao_k, 1.6))
+		"esquiva":
+			_clipe("rola", 0.05 + acao_k * 0.75)
+		"subir":
+			_clipe("escala", acao_k)
+		"apanhar":
+			_clipe("apanha" if lado > 0.0 else "apanha_2", acao_k)
 		"recuo":
 			var f := sin(acao_k * PI)
-			_soma("corpo", Vector3(-0.35 * f, 0, 0))
-			for l in ["L", "R"]:
-				_alvo["braco_" + l] = Vector3(-1.0 * f, 0, (0.5 if l == "L" else -0.5) * f)
-				_soma("canela_" + l, Vector3(0.7 * f, 0, 0))
-		"subir":  # agarra, puxa e passa a perna
-			var puxa := smoothstep(0.15, 0.75, acao_k)
-			for l in ["L", "R"]:
-				_alvo["braco_" + l] = Vector3(lerpf(-2.7, -0.4, puxa), 0, 0)
-				_alvo["antebraco_" + l] = Vector3(-0.4, 0, 0)
-			_alvo["perna_R"] = Vector3(-1.6 * sin(acao_k * PI), 0, 0)
-			_alvo["canela_R"] = Vector3(1.5 * sin(acao_k * PI), 0, 0)
-			_soma("corpo", Vector3(0.35 * sin(acao_k * PI), 0, 0))
-		"fala":  # gesticula e balança a cabeça
-			_soma("cabeca", Vector3(sin(tempo * 7.0) * 0.07, sin(tempo * 2.3) * 0.10, 0))
-			_alvo["braco_R"] = Vector3(-0.45 + sin(tempo * 3.1) * 0.15, 0, -0.22)
-			_alvo["antebraco_R"] = Vector3(-1.15 + sin(tempo * 5.3) * 0.30, 0, 0)
+			_soma(0, Vector3(-0.35 * f, 0, 0))
+			for i in 2:
+				_poe(2 + i, Vector3(-1.0, 0, 0.5 - i), f)
+				_soma(8 + i, Vector3(0.7 * f, 0, 0))
 		"aponta":
-			_soma("cabeca", Vector3(sin(tempo * 7.0) * 0.06, 0, 0))
-			_alvo["braco_R"] = Vector3(-1.5 + sin(tempo * 4.0) * 0.06, 0, -0.1)
-			_alvo["antebraco_R"] = Vector3(-0.05, 0, 0)
-		"apanhar":
-			var f := 1.0 - acao_k
-			_soma("corpo", Vector3(-0.45 * f, lado * 0.4 * f, 0))
-			_soma("cabeca", Vector3(-0.4 * f, lado * 0.5 * f, 0))
+			_poe(3, Vector3(-1.5 + sin(tempo * 4.0) * 0.06, 0, -0.1))
+			_poe(5, Vector3(-0.05, 0, 0))
+			_soma(1, Vector3(sin(tempo * 7.0) * 0.06, 0, 0))

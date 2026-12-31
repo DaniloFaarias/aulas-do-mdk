@@ -55,6 +55,7 @@ func criar(q: Vector2i, s: float, modelo: String, medo: float) -> Node3D:
 	n.add_to_group("pedestres")
 	add_child(n)
 	lista.append({"no": n, "anim": Animador.new(n), "q": q, "s": s, "sent": 1.0 if randf() < 0.5 else -1.0, "v": randf_range(1.1, 1.7), "medo": medo, "fora": Vector3.ZERO, "para": 0.0})
+	lista[-1].anim.parado = ["parado", "parado", "telefone", "telefone", "bracos", "conversa"].pick_random()
 	n.global_position = _lugar(q, s)[0]
 	n.reset_physics_interpolation()
 	return n

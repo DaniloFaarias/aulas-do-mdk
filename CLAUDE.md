@@ -36,4 +36,4 @@ Jogo 3D de mundo aberto no estilo dos jogos de 2004, com terror de madrugada e a
 | `dados` | cidade, carros, missões e personagens |
 | `docs/referencia` | código da versão do navegador, com as 12 missões e os 29 poderes |
 
-Convenções do mundo: x é leste, z é sul, em metros. Uma quadra tem 84 m de rua a rua. Camada 1 é cenário, 2 é personagem e 8 é carro.
+Convenções do mundo: x é leste, z é sul, em metros. Uma quadra tem 84 m de rua a rua. Camada 1 é cenário, 2 é personagem, 8 é carro e 16 é miudeza da calçada (segura gente, não carro).

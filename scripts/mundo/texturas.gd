@@ -7,19 +7,79 @@ static var _cache := {}
 
 static func material(nome: String, escala := 1.0, tinta := Color.WHITE) -> StandardMaterial3D:
 	var chave := "%s|%s|%s" % [nome, escala, tinta]
+	if not _cache.has(chave):
+		var m := StandardMaterial3D.new()
+		var arq := "res://assets/texturas/%s.png" % nome
+		if not _cache.has(arq):
+			_cache[arq] = load(arq) if ResourceLoader.exists(arq) else _fazer(nome)
+		m.albedo_texture = _cache[arq]
+		m.albedo_color = tinta
+		m.vertex_color_use_as_albedo = true
+		m.roughness = 0.55 if nome == "asfalto" else 0.95
+		m.uv1_triplanar = true
+		m.uv1_world_triplanar = true
+		m.uv1_scale = Vector3.ONE * escala
+		m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+		_cache[chave] = m
+		_juntar(m, "%s|%s" % [nome, escala])
+	return _cache[chave]
+
+static func liso(cor: Color, aspero := 0.9) -> StandardMaterial3D:
+	## Cor pura, sem textura: vidro, ferro pintado, toldo.
+	var chave := "liso|%s|%s" % [aspero, cor]
+	if not _cache.has(chave):
+		var m := StandardMaterial3D.new()
+		m.albedo_color = cor
+		m.roughness = aspero
+		m.vertex_color_use_as_albedo = true
+		_cache[chave] = m
+		_juntar(m, "liso|%s" % aspero)
+	return _cache[chave]
+
+static func _juntar(m: StandardMaterial3D, familia: String) -> void:
+	## Diz ao Construtor em que material comum esta cor cabe. A cor vai no vértice, que só guarda
+	## de 0 a 1: as tintas claras usam um material comum três vezes mais forte.
+	var l := m.albedo_color
+	var maior := maxf(l.r, maxf(l.g, l.b))
+	if maior > 3.0:
+		return
+	var forca := 1.0 if maior <= 1.0 else 3.0
+	var chave := "junto|%s|%s" % [familia, forca]
+	if not _cache.has(chave):
+		var comum: StandardMaterial3D = m.duplicate()
+		comum.albedo_color = Color(forca, forca, forca)
+		_cache[chave] = comum
+	m.set_meta("junto", [_cache[chave], Color(l.r / forca, l.g / forca, l.b / forca)])
+
+static func objeto(nome: String) -> Mesh:
+	## Junta as peças de assets/objetos/<nome>.glb numa malha só.
+	var chave := "objeto|" + nome
 	if _cache.has(chave):
 		return _cache[chave]
-	var m := StandardMaterial3D.new()
-	var arq := "res://assets/texturas/%s.png" % nome
-	m.albedo_texture = load(arq) if ResourceLoader.exists(arq) else _fazer(nome)
-	m.albedo_color = tinta
-	m.roughness = 0.55 if nome == "asfalto" else 0.95
-	m.uv1_triplanar = true
-	m.uv1_world_triplanar = true
-	m.uv1_scale = Vector3.ONE * escala
-	m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
-	_cache[chave] = m
-	return m
+	var cena: Node3D = (load("res://assets/objetos/%s.glb" % nome) as PackedScene).instantiate()
+	var junta := ArrayMesh.new()
+	for m: MeshInstance3D in cena.find_children("*", "MeshInstance3D", true, false):
+		var t := m.transform
+		var pai := m.get_parent()
+		while pai is Node3D and pai != cena:
+			t = (pai as Node3D).transform * t
+			pai = pai.get_parent()
+		for i in m.mesh.get_surface_count():
+			var st := SurfaceTool.new()
+			st.append_from(m.mesh, i, t)
+			st.commit(junta)
+			var mat: Material = m.get_active_material(i).duplicate()
+			if mat is StandardMaterial3D:
+				mat.metallic = 0.0
+				mat.roughness = 0.95
+				if "wood" in mat.resource_name:
+					mat.albedo_color = Color(0.42, 0.33, 0.24)
+				if "leaf" in mat.resource_name or "grass" in mat.resource_name:
+					mat.albedo_color = Color(0.25, 0.42, 0.14)  # o verde da nossa mata, não o azulado do pacote
+			junta.surface_set_material(junta.get_surface_count() - 1, mat)
+	cena.free()
+	_cache[chave] = junta
+	return junta
 
 static func _fazer(nome: String) -> ImageTexture:
 	var n := 128
@@ -52,7 +112,7 @@ static func _fazer(nome: String) -> ImageTexture:
 					c = Color(0.44, 0.41, 0.37) if j else Color(0.50, 0.24, 0.16) * (0.75 + t * 0.4)
 					c = c * (1.0 + g * 0.3 + q * 0.15)
 				"reboco":
-					c = Color(0.66, 0.64, 0.58) * (1.0 + g * 0.13 + q * 0.07)
+					c = Color(0.66, 0.64, 0.58) * (1.0 + g * 0.17 + q * 0.06)
 				"parede_escola":
 					# meia parede pintada, no jeito de escola pública
 					c = Color(0.66, 0.65, 0.58) * (1.0 + g * 0.18 + q * 0.07)
@@ -62,7 +122,9 @@ static func _fazer(nome: String) -> ImageTexture:
 				"forro":
 					c = Color(0.42, 0.42, 0.40) * (0.55 if x % 64 < 2 or y % 64 < 2 else 1.0 + g * 0.6)
 				"mato":
-					c = Color(0.24, 0.36, 0.15) * (1.0 + g * 0.28 + q * 0.5)
+					c = Color(0.23, 0.31, 0.14).lerp(Color(0.34, 0.33, 0.17), clampf(g * 1.6, 0.0, 0.7)) * (1.0 + g * 0.2 + q * 0.5)
+				"porta_enrolar":
+					c = Color(0.55, 0.56, 0.55) * (0.72 + 0.38 * absf(sin(y * PI / 8.0)) + g * 0.12)
 				"madeira":
 					c = Color(0.36, 0.23, 0.13) * (0.9 + 0.25 * sin(y * 0.6 + g * 9.0) + q * 0.15)
 				"metal":

@@ -26,6 +26,7 @@ func _ready() -> void:
 	Partida.salvar = false
 	var tudo := not ("pista" in pede or "rua" in pede or "historia" in pede or "cenas" in pede)
 	if tudo or "pista" in pede:
+		_poses()
 		await _pista()
 	if tudo or "rua" in pede or "historia" in pede or "cenas" in pede:
 		await _cidade(tudo or "rua" in pede, tudo or "historia" in pede, tudo or "cenas" in pede)
@@ -98,7 +99,25 @@ func _ir(destino: Vector3, chega := 0.8, limite := 40.0) -> bool:
 		await _espera(1.0 / 60.0)
 		t += 1.0 / 60.0
 	p.comando.mover = Vector2.ZERO
+	if t >= limite:
+		print("    parou em %s, %s, indo para %s, vida %.0f, ação '%s', esbarra em %s, turma %s" % [p.global_position, "no carro" if p.carro else "a pé", destino, p.vida, p.acao, _esbarra(p), jogo.turma.map(func(x): return x.global_position)])
+		print("    caminho ", NavigationServer3D.map_get_path(mapa, p.global_position, destino, true))
 	return t < limite
+
+func _esbarra(p: CharacterBody3D) -> Array:
+	var r := []
+	for i in p.get_slide_collision_count():
+		var o := p.get_slide_collision(i).get_collider() as Node
+		if o and absf(p.get_slide_collision(i).get_normal().y) < 0.7:
+			r.append("%s em %s" % [o.name, p.get_slide_collision(i).get_position()])
+	return r
+
+func _limpar_rua(p: Vector3, d: float) -> void:
+	## Tira o trânsito de perto, para um carro qualquer não entrar na frente do teste.
+	for o: Carro in get_tree().get_nodes_in_group("carros"):
+		if o.global_position.distance_to(p) < d and o != jogo.jogador.carro:
+			jogo.transito.largar(o)
+			o.free()
 
 func _dirigir(destino: Vector3, limite := 120.0) -> bool:
 	## Dirige pelas ruas, cruzamento por cruzamento.
@@ -115,11 +134,71 @@ func _dirigir(destino: Vector3, limite := 120.0) -> bool:
 		await _espera(1.0 / 60.0)
 		t += 1.0 / 60.0
 	p.comando.mover = Vector2.ZERO
+	if t >= limite and p.carro:
+		print("    carro preso em %s, virado %.2f, esbarra em %s, perto %s" % [p.carro.global_position, p.carro.rotation.y, _esbarra(p.carro), get_tree().get_nodes_in_group("carros").filter(func(o): return o != p.carro and o.global_position.distance_to(p.carro.global_position) < 8.0).map(func(o): return o.global_position)])
 	return p.carro != null and p.carro.global_position.distance_to(fim) < 10.0
 
 func _usa() -> void:
 	jogo.jogador.comando.usar = true
 	await _espera(0.1)
+
+func _poses() -> void:
+	## Toca todas as animações num boneco: juntas válidas, pé no chão e troca de pose sem pulo.
+	var m: Node3D = (load("res://assets/bonecos/danilo.glb") as PackedScene).instantiate()
+	add_child(m)
+	var a := Animador.new(m)
+	_confere(Animador._clipes.size() == 28, "28 animações carregam", Animador._clipes.size())
+	var ruins := []
+	for nome in Animador._clipes:
+		for k in 41:
+			a._clipe(nome, k / 40.0)
+			if not a._h.is_finite() or a._h.length() > 1.0 or a._q.any(func(q): return not q.is_normalized()):
+				ruins.append(nome)
+				break
+	_confere(ruins.is_empty(), "poses são válidas", ruins)
+	var pe := func() -> float:  # ponto mais baixo dos dois pés
+		var y := INF
+		for l in ["L", "R"]:
+			y = minf(y, (m.find_child("canela_" + l, true, false) as Node3D).to_global(Vector3(0, -0.297, 0)).y)
+		return y
+	for t in [["parado", 0.0, 0.0], ["andando", 2.0, 0.0], ["correndo", 6.2, 0.0], ["agachado", 1.0, 1.0]]:
+		var baixo := INF
+		var alto := -INF
+		var salto := 0.0
+		var antes := Quaternion.IDENTITY
+		for k in 240:
+			a.atualizar(1.0 / 60.0, t[1], Animador.DE_PE, t[2])
+			var q := (a._j[6] as Node3D).quaternion
+			if k > 60:
+				baixo = minf(baixo, pe.call())
+				alto = maxf(alto, pe.call())
+				salto = maxf(salto, rad_to_deg(q.angle_to(antes)))
+			antes = q
+		_confere(baixo > -0.12 and baixo < 0.08 and alto < 0.32, "pé no chão " + t[0], "de %.2f a %.2f m" % [baixo, alto])
+		_confere(salto < 25.0, "perna sem pulo " + t[0], "%.1f graus por quadro" % salto)
+	m.free()
+
+func _objetos_e_rastro() -> void:
+	## Peças de fora carregam e têm crédito; o carro que canta pneu risca o chão e solta fumaça.
+	var creditos := FileAccess.get_file_as_string("res://assets/CREDITOS.md")
+	_confere("animacoes/turma.json" in creditos and "objetos/" in creditos, "animações e objetos têm crédito")
+	for f in ["banco", "cacamba", "cacamba_aberta", "palete", "blocos", "tabuas", "conteiner_verde", "conteiner_cinza", "palmeira", "arbusto", "capim", "flor_amarela", "flor_vermelha"]:
+		var malha := Texturas.objeto(f)
+		_confere(malha.get_surface_count() > 0 and malha.get_aabb().size.length() > 0.1, "objeto " + f, malha.get_aabb().size)
+	var c: Carro = jogo.transito.criar("hatch", jogo.cidade.pontos["praca"] + Vector3(0, 0.3, 20), 0.0)
+	await _espera(0.5)
+	var antes := jogo.rastro.riscos
+	_por(jogo.cidade.pontos["praca"] + Vector3(6, 0, 20))
+	c.ligado = true
+	c.velocidade = 12.0
+	c.comando.freio_mao = true
+	await _espera(0.6)
+	_confere(jogo.rastro.riscos > antes + 6, "pneu risca o chão", "%d tiras" % (jogo.rastro.riscos - antes))
+	_confere(c.find_children("*", "CPUParticles3D", false, false).size() == 1, "pneu solta fumaça")
+	antes = jogo.rastro._mm.visible_instance_count
+	_confere(antes <= Rastro.TIRAS, "marcas têm limite", antes)
+	c.free()
+	await _espera(0.2)
 
 func _pista() -> void:
 	## Mede a física do carro num chão vazio, antes de abrir a cidade.
@@ -220,6 +299,10 @@ func _rua() -> void:
 		presos += int(jogo.transito._ia[c].travado > 12.0)
 	_confere(presos <= 3, "trânsito não trava", "%d travados" % presos)
 	_confere(["motor", "motor_moto", "pneu", "batida"].all(func(n): return jogo.sons._tocadores[n].stream is AudioStreamOggVorbis) and jogo.sons._tocadores["pneu"].stream.loop and not jogo.sons._tocadores["batida"].stream.loop, "sons do carro carregam")
+	await _objetos_e_rastro()
+	_por(pt["portao_colegio"] + Vector3(0, 0, 1.5))
+	await _espera(0.5)
+	_limpar_rua(p.global_position, 25.0)
 	# teclado de verdade
 	jogo.local.set_physics_process(true)
 	var de := p.global_position
@@ -228,7 +311,7 @@ func _rua() -> void:
 	await _espera(1.5)
 	Input.action_release("frente")
 	Input.action_release("correr")
-	_confere(p.global_position.distance_to(de) > 4.0, "teclado move o jogador", "%.1f m" % p.global_position.distance_to(de))
+	_confere(p.global_position.distance_to(de) > 4.0, "teclado move o jogador", "%.1f m, esbarra em %s" % [p.global_position.distance_to(de), _esbarra(p)])
 	for t in [["pular", KEY_SPACE], ["golpear", KEY_J], ["esquivar", KEY_X]]:
 		var fez := [""]
 		var ouve := func(n): fez[0] = n
@@ -243,17 +326,21 @@ func _rua() -> void:
 		p.agiu.disconnect(ouve)
 		_confere(fez[0] in {"pular": ["pular", "subir"], "golpear": ["soco"], "esquivar": ["recuo", "esquiva"]}[t[0]], "tecla faz " + t[0], fez[0])
 	var g: Dictionary = jogo.gente.lista[0]
+	for x in jogo.gente.lista:  # um calmo e sozinho: o soco pega quem estiver mais perto
+		if x.medo <= 0.0 and x.fora == Vector3.ZERO and jogo.gente.lista.all(func(y): return y == x or y.no.global_position.distance_to(x.no.global_position) > 5.0):
+			g = x
+			break
+	g.para = 3.0
+	_limpar_rua(g.no.global_position, 20.0)
 	_por(g.no.global_position + Vector3(0, 0, 1.0))
+	await _espera(0.3)
 	p.rotation.y = 0.0
 	Partida.procurado = 0.0
 	p.comando.golpear = true
 	await _espera(0.5)
-	_confere(g.get("caido", 0.0) > 0.0 and Partida.procurado > 0.0, "pedestre leva soco, cai e a inspetoria sabe")
+	_confere(g.get("caido", 0.0) > 0.0 and Partida.procurado > 0.0, "pedestre leva soco, cai e a inspetoria sabe", "a %.2f m, medo %.1f, ação '%s', caíram %d, esbarra em %s" % [p.global_position.distance_to(g.no.global_position), g.medo, p.acao, jogo.gente.lista.filter(func(y): return y.get("caido", 0.0) > 0.0).size(), _esbarra(p)])
 	Partida.procurado = 0.0
-	for o: Carro in get_tree().get_nodes_in_group("carros"):  # ninguém passando na vaga
-		if o.global_position.distance_to(pt["portao_colegio"]) < 25.0:
-			jogo.transito.largar(o)
-			o.free()
+	_limpar_rua(pt["portao_colegio"], 25.0)  # ninguém passando na vaga
 	var meu := jogo.transito.criar("hatch", pt["portao_colegio"] + Vector3(0, 0.1, 6.5), -PI / 2)
 	_por(meu.global_position + Vector3(0, 0, -1.7))
 	await _espera(0.2)
@@ -440,6 +527,7 @@ func _historia() -> void:
 	jogo.chamar_turma()
 	jogo.ceu.hora = 22.5
 	_por(pt["portao_colegio"])
+	p.vida = 100000.0  # um inspetor da rua pode aparecer durante a espera
 	await _espera(5.0)
 	_confere(jogo.gente.lista.size() < 6 and jogo.transito.limite == 2, "madrugada esvazia a rua")
 	await _foto("14_madrugada", 0.25, 0.0)
@@ -472,11 +560,12 @@ func _historia() -> void:
 	_confere(p.vida < antes, "inspetor alcança e fere")
 	p.vida = 100.0
 	Partida.passo = 3
+	_limpar_rua(pt["portao_colegio"], 30.0)  # o E pega o carro mais perto, e um da rua pode estar passando
 	var c := jogo.transito.criar("besouro", pt["portao_colegio"] + Vector3(0, 0, 5.4), -PI / 2)
 	_por(c.global_position + Vector3(0, 0, -1.8))
 	await _espera(0.2)
 	await _usa()
-	_confere(p.carro == c and Partida.passo == 4, "foge no besouro")
+	_confere(p.carro == c and Partida.passo == 4, "foge no besouro", "%s, passo %d, vida %.0f, a %.1f m" % [p.carro.dados.nome if p.carro else "a pé", Partida.passo, p.vida, p.global_position.distance_to(c.global_position)])
 	await _espera(0.5)
 	await _foto("17_fuga", p.carro.rotation.y + 0.35 if p.carro else 0.0, -0.12)
 	c.global_position = pt["praca"] + Vector3(0, 0.2, 5)
@@ -501,6 +590,12 @@ func _livre() -> bool:
 	var p := jogo.jogador
 	return Partida.cena == "" and not p.em_cena and p.visible and get_viewport().get_camera_3d() == jogo.local.camera and jogo.cena.atores.is_empty() and jogo.tela._radar.visible and not jogo.tela._txt.legenda.visible
 
+func _carro_perto(p: Personagem) -> float:
+	var perto := INF
+	for c: Carro in get_tree().get_nodes_in_group("carros"):
+		perto = minf(perto, c.global_position.distance_to(p.global_position))
+	return perto
+
 func _pula_cena(id: String) -> void:
 	## Pula com o Comando, como o teclado faz.
 	var abriu: bool = Partida.cena == id and jogo.jogador.em_cena
@@ -522,8 +617,9 @@ func _cenas() -> void:
 		jogo.ceu.hora = 22.5 if id.begins_with("primeira") else 11.0
 		_por(jogo.cidade.pontos[Partida.cenas[id].ancora])
 		Partida.puxou = p
-		p.vida = 100.0
+		p.vida = 100000.0  # idem: a espera é de madrugada
 		await _espera(4.5 if id == "primeira_noite_inicio" else 0.5)
+		p.vida = 100.0
 		var de := p.global_position
 		Partida.abrir_cena(id)
 		var planos: Array = Partida.cenas[id].planos
@@ -582,7 +678,20 @@ func _cenas() -> void:
 		p.comando.mover = Vector2.ZERO
 		_confere(absf(levou - previsto - Cena.PISCA) < 0.3, "cena %s vai até o fim" % id, "%.1f s, %d planos" % [levou, planos.size()])
 		_confere(ruim.is_empty(), "cena %s bem filmada" % id, ", ".join(ruim))
-		_confere(_livre() and Vector2(p.global_position.x - de.x, p.global_position.z - de.z).length() < 0.1, "cena %s devolve o controle" % id, "" if _livre() else "cena '%s', corpo visível %s, vida %.0f, radar %s, posição %s" % [Partida.cena, p.visible, p.vida, jogo.tela._radar.visible, p.global_position - de])
+		_confere(_livre() and Vector2(p.global_position.x - de.x, p.global_position.z - de.z).length() < 0.1, "cena %s devolve o controle" % id, "cena '%s', corpo visível %s, vida %.0f, radar %s, saiu %s do lugar, carro mais perto a %.1f m" % [Partida.cena, p.visible, p.vida, jogo.tela._radar.visible, p.global_position - de, _carro_perto(p)])
+	# caído, ninguém começa missão; o hospital vem depois
+	jogo.ceu.hora = 18.0
+	_por(jogo.cidade.pontos["mercado"])
+	await _espera(0.3)
+	p.levar_dano(1000.0)
+	await _usa()
+	_confere(p.vida == 0.0 and Partida.missao == "" and Partida.cena == "", "caído não começa missão", Partida.missao)
+	for k in 60:
+		await get_tree().create_timer(0.1).timeout
+		if p.vida > 0.0:
+			break
+	_confere(p.vida == 100.0 and p.global_position.distance_to(jogo.cidade.pontos["hospital"]) < 2.0, "acorda no hospital")
+	await _espera(0.5)  # chega um pouco acima do chão
 	# quem puxa a missão pode ser quem já está na cena
 	jogo.trocar("kevin")
 	Partida.abrir_cena("capacete_inicio")
@@ -591,6 +700,10 @@ func _cenas() -> void:
 	_confere(papel != "kevin" and Partida.personagens.has(papel), "Kevin não conversa com ele mesmo", papel)
 	p.levar_dano(50.0)
 	_confere(p.vida == 100.0, "ninguém se machuca durante a cena")
+	# carro do trânsito que parou em cima do jogador escondido não pode empurrá-lo depois
+	var lugar := p.global_position
+	var intruso := jogo.transito.criar("hatch", lugar + Vector3(0.4, 0.1, 0), 0.0)
+	intruso.do_transito = true
 	# teclado de verdade pula
 	await _espera(0.5)
 	for liga in [true, false]:
@@ -601,6 +714,9 @@ func _cenas() -> void:
 		await _espera(0.1)
 	await _espera(0.5)
 	_confere(_livre(), "Espaço pula a cena")
+	_confere(p.global_position.distance_to(lugar) < 0.1, "carro em cima do jogador não o empurra depois da cena", "%.2f m" % p.global_position.distance_to(lugar))
+	if is_instance_valid(intruso):
+		intruso.free()
 	# o relógio da missão espera a cena, e quem chega de carro continua no carro
 	var c := jogo.transito.criar("hatch", jogo.cidade.pontos["praca"] + Vector3(0, 0.1, 2), 0.0)
 	p.entrar(c)

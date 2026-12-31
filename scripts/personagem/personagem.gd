@@ -53,7 +53,7 @@ var em_cena := false         ## parado e a salvo enquanto passa uma cutscene
 func _ready() -> void:
 	add_to_group("personagens")
 	collision_layer = 2
-	collision_mask = 1 | 4 | 8
+	collision_mask = 1 | 4 | 8 | 16
 	floor_max_angle = deg_to_rad(52)
 	var forma := CollisionShape3D.new()
 	var capsula := CapsuleShape3D.new()
@@ -163,12 +163,6 @@ func _animar(dt: float, vel: float) -> void:
 	_anim.no_ar = move_toward(_anim.no_ar, 1.0 if _fora > 0.08 and acao == "" else 0.0, dt * 9.0)
 	_anim.amassa = move_toward(_anim.amassa, 0.0, dt * 5.0)
 	_anim.atualizar(dt, vel, Animador.DE_PE, _agacha)
-	# a cambalhota gira o boneco inteiro em torno da cintura
-	var g := smoothstep(0.0, 0.9, _t / _dura) * TAU if acao == "esquiva" else 0.0
-	var b := Basis(Vector3.RIGHT, -g)
-	var baixa := 0.50 * sin(clampf(_t / _dura, 0.0, 1.0) * PI) if acao == "esquiva" else 0.0
-	var meio := Vector3(0, Animador.CENTRO, 0)
-	_visual.transform = Transform3D(b * Basis(Vector3.UP, PI), meio - b * meio - Vector3(0, baixa, 0))
 
 func _largar_acao() -> void:
 	acao = ""
@@ -219,6 +213,7 @@ func _decidir(dt: float) -> void:
 		_desde_soco = 0.0
 		_bateu = false
 		_anim.lado = 1.0 if _combo % 2 == 0 else -1.0
+		_anim.forte = _combo % 3 == 2
 		var a := _alvo_do_soco(2.4, 0.0)
 		if a:  # vira para quem está na frente
 			var d := a.global_position - global_position

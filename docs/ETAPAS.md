@@ -47,6 +47,13 @@ Sensação desejada: a dos jogos de 2004, com carro pesado, que derrapa mas é f
 - [x] O robô confere que cada cena começa, termina, pode ser pulada e devolve o controle
 - [ ] A turma aprovar as falas (antes de gerar as vozes)
 
+### Rodada extra: visual e animação (pedida pelo Danilo)
+- [x] 28 animações livres (Quaternius, CC0) convertidas para os mesmos bonecos
+- [x] Cidade com fachadas, lojas, sacadas, grades, fiação, orelhão, árvores e objetos na calçada
+- [x] Nuvens, sombra perto do chão, marca de pneu e fumaça
+- [x] O robô confere poses, pé no chão, objetos, créditos e marcas
+- [ ] O Danilo jogar e aprovar
+
 ## 2. Poderes
 Trazer os 29 poderes de `docs/referencia/poderes.js`. Um arquivo por personagem em `scripts/poderes/`, com teclas Q, R e V, e o tempo de recarga na tela.
 

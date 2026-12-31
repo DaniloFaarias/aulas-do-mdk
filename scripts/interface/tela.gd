@@ -33,7 +33,11 @@ func _ready() -> void:
 	_texto("grana", 28, Color(0.60, 0.88, 0.48), Control.PRESET_TOP_RIGHT, Vector2(-28, 54), HORIZONTAL_ALIGNMENT_RIGHT)
 	_texto("estrelas", 27, AMARELO, Control.PRESET_TOP_RIGHT, Vector2(-28, 122), HORIZONTAL_ALIGNMENT_RIGHT)
 	_texto("dica", 21, Color.WHITE, Control.PRESET_CENTER_BOTTOM, Vector2(0, -150), HORIZONTAL_ALIGNMENT_CENTER)
-	_texto("fala", 25, Color(0.97, 0.96, 0.92), Control.PRESET_CENTER_BOTTOM, Vector2(0, -84), HORIZONTAL_ALIGNMENT_CENTER)
+	_texto("fala", 25, Color(0.97, 0.96, 0.92), Control.PRESET_BOTTOM_WIDE, Vector2(0, -84), HORIZONTAL_ALIGNMENT_CENTER)
+	_txt.fala.offset_left = 290  # entre o radar e o nome do bairro
+	_txt.fala.offset_right = -290
+	_txt.fala.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_txt.fala.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	_texto("bairro", 36, Color(0.97, 0.95, 0.86), Control.PRESET_BOTTOM_RIGHT, Vector2(-32, -74), HORIZONTAL_ALIGNMENT_RIGHT)
 	_texto("grande", 58, AMARELO, Control.PRESET_CENTER, Vector2(0, -90), HORIZONTAL_ALIGNMENT_CENTER)
 	_radar.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)

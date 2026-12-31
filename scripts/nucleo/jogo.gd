@@ -15,6 +15,7 @@ var turma: Array[Personagem] = []
 var tela: Tela
 var sons: Sons
 var cena: Cena
+var rastro := Rastro.new()
 var medo := 0.0
 var _passo := 0.0
 var _rotacao := 0.6    ## tom do motor do jogador, suavizado
@@ -48,6 +49,7 @@ func _ready() -> void:
 	transito.cid = cidade
 	transito.foco = jogador
 	add_child(transito)
+	add_child(rastro)
 	gente = Gente.new()
 	gente.cid = cidade
 	gente.foco = jogador
@@ -63,6 +65,7 @@ func _ready() -> void:
 	cena = Cena.new()
 	cena.cidade = cidade
 	cena.sons = sons
+	cena.transito = transito
 	add_child(cena)
 	tela = Tela.new()
 	tela.jogo = self
@@ -252,6 +255,8 @@ func _caiu() -> void:
 	if jogador.carro:
 		jogador.sair()
 	await get_tree().create_timer(4.0).timeout
+	while Partida.cena != "":  # a ambulância não entra no meio de uma cena
+		await get_tree().process_frame
 	jogador.vida = 100.0
 	jogador.global_position = cidade.pontos["hospital"] + Vector3(0, 0.3, 0)
 	jogador.reset_physics_interpolation()

@@ -152,6 +152,7 @@ func _ruas() -> void:
 func _postes() -> void:
 	var ferro := Texturas.material("metal", 1.0, Color(0.8, 0.85, 0.85))
 	var concreto := Texturas.material("reboco", 0.5, Color(0.8, 0.8, 0.78))
+	var fiacao := Texturas.liso(Color(0.05, 0.05, 0.06))
 	var preto := StandardMaterial3D.new()
 	preto.albedo_color = Color(0.05, 0.05, 0.05)
 	for j in fileiras + 1:
@@ -163,13 +164,20 @@ func _postes() -> void:
 				var d := Vector3(1, 0, 0) if eixo == 0 else Vector3(0, 0, 1)
 				var s := Vector3(0, 0, 1) if eixo == 0 else Vector3(1, 0, 0)
 				for k in 3:
-					var lado := -1.0 if (k + i + j) % 2 else 1.0
+					var lado := -1.0 if (j if eixo == 0 else i) % 2 else 1.0  # um lado só: é por ali que vai a fiação
 					var p := no(i, j) + d * (16.0 + k * 26.0) + s * lado * (RUA + 0.55)
 					c.caixa(Vector3(0.22, 6.6, 0.22), p + Vector3(0, 3.3, 0), concreto)
 					c.caixa(s * 1.9 + d * 0.08 + Vector3(0, 0.08, 0), p + Vector3(0, 6.2, 0) - s * lado * 0.95, ferro, false)
 					c.caixa(s * 0.6 + d * 0.26 + Vector3(0, 0.1, 0), p + Vector3(0, 6.12, 0) - s * lado * 1.8, _bulbo, false)
 					c.caixa(d * 0.1 + s * 1.5 + Vector3(0, 0.1, 0), p + Vector3(0, 6.55, 0), concreto, false)
 					postes.append(p + Vector3(0, 5.95, 0) - s * lado * 1.8)
+					var vao := 26.0 if k < 2 else 32.0
+					if k < 2 or (i < colunas - 1 if eixo == 0 else j < fileiras - 1):
+						for f in 3:
+							c.fio(p + s * (f - 1) * 0.6 + Vector3(0, 6.62, 0), p + d * vao + s * (f - 1) * 0.6 + Vector3(0, 6.62, 0), 0.45 + f * 0.12, fiacao)
+						c.fio(p + Vector3(0, 5.5, 0), p + d * vao + Vector3(0, 5.5, 0), 0.7, fiacao)
+					if (k + i * 2 + j) % 4 == 0:  # transformador
+						c.cilindro(0.26, 0.26, 0.75, p + s * lado * 0.4 + Vector3(0, 5.55, 0), ferro, 8)
 		c.terminar(self, 190.0)
 
 func _semaforo() -> void:

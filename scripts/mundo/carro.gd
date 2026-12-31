@@ -110,6 +110,14 @@ func canta() -> float:
 	var trava := 0.6 if ultimo_comando().freio_mao and ligado and absf(velocidade) > 4.0 else 0.0
 	return maxf(trava, clampf((absf(lateral) - 1.0) / 5.0, 0.0, 1.0))
 
+func rodas_de_tras() -> Array[Vector3]:
+	## Onde cada roda de trás encosta no chão, no mundo.
+	var r: Array[Vector3] = []
+	for i in range(_rodas.size() / 2, _rodas.size()):
+		var p := _rodas[i].position
+		r.append(global_transform * Vector3(p.x, p.y - dados.roda, p.z))
+	return r
+
 func _mudar_plano(v: Vector3) -> void:
 	var l := Basis(Vector3.UP, rotation.y).inverse() * v
 	velocidade = -l.z
