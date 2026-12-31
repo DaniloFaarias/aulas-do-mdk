@@ -19,6 +19,8 @@ var _quer := 2.0                     ## escala para onde o zoom está indo
 var _ancora := Vector2.ZERO          ## ponto da tela que não sai do lugar no zoom
 var _apertou := Vector2.INF
 var _arrasta := false
+var _cursor := Vector2.INF
+var etiqueta := ""                   ## nome do ícone debaixo do cursor
 var _cima := Control.new()
 var _botoes: Array[Button] = []
 var _hora := Estilo.rotulo("", 17, Estilo.CLARO, true)
@@ -34,6 +36,7 @@ func _ready() -> void:
 	clip_contents = true
 	desenho = DesenhoMapa.new([tela.malha, tela.rota.borda, tela.rota.miolo])
 	add_child(desenho)
+	mouse_exited.connect(func(): _cursor = Vector2.INF)
 	_cima.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_cima.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_cima.draw.connect(_desenhar)
@@ -129,6 +132,7 @@ func abrir() -> void:
 	escala = 2.0
 	_quer = escala
 	_apertou = Vector2.INF
+	_cursor = Vector2.INF
 	_arrasta = false
 	trocar_aba(0)
 	_process(0.0)
@@ -226,6 +230,8 @@ func _process(dt: float) -> void:
 	_cima.queue_redraw()
 
 func _gui_input(e: InputEvent) -> void:
+	if e is InputEventMouse:
+		_cursor = e.position
 	if aba != 0:
 		return
 	if e is InputEventMouseButton:
@@ -330,12 +336,14 @@ func _nomes(ocupado: Array[Rect2]) -> void:
 
 func _etiqueta(ic: Array) -> void:
 	## O nome do ícone debaixo do cursor.
-	var q := _cima.get_local_mouse_position()
-	if _arrasta or q.y < ALTO or q.y > size.y - BAIXO or (_painel.visible and _painel.get_rect().has_point(q)):
+	var q := _cursor
+	etiqueta = ""
+	if _arrasta or q == Vector2.INF:
 		return
 	for m in ic:
 		if m[6].distance_to(q) < 12.0:
 			var t := tela.nome_da_marca(m)
+			etiqueta = t
 			if t != "":
 				var larg := Estilo.letra.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x
 				var p: Vector2 = m[6] + Vector2(0, -30)

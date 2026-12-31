@@ -179,6 +179,9 @@ func _rota() -> void:
 	# em cima de um ícone, a marca vai para o lugar dele
 	var ic: Array = m._no_mapa().filter(func(i): return i[4] == "$" and Rect2(60, 80, 850, 560).has_point(i[6]))
 	if not ic.is_empty():
+		_mover(ic[0][6] + Vector2(3, 2))
+		await _quadros(3)
+		_confere(m.etiqueta in jogo.cidade.lugares.map(func(l): return l.nome), "o cursor em cima do ícone mostra o nome", m.etiqueta)
 		await _clicar(ic[0][6] + Vector2(3, 2))
 		_confere(_plano(t.ponto).distance_to(_plano(ic[0][0])) < 0.1, "clicar num ícone marca o lugar dele")
 	# o painel cobre o mapa: clique nele não marca
@@ -486,6 +489,22 @@ func _fotos() -> void:
 	await _espera(0.5)
 	await _foto("mapa_textos", 0.6)
 	t._grande_t = 0.0
+	t._fala_t = 0.0
+	# a roda de break, com o título na tela
+	_por(c.pontos["roda"])
+	Partida.missao = "roda_de_break"
+	Partida.danca = {"seta": 2, "t": 0.5, "dura": 1.2, "veio": 0.0, "n": 5, "acertos": 3}
+	t.grande("Roda de break")
+	await _quadros(3)
+	await _foto("mapa_roda", 0.6)
+	Partida.missao = ""
+	Partida.danca.clear()
+	t._grande_t = 0.0
+	Partida.abrir_cena("regra67_inicio")
+	await _espera(2.0)
+	await _foto("mapa_cena")
+	Partida.jogadores[0].comando.pular = true
+	await _espera(0.6)
 	get_window().size = janela
 	_por(c.nasce)
 	await _espera(0.3)
