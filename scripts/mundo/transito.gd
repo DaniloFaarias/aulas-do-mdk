@@ -813,7 +813,7 @@ func _deslizar(c: Carro, e: Dictionary, a: float, dt: float) -> void:
 		var t := caminho(e, -eixo)
 		if e.longe < 160.0 and cid is CidadeNova:  # as rodas no asfalto que se vê
 			var esquina: bool = not e.vira.is_empty() or e.d < 24.0 or trama.comp[e.s] - e.d < 24.0
-			if esquina or (_quadro + c.get_instance_id() / 64) % 6 == 0:
+			if (_quadro + c.get_instance_id() / 64) % (2 if esquina else 8) == 0:
 				e.sobe_f = _altura(f, e.sobe_f)
 				e.sobe_t = _altura(t, e.sobe_t)
 			f.y += e.sobe_f
