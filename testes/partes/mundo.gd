@@ -9,6 +9,7 @@ func jogar() -> void:
 	_ancoras()
 	_rotas()
 	await _fluidez()
+	await _usaveis()
 	await _pedacos()
 
 func _regiao() -> void:
@@ -95,6 +96,33 @@ func _fluidez() -> void:
 	_confere(not antes and m.visible and n.media > 1.0 and n.pior <= n.media * 1.01 and "quadros por segundo" in m._txt.text, "F3 mostra a fluidez", "média %.0f, pior %.0f" % [n.media, n.pior])
 	await _tecla(KEY_F3)
 	_confere(not m.visible, "F3 de novo esconde")
+
+class Botao extends Node3D:
+	var alcance := 1.6
+	var vezes := 0
+	func dica(_quem: Node) -> String:
+		return "apertar" if vezes < 1 else ""
+	func usar(_quem: Node) -> void:
+		vezes += 1
+
+func _usaveis() -> void:
+	## E usa o que estiver no grupo "usaveis", só de perto e só quando ele deixa.
+	var b := Botao.new()
+	b.add_to_group("usaveis")
+	jogo.add_child(b)
+	var o: Vector3 = jogo.cidade.pontos["praca"] + Vector3(6, 0, 0)
+	_limpar_rua(o, 12.0)
+	b.global_position = o + Vector3(1.0, 0.9, 0)
+	_por(o)
+	await _espera(0.3)
+	var dica := jogo.dica()
+	await _usa()
+	await _usa()
+	_confere(dica == "E  apertar" and b.vezes == 1 and jogo.usavel() == null, "E usa o que está perto", "'%s', %d vez" % [dica, b.vezes])
+	b.vezes = 0
+	b.global_position = o + Vector3(4.0, 0.9, 0)
+	_confere(jogo.usavel() == null, "de longe não usa")
+	b.free()
 
 func _tem_chao(p: Vector3) -> bool:
 	var q := PhysicsRayQueryParameters3D.create(p + Vector3(0, 0.6, 0), p - Vector3(0, 1.0, 0), 1)

@@ -61,6 +61,7 @@ func _ready() -> void:
 	add_child(inspetor)
 	sons = Sons.new()
 	add_child(sons)
+	cidade.colegio.fez_som.connect(sons.tocar)
 	cena = Cena.new()
 	cena.cidade = cidade
 	cena.sons = sons
@@ -186,8 +187,25 @@ func dica() -> String:
 	var p := Partida.passo_atual()
 	if p.get("tipo", "") == "usar" and _perto(alvo_atual(), 1.7):
 		return "E  " + p.get("verbo", "usar")
+	var u := usavel()
+	if u:
+		return "E  " + u.dica(jogador)
 	var c := transito.mais_perto(jogador.global_position, 2.6)
 	return "E  entrar: " + c.dados.nome if c else ""
+
+func usavel() -> Node3D:
+	## Porta, portão, cama: qualquer nó do grupo "usaveis", com dica(quem) e usar(quem).
+	## "alcance" diz a que distância; dica vazia é porque agora não dá.
+	var melhor: Node3D = null
+	var perto := INF
+	if jogador.carro:
+		return null
+	for n: Node3D in get_tree().get_nodes_in_group("usaveis"):
+		var d := n.global_position.distance_to(jogador.global_position + Vector3(0, 0.9, 0))
+		if d < perto and d < float(n.alcance) and n.dica(jogador) != "":
+			perto = d
+			melhor = n
+	return melhor
 
 func _perto(onde: Vector3, d: float) -> bool:
 	return Vector2(onde.x - jogador.global_position.x, onde.z - jogador.global_position.z).length() < d
@@ -218,6 +236,10 @@ func usar() -> void:
 	var p := Partida.passo_atual()
 	if p.get("tipo", "") == "usar" and _perto(alvo_atual(), 1.7):
 		Partida.aconteceu("usar", p.alvo)
+		return
+	var u := usavel()
+	if u:
+		u.usar(jogador)
 		return
 	var c := transito.mais_perto(jogador.global_position, 2.6)
 	if c:
@@ -258,6 +280,7 @@ func _physics_process(dt: float) -> void:
 	ceu.atualizar(dt)
 	var olho := get_viewport().get_camera_3d().global_position  # na cena, a câmera é outra
 	cidade.atualizar(dt, olho, ceu.noite, maxf(medo, ceu.terror * 0.4))
+	cidade.colegio.atualizar(dt, ceu.hora)
 	transito.limite = int(lerpf(20.0, 9.0, ceu.noite)) if not ceu.madrugada() else 2
 	transito.atualizar(dt)
 	gente.atualizar(dt)

@@ -4,6 +4,8 @@ extends NavigationRegion3D
 ## Onde fica e as âncoras estão em dados/colegio.json. O resto do jogo só usa "pontos", "terreno",
 ## dentro() e _energia().
 
+signal fez_som(nome: String, forca: float, tom: float)   ## o Jogo toca
+
 const ALT := 3.1
 const ESP := 0.18
 const PORTA := 1.35
@@ -43,6 +45,10 @@ func dentro(p: Vector3) -> bool:
 	## Debaixo do telhado: ali quem ronda é o inspetor do colégio, e não os da rua.
 	var q := p - global_position
 	return absf(q.x) < 22.0 and q.z < -13.0 and q.z > -43.0
+
+func atualizar(_dt: float, _hora: float) -> void:
+	## Chamado em todo passo de física, com a hora do jogo.
+	pass
 
 func ronda() -> Array[Vector3]:
 	## Por onde o inspetor passa.
