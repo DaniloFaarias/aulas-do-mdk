@@ -9,7 +9,7 @@ func montar() -> void:
 	passos.append_array([_recepcao, _balcao, _cadeiras, _enfermaria, _leitos, _luz])
 
 func _m(o: ObraLugar) -> Dictionary:
-	return {"piso": o.foto("granilite", 2.0, Color(1.0, 0.98, 0.94), 0.35), "teto": o.foto("teto", 3.0, Color(0.96, 0.97, 0.95)), "parede": o.foto("reboco", 2.6, Color(0.97, 0.98, 0.93)), "barra": 1.25, "mat_barra": o.foto("reboco", 2.6, Color(0.52, 0.76, 0.68)), "rodape": o.cor(Color(0.34, 0.54, 0.48), 0.5)}
+	return {"piso": o.foto("ceramica", 2.4, Color(0.94, 0.98, 0.96), 0.35), "teto": o.foto("teto", 3.0, Color(0.96, 0.97, 0.95)), "parede": o.foto("reboco", 2.6, Color(0.97, 0.98, 0.93)), "barra": 1.25, "mat_barra": o.foto("reboco", 2.6, Color(0.52, 0.76, 0.68)), "rodape": o.cor(Color(0.34, 0.54, 0.48), 0.5)}
 
 func _recepcao() -> void:
 	var o := obra(0)

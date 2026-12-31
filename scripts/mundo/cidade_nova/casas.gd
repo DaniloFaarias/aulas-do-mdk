@@ -127,10 +127,6 @@ func _oca(mat: String, h: float, x: Dictionary, cor: Color) -> void:
 		o.colide(Vector3(g, y1 + fundo, d), Vector3(e * (w / 2 - g / 2), (y1 - fundo) / 2, 0))
 	o.colide(Vector3(w, fundo + x.piso, d), Vector3(0, (x.piso - fundo) / 2 - 0.02, 0))
 	o.colide(Vector3(w, h - y1, d), Vector3(0, (h + y1) / 2, 0))
-	for n in x.get("ancoras", {}):  # andar de cima e porão só existem perto de alguém; a âncora tem chão sempre
-		var a: Array = x.ancoras[n]
-		if absf(a[1]) > 0.5:
-			o.colide(Vector3(1.0, 0.24, 1.0), Vector3(a[0], a[1] + x.piso - 0.12, a[2]))
 	if not cid.planta.pisos.has(x.get("reserva", "")) and x.has("reserva"):
 		_rampa(x)
 	f.caixa("longe", Vector3(w, h, d), Vector3(0, h / 2, 0), TIJOLO_LONGE if mat == "tijolo" else cor, 0.0, 31)
@@ -164,7 +160,7 @@ func _rampa(x: Dictionary) -> void:
 
 func _casa_oca(x: Dictionary, nome: String) -> void:
 	## Os lugares que tomaram o lote de uma casa: padaria, boteco e a casa da turma.
-	var cor: Color = {"padaria": Color(0.80, 0.62, 0.36), "boteco": Color(0.34, 0.52, 0.42), "casa": Color(0.62, 0.42, 0.62)}.get(nome, Color(0.7, 0.6, 0.5))
+	var cor: Color = {"padaria": Color(0.72, 0.62, 0.46), "boteco": Color(0.42, 0.52, 0.46), "casa": Color(0.58, 0.64, 0.62)}.get(nome, Color(0.7, 0.6, 0.5))
 	var z := d / 2
 	_sapata(Vector2(w, d), 0.0)
 	_chao_da_frente(0.0)
@@ -625,7 +621,8 @@ func _centro() -> void:
 	var claro := Color(0.68, 0.65, 0.59)
 	var h0 := 3.7
 	var h := h0 + a * 3.05
-	_sapata(Vector2(w, d), 0.0)
+	if not l.has("oca"):  # quem se entra já está no piso do largo, e a base taparia o chão de dentro
+		_sapata(Vector2(w, d), 0.0)
 	_chao_da_frente(0.0)
 	if l.has("oca"):
 		_oca(mat, h, cid.interiores[l.oca], cor)

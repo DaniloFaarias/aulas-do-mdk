@@ -27,6 +27,10 @@ func planejar() -> void:
 	for nome in cid.reservas:
 		var r: Array = cid.reservas[nome]
 		_marca(Vector3(r[0], 0, r[1]), "_marco", nome)
+	for nome in cid.interiores:  # andar de cima e porão só existem perto de alguém; a âncora tem chão sempre
+		for n in cid.interiores[nome].get("ancoras", {}):
+			if absf(cid.interiores[nome].ancoras[n][1]) > 0.5:
+				_marca(cid.pontos[n], "_apoio", cid.pontos[n])
 	_planejar_trem()
 	_planejar_canal()
 	for v in cid.planta.vielas:
@@ -64,6 +68,10 @@ func montar_ladrilho(perto: Obra, longe: Obra, sempre: Obra, k: Vector2i) -> voi
 		perto.em(Vector3.ZERO)
 		longe.em(Vector3.ZERO)
 		sempre.em(Vector3.ZERO)
+
+func _apoio(p: Vector3) -> void:
+	o.em(Vector3.ZERO)
+	o.colide(Vector3(1.0, 0.24, 1.0), p - Vector3(0, 0.12, 0))
 
 func _abre(nome: String, frente: float, fundo: float, recuo: float) -> void:
 	## Põe o prédio no fundo da reserva; d e w passam a valer para ele. O largo fica na frente.
@@ -208,7 +216,7 @@ func _hospital() -> void:
 
 func _oficina() -> void:
 	var oca := _abre_oca("oficina")
-	var cor := Color(0.60, 0.55, 0.66)
+	var cor := Color(0.62, 0.60, 0.65)
 	_oca("pintura", 5.6, oca, cor)
 	_duas_aguas(Vector3(0, 5.6, 0), w + 0.6, d + 0.6, 2.0, "zinco", Color(0.58, 0.58, 0.56))
 	var z := d / 2
@@ -393,6 +401,8 @@ func _cemiterio() -> void:
 	o.caixa("ferro", Vector3(5.2, 0.12, 0.12), Vector3(0, 3.25, 21.6), Pecas3D.FERRO)
 	for k in 12:
 		var p := Vector3(s.randf_range(-21, 21), -0.1, s.randf_range(-20, 12))
+		if absf(p.x) < 5.0 and p.z < -11.5:  # não dentro da capela
+			p.x += 8.0
 		o.peca("moita", p, s.randf() * TAU, Vector3.ONE * s.randf_range(0.7, 1.4))
 	for p: Vector3 in [Vector3(-20, 0, -19), Vector3(20, 0, -18), Vector3(-20.5, 0, 6), Vector3(20.4, 0, 9)]:
 		o.peca("carga_arvore_2", p, s.randf() * TAU, Vector3.ONE * 8.0, Color(0.20, 0.30, 0.13).srgb_to_linear() * 1.7)

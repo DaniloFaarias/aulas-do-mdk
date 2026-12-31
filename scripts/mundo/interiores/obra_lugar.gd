@@ -42,6 +42,8 @@ func foto(nome: String, metros := 1.0, cor := Color.WHITE, aspero := 0.9) -> Sta
 		if not ResourceLoader.exists(arq):
 			arq = "res://assets/colegio/%s.png" % nome
 		m.albedo_texture = load(arq)
+		if nome == "reboco":  # a foto da rua é cinza; por dentro a parede é caiada
+			m.albedo_color = Color(1.32, 1.32, 1.32)
 		if ResourceLoader.exists(arq.replace(".jpg", "_n.jpg")) and arq.ends_with(".jpg"):
 			m.normal_enabled = true
 			m.normal_texture = load(arq.replace(".jpg", "_n.jpg"))
@@ -235,6 +237,27 @@ func _embalagem(m: Vector3, s: Vector3, lado: float, c: Color) -> void:
 	for x: float in [-1.0, 1.0]:
 		face(m + Vector3(x * s.x / 2, 0, 0), Vector3(x, 0, 0), s.z, s.y, cor(c.darkened(0.2), 0.55))
 	quad(cor(c.lightened(0.1), 0.55), m + Vector3(-s.x / 2, s.y / 2, s.z / 2), m + Vector3(-s.x / 2, s.y / 2, -s.z / 2), m + Vector3(s.x / 2, s.y / 2, -s.z / 2), m + Vector3(s.x / 2, s.y / 2, s.z / 2))
+
+func cadeira_giratoria(p: Vector3, giro: float, c: Color) -> void:
+	## Cadeira de escritório; o encosto fica em -z dela.
+	var antes := t
+	t = t * Transform3D(Basis(Vector3.UP, giro + PI), p)
+	var preto := cor(Color(0.10, 0.10, 0.11), 0.5)
+	for k in 5:
+		var a := TAU * k / 5
+		var q := Vector3(cos(a) * 0.27, 0.05, sin(a) * 0.27)
+		tubo(Vector3(0, 0.09, 0), q + Vector3(0, 0.02, 0), 0.018, preto, 5)
+		torno([[0.0, -0.05], [0.028, -0.03], [0.028, 0.0], [0.0, 0.015]], q, preto, 7)
+	tubo(Vector3(0, 0.08, 0), Vector3(0, 0.42, 0), 0.028, cor(Color(0.55, 0.56, 0.58), 0.3), 7)
+	caixa(Vector3(0.46, 0.08, 0.44), Vector3(0, 0.46, 0), cor(c), false)
+	caixa(Vector3(0.40, 0.03, 0.38), Vector3(0, 0.505, 0), cor(c.lightened(0.08)), false)
+	tubo(Vector3(0, 0.44, -0.18), Vector3(0, 0.72, -0.25), 0.02, preto, 5)
+	caixa(Vector3(0.42, 0.42, 0.06), Vector3(0, 0.84, -0.25), cor(c), false)
+	for s: float in [-1.0, 1.0]:
+		tubo(Vector3(s * 0.24, 0.46, 0.0), Vector3(s * 0.27, 0.64, 0.02), 0.014, preto, 5)
+		caixa(Vector3(0.05, 0.03, 0.26), Vector3(s * 0.27, 0.655, 0.0), preto, false)
+	colisor(Vector3(0.5, 0.95, 0.5), Vector3(0, 0.47, 0))
+	t = antes
 
 func cama_de_ferro(p: Vector3, giro: float, ferro: Material, colchao: Material, lencol: Material = null, torta := 0.0) -> void:
 	## Leito de hospital: cabeceira de tubo em -z.

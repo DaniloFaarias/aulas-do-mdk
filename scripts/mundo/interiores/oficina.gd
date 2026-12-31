@@ -23,7 +23,7 @@ func _casca() -> void:
 	comodo(o, -w, 2.6, -d, d, 0.0, alto, _m(o), {"s": da_frente(-INF, 2.6)})
 	var e := obra(1)
 	var m := _m(e)
-	m.piso = e.foto("granilite", 1.6, Color(0.9, 0.9, 0.88), 0.5)
+	m.piso = e.foto("ceramica", 2.2, Color(0.88, 0.86, 0.82), 0.45)
 	m.mat_barra = e.foto("madeira", 1.4, Color(0.75, 0.55, 0.40))
 	m.barra = 1.0
 	m.teto = e.foto("reboco", 3.0, Color(1, 1, 0.97))
@@ -134,6 +134,11 @@ func _escritorio() -> void:
 		o.torno([[0.07, 0.0], [0.07, 0.2], [0.03, 0.24], [0.03, 0.28], [0.0, 0.28]], Vector3(6.75 + k * 0.17, 1.32, -5.3), o.cor([Color(0.70, 0.12, 0.10), Color(0.12, 0.12, 0.13), Color(0.85, 0.65, 0.15)][k % 3], 0.4), 9)
 	o.caixa(Vector3(1.4, 0.95, 0.04), Vector3(4.6, 1.8, -5.7), o.cor(Color(0.93, 0.90, 0.80)), false)
 	letra("PINTURA R$ 50\nCONSERTO: VEM JUNTO\nPERGUNTA: NÃO FAÇA", Vector3(4.6, 1.8, -5.66), 0.16, 0.0, Color(0.15, 0.20, 0.35), 1)
+	o.peca("round_wooden_table_02", Vector3(4.6, 0, 3.6), 0.0, 1.0, true)
+	for k in 2:
+		o.peca("GreenChair_01", Vector3(4.6, 0, 3.6 + (k * 2 - 1) * 0.85), PI * k, 0.95, true)
+	o.peca("planter_box_01", Vector3(3.5, 0, -5.2), 0.0, 0.8, true)
+	o.caixa(Vector3(2.6, 0.012, 1.8), Vector3(7.0, 0.006, 1.2), o.foto("tapete", 1.4, Color(0.72, 0.62, 0.58)), false)
 	o.peca("wall_clock", Vector3(10.72, 2.3, -2.0), -PI / 2, 1.4)
 	o.terminar(self, 45.0)
 	atendente("gente_4", Vector3(7.0, 0, -1.5), 0.0)

@@ -11,7 +11,7 @@ func montar() -> void:
 
 func _casca() -> void:
 	var o := obra(0)
-	comodo(o, -w, w, -d, d, 0.0, alto, {"piso": o.foto("tapete", 1.6, Color(0.42, 0.36, 0.78)), "teto": o.cor(Color(0.13, 0.11, 0.17)), "parede": o.foto("reboco", 2.6, Color(0.42, 0.32, 0.62)), "barra": 1.2, "mat_barra": o.foto("lambri", 1.6, Color(0.42, 0.34, 0.46)), "rodape": o.cor(Color(0.10, 0.08, 0.12))}, {"s": da_frente()})
+	comodo(o, -w, w, -d, d, 0.0, alto, {"piso": o.foto("tapete", 1.6, Color(0.70, 0.62, 1.0)), "teto": o.cor(Color(0.24, 0.20, 0.32)), "parede": o.foto("reboco", 2.6, Color(0.58, 0.46, 0.80)), "barra": 1.2, "mat_barra": o.foto("lambri", 1.6, Color(0.42, 0.34, 0.46)), "rodape": o.cor(Color(0.10, 0.08, 0.12))}, {"s": da_frente()})
 	frente(o, 0, Color(0.24, 0.20, 0.34), o.cor(Color(0.20, 0.16, 0.28), 0.4))
 	for x in [-6.0, 6.0]:
 		o.caixa(Vector3(0.55, alto, 0.55), Vector3(x, alto / 2, 0.0), o.foto("lambri", 1.6, Color(0.42, 0.34, 0.46)))
@@ -73,7 +73,7 @@ func _maquina(o: ObraLugar, p: Vector3, giro: float, n: int) -> void:
 		var x := s * 0.36
 		for q in [[0, 1, 2, 5], [2, 3, 4, 5], [0, 5, 6, 9], [6, 7, 8, 9]]:
 			var v: Array = q.map(func(i): return Vector3(x, perfil[i].y, perfil[i].x))
-			if s > 0.0:
+			if s < 0.0:
 				o.quad(lado, v[1], v[0], v[3], v[2])
 			else:
 				o.quad(lado, v[0], v[1], v[2], v[3])
@@ -107,7 +107,7 @@ func _maquina(o: ObraLugar, p: Vector3, giro: float, n: int) -> void:
 	for s: float in [-0.055, 0.055]:
 		o.caixa(Vector3(0.03, 0.06, 0.02), Vector3(s, 0.46, 0.377), ObraLugar.brilho(Color(0.95, 0.35, 0.12)), false)
 	o.colisor(Vector3(0.74, 1.92, 0.84), Vector3(0, 0.96, 0.0))
-	var l := letra(j[0], o.t * Vector3(0, 1.81, 0.25), 0.075 if j[0].length() < 13 else 0.062, giro, Color(1.0, 0.98, 0.9), -1, 8)
+	var l := letra(j[0], o.t * Vector3(0, 1.81, 0.255), 0.082 if j[0].length() < 13 else 0.064, giro, Color(0.08, 0.05, 0.10), -1, 0)
 	l.visibility_range_end = 16.0
 	o.t = antes
 
@@ -155,6 +155,6 @@ func _sinuca_e_futebol() -> void:
 func _luz() -> void:
 	var o := obra(0)
 	for q in [[-8.4, -3.0, Color(0.95, 0.45, 0.85)], [8.4, -3.0, Color(0.45, 0.75, 1.0)], [0.0, -4.6, Color(1.0, 0.72, 0.45)], [-7.0, 5.0, Color(1.0, 0.85, 0.68)], [7.6, 5.0, Color(1.0, 0.85, 0.68)], [0.0, 5.0, Color(0.85, 0.65, 1.0)]]:
-		lampada(o, 0, Vector3(q[0], alto, q[1]), 1.7, 9.0, "", false, q[2])
+		lampada(o, 0, Vector3(q[0], alto, q[1]), 3.0, 11.0, "", false, q[2])
 		o.torno([[0.09, 0.0], [0.11, -0.14], [0.0, -0.14]], Vector3(q[0], alto, q[1]), _luzes[-1][3], 12)
 	o.terminar(self, 60.0)

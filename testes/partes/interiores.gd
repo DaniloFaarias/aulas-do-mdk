@@ -681,6 +681,7 @@ func _fotos() -> void:
 	jogo.local.set_process(false)
 	p.set_physics_process(false)
 	p._visual.visible = false
+	p.visible = true  # a lanterna é dele
 	DirAccess.make_dir_recursive_absolute("res://testes/fotos")
 	var cam := jogo.local.camera
 	Partida.abertas.clear()
@@ -702,6 +703,9 @@ func _fotos() -> void:
 		p.rotation = Vector3.ZERO
 		p.lanterna.visible = c.interiores[x[0]].get("breu", false)
 		p.lanterna.look_at(ate)
+		p.reset_physics_interpolation()
+		p.lanterna.reset_physics_interpolation()
+		await _espera(0.1)
 		cam.fov = 72.0
 		cam.global_position = de
 		cam.look_at(ate)

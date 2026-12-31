@@ -181,6 +181,12 @@ func ocupado(x: float, z: float) -> bool:
 				var p: Vector3 = Basis(Vector3.UP, -l.giro) * (Vector3(x, l.em.y, z) - l.em)
 				if absf(p.x) < l.frente / 2 + 0.2 and absf(p.z) < l.fundo / 2 + 0.6:
 					return true
+	for n in interiores:  # o que se entra e não está em lote: o capim furaria o piso
+		var d: Dictionary = interiores[n]
+		if absf(d.onde.origin.x - x) + absf(d.onde.origin.z - z) < d.w + d.d:
+			var q: Vector3 = d.onde.affine_inverse() * Vector3(x, 0, z)
+			if absf(q.x) < d.w / 2 + 0.2 and absf(q.z) < d.d / 2 + 0.6:
+				return true
 	return piso_em(x, z) != INF
 
 func piso_em(x: float, z: float) -> float:

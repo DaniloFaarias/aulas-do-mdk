@@ -152,6 +152,8 @@ func batente(o: ObraLugar, p: Vector3, giro: float, larg: float, alto_: float, m
 	for s: float in [-1.0, 1.0]:
 		o.caixa(Vector3(0.1, alto_ - de, fundo + 0.06), Vector3(s * (larg / 2 + 0.03), (alto_ + de) / 2, 0), mat, false)
 	o.caixa(Vector3(larg + 0.16, 0.1, fundo + 0.06), Vector3(0, alto_ + 0.04, 0), mat, false)
+	if de == 0.0:  # soleira: tapa a fresta entre um piso e outro
+		o.caixa(Vector3(larg, 0.02, fundo), Vector3(0, -0.004, 0), mat, false)
 	if de > 0.0:
 		o.caixa(Vector3(larg + 0.2, 0.06, fundo + 0.16), Vector3(0, de - 0.02, 0), mat, false)
 	o.t = antes
@@ -247,6 +249,7 @@ func letra(t: String, p: Vector3, tam: float, giro := 0.0, c := Color(0.95, 0.90
 		l.layers = 1 << (12 + camada % 8)
 	l.position = p
 	l.rotation.y = giro
+	l.double_sided = false
 	l.visibility_range_end = 40.0
 	add_child(l)
 	return l

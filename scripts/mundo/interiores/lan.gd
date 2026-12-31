@@ -6,7 +6,7 @@ func montar() -> void:
 
 func _casca() -> void:
 	var o := obra(0)
-	comodo(o, -w, w, -d, d, 0.0, alto, {"piso": o.foto("linoleo", 1.8, Color(0.52, 0.56, 0.66), 0.5), "teto": o.foto("teto", 3.0, Color(0.55, 0.57, 0.62)), "parede": o.foto("reboco", 2.6, Color(0.36, 0.44, 0.56)), "barra": 1.0, "mat_barra": o.foto("reboco", 2.6, Color(0.16, 0.20, 0.28)), "rodape": o.cor(Color(0.22, 0.75, 0.42), 0.5)}, {"s": da_frente()})
+	comodo(o, -w, w, -d, d, 0.0, alto, {"piso": o.foto("linoleo", 1.8, Color(0.52, 0.56, 0.66), 0.5), "teto": o.foto("teto", 3.0, Color(0.80, 0.82, 0.86)), "parede": o.foto("reboco", 2.6, Color(0.52, 0.62, 0.74)), "barra": 1.0, "mat_barra": o.foto("reboco", 2.6, Color(0.24, 0.30, 0.42)), "rodape": o.cor(Color(0.22, 0.75, 0.42), 0.5)}, {"s": da_frente()})
 	frente(o, 0, Color(0.20, 0.22, 0.26), o.cor(Color(0.16, 0.18, 0.22), 0.4))
 	o.terminar(self, 90.0)
 
@@ -30,7 +30,7 @@ func _baias(lado: int) -> void:
 		o.caixa(Vector3(0.44, 0.42, 0.19), p + Vector3(s * 0.05, 0.22, 0.42), o.cor(Color(0.76, 0.74, 0.66), 0.6), false)
 		o.caixa(Vector3(0.012, 0.02, 0.02), p + Vector3(-s * 0.176, 0.32, 0.42), ObraLugar.brilho(Color(0.35, 1.0, 0.5)), false)
 		if k != 2 or lado == 0:
-			o.peca("GreenChair_01", Vector3(s * (w - 1.35), 0, z + acaso.randf_range(-0.1, 0.1)), s * PI / 2 + acaso.randf_range(-0.4, 0.4), 0.95, true)
+			o.cadeira_giratoria(Vector3(s * (w - 1.35), 0, z + acaso.randf_range(-0.1, 0.1)), s * PI / 2 + acaso.randf_range(-0.4, 0.4), Color(0.16, 0.42, 0.30) if (k + lado) % 3 else Color(0.62, 0.16, 0.14))
 	o.terminar(self, 50.0)
 
 func _monitor(o: ObraLugar, p: Vector3, giro: float, n: int) -> void:
@@ -99,7 +99,7 @@ func _balcao() -> void:
 		o.mesa(Vector3(0, 0, 0.0 + k * 1.3), Vector3(1.5, 0.74, 1.2), o.foto("madeira", 1.2, Color(0.66, 0.60, 0.56), 0.5), o.cor(Color(0.13, 0.14, 0.16), 0.5))
 		for s: float in [-1.0, 1.0]:
 			_monitor(o, Vector3(s * 0.28, 0.74, k * 1.3), s * PI / 2, k * 2 + int(s > 0.0) + 1)
-			o.peca("GreenChair_01", Vector3(s * 1.25, 0, k * 1.3), s * PI / 2, 0.95, true)
+			o.cadeira_giratoria(Vector3(s * 1.25, 0, k * 1.3), -s * PI / 2, Color(0.16, 0.30, 0.52))
 	o.terminar(self, 50.0)
 	atendente("gente_3", Vector3(3.6, 0, -5.0), 0.0)
 	ponto(Vector3(3.6, 0.95, -3.4), 2.4, func(q): return "pedir uma máquina" if to_local(q.global_position).z > -4.0 else "", func(q): inter.servicos.abrir(q, self, "lan"))
@@ -107,8 +107,8 @@ func _balcao() -> void:
 func _luz() -> void:
 	var o := obra(0)
 	for x in [-3.8, 3.8]:
-		lampada(o, 0, Vector3(x, alto, 2.6), 1.15, 7.0, "tubo", false, Color(0.80, 0.92, 1.0), PI / 2)
-	lampada(o, 0, Vector3(0.0, alto, -1.6), 1.2, 7.0, "tubo", false, Color(0.85, 0.95, 1.0))
+		lampada(o, 0, Vector3(x, alto, 2.6), 2.2, 9.0, "tubo", false, Color(0.80, 0.92, 1.0), PI / 2)
+	lampada(o, 0, Vector3(0.0, alto, -1.6), 2.2, 9.0, "tubo", false, Color(0.85, 0.95, 1.0))
 	lampada(o, 0, Vector3(-3.6, 2.2, -4.4), 0.8, 4.0, "", false, Color(0.35, 1.0, 0.55))
 	o.terminar(self, 55.0)
 
