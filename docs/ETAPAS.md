@@ -76,7 +76,7 @@ Trazer as nove que faltam. Tipos de passo novos: buscar passageiro, derrubar ins
 O plano completo, com a divisão entre agentes, está em `docs/PLANO.md`; as imagens aprovadas, em `docs/conceito/`.
 - [x] Rodada A: a base. Região em dados, mundo que carrega andando, âncoras com nome, robô em partes
 - [ ] Medir a fluidez no PC do Danilo (F3 mostra os números) e combinar a meta
-- [ ] Rodada B: colégio por dentro e por fora, carros novos, mapa e radar
+- [x] Rodada B: colégio por dentro e por fora, carros novos, mapa e radar (feita em 31/12/2026, falta o Danilo jogar)
 - [ ] O Danilo jogar o colégio e aprovar
 - [ ] Rodada C: quebrada e centro, armas e loja, trânsito e gente
 - [ ] Rodada D: orla, vila, serra, Cidade Nova, interiores e as missões nos lugares novos

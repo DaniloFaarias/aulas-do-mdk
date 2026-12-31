@@ -40,8 +40,8 @@ func atualizar(dt: float) -> void:
 	noite = 1.0 - smoothstep(-0.16, 0.20, alt)
 	terror = move_toward(terror, 1.0 if madrugada() else 0.0, maxf(dt, 0.0) * 0.25)
 	var tarde := clampf(1.0 - absf(alt - 0.05) / 0.32, 0.0, 1.0)
-	var alto := Color(0.24, 0.50, 0.78).lerp(Color(0.02, 0.045, 0.07), noite)
-	var baixo := Color(0.68, 0.80, 0.84).lerp(Color(0.98, 0.58, 0.30), tarde * (1.0 - noite * 0.6)).lerp(Color(0.05, 0.10, 0.12), noite)
+	var alto := Color(0.22, 0.45, 0.72).lerp(Color(0.02, 0.045, 0.07), noite)
+	var baixo := Color(0.78, 0.79, 0.76).lerp(Color(0.98, 0.58, 0.30), tarde * (1.0 - noite * 0.6)).lerp(Color(0.05, 0.10, 0.12), noite)
 	baixo = baixo.lerp(Color(0.05, 0.07, 0.06), terror)
 	_ceu.sky_top_color = alto
 	_ceu.sky_horizon_color = baixo
@@ -49,12 +49,12 @@ func atualizar(dt: float) -> void:
 	_ceu.ground_bottom_color = baixo.darkened(0.5)
 	_ceu.sky_cover_modulate = Color(1.0, 0.98, 0.95).lerp(Color(1.0, 0.62, 0.45), tarde) * lerpf(0.75, 0.05, noite) * (1.0 - terror)
 	_env.fog_light_color = baixo
-	_env.fog_density = lerpf(0.0022, 0.0055, noite) + terror * 0.011
-	_env.ambient_light_color = Color(0.80, 0.86, 0.92).lerp(Color(0.42, 0.60, 0.72), noite)
-	_env.ambient_light_energy = lerpf(0.62, 0.60, noite) - terror * 0.10
+	_env.fog_density = lerpf(0.0017, 0.0055, noite) + terror * 0.011
+	_env.ambient_light_color = Color(0.80, 0.83, 0.88).lerp(Color(0.42, 0.60, 0.72), noite)
+	_env.ambient_light_energy = lerpf(0.50, 0.60, noite) - terror * 0.10
 	_sol.rotation = Vector3(-clampf(asin(clampf(absf(alt), 0.18, 1.0)), 0.25, 1.35), 0.7 + (hora - 12.0) * 0.12, 0)
-	_sol.light_color = Color(1.0, 0.95, 0.85).lerp(Color(1.0, 0.62, 0.35), tarde).lerp(Color(0.55, 0.72, 0.9), noite)
-	_sol.light_energy = lerpf(lerpf(0.98, 1.15, tarde), 0.34, noite)
+	_sol.light_color = Color(1.0, 0.91, 0.76).lerp(Color(1.0, 0.62, 0.35), tarde).lerp(Color(0.55, 0.72, 0.9), noite)
+	_sol.light_energy = lerpf(lerpf(0.90, 1.15, tarde), 0.34, noite)
 
 func _nuvens() -> ImageTexture:
 	## Nuvem de ruído, que some no alto e no horizonte.

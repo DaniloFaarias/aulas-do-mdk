@@ -388,7 +388,10 @@ func _desenha_poderes() -> void:
 # ---------- o que aparece no radar e no mapa ----------
 
 static func letra_da_missao(m: Dictionary) -> String:
-	return Partida.personagens[m.dono].nome[0] if m.dono != "turma" else "★"
+	if m.dono == "turma":
+		return "★"
+	var p: Dictionary = Partida.personagens[m.dono]
+	return p.get("sigla", p.nome[0])  # três da turma começam com D
 
 func marcas() -> Array:
 	## [posição, cor, tamanho, prende na borda, letra, forma]

@@ -85,7 +85,7 @@ static func icone(c: CanvasItem, p: Vector2, m: Dictionary) -> void:
 		c.draw_circle(p, r + 2.0, ESCURO, true, -1.0, true)
 		c.draw_circle(p, r, cor, true, -1.0, true)
 	if m.letra != "":
-		escrever(c, p, m.letra, roundi(r * 1.35), ESCURO if cor.get_luminance() > 0.5 else CLARO)
+		escrever(c, p, m.letra, roundi(r * (1.35 if m.letra.length() < 2 else 1.1)), ESCURO if cor.get_luminance() > 0.5 else CLARO)
 
 static func seta(c: CanvasItem, p: Vector2, giro: float, t: float) -> void:
 	## Quem joga. giro 0 aponta para cima.

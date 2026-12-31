@@ -1,6 +1,7 @@
 {
  "danilo": {
   "nome": "Danilo",
+  "sigla": "Dn",
   "papel": "Hacker",
   "jeito": "Ministro da agressividade. Vira discussão em dois minutos, segura metade da resenha e some na hora do aperto.",
   "modelo": "danilo"
@@ -19,6 +20,7 @@
  },
  "davi": {
   "nome": "Davi",
+  "sigla": "Dv",
   "papel": "Pai dos minis",
   "jeito": "Último resquício de normalidade. Anima qualquer rolê e não briga com ninguém.",
   "modelo": "davi"
@@ -37,6 +39,7 @@
  },
  "dias": {
   "nome": "Dias",
+  "sigla": "Di",
   "papel": "Homem-mosca",
   "jeito": "Fala pouco e acerta em cheio. Anda com a aranha Liga da Justiça.",
   "modelo": "dias"

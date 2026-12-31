@@ -15,7 +15,7 @@ O Souza sumiu. A última mensagem dele veio do colégio, de noite. Quem entra l�
 Um segundo de verdade é um minuto no jogo.
 
 ## Cidade
-Seis por cinco quadras, 504 por 420 metros: Mata do Cemitério, Dormitórios, Conjunto MDK, Vila Mandrake, Colégio MDK, Praça do Palanque, Centro, Atacadão, Rua do Fliperama, Distrito Industrial, Morro, Baixada, Hospital Velho e Várzea. Para crescer, acrescente linhas ou letras em `dados/cidade.json`.
+Seis por cinco quadras, 504 por 420 metros, e o Colégio MDK num terreno próprio ao norte da primeira rua: Mata do Cemitério, Dormitórios, Conjunto MDK, Vila Mandrake, Quadra da Vila, Praça do Palanque, Centro, Atacadão, Rua do Fliperama, Distrito Industrial, Morro, Baixada, Hospital Velho e Várzea. Para crescer, acrescente linhas ou letras em `dados/cidade.json`.
 
 ## Procurado
 Tomar carro com gente dentro ou quase atropelar dá estrela. Com duas ou mais, vêm viaturas da Inspetoria. Fique longe delas e as estrelas caem.

@@ -8,6 +8,7 @@ func _init() -> void:
 	ordem = 3
 
 func jogar() -> void:
+	_letras()
 	t = jogo.tela
 	m = t._mapa
 	jogo.ceu.hora = 15.0
@@ -514,3 +515,15 @@ func _fotos() -> void:
 	get_window().size = janela
 	_por(c.nasce)
 	await _espera(0.3)
+
+func _letras() -> void:
+	## Cada dono de missão tem a sua letra no mapa.
+	var de := {}
+	var iguais := []
+	for id in Partida.missoes:
+		var m: Dictionary = Partida.missoes[id]
+		var l := Tela.letra_da_missao(m)
+		if de.get(l, m.dono) != m.dono:
+			iguais.append("%s: %s e %s" % [l, de[l], m.dono])
+		de[l] = m.dono
+	_confere(iguais.is_empty() and de.size() > 8, "cada dono de missão tem a sua letra", iguais)

@@ -48,6 +48,14 @@ Tudo depende disto, então não se divide.
 
 O Danilo joga o colégio e aprova antes da rodada C.
 
+#### O que a rodada B deixou para as próximas
+- **Usar com E:** qualquer nó no grupo `usaveis`, com `alcance`, `dica(quem)` e `usar(quem)`. Porta, portão e carro capotado já são assim.
+- **Colégio:** `colegio_fora.gd`, `colegio_dentro.gd`, `colegio_porta.gd`, `colegio_portao.gd` e `colegio_aluno.gd`. Cada cômodo tem a sua camada de luz, por isso as luzes de um não pesam no outro.
+- **Mapa:** `DesenhoMapa.estrada()` aceita qualquer polilinha, então as estradas curvas da região já podem entrar.
+- **Carros:** os modelos saem de `assets/carros/fonte/`. `Carro.noite` acende faróis do trânsito.
+- **Peso:** parede grande feita com `Construtor.caixa` esconde sozinha o que está atrás. A parte `peso` do robô, com janela, reprova lugar com 1.500 desenhos por quadro ou mais.
+- **Malha só nasce na linha principal.** Montar pedaço em outra linha criando malha derrubava o jogo às vezes; `Construtor.depois` guarda o que falta fazer.
+
 ### Rodada C: três frentes juntas
 | Frente | Faz | Arquivos |
 |---|---|---|
