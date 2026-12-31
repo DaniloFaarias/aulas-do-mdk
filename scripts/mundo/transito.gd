@@ -58,6 +58,8 @@ func a_vista(p: Personagem) -> bool:
 	return cegas <= 0.0 and not p.efeitos.tem("invisivel") and viaturas.any(func(v): return v.global_position.distance_to(p.global_position) < 38.0)
 
 func atualizar(dt: float) -> void:
+	if cid is CidadeNova:
+		return  # falta ensinar as ruas curvas
 	cegas = maxf(0.0, cegas - dt)
 	for c in _ia.keys():
 		_guiar(c, _ia[c], dt)

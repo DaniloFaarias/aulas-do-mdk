@@ -12,6 +12,8 @@ var inspetores: Array[Inspetor] = []
 var _conta := 0.0
 
 func atualizar(dt: float) -> void:
+	if cid is CidadeNova:
+		return  # falta ensinar as ruas curvas
 	var o := foco.global_position
 	for p in lista.duplicate():
 		_andar(p, dt, o)

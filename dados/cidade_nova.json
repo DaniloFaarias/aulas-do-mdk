@@ -1,0 +1,5 @@
+{
+ "_leia": "A região grande. O desenho (terreno, ruas, lotes) sai de dados/regiao.json; aqui ficam os lugares. ancoras: [x, z] em metros do jogo, e a altura é a do chão; ou [x, altura, z]. Nome que faltar aqui cai na calçada mais perto de onde ficava em dados/cidade.json.",
+ "pedacos": {"carrega": 620, "solta": 720, "agora": 230},
+ "ancoras": {}
+}

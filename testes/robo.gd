@@ -36,7 +36,7 @@ func _ready() -> void:
 	Partida.salvar = false
 	var quais := partes()
 	for a in pede:
-		if not (a in quais or a == "fotos" or (a.length() == 4 and a.substr(1, 2) == "de")):
+		if not (a in quais or a == "fotos" or a == "nova" or (a.length() == 4 and a.substr(1, 2) == "de")):
 			_confere(false, "não existe a parte '%s'" % a, quais)  # erro de digitação não passa por sucesso
 	if quais.any(func(q): return q in pede):
 		quais = quais.filter(func(q): return q in pede)

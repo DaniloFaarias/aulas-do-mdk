@@ -22,6 +22,7 @@ var nasce := Vector3.ZERO    ## onde a partida começa
 var acorda := Vector3.ZERO   ## para onde vai quem caiu
 var pedacos := Pedacos.new()
 var rotas := Rotas.new()
+var ruas: Ruas               ## o grafo das ruas, para quem anda nelas
 var postes: PackedVector3Array = []
 var vagas: Array = []        ## carros estacionados: [posição, giro, tipo]
 var colegio: Colegio
@@ -54,6 +55,7 @@ func _ready() -> void:
 	_fora()
 	_planta()
 	_rotas()
+	ruas = Ruas.da_grade(self)
 	pedacos.carrega = d.pedacos.carrega
 	pedacos.solta = d.pedacos.solta
 	pedacos.agora = d.pedacos.agora
@@ -63,6 +65,9 @@ func _ready() -> void:
 			var area := Rect2(i * P - RUA - CALCADA, j * P - RUA - CALCADA, P if i < colunas else 15.0, P if j < fileiras else 15.0)
 			pedacos.registrar("quadra_%d_%d" % [i, j], area, _pedaco.bind(i, j))
 	pedacos.atualizar([nasce])
+	_luzes_da_rua()
+
+func _luzes_da_rua() -> void:
 	for i in 14:
 		var l := SpotLight3D.new()
 		l.rotation.x = -PI / 2
@@ -117,10 +122,16 @@ func atualizar(dt: float, olho: Vector3, noite: float, medo: float) -> void:
 		noite = 0.0
 	_bulbo.albedo_color = Color(0.45, 0.44, 0.40).lerp(Color(1.0, 0.86, 0.58), noite)
 	_janela_acesa.albedo_color = Color(0.20, 0.26, 0.30).lerp(Color(0.95, 0.74, 0.38), noite)
+	_sinais_da_rua()
+	_postes_acesos(olho, noite, medo)
+
+func _sinais_da_rua() -> void:
 	for m in _semaforos:
 		var s: Array = _semaforos[m]
 		var verde := aberto(s[0], s[1])
 		m.albedo_color = s[3] if verde == s[2] else s[3].darkened(0.82)
+
+func _postes_acesos(olho: Vector3, noite: float, medo: float) -> void:
 	if noite < 0.02:
 		for l in _luzes:
 			l.visible = false

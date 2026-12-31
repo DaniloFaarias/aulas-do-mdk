@@ -4,6 +4,9 @@ extends Node3D
 
 const TURMA := ["danilo", "enzo", "jojo", "davi", "alizum", "kevin", "dias", "negueba", "mauro", "souza"]
 
+## A região grande. Até ela ficar pronta, abre com "-- nova" depois do nome do projeto, ou no robô.
+static var mundo_novo := "nova" in OS.get_cmdline_user_args()
+
 var cidade: Cidade
 var ceu: Ceu
 var transito: Transito
@@ -28,7 +31,7 @@ var _marcas := {}
 func _ready() -> void:
 	randomize()
 	Partida.zerar()
-	cidade = Cidade.new()
+	cidade = CidadeNova.new() if mundo_novo else Cidade.new()
 	add_child(cidade)
 	ceu = Ceu.new()
 	add_child(ceu)
