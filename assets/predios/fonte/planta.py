@@ -226,13 +226,13 @@ def abaixa():
     px, pz = px.ravel(), pz.ravel()
     dentro = contains_xy(calcadas, px, pz)
     px, pz = px[dentro], pz[dentro]
-    h = np.fmin(altura_rua(px, pz, 8.0), altura_rua(px, pz, 3.2))
+    h = np.fmin(np.fmin(altura_rua(px, pz, 8.0), altura_rua(px, pz, 3.2)), altura_rua(px, pz, 0.8))
     ok = ~np.isnan(h)
     px, pz, h = px[ok], pz[ok], h[ok]
     i, j = ((px + OX) / G).astype(int), ((pz + OZ) / G).astype(int)
     for volta in range(12):
         # a malha é de triângulos: confere pela quina mais alta da mistura
-        sobra = amostra(T, px, pz) - (h - 0.10)
+        sobra = amostra(T, px, pz) - (h - 0.15)
         q = sobra > 0.005
         if not q.any():
             break

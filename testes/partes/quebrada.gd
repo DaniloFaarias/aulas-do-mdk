@@ -324,11 +324,17 @@ func _tempo_de_montar() -> void:
 	var soma := 0.0
 	var n := 0
 	var qual := ""
-	for p in [Vector3(170, 0, 60), Vector3(300, 0, 300), Vector3(500, 0, 230), Vector3(-30, 0, -30), Vector3(40, 0, 290), Vector3(640, 0, -430), Vector3(1500, 0, 230), Vector3(900, 0, -650), Vector3(460, 0, 80)]:
+	var susto := 0.0
+	for p: Vector3 in [Vector3(170, 0, 60), Vector3(300, 0, 300), Vector3(500, 0, 230), Vector3(-30, 0, -30), Vector3(40, 0, 290), Vector3(640, 0, -430), Vector3(1500, 0, 230), Vector3(900, 0, -650), Vector3(460, 0, 80)]:
 		var k := CidadeNova.ladrilho(p)
 		var de := Time.get_ticks_usec()
 		var no := c._ladrilho(k, Rect2(k.x * CidadeNova.LADO, k.y * CidadeNova.LADO, CidadeNova.LADO, CidadeNova.LADO))
 		var ms := (Time.get_ticks_usec() - de) / 1000.0
+		add_child(no)
+		for x: Callable in no.get_meta("depois"):
+			de = Time.get_ticks_usec()
+			x.call()
+			susto = maxf(susto, (Time.get_ticks_usec() - de) / 1000.0)
 		no.free()
 		soma += ms
 		n += 1
@@ -336,6 +342,7 @@ func _tempo_de_montar() -> void:
 			pior = ms
 			qual = str(k)
 	_confere(pior < 400.0, "ladrilho se monta depressa", "média %.0f ms, pior %.0f ms em %s" % [soma / n, pior, qual])
+	_confere(susto < 60.0, "nenhuma malha sozinha engasga o quadro", "a maior levou %.1f ms" % susto)
 
 # ---------- fotos ----------
 
@@ -369,7 +376,7 @@ func _fotos() -> void:
 		["viaduto", Vector3(462, 16, 60), Vector3(420, 8, 90), 16.0, 65],
 		["conjunto", Vector3(40, 3, 300), Vector3(46, 5, 340), 15.0, 65],
 		["quadra", Vector3(80, 6, 172), Vector3(44, 1, 150), 15.0, 65],
-		["represa", Vector3(1062, 9, -352), Vector3(1120, 2, -400), 16.0, 65],
+		["represa", Vector3(1150, 9, -338), Vector3(1110, 2, -420), 16.0, 65],
 		["porto", Vector3(1560, 8, 90), Vector3(1590, 4, 50), 15.0, 65],
 		["hosp_velho", Vector3(812, 5, -560), Vector3(808, 6, -590), 21.0, 65],
 	]
@@ -402,5 +409,7 @@ func _fotos() -> void:
 		for k in 2:
 			await RenderingServer.frame_post_draw
 		get_viewport().get_texture().get_image().save_png("res://testes/fotos/q_%s.png" % x[0])
-		print("PESO ", x[0], " ", RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME), " desenhos, ", RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME) / 1000, " mil triângulos")
+		var n := RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)
+		_confere(n > 50 and n < 1500, "peso: " + x[0], "%d desenhos" % n)
+		print("PESO ", x[0], " ", n, " desenhos, ", RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME) / 1000, " mil triângulos")
 		RenderingServer.render_loop_enabled = false

@@ -632,7 +632,7 @@ func _topo_de_predio(h: float, cor: Color, mat: String, alto: bool) -> void:
 
 func _conjunto() -> void:
 	## Bloco de quatro andares com a escada no meio, igual ao do lado, e cada janela de um jeito.
-	var cor: Color = [Color(0.72, 0.62, 0.46), Color(0.52, 0.62, 0.64), Color(0.68, 0.65, 0.57), Color(0.66, 0.50, 0.42)][(l.n / 3) % 4]
+	var cor: Color = [Color(0.62, 0.54, 0.42), Color(0.48, 0.57, 0.59), Color(0.68, 0.65, 0.57), Color(0.66, 0.50, 0.42)][(l.n / 3) % 4]
 	var forte := cor.darkened(0.42)
 	var a := 4 if w > 12.0 else 3
 	var h := a * 2.85 + 0.3
@@ -782,7 +782,7 @@ func _nova() -> void:
 # ---------- porto ----------
 
 func _galpao() -> void:
-	var cor: Color = _um([Color(0.52, 0.60, 0.64), Color(0.62, 0.42, 0.32), Color(0.66, 0.64, 0.56), Color(0.40, 0.52, 0.48), Color(0.72, 0.60, 0.36)])
+	var cor: Color = _um([Color(0.38, 0.44, 0.48), Color(0.46, 0.31, 0.24), Color(0.48, 0.47, 0.41), Color(0.30, 0.39, 0.36), Color(0.52, 0.43, 0.27)])
 	var h := s.randf_range(6.5, 9.0)
 	_sapata(Vector2(w, d), 0.0)
 	_chao_da_frente(0.0)
@@ -794,7 +794,7 @@ func _galpao() -> void:
 	for k in vaos:  # um telhado por vão, em fila
 		var lv := w / vaos
 		var x := (k + 0.5) * lv - w / 2
-		_duas_aguas(Vector3(x, h, 0), lv + 0.1, d + 0.8, lv * 0.14, "zinco", cor.lightened(0.15))
+		_duas_aguas(Vector3(x, h, 0), lv + 0.1, d + 0.8, lv * 0.14, "zinco", cor.lightened(0.05))
 		for e: float in [1.0, -1.0]:
 			o.quad("zinco", Vector3(x - e * lv / 2, h, e * z), Vector3(x, h + lv * 0.135, e * z), Vector3(x + e * lv / 2, h, e * z), Vector3(x + e * lv / 2, h, e * z), cor)
 		_enrolar(x, z + 0.06, 4.6, 4.4, Color(0.55, 0.57, 0.57))
