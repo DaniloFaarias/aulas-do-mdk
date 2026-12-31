@@ -200,7 +200,7 @@ func _cheio(js: Array) -> bool:
 	return gente.lista.filter(func(p): return not p.fixo.is_empty()).size() >= cabe
 
 func _povoar(l: Dictionary, js: Array) -> void:
-	if l.tipo != "ponto" and _cheio(js):
+	if not l.tipo in ["ponto", "bar"] and _cheio(js):
 		return
 	l.quem = []
 	match l.tipo:

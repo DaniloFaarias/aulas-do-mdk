@@ -243,6 +243,10 @@ func quina(s: int, lado: int) -> Dictionary:
 	elif viz != s:  # duas ruas quase juntas: as calçadas não se encontram, e ali se dá meia-volta
 		var p := ponto(s, a, h1 * lado)
 		r.fim = p.distance_to(ponto(viz, b, -h2 * lado)) > (4.0 if menor < 0.7 else 11.0)
+		for q in [0.25, 0.5, 0.75]:  # nem se corta pelo asfalto
+			var m := p.lerp(ponto(viz, b, -h2 * lado), q)
+			var x := ruas.perto(m, 20.0)
+			r.fim = r.fim or not x.is_empty() and x.longe < ruas.trechos[x.trecho].largura / 2 - 0.2
 	_quinas[k] = r
 	return r
 

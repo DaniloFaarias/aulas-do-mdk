@@ -600,7 +600,7 @@ func _tem_vez(e: Dictionary, par: float, v: float) -> bool:
 	## Sinal verde, ninguém cruzando na frente e lugar para sair do outro lado.
 	var n := trama.ate[e.s]
 	if not cid.ruas.aberto(trama.sent[e.s]):
-		return v > 3.0 and par < v * v / 14.0  # fechou em cima: passa
+		return v > 3.0 and par < v * v / (2.2 * minf(9.0, e.c.dados.freio))  # fechou em cima, e nem no freio todo parava
 	for o in _virando.get(n, []):
 		var s2: int = o.s if o.vira.is_empty() else o.vira.de
 		var p2: int = o.prox if o.vira.is_empty() else o.vira.para

@@ -88,8 +88,16 @@ func _trama() -> void:
 					continue
 				var a := tm.ponto(s, k.a, tm.meio_da_calcada(t) * lado)
 				var b := tm.ponto(k.viz, k.b, tm.meio_da_calcada(k.viz >> 1) * k.lado)
-				if a.distance_to(b) > 4.0 and not k.has("meio") and not k.get("fim", false):
+				if k.has("meio") or k.get("fim", false):
+					continue
+				if jogo.cidade is Cidade and not jogo.cidade is CidadeNova and a.distance_to(b) > 4.0:
 					ruins.append([t, k.viz, snappedf(a.distance_to(b), 0.1)])
+				for q in [0.2, 0.5, 0.8]:  # a esquina redonda se corta reto: nem pelo asfalto, nem por dentro do lote
+					var m := a.lerp(b, q)
+					var x := jogo.cidade.ruas.perto(m, 30.0)
+					var sobra: float = x.longe - jogo.cidade.ruas.trechos[x.trecho].largura / 2
+					if sobra < -0.3 or sobra > Trama.CALCADA + 1.8:
+						ruins.append([t, k.viz, "meio da quina a %.1f m do asfalto" % sobra])
 	_confere(ruins.size() <= 2, "as calçadas se encontram na quina", ruins)
 
 # ---------- a rua andando ----------
@@ -189,6 +197,10 @@ func _medir_gente() -> void:
 				_mal.append(["no asfalto", p.snappedf(0.1), r.trecho, snappedf(ate, 0.1), g.vai.size()])
 			else:
 				_faixas += 1
+		if g.fixo.get("senta", false):  # o raio acertaria o banco: o chão dele é o da calçada
+			if absf(ge._calcada(g.q, g.s).y - p.y) > 0.3:
+				_mal.append(["sentado", p.snappedf(0.1), r.trecho])
+			continue
 		var h := mundo.intersect_ray(PhysicsRayQueryParameters3D.create(p + Vector3(0, 0.7, 0), p - Vector3(0, 1.0, 0), 1))
 		if h.is_empty() or absf(h.position.y - p.y) > 0.2:
 			_mal.append(["altura", p.snappedf(0.1), r.trecho, snappedf(h.get("position", Vector3.INF).y - p.y, 0.01), g.vai.size(), snappedf(r.longe - meio, 0.1), h.get("shape", -1), h.collider.get_child(h.shape).shape.get_class() if h else ""])
@@ -341,6 +353,14 @@ func _viatura_chega() -> void:
 		_confere(perto < 14.0, "viatura chega " + l[0], "%.0f m em %.0f s" % [perto, levou])
 		Partida.procurado = 0.0
 		await _espera(0.6)
+	# longe de qualquer rua: vai reto, sem erro
+	var v := tr.criar("viatura", Vector3(-60, 60, 260), 0.0)
+	v.set_physics_process(false)
+	v.global_position = Vector3(-60, 60, 4000)
+	v.remove_meta("via")
+	tr._perseguir(v, 1.0 / 60.0)
+	_confere(not v.has_meta("via") and v.comando.mover != Vector2.ZERO, "viatura sem rua por perto vai reto até o jogador", v.comando.mover)
+	v.free()
 	_confere(tr.viaturas.is_empty(), "perdoado, elas vão embora")
 
 func _onibus() -> void:
@@ -350,10 +370,14 @@ func _onibus() -> void:
 	var p: Dictionary = l.paradas[4]
 	_ir_para(p.em + (p.em - tm.ponto(p.s, p.d)).normalized() * 0.1)
 	await _espera(1.0)
-	l.frota[0].carro = null
-	l.frota[0].q = p.q - 95.0
-	l.frota[0].espera = 0.0
-	tr._enche = 3
+	for k in 40:  # se a rua está ocupada bem ali, o ônibus entra um pouco antes ou depois
+		l.frota[0].carro = null
+		l.frota[0].q = p.q - 80.0 - k * 4.0
+		l.frota[0].espera = 0.0
+		tr._enche = 3
+		await _espera(0.3)
+		if l.frota[0].carro != null:
+			break
 	var subiram := ge.lugares.embarcaram
 	var perto := INF
 	var parou := 0.0

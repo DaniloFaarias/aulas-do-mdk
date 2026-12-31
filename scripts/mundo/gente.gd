@@ -264,7 +264,7 @@ func _novo(q: Vector2i, s: float, modelo: String, medo: float) -> Dictionary:
 	n.add_to_group("pedestres")
 	add_child(n)
 	var p := {"no": n, "anim": Animador.new(n), "q": q, "s": s, "sent": 1.0 if randf() < 0.5 else -1.0, "v": randf_range(1.1, 1.7), "medo": medo, "fora": Vector3.ZERO, "para": 0.0,
-		"beira": 0.0, "vai": [], "fixo": {}, "cruza": {}, "quer": -1, "no_fez": -1, "perto": true}
+		"beira": 0.0, "vai": [], "fixo": {}, "cruza": {}, "quer": -1, "no_fez": -1, "voltas": 0, "perto": true}
 	lista.append(p)
 	p.anim.parado = ["parado", "parado", "telefone", "telefone", "bracos", "conversa"].pick_random()
 	n.global_position = _calcada(q, s)
@@ -406,7 +406,7 @@ func _pisar(p: Dictionary, alvo: Vector3, dt: float) -> float:
 	if p.olha_chao <= 0:
 		p.olha_chao = 8 if p.perto else 3
 		var h := get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(alvo + Vector3(0, 1.1, 0), alvo - Vector3(0, 1.2, 0), 1))
-		p.degrau = h.position.y - alvo.y if h and absf(h.position.y - alvo.y) < 0.9 else 0.0
+		p.degrau = h.position.y - alvo.y if h and absf(h.position.y - alvo.y) < 0.6 else 0.0
 	p.sobe = lerpf(p.get("sobe", p.degrau), p.degrau, 1.0 - exp(-dt * 10.0))
 	return p.sobe
 
