@@ -29,6 +29,9 @@ func jogar() -> void:
 	if fotos:
 		await _fotos(nova)
 		return
+	if OS.get_environment("SO") != "":
+		for x in OS.get_environment("SO").split(" "): await call(x)
+		return
 	var partes: Array[Callable] = [_horarios, _na_frente, _batida, _escola]
 	if nova:
 		for l in [Vector3(326, 0, 162), Vector3(40, 0, 20), Vector3(470, 0, 100), Vector3(1530, 0, 260), Vector3(-60, 0, 260)]:

@@ -508,6 +508,12 @@ func _quanto_acelera(c: Carro, e: Dictionary, dt: float) -> float:
 		var o: Dictionary = na_frente[0]
 		a = minf(a, _seguir(v, alvo, na_frente[1] - (L + o.c.dados.L) / 2, o.v))
 		por_sinal = o.get("no_sinal", false)
+	if na_rua:  # alguém vem na contramão, passando por um parado: espera ele voltar para a mão dele
+		for o in _filas.get(e.s ^ 1, []):
+			if o.desvio < 0.0:
+				var volta: float = trama.comp[e.s] - o.volta_em - e.d - L / 2
+				if volta > -1.0:
+					a = minf(a, _seguir(v, alvo, maxf(0.2, volta), 0.0))
 	# o cruzamento
 	e.no_sinal = false
 	if na_rua and not e.vez and falta < 60.0:
@@ -678,6 +684,8 @@ var _barrou: Node3D    ## o último que _frente() achou
 func _paciencia(c: Carro, e: Dictionary, v: float, dt: float) -> void:
 	## Alguém na frente: buzina, espera um pouco e, se der, passa pelo outro lado.
 	var b = e.barra
+	if e.desvio < 0.0 and e.d > e.volta_em:
+		e.desvio = 0.0
 	if b == null or not is_instance_valid(b) or e.livre > 9.0:
 		e.espera = maxf(0.0, e.espera - dt) if not e.has("linha") else e.espera
 		if e.desvio < 0.0:
@@ -692,7 +700,8 @@ func _paciencia(c: Carro, e: Dictionary, v: float, dt: float) -> void:
 			efeitos.buzina(c, e)
 		if e.espera > 3.0 and v < 1.5 and e.desvio == 0.0 and e.vira.is_empty() and _dah_para_passar(e):
 			e.desvio = -1.0
-			e.larga = 4.5
+			e.larga = 12.0
+			e.volta_em = e.d + e.livre + c.dados.L / 2 + 9.0 + (b.dados.L if b is Carro else 0.0)
 			if not e.trilho and e.livre < 4.0:  # sem lugar para virar: antes dá uma ré
 				c.set_meta("re", 1.0)
 				c.set_meta("lado", 0.0)
