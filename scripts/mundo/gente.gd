@@ -405,8 +405,8 @@ func _pisar(p: Dictionary, alvo: Vector3, dt: float) -> float:
 	p.olha_chao = p.get("olha_chao", 0) - 1
 	if p.olha_chao <= 0:
 		p.olha_chao = 8 if p.perto else 3
-		var h := get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(alvo + Vector3(0, 1.1, 0), alvo - Vector3(0, 1.2, 0), 1))
-		p.degrau = h.position.y - alvo.y if h and absf(h.position.y - alvo.y) < 0.6 else 0.0
+		var h := get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(alvo + Vector3(0, 1.1, 0), alvo - Vector3(0, 1.3, 0), 1))
+		p.degrau = h.position.y - alvo.y if h and h.position.y - alvo.y < 0.68 else 0.0  # mais alto que isso já é banco ou mesa
 	p.sobe = lerpf(p.get("sobe", p.degrau), p.degrau, 1.0 - exp(-dt * 10.0))
 	return p.sobe
 

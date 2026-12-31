@@ -105,6 +105,11 @@ func ponto(s: int, d: float, lado := 0.0) -> Vector3:
 	var r := Vector3(-v.z, 0, v.x).normalized() * lado
 	return p + r if s & 1 == 0 else p - r
 
+func ladeira(s: int, d: float) -> float:
+	## Quanto sobe por metro naquele ponto do sentido.
+	d = clampf(d, 3.0, maxf(3.0, comp[s] - 3.0))
+	return (ponto(s, d + 3.0).y - ponto(s, d - 3.0).y) / 6.0
+
 func rumo(s: int, d: float) -> Vector3:
 	return ruas.direcao(sent[s], d)
 
@@ -144,6 +149,9 @@ func virada(s: int, p: int) -> Dictionary:
 		d = d.normalized()
 		v = minf(v, sqrt(4.2 * (l / n) / maxf(0.001, antes.angle_to(d))) if i > 0 else v)
 		antes = d
+	var quebra := absf(ladeira(s, comp[s] - 5.0)) + absf(ladeira(p, 5.0))
+	if quebra > 0.2:  # esquina em ladeira: devagar, que o chão entorta
+		v = minf(v, 4.5)
 	var r := {"curva": c, "comp": l, "v": maxf(v, 2.6), "de": s, "para": p}
 	_viradas[k] = r
 	return r
@@ -164,7 +172,8 @@ func _perfil(s: int) -> PackedFloat32Array:
 		var dobra := rumo(s, d - 3.0).angle_to(rumo(s, d + 3.0)) / 6.0
 		var meio := clampf(d, 4.0, maxf(4.0, comp[s] - 4.0))
 		var salta := absf(ponto(s, meio - 4.0).y + ponto(s, meio + 4.0).y - 2.0 * ponto(s, meio).y) / 16.0  # lombada e fundo de ladeira
-		r.append(minf(CORRE.get(tipo(s), 10.0), minf(sqrt(3.4 / maxf(0.0001, dobra)), sqrt(4.0 / maxf(0.0001, salta)))))
+		var boa: float = minf(CORRE.get(tipo(s), 10.0), minf(sqrt(3.4 / maxf(0.0001, dobra)), sqrt(4.0 / maxf(0.0001, salta))))
+		r.append(minf(boa, 8.0) if absf(ladeira(s, d)) > 0.22 else boa)
 	for i in range(n - 1, -1, -1):
 		r[i] = minf(r[i], sqrt(r[i + 1] * r[i + 1] + 2.0 * 2.2 * PASSO))
 	return r

@@ -411,6 +411,8 @@ func _beira(o: Obra, perto: Obra, f: Array) -> void:
 				q = ruas.ponto([i, 1], b, l * (meio + CALCADA - 0.1)) + Vector3(0, MEIO_FIO, 0)
 				if ruas.perto(p.lerp(q, 0.5), 20.0).trecho != i:
 					continue
+			if [p, p.lerp(q, 0.5), q].any(func(x): return _na_outra(x, i)):
+				continue  # na esquina a mureta fecharia a rua que cruza
 			var v := q - p
 			var t := Transform3D(Basis.looking_at(v.normalized()), (p + q) / 2)
 			o.t = t
@@ -446,6 +448,18 @@ func _beira(o: Obra, perto: Obra, f: Array) -> void:
 		for d in TORRES:
 			if d >= f[1] and d < f[2]:
 				torre(o, d, "ferro")
+
+func _na_outra(p: Vector3, i: int) -> bool:
+	## p cai no asfalto, esquina redonda incluída, de outra rua que encontra esta?
+	for n in [ruas.trechos[i].a, ruas.trechos[i].b]:
+		if ruas.saem[n].size() < 3 or Vector2(p.x - ruas.nos[n].x, p.z - ruas.nos[n].z).length() > 40.0:
+			continue
+		for s in ruas.saem[n]:
+			if s[0] != i:
+				var q: Vector3 = ruas.trechos[s[0]].curva.get_closest_point(p)
+				if Vector2(q.x - p.x, q.z - p.z).length() < ruas.trechos[s[0]].largura / 2 + 1.8:
+					return true
+	return false
 
 func _mureta(o: Obra, i: int, a: float, b: float, l: float) -> void:
 	## Na orla, o banco de concreto que separa a calçada da areia.

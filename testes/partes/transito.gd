@@ -1,6 +1,6 @@
 extends ParteRobo
 ## Trânsito e gente em cima das ruas, nas duas cidades: "-- transito" e "-- nova transito".
-## Na região demora: dá para dividir, "-- nova transito 1de3".
+## Na região demora: dá para dividir, "-- nova transito 1de7".
 
 var tr: Transito
 var ge: Gente
@@ -29,20 +29,25 @@ func jogar() -> void:
 	if fotos:
 		await _fotos(nova)
 		return
-	if OS.get_environment("SO") != "":
-		for x in OS.get_environment("SO").split(" "): await call(x)
-		return
-	var partes: Array[Callable] = [_horarios, _na_frente, _batida, _escola]
+	var partes := [[_horarios, 20], [_na_frente, 5], [_batida, 6], [_capotou, 6], [_escola, 25]]  # [o quê, segundos que leva]
 	if nova:
 		for l in [Vector3(326, 0, 162), Vector3(40, 0, 20), Vector3(470, 0, 100), Vector3(1530, 0, 260), Vector3(-60, 0, 260)]:
-			partes.append(_rodar.bind([l], 125.0))
-		partes.append_array([_longe, _viatura_chega, _onibus, _bar])
+			partes.append([_rodar.bind([l], 125.0), 55])
+		partes.append_array([[_longe, 45], [_viatura_chega, 12], [_onibus, 15], [_bar, 5]])
 	else:
-		partes.append(_rodar.bind([jogo.cidade.no(2, 3), jogo.cidade.no(4, 2)], 90.0))
-	partes.append_array([_peso, _dois_jogadores])
-	var f := _fatia()  # "1de3" faz um terço
-	for i in range(partes.size() * (f[0] - 1) / f[1], partes.size() * f[0] / f[1]):
-		await partes[i].call()
+		partes.append([_rodar.bind([jogo.cidade.no(2, 3), jogo.cidade.no(4, 2)], 90.0), 40])
+	partes.append_array([[_peso, 8], [_dois_jogadores, 8]])
+	var so := OS.get_environment("SO")  # para quem conserta: SO="_onibus" roda só ela
+	var f := _fatia()                   # "1de7" faz a sétima parte do tempo, não da lista
+	var cesta := []
+	cesta.resize(f[1])
+	cesta.fill(0)
+	partes.sort_custom(func(x, y): return x[1] > y[1])
+	for x in partes:
+		var k := cesta.find(cesta.min())
+		cesta[k] += x[1]
+		if k == f[0] - 1 and (so == "" or x[0].get_method() in so.split(" ")):
+			await x[0].call()
 
 # ---------- contas, sem esperar ----------
 
@@ -124,26 +129,53 @@ func _rodar(lugares: Array, cada: float) -> void:
 		await _espera(6.0)
 		_antes.clear()
 		var fim := _tempo + cada
+		var fracao := []  # quantos andam, segundo a segundo: um instante só depende do sinal
 		while _tempo < fim:
 			await _espera(1.0 / 60.0)
 			if _tempo > fim - cada / 2:
 				tr.trilho = 16.0
 			_medir_carros()
+			if Engine.get_physics_frames() % 60 == 0 and tr.quantos() > 0:
+				fracao.append(tr._ia.values().filter(func(e): return e.v > 1.0).size() / float(tr.quantos()))
 			if Engine.get_physics_frames() % 12 == 0:
 				_medir_gente()
 		var presos := tr._ia.values().filter(func(e): return e.travado > 12.0)
 		var movem := tr._ia.values().filter(func(e): return e.v > 1.0).size()
 		pior = maxi(pior, presos.size())
-		andaram += movem / maxf(1.0, tr.quantos())
+		andaram += fracao.reduce(func(x, y): return x + y, 0.0) / fracao.size()
 		vezes += 1
 		print("    %s: %d carros, %d andando, %d presos, %d pessoas; %.0f + %.0f us" % [o, tr.quantos(), movem, presos.size(), ge.lista.size(), tr.custo, ge.custo])
+		if movem < tr.quantos() * 0.3:
+			presos = tr._ia.values().filter(func(e): return e.v <= 1.0)
 		for e in presos:
-			print("      preso: ", e.c.tipo, " em ", e.c.global_position.snappedf(0.1), " s ", e.s, " d ", snappedf(e.d, 0.1), "/", snappedf(tm.comp[e.s], 0.1), " fora ", snappedf(e.fora, 0.1), " livre ", e.livre, " barra ", [e.barra.name, e.barra.get("tipo"), e.barra.global_position.snappedf(0.1), tr._ia.get(e.barra, {}).get("travado", -1), tr._ia.get(e.barra, {}).get("lado", 0), tr._ia.get(e.barra, {}).get("fora", 0)] if is_instance_valid(e.barra) else "", " trilho ", e.trilho, " vira ", not e.vira.is_empty(), " vez ", e.vez, " travado ", snappedf(e.travado, 0.1))
+			print("      preso: ", e.c.tipo, " em ", e.c.global_position.snappedf(0.1), " s ", e.s, " d ", snappedf(e.d, 0.1), "/", snappedf(tm.comp[e.s], 0.1), " fora ", snappedf(e.fora, 0.1), " livre ", e.livre, " barra ", [e.barra.name, e.barra.get("tipo"), e.barra.global_position.snappedf(0.1), tr._ia.get(e.barra, {}).get("travado", -1), tr._ia.get(e.barra, {}).get("lado", 0), tr._ia.get(e.barra, {}).get("fora", 0)] if is_instance_valid(e.barra) else "", " trilho ", e.trilho, " vira ", not e.vira.is_empty(), " vez ", e.vez, " travado ", snappedf(e.travado, 0.1), " no sinal ", e.no_sinal, " porque ", _porque(e))
 	_confere(pior <= 3 and andaram / vezes > 0.35, "a rua não engarrafa", "no pior lugar %d presos, %.0f%% andando" % [pior, andaram / vezes * 100])
 	_confere(_fora.size() <= _pistas / 200, "ninguém sai da pista nas curvas", "%d de %d medidas; %s" % [_fora.size(), _pistas, _fora.slice(0, 5)])
 	_confere(_vermelho.size() == 0, "ninguém passa no vermelho", _vermelho.slice(0, 5))
 	_confere(_mal.size() <= _pisou / 80 and _pisou > 500, "pedestre fica na calçada, no chão certo", "%d de %d; %s" % [_mal.size(), _pisou, _mal.slice(0, 6)])
 	_confere(_faixas > 5, "gente atravessa na faixa", "%d medidas de gente atravessando" % _faixas)
+
+func _acima(c: Carro) -> float:
+	## Quanto o carro está acima do chão de verdade; de longe, onde ninguém olha, vale o desenho da rua.
+	var p := c.global_position
+	if tr._ia[c].longe > 150.0:
+		return p.y - tr.caminho(tr._ia[c], 0.0).y
+	var h := jogo.get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(p + Vector3(0, 1.6, 0), p - Vector3(0, 2.0, 0), 1))
+	return p.y - h.position.y if h else 9.0
+
+func _porque(e: Dictionary) -> String:
+	## O que segura um carro parado.
+	var r := []
+	var l := tr._da_frente(e, false)
+	if l:
+		r.append("%s a %.1f m, v %.1f, travado %.1f" % [l[0].c.name, l[1], l[0].v, l[0].travado])
+	if e.vira.is_empty():
+		for o in tr._filas.get(e.s ^ 1, []):
+			if o.desvio < 0.0:
+				r.append("contramão %s em %.1f volta em %.1f v %.1f livre %.1f" % [o.c.name, tm.comp[e.s] - o.d, tm.comp[e.s] - o.volta_em, o.v, o.livre])
+		r.append("para em %.1f, sinal %s, saída %s" % [tm.pare(e.s, e.c.dados.L), jogo.cidade.ruas.aberto(tm.sent[e.s]), tr._filas.get(e.prox, []).map(func(o): return [o.c.name, snappedf(o.d - tm.entrada(e.prox), 0.1), snappedf(o.v, 0.1), snappedf(o.travado, 0.1)])])
+		r.append("virando %s" % [tr._virando.get(tm.ate[e.s], []).map(func(o): return [o.c.name, o.s, o.prox, snappedf(o.d, 0.1), o.vira.is_empty(), snappedf(o.v, 0.1), snappedf(o.travado, 0.1)])])
+	return ", ".join(r)
 
 func _medir_carros() -> void:
 	for c in tr._ia:
@@ -157,15 +189,15 @@ func _medir_carros() -> void:
 		if e.vira.is_empty() and not velho.is_empty() and velho[0] == s and velho[2] < linha and e.d >= linha and tm.grau(tm.ate[s]) > 2 and jogo.cidade.ruas.tem_semaforo(tm.ate[s]):
 			# fechado há mais de um segundo e meio?
 			if e.v > 2.0 and not _aberto_ha(s, 0.0) and not _aberto_ha(s, 1.9):
-				_vermelho.append([c.tipo, s, snappedf(e.v, 0.1), e.trilho])
+				_vermelho.append([c.tipo, s, snappedf(e.v, 0.1), e.trilho, velho, snappedf(e.d, 0.1), snappedf(tm.pare(s, c.dados.L), 0.1), snappedf(tm.comp[s], 0.1), snappedf(e.fora, 0.1), c.name])
 		if e.vira.is_empty() and Engine.get_physics_frames() % 6 == 0 and e.d < tm.comp[s] - tm.corte[s] - 1.0:
 			_pistas += 1
 			var q := tm.ponto(s, e.d, tm.faixa[s])
 			var longe := Vector2(q.x - c.global_position.x, q.z - c.global_position.z).length()
 			var lado: float = (c.global_position - tm.ponto(s, e.d)).dot(tm.rumo(s, e.d).cross(Vector3.UP))
 			var cabe: float = jogo.cidade.ruas.trechos[s >> 1].largura / 2 + 0.25 - c.dados.W / 2
-			if lado > cabe or (lado < -0.4 and e.lado > 0.4) or absf(c.global_position.y - q.y) > 0.6 or longe > 6.0:
-				_fora.append([c.tipo, c.global_position.snappedf(0.1), "lado %.1f de %.1f" % [lado, cabe], snappedf(e.v, 0.1), "trilho" if e.trilho else "corpo", s, snappedf(e.lado, 0.1), snappedf(e.fora, 0.1), snappedf(c.global_position.y - q.y, 0.1)])
+			if lado > cabe or (lado < -0.4 and e.lado > 0.4) or absf(_acima(c)) > 0.45 or longe > 6.0:
+				_fora.append([c.tipo, c.global_position.snappedf(0.1), "lado %.1f de %.1f" % [lado, cabe], snappedf(e.v, 0.1), "trilho" if e.trilho else "corpo", s, snappedf(e.lado, 0.1), snappedf(e.fora, 0.1), snappedf(_acima(c), 0.01), snappedf(c.global_position.y - q.y, 0.01)])
 
 func _aberto_ha(s: int, seg: float) -> bool:
 	var c := jogo.cidade
@@ -280,6 +312,18 @@ func _batida() -> void:
 	await _espera(9.0)
 	_confere(not tr.efeitos.alerta(c) and (e.is_empty() or c.capotado or e.v > 0.5 or e.no_sinal or tr._ia.get(c, {}).is_empty()), "e depois segue viagem", "v %.1f" % e.get("v", -1.0))
 
+func _capotou() -> void:
+	## Carro da rua que virou sai do caminho: dali a pouco está de pé e segue.
+	var r := _reta()
+	_por(ge._calcada(Vector2i(r[0] >> 1, 1), 35.0) + Vector3(0, 0, 0))
+	await _espera(0.3)
+	_limpar_rua(jogo.jogador.global_position, 120.0)
+	var c := tr.por_na_rua("hatch", r[0], 14.0)
+	await _espera(0.2)
+	c.capotar(c.global_basis.z * 5.0)
+	await _espera(26.0)
+	_confere(not is_instance_valid(c) or not c.capotado, "carro da rua que capota não fecha a esquina para sempre")
+
 func _escola() -> void:
 	var portao: Vector3 = jogo.cidade.pontos["portao_colegio"]
 	jogo.ceu.hora = 6.7
@@ -378,6 +422,9 @@ func _onibus() -> void:
 		await _espera(0.3)
 		if l.frota[0].carro != null:
 			break
+	for x in ge.lugares.lista:  # com alguém esperando
+		if x.tipo == "ponto" and x.em.distance_to(p.em) < 14.0 and not x.quem.any(func(g): return is_instance_valid(g.no) and not g.fixo.is_empty()):
+			ge.lugares._povoar(x, [jogo.jogador])
 	var subiram := ge.lugares.embarcaram
 	var perto := INF
 	var parou := 0.0
