@@ -7,15 +7,24 @@ const RAMPA := 0.068       ## o trem sobe isto a cada metro para passar por cima
 const VAO := 8.0           ## altura dos trilhos no viaduto
 const AMARELO_ := Color(0.84, 0.66, 0.18)
 const FUNDO := 3.6         ## fundura do canal
+const PONTA_A := 84.0      ## quanto o trilho passa do desenho da região, em cada ponta, até o túnel
+const PONTA_B := 98.0
+const BOCA_A := 34.0       ## metros do começo do trilho até a boca do túnel
+const BOCA_B := 32.0       ## e da outra boca até o fim
+const PISO_TREM := 0.81    ## da plataforma até o trilho
+const MORRO := 10.5        ## o morro que cobre o túnel do lado da cidade
 
 var _trilho: Array = []    ## [posição do trilho, direção, altura do chão]: de 2 em 2 m
 var _viaduto := 0.0
+var _antes := PackedFloat32Array()   ## o terreno antes de abrir o corte do túnel
 var _canal: Array = []     ## [posição no nível da margem, direção]: de 5 em 5 m
 var _pontes: Array = []    ## [posição, direção da rua, meia largura]
 var _por_ladrilho := {}    ## ladrilho -> [[função, argumento], ...]
 
 func _init(cidade: CidadeNova) -> void:
 	super(cidade)
+	if not cidade.marcos:  # a primeira, a que planeja: as outras só montam ladrilho
+		_abrir_caminho()
 
 func _marca(p: Vector3, faz: String, x: Variant) -> void:
 	var k := CidadeNova.ladrilho(p)
@@ -27,6 +36,7 @@ func planejar() -> void:
 	for nome in cid.reservas:
 		var r: Array = cid.reservas[nome]
 		_marca(Vector3(r[0], 0, r[1]), "_marco", nome)
+	Agua.cavar(cid)
 	_planejar_trem()
 	_planejar_canal()
 	for v in cid.planta.vielas:
@@ -55,9 +65,10 @@ func montar_ladrilho(perto: Obra, longe: Obra, sempre: Obra, k: Vector2i) -> voi
 	x.f = longe
 	x._trilho = _trilho
 	x._viaduto = _viaduto
+	x._antes = _antes
 	x._canal = _canal
 	for p in _por_ladrilho.get(k, []):
-		if p[0] in ["_trem", "_corte", "_ponte", "_viela"]:
+		if p[0] in ["_trem", "_tunel", "_plataforma", "_corte", "_ponte", "_viela"]:
 			x.o = sempre
 		x.call(p[0], p[1])
 		x.o = perto
@@ -596,20 +607,60 @@ func _muro_da_frente() -> void:
 
 # ---------- trem ----------
 
-func _planejar_trem() -> void:
+func _no_trilho(d: float) -> Vector3:
+	## O desenho da região e, além dele, a mesma reta: d vai de -PONTA_A até o fim mais PONTA_B.
 	var c := cid.regiao.trem
 	var total := c.get_baked_length()
+	var p := c.sample_baked(clampf(d, 0.0, total))
+	if d < 0.0:
+		p += ((c.sample_baked(0.0) - c.sample_baked(4.0)) * Vector3(1, 0, 1)).normalized() * -d
+	elif d > total:
+		p += ((c.sample_baked(total) - c.sample_baked(total - 4.0)) * Vector3(1, 0, 1)).normalized() * (d - total)
+	return p
+
+func _abrir_caminho() -> void:
+	## Casa e poste que estariam em cima do trecho novo do trilho saem do desenho.
+	var total := cid.regiao.trem.get_baked_length()
+	var faixas := []
+	for x in [[-PONTA_A - 14.0, -2.0], [total + 2.0, total + PONTA_B + 4.0]]:
+		var a := _no_trilho(x[0])
+		var b := _no_trilho(x[1])
+		var w := (b - a).normalized().cross(Vector3.UP) * 5.5
+		faixas.append(PackedVector2Array([Vector2(a.x + w.x, a.z + w.z), Vector2(b.x + w.x, b.z + w.z), Vector2(b.x - w.x, b.z - w.z), Vector2(a.x - w.x, a.z - w.z)]))
+	cid.regiao.lotes = cid.regiao.lotes.filter(func(q): return faixas.all(func(f): return Geometry2D.intersect_polygons(Casas.canto(q, 0.5), f).is_empty()))
+	var eixo := []
+	for k in range(0, int(total) + 1, 2):
+		eixo.append(_no_trilho(k))
+	var no_meio := func(v: Vector2) -> bool:  # poste, árvore ou lixeira em cima do trilho
+		return faixas.any(func(f): return Geometry2D.is_point_in_polygon(v, f)) or eixo.any(func(e): return absf(e.x - v.x) < 2.7 and absf(e.z - v.y) < 2.7 and Vector2(e.x, e.z).distance_to(v) < 2.6)
+	for q in cid.planta.postes:  # os fios contam com a ordem da lista: o poste só chega para o lado
+		if no_meio.call(Vector2(q[0], q[2])):
+			var e := cid.regiao.trem.get_closest_point(Vector3(q[0], 0, q[2]))
+			var v := Vector2(q[0] - e.x, q[2] - e.z)
+			v = v.normalized() * 3.3 if v.length() < 3.3 and v.length() > 0.05 else v * 1.6
+			q[0] = e.x + v.x
+			q[2] = e.z + v.y
+	for q in cid.planta.ladrilhos.values():
+		if q.has("coisas"):
+			for i in range(q.coisas[0], q.coisas[0] + q.coisas[1] * 6, 6):
+				if no_meio.call(Vector2(cid.dados[i + 1], cid.dados[i + 3])):
+					cid.dados[i + 2] -= 80.0
+
+func _planejar_trem() -> void:
+	var total := cid.regiao.trem.get_baked_length() + PONTA_A + PONTA_B
 	var melhor := INF
 	var y := []
 	var n := int(total / 2.0)
 	for k in n + 1:
-		var p := c.sample_baked(k * 2.0)
+		var p := _no_trilho(k * 2.0 - PONTA_A)
 		var r := cid.ruas.perto(p, 20.0)
 		var chao := cid.regiao.altura(p.x, p.z)
+		if k * 2.0 > total - PONTA_B:
+			chao = minf(chao, 31.0)  # daqui em diante o morro sobe e o trem fura
 		var na_rua := false
 		if not r.is_empty():
 			var e: Dictionary = cid.ruas.trechos[r.trecho]
-			if e.tipo == "rodovia" and k * 2.0 < 700.0 and r.longe < melhor:
+			if e.tipo == "rodovia" and k * 2.0 > PONTA_A and k * 2.0 < 700.0 + PONTA_A and r.longe < melhor:
 				melhor = r.longe
 				_viaduto = k * 2.0
 			na_rua = r.longe < e.largura / 2 + Vias.CALCADA + 0.6
@@ -630,6 +681,172 @@ func _planejar_trem() -> void:
 		_trilho.append([Vector3(p.x, maxf(chao, alto), p.z), ((b - a) * Vector3(1, 0, 1)).normalized(), cid.regiao.altura(p.x, p.z), y[k][2] and alto < chao])
 	for k in range(0, n - 1, 6):
 		_marca(_trilho[k][0], "_trem", [k, mini(k + 6, n)])
+	_furar()
+	for l_ in [cid.vias._semaforos, cid.vias._placas]:
+		for k in l_:
+			l_[k] = l_[k].filter(func(q): return _trilho.all(func(t): return absf(t[0].x - q[1].x) > 2.6 or absf(t[0].z - q[1].z) > 2.6 or Vector2(t[0].x - q[1].x, t[0].z - q[1].z).length() > 2.5))
+	for p in JSON.parse_string(FileAccess.get_file_as_string("res://dados/trem.json")).paradas:
+		var m := parada(p.na)
+		var meio := int(p.comp / 4.0)
+		for k in range(m - meio, m + meio, 6):
+			_marca(_trilho[k][0], "_plataforma", [k, mini(k + 6, m + meio), float(p.lado), k == m - meio, k + 6 >= m + meio, p.na])
+
+func parada(reserva: String) -> int:
+	## O ponto do trilho mais perto do meio da estação.
+	var r: Array = cid.reservas[reserva]
+	var melhor := 0
+	for k in _trilho.size():
+		if Vector2(_trilho[k][0].x - r[0], _trilho[k][0].z - r[1]).length() < Vector2(_trilho[melhor][0].x - r[0], _trilho[melhor][0].z - r[1]).length():
+			melhor = k
+	return melhor
+
+func boca(qual: int) -> int:
+	## Onde o trilho entra na terra: 0 = do lado da cidade, 1 = do lado da vila.
+	return int(BOCA_A / 2.0) if qual == 0 else _trilho.size() - 1 - int(BOCA_B / 2.0)
+
+func _furar() -> void:
+	## Levanta o morro da cidade, guarda o terreno como ficou e abre nele o corte do túnel. A tampa, com o
+	## terreno de antes, é posta em _tunel().
+	var reg := cid.regiao
+	var a := _trilho[boca(0)] as Array
+	var fim := _trilho[boca(1)] as Array
+	var morro := func(x: Vector2) -> float:
+		var d: Vector3 = Vector3(x.x, 0, x.y) - a[0]
+		var f: float = -d.dot(a[1])
+		var l: float = absf(d.dot(a[1].cross(Vector3.UP)))
+		return MORRO * smoothstep(-1.0, 8.0, f - l * 0.10) * (1.0 - smoothstep(24.0, 62.0, f)) * (1.0 - smoothstep(10.0, 34.0, l))
+	for q in cid.planta.ladrilhos.values():
+		if q.has("coisas"):
+			for i in range(q.coisas[0], q.coisas[0] + q.coisas[1] * 6, 6):
+				cid.dados[i + 2] += morro.call(Vector2(cid.dados[i + 1], cid.dados[i + 3]))
+	for j in reg._lin:
+		for i in reg._col:
+			reg._alt[j * reg._col + i] += morro.call(Vector2(i, j) * reg._passo - reg.origem)
+	_antes = reg._alt.duplicate()
+	for x in [[0, boca(0) + 3], [boca(1) - 8, _trilho.size()]]:
+		for k in range(x[0], x[1]):
+			var p: Vector3 = _trilho[k][0]
+			var c := Vector2i(roundi((p.x + reg.origem.x) / reg._passo), roundi((p.z + reg.origem.y) / reg._passo))
+			for i in range(-2, 3):
+				for j in range(-2, 3):
+					var g := c + Vector2i(i, j)
+					var v := Vector2(g) * reg._passo - reg.origem
+					var d := Vector3(v.x, p.y, v.y) - p
+					if absf(d.dot(_trilho[k][1])) < 3.0 and absf(d.dot(_trilho[k][1].cross(Vector3.UP))) < 8.4:
+						reg._alt[g.y * reg._col + g.x] = p.y - 0.4
+			_trilho[k][2] = p.y - 0.4
+	_marca(a[0], "_tunel", [a[0], -a[1]])
+	_marca(fim[0], "_tunel", [fim[0], fim[1]])
+
+func _altura_antes(x: float, z: float) -> float:
+	var reg := cid.regiao
+	var u := (x + reg.origem.x) / reg._passo
+	var v := (z + reg.origem.y) / reg._passo
+	var i := int(u)
+	var j := int(v)
+	return lerpf(lerpf(_antes[j * reg._col + i], _antes[j * reg._col + i + 1], u - i), lerpf(_antes[(j + 1) * reg._col + i], _antes[(j + 1) * reg._col + i + 1], u - i), v - j)
+
+func _tunel(x: Array) -> void:
+	## Boca de pedra, tubo escuro de 28 m e a terra por cima. x = [boca, direção para dentro].
+	var p: Vector3 = x[0]
+	var dir: Vector3 = x[1]
+	var g := atan2(-dir.x, -dir.z)   # +z olha para fora
+	var con := Color(0.56, 0.53, 0.47)
+	o.em(p - Vector3(0, 0.4, 0), g)
+	var alto := 5.7
+	var topo := 8.6
+	for e: float in [-1.0, 1.0]:
+		o.caixa("gasto", Vector3(6.6, topo, 1.1), Vector3(e * 5.9, topo / 2, 0), con)
+		o.colide(Vector3(6.6, topo, 1.1), Vector3(e * 5.9, topo / 2, 0))
+		o.caixa("cimento", Vector3(0.9, alto + 0.1, 1.5), Vector3(e * 3.0, alto / 2, 0.1), con.lightened(0.12))
+		o.caixa("gasto", Vector3(1.1, 3.6, 5.0), Vector3(e * 8.9, 1.8, 2.0), con.darkened(0.06), e * 0.42)
+		o.colide(Vector3(1.1, 3.6, 5.0), Vector3(e * 8.9, 1.8, 2.0), e * 0.42)
+		o.caixa("cimento", Vector3(0.4, alto, 28.0), Vector3(e * 2.85, alto / 2, -14.2), Color(0.17, 0.165, 0.15))
+		o.colide(Vector3(0.4, alto, 28.0), Vector3(e * 2.85, alto / 2, -14.2))
+		for k in 3:  # quina do arco
+			o.caixa("cimento", Vector3(0.8 - k * 0.2, 0.34, 1.5), Vector3(e * (2.45 - k * 0.42), alto - 0.17 - (2 - k) * 0.33, 0.1), con.lightened(0.12))
+	o.caixa("gasto", Vector3(5.4, topo - alto, 1.1), Vector3(0, (topo + alto) / 2, 0), con)
+	o.colide(Vector3(5.4, topo - alto, 1.1), Vector3(0, (topo + alto) / 2, 0))
+	o.caixa("cimento", Vector3(6.9, 0.5, 1.5), Vector3(0, alto + 0.25, 0.1), con.lightened(0.12))
+	o.caixa("cimento", Vector3(1.0, 1.0, 0.3), Vector3(0, alto + 0.45, 0.8), con.lightened(0.2))
+	o.caixa("cimento", Vector3(18.6, 0.36, 1.5), Vector3(0, topo + 0.1, 0.1), con.lightened(0.12))
+	o.caixa("cimento", Vector3(5.6, 0.3, 28.0), Vector3(0, alto + 0.15, -14.2), Color(0.14, 0.135, 0.125))
+	o.colide(Vector3(5.6, 0.3, 28.0), Vector3(0, alto + 0.15, -14.2))
+	o.caixa("tinta", Vector3(5.6, alto, 0.2), Vector3(0, alto / 2, -28.2), Color(0.01, 0.01, 0.01))
+	o.colide(Vector3(5.6, alto, 0.2), Vector3(0, alto / 2, -28.2))
+	o.placa("p_67", Vector3(-6.0, 2.0, 0.57), Vector3.BACK, 2.4)
+	for k in 16:
+		o.peca("moita", Vector3(s.randf_range(-1, 1) * 8.0, 0, 3.4 + s.randf() * 2.0) + Vector3(5.0 * (1.0 if k % 2 else -1.0), 0, 0), s.randf() * TAU, Vector3.ONE * s.randf_range(0.8, 1.7))
+	# a terra por cima
+	var volta := Basis(Vector3.UP, g)
+	var pisar := PackedVector3Array()
+	var ponto := func(lx: float, lz: float) -> Vector3:
+		var q := p + volta * Vector3(lx, 0, lz)
+		q.y = _altura_antes(q.x, q.z) + 0.06
+		if absf(lx) < 7.0:
+			q.y = maxf(q.y, p.y + 6.0)
+		return q
+	o.em(Vector3.ZERO)
+	for i in 14:
+		for j in 16:
+			var lx := -17.5 + i * 2.5
+			var lz := -0.4 - j * 2.5
+			var q := [ponto.call(lx, lz), ponto.call(lx, lz - 2.5), ponto.call(lx + 2.5, lz - 2.5), ponto.call(lx + 2.5, lz)]
+			o.quad("terreno", q[0], q[1], q[2], q[3], Color.WHITE, q.map(func(v): return Vector2(v.x, v.z)))
+			pisar.append_array([q[0], q[1], q[2], q[0], q[2], q[3]])
+	o.pisa(pisar)
+
+func _plataforma(x: Array) -> void:
+	## Plataforma que acompanha o trilho, na altura do piso do trem. x = [de, até, lado, começo, fim, estação].
+	var velha: bool = x[5] == "estacao_velha"
+	var cor := Color(0.50, 0.47, 0.42) if velha else Color(0.48, 0.46, 0.42)
+	var larg := 3.2 if velha else 3.0
+	o.em(Vector3.ZERO)
+	var pisar := PackedVector3Array()
+	for k in range(x[0], x[1]):
+		var l := []
+		for q in [k, k + 1]:
+			var t: Array = _trilho[q]
+			var w: Vector3 = t[1].cross(Vector3.UP) * x[2]
+			var y := Vector3(0, PISO_TREM, 0)
+			l.append([t[0] + w * 1.62 + y, t[0] + w * 1.95 + y, t[0] + w * (1.62 + larg) + y, Vector3(0, -PISO_TREM - 0.9, 0)])
+		o.pe = l[0][0].y - 2.0
+		var a: Array = l[0] if x[2] > 0.0 else l[1]
+		var b: Array = l[1] if x[2] > 0.0 else l[0]
+		o.quad("tinta", a[0], b[0], b[1], a[1], AMARELO_ if not velha or k % 3 else Color(0.55, 0.47, 0.25))
+		o.quad("calcada", a[1], b[1], b[2], a[2], cor)
+		o.quad("cimento", b[0] + b[3], b[0], a[0], a[0] + a[3], cor.darkened(0.15))
+		o.quad("cimento", a[2] + a[3], a[2], b[2], b[2] + b[3], cor.darkened(0.15))
+		for q in [[a[0], b[0], b[2], a[2]], [b[0] + b[3], b[0], a[0], a[0] + a[3]], [a[2] + a[3], a[2], b[2], b[2] + b[3]]]:
+			pisar.append_array([q[0], q[1], q[2], q[0], q[2], q[3]])
+		if velha and (k - int(x[0])) == 3 or not velha and k == int(x[0]) + 3 and x[0] % 4 == 0:
+			var m: Vector3 = (a[2] + b[2]) / 2 - _trilho[k][1].cross(Vector3.UP) * x[2] * 0.5
+			o.vara("ferro", m, m + Vector3(0, 3.2, 0), 0.12, Color(0.26, 0.30, 0.28))
+			o.vara("ferro", m + Vector3(0, 3.2, 0), m + Vector3(0, 3.35, 0) - _trilho[k][1].cross(Vector3.UP) * x[2] * 0.9, 0.08, Color(0.26, 0.30, 0.28))
+			if not velha:
+				o.caixa("bulbo", Vector3(0.3, 0.08, 0.3), m + Vector3(0, 3.3, 0) - _trilho[k][1].cross(Vector3.UP) * x[2] * 0.9)
+			o.colide(Vector3(0.14, 3.2, 0.14), m + Vector3(0, 1.6, 0))
+	for e in 2:  # rampa nas pontas
+		if not x[3 + e]:
+			continue
+		var t: Array = _trilho[x[e]]
+		var w: Vector3 = t[1].cross(Vector3.UP) * x[2]
+		var v: Vector3 = t[1] * (-1.0 if e == 0 else 1.0) * 5.0
+		var y := Vector3(0, PISO_TREM, 0)
+		var a: Vector3 = t[0] + w * 1.62 + y
+		var b: Vector3 = t[0] + w * (1.62 + larg) + y
+		var c: Vector3 = b + v - y * 1.9
+		var d_: Vector3 = a + v - y * 1.9
+		var f := [a, d_, c, b]
+		if (c - a).cross(d_ - a).y < 0.0:
+			f.reverse()
+		o.quad("cimento", f[0], f[1], f[2], f[3], cor)
+		pisar.append_array([a, b, c, a, c, d_])
+		for q in [[a, d_], [b, c]]:
+			var baixo := Vector3(q[0].x, q[1].y - 0.5, q[0].z)
+			o.quad("cimento", q[0], q[1], baixo, baixo, cor.darkened(0.15))
+			o.quad("cimento", baixo, q[1], q[0], q[0], cor.darkened(0.15))
+	o.pisa(pisar)
 
 func _trem(x: Array) -> void:
 	var ferro := Color(0.40, 0.33, 0.28)

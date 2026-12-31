@@ -1,0 +1,17 @@
+{
+ "_leia": "Barcos e píeres da região. tipos: L, W = comprimento e largura em metros; piso = altura do convés acima da água; vmax em m/s, acel em m/s², volta = rad/s com o leme todo; bancos: [x, y, z] de quem dirige e dos passageiros (frente é -z); de_pe = quem dirige vai em pé. subida: a rampa da estrada até a margem da represa, [x, z]. pieres: em = [x, z] em terra, para = [x, z] na direção da água, comp = metros; barcos: [tipo, metros pelo píer, lado, cor].",
+ "tipos": {
+  "lancha": {"nome": "Lancha", "L": 6.4, "W": 2.3, "piso": 0.30, "teto": 1.7, "roda": 0.0, "peso": 1.1, "vmax": 17.0, "acel": 6.5, "volta": 0.95, "calado": 0.65, "tom": 1.15, "vagas": 4, "fila": 1.0, "meio": 0.0, "borda": 0.92,
+   "bancos": [[0.52, 0.30, 0.30], [-0.52, 0.30, 0.30], [0.50, 0.30, 1.72], [-0.50, 0.30, 1.72]]},
+  "bote": {"nome": "Voadeira", "L": 4.6, "W": 1.6, "piso": 0.16, "teto": 1.2, "roda": 0.0, "peso": 0.5, "vmax": 10.5, "acel": 4.0, "volta": 1.15, "calado": 0.45, "tom": 1.55, "vagas": 3, "fila": 0.9, "meio": 0.0, "borda": 0.58,
+   "bancos": [[0.30, 0.06, 1.38], [0.0, 0.06, 0.10], [0.0, 0.06, -1.0]]},
+  "pesqueiro": {"nome": "Barco de pesca", "L": 9.2, "W": 3.0, "piso": 0.42, "teto": 3.2, "roda": 0.0, "peso": 2.4, "vmax": 8.0, "acel": 2.0, "volta": 0.55, "calado": 0.95, "tom": 0.55, "vagas": 4, "fila": 1.0, "meio": 0.0, "borda": 1.12, "de_pe": true,
+   "bancos": [[0.0, 0.42, -0.35], [0.95, 0.42, 1.7], [-0.95, 0.42, 1.7], [0.0, 0.42, 3.3]]}
+ },
+ "subida": {"de": [997, -371], "ate": [1001, -421]},
+ "pieres": [
+  {"nome": "Píer da praia", "em": [330, 575], "para": [330, 700], "comp": 34.0, "barcos": [["lancha", 28.0, 1, "#c8452e"], ["pesqueiro", 24.0, -1, "#2f6a78"]]},
+  {"nome": "Píer da orla", "em": [1500, 535], "para": [1500, 700], "comp": 36.0, "barcos": [["lancha", 28.0, -1, "#2c5fa0"], ["pesqueiro", 28.0, 1, "#a63f2f"]]},
+  {"nome": "Píer da represa", "em": [1004, -421], "para": [1126, -408], "comp": 26.0, "barcos": [["bote", 20.0, 1, "#5f7f58"], ["bote", 20.0, -1, "#8d9596"]]}
+ ]
+}

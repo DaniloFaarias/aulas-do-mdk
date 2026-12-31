@@ -23,6 +23,12 @@ const T_SUBIR := 0.50
 const V_PRANCHA := 10.0
 const V_VOO := 9.0
 const ALTO_VOO := 4.6        ## metros acima do chão
+const ENTRA_NA_AGUA := 1.22  ## mais fundo que isto, ele perde o pé e nada
+const SAI_DA_AGUA := 1.08
+const BOIA := 1.15           ## quanto do corpo fica dentro da água
+const NADA := 2.0
+const NADA_RAPIDO := 3.7
+const AFOGA := 9.0           ## dano por segundo debaixo da água e sem fôlego
 
 @export var id := "danilo"
 
@@ -56,6 +62,12 @@ var controla: Inspetor = null  ## inspetor que ele dirige com o poder do Mauro
 var levado_por: Personagem = null  ## quem voa com ele
 var mirando := false         ## de arma apontada: anda devagar, virado para onde olha
 var em_cena := false         ## parado e a salvo enquanto passa uma cutscene
+var nadando := false
+var submerso := false        ## de cabeça dentro da água: gasta fôlego
+var molhado := 0.0           ## segundos que ele ainda pinga
+var embalo := Vector3.ZERO   ## velocidade do trem que o leva; quem escreve é o Trem
+var embalo_giro := 0.0
+var _bracada := 0.0
 
 func _ready() -> void:
 	add_to_group("personagens")
@@ -99,25 +111,43 @@ func _physics_process(dt: float) -> void:
 	if carro:
 		_largar_acao()
 		_fora = 0.0
+		nadando = false
+		submerso = Agua.nivel(global_position) - global_position.y > 1.1
+		if submerso:
+			_prender_folego(dt, 5.0)
 		global_transform = carro.assento(self)
-		_visual.scale = Vector3.ONE * (1.0 if carro.dados.has("moto") else 0.72)  # cabeção tem que caber
-		_anim.atualizar(dt, 0.0, Animador.NA_MOTO if carro.dados.has("moto") else Animador.SENTADO)
+		_visual.scale = Vector3.ONE * (1.0 if carro.dados.has("moto") or carro is Barco else 0.72)  # cabeção tem que caber
+		var de_pe: bool = carro.motorista == self and carro.dados.get("de_pe", false)
+		_anim.atualizar(dt, 0.0, Animador.NO_LEME if de_pe else Animador.NA_MOTO if carro.dados.has("moto") else Animador.SENTADO)
 		barulho = 25.0 if absf(carro.velocidade) > 2.0 else 0.0
 		return
 	if vida <= 0.0:
 		_largar_acao()
-		velocity = Vector3(0, velocity.y - DESCE * dt, 0)
+		var tona := Agua.nivel(global_position) - 0.35
+		velocity = Vector3(0, velocity.y - DESCE * dt if global_position.y > tona else clampf(tona - global_position.y, 0.0, 0.8), 0)
 		move_and_slide()
 		_anim.atualizar(dt, 0.0, Animador.CAIDO)
 		return
 	if amigo_de:
 		_seguir()
+	if nadando and (is_instance_valid(levado_por) or efeitos.tem("voando")):
+		_sair_da_agua()
 	if is_instance_valid(levado_por):
 		_de_carona(dt)
 		return
 	if efeitos.tem("voando"):
 		_voar(dt)
 		return
+	var agua := Agua.nivel(global_position)  # -INF onde não há
+	var prof := agua - global_position.y
+	var boiando := efeitos.tem("surfando") and prof > -0.12 and Agua.fundura(global_position) > 0.2
+	if (nadando or prof > ENTRA_NA_AGUA) and not efeitos.tem("surfando") and acao != "subir":
+		_nadar(dt, agua)
+		return
+	if nadando:
+		_sair_da_agua()
+	submerso = false
+	molhado = maxf(0.0, molhado - dt)
 	if efeitos.tem("controlando") or efeitos.tem("na_roda"):
 		_largar_acao()  # as teclas agora são do inspetor
 	_decidir(dt)
@@ -140,9 +170,11 @@ func _physics_process(dt: float) -> void:
 		v = V_PRANCHA
 	if efeitos.tem("break"):
 		v = ANDAR
+	if prof > 0.25 and not boiando:  # água pela perna pesa
+		v *= lerpf(0.95, 0.5, prof / ENTRA_NA_AGUA)
 	var plano := Vector3(velocity.x, 0, velocity.z)
 	var antes := plano
-	var chao := is_on_floor()
+	var chao := is_on_floor() or boiando and velocity.y <= 0.0
 	match acao:
 		"esquiva", "recuo":
 			var k := _t / _dura
@@ -159,8 +191,10 @@ func _physics_process(dt: float) -> void:
 			plano = plano.move_toward(alvo, (NO_AR if not chao else (7.0 if efeitos.tem("surfando") else FREIA if alvo.length() < plano.length() or alvo.dot(plano) < 0.0 else ARRANCA)) * dt)
 	var queda := velocity.y
 	velocity = Vector3(plano.x, (-0.5 if chao and velocity.y <= 0.0 else velocity.y - (SOBE if velocity.y > 0.0 else DESCE) * dt), plano.z)
+	if boiando and velocity.y <= 0.0:  # a prancha corre na superfície
+		velocity.y = clampf(prof * 9.0, -2.0, 5.0)
 	move_and_slide()
-	if is_on_floor():
+	if is_on_floor() or boiando and queda <= 0.0:
 		if _fora > 0.12 and queda < -2.0:
 			_anim.amassa = clampf(-queda / 9.0, 0.25, 1.0)
 			pousou.emit(-queda)
@@ -182,6 +216,12 @@ func _physics_process(dt: float) -> void:
 	_anim.inclina = _anim.inclina.lerp(pende, 1.0 - exp(-dt * 9.0))
 	_agacha = move_toward(_agacha, 1.0 if comando.agachar else 0.0, dt * 5.0)
 	var real := Vector2(get_real_velocity().x, get_real_velocity().z).length()
+	if prof > 0.1 and real > 0.4 and is_on_floor():
+		molhado = maxf(molhado, 6.0)
+		_bracada += real * dt
+		if _bracada > 0.85:
+			_bracada = 0.0
+			Agua.mundo.respingo(global_position, 0.12 + real * 0.03)
 	barulho = 0.0 if real < 0.4 else (2.5 if comando.agachar else (14.0 if correndo else 6.0))
 	_animar(dt, real if acao in ["", "arremessa", "tacada"] else 0.0)
 
@@ -264,6 +304,84 @@ func _decidir(dt: float) -> void:
 	comando.esquivar = false
 	comando.golpear = false
 
+# ---------- água ----------
+
+func _prender_folego(dt: float, gasto: float) -> void:
+	## Debaixo da água. Acabou o fôlego, afoga aos poucos.
+	folego = clampf(folego - (0.0 if efeitos.tem("folego") else gasto) * dt, 0.0, 100.0)
+	if folego <= 0.0:
+		_cansado = true
+		levar_dano(AFOGA * dt)
+
+func _sair_da_agua() -> void:
+	nadando = false
+	submerso = false
+	_visual.position.y = 0.0
+	_visual.rotation.x = 0.0
+
+func _nadar(dt: float, agua: float) -> void:
+	## Boia sozinho. Correr nada rápido e gasta fôlego, agachar mergulha e, soltando, ele volta à tona.
+	## Pular sobe na beira, no píer ou no barco que estiver na frente.
+	if not nadando:
+		nadando = true
+		comando.sacar = "mao"
+		Agua.mundo.respingo(global_position, clampf(-velocity.y * 0.11, 0.25, 1.0))
+	molhado = 12.0
+	if comando.pular and _achar_borda(ENTRA_NA_AGUA + 1.15):
+		_largar_acao()
+		_sair_da_agua()
+		_comecar("subir", T_SUBIR * 1.4)
+		return
+	_largar_acao()
+	var querer := Vector3(comando.mover.x, 0, -comando.mover.y).limit_length(1.0).rotated(Vector3.UP, comando.olhar)
+	if efeitos.tem("controlando") or efeitos.tem("na_roda"):
+		querer = Vector3.ZERO
+	var rapido := comando.correr and not _cansado and querer.length() > 0.1
+	var prof := agua - global_position.y
+	submerso = prof > 1.55
+	if submerso:
+		_prender_folego(dt, 11.0 if rapido else 5.0)
+	else:
+		folego = clampf(folego + (-9.0 if rapido and not efeitos.tem("folego") else 4.0 if querer.length() > 0.1 else 9.0) * dt, 0.0, 100.0)
+		if folego <= 0.0:
+			_cansado = true
+	if _cansado and folego > 25.0:
+		_cansado = false
+	var v := (NADA_RAPIDO if rapido else (1.3 if _cansado else NADA)) * (1.4 if efeitos.tem("rapido") else 1.0)
+	var plano := Vector3(velocity.x, 0, velocity.z).move_toward(querer * v, 5.0 * dt)  # a água segura quem quer mudar de rumo
+	var sobe: float
+	if comando.agachar:
+		sobe = -1.5 if querer.length() < 0.1 else minf(v * sin(comando.inclinar) - 0.5, -0.9 if prof < 1.8 else 9.0)
+	else:
+		sobe = clampf((prof - BOIA + sin(Time.get_ticks_msec() * 0.0014 + vaga) * 0.05) * 3.0, -2.0, 1.9)
+	var y := move_toward(velocity.y, sobe, (9.0 + absf(velocity.y) * 5.0) * dt)
+	var chao := agua - Agua.fundura(global_position) + 0.25  # longe da costa não há chão montado: vale a conta
+	if y < 0.0 and global_position.y < chao:
+		y = 0.0
+	velocity = Agua.mundo.segura(global_position, Vector3(plano.x, y, plano.z))
+	move_and_slide()
+	_fora = 0.0
+	_pulou = false
+	prof = agua - global_position.y
+	if prof < 0.2 or is_on_floor() and prof < SAI_DA_AGUA:
+		_sair_da_agua()
+	var anda := plano.length()
+	if querer.length() > 0.1:
+		rotation.y = lerp_angle(rotation.y, atan2(-querer.x, -querer.z), 1.0 - exp(-dt * 3.5))
+	barulho = 0.0 if submerso else (10.0 if rapido else 3.0)
+	_bracada += dt * anda / 2.6
+	if _bracada > 1.0:
+		_bracada = 0.0
+		Agua.mundo.bracada(global_position + Vector3(0, minf(prof, 1.3), 0) - global_basis.z * 0.5, submerso, rapido)
+	_agacha = 0.0
+	_anim.acao = ""
+	_anim.no_ar = 0.0
+	_anim.amassa = 0.0
+	_anim.nado = move_toward(_anim.nado, clampf(anda / 1.0, 0.0, 1.0), dt * 3.0)
+	_visual.position.y = 0.42 * _anim.nado if nadando else 0.0  # deitado, o corpo todo vai para a tona
+	_visual.rotation.x = lerpf(_visual.rotation.x, clampf(velocity.y * -0.22, -0.7, 0.7) if submerso else 0.0, 1.0 - exp(-dt * 4.0)) if nadando else 0.0
+	_anim.atualizar(dt, anda, Animador.NADANDO)
+
 # ---------- poderes que mudam o corpo ----------
 
 func _voar(dt: float) -> void:
@@ -271,7 +389,7 @@ func _voar(dt: float) -> void:
 	_largar_acao()
 	var querer := Vector3(comando.mover.x, 0, -comando.mover.y).limit_length(1.0).rotated(Vector3.UP, comando.olhar)
 	var chao := get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(global_position + Vector3(0, 0.3, 0), global_position + Vector3(0, -40, 0), 1))
-	var alto: float = (chao.position.y if chao else 0.0) + (1.0 if comando.agachar else ALTO_VOO)
+	var alto: float = maxf(chao.position.y if chao else 0.0 if Agua.nivel(global_position) == -INF else -INF, Agua.nivel(global_position)) + (1.0 if comando.agachar else ALTO_VOO)
 	var plano := Vector3(velocity.x, 0, velocity.z).move_toward(querer * V_VOO, 16.0 * dt)
 	velocity = Vector3(plano.x, clampf((alto - global_position.y) * 2.5, -5.0, 5.0), plano.z)
 	move_and_slide()
@@ -402,6 +520,12 @@ func escorregar() -> void:
 		return
 	_comecar("escorrega", 1.5)
 
+func arremessar(v: Vector3) -> void:
+	## Jogado longe pelo trem: vai ao chão e levanta sozinho, se ainda tiver vida.
+	_largar_acao()
+	_comecar("escorrega", 1.7)
+	velocity = v
+
 func mostrar(sim: bool) -> void:
 	_visual.visible = sim
 
@@ -424,12 +548,18 @@ func _seguir() -> void:
 	comando.olhar = atan2(-d.x, -d.z)
 	comando.mover = Vector2(0, 1) if d.length() > 0.7 else Vector2.ZERO
 	comando.correr = d.length() > 2.5
+	comando.agachar = nadando and amigo_de.submerso
+	comando.inclinar = amigo_de.comando.inclinar
+	if nadando and not amigo_de.nadando:
+		comando.pular = true  # sobe na beira por onde o amigo subiu
 	if d.length() > 28.0:
 		global_position = amigo_de.global_position + Vector3(-sin(a), 0.3, -cos(a)) * 2.0
 		reset_physics_interpolation()
 
 func entrar(c: Carro) -> void:
 	_largar_acao()
+	if nadando:
+		_sair_da_agua()
 	_visual.transform = Transform3D(Basis(Vector3.UP, PI), Vector3.ZERO)
 	carro = c
 	if c.motorista:
@@ -445,6 +575,8 @@ func sair() -> void:
 	_visual.scale = Vector3.ONE
 	var lado := -1.0 if carro.motorista == self or vaga % 2 else 1.0
 	global_position = carro.global_position + carro.global_basis.x * lado * (carro.dados.W / 2 + 0.5) + carro.global_basis.z * vaga * 0.7 + Vector3(0, 0.15, 0)
+	if carro is Barco:
+		global_position = carro.desembarque(self)
 	rotation = Vector3(0, carro.rotation.y, 0)
 	if carro.motorista == self:
 		carro.motorista = null
