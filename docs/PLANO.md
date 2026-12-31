@@ -97,5 +97,5 @@ Texturas de asfalto, parede, janela e poste vieram do mesmo site, mas a página 
 ## Repositório fechado, sem página
 Decidido pelo Danilo em 31/12/2026: o repositório fica privado e o jogo não depende mais da página na internet.
 - O agente testa na nuvem: o robô inteiro e as fotos, em toda entrega. A publicação da página só roda se alguém mandar.
-- O Danilo joga no PC, abrindo o projeto no Godot 4.5.1 depois de baixar a branch. A nuvem não tem placa de vídeo, então a sensação e a fluidez só ele confere.
+- O Danilo joga no PC, abrindo o projeto no Godot 4.8 depois de baixar a branch. A nuvem não tem placa de vídeo, então a sensação e a fluidez só ele confere.
 - O alvo principal passa a ser o PC. O renderizador continua `gl_compatibility` até a fluidez ser medida; trocar é decisão grande, pergunte antes.

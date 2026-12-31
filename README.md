@@ -1,9 +1,9 @@
 # Aulas do MDK
 
-Mundo aberto de terror com a turma do MDK. Feito no Godot 4.5.
+Mundo aberto de terror com a turma do MDK. Feito no Godot 4.8.
 
 ## Abrir no seu PC
-1. Baixe o **Godot 4.5.1** (versão Standard) em godotengine.org e descompacte.
+1. Baixe o **Godot 4.8** (versão Standard) em godotengine.org e descompacte.
 2. No Godot, clique em **Importar** e escolha o `project.godot` desta pasta. A primeira vez demora um pouco.
 3. Aperte **F5** para jogar.
 4. No VS Code, use **Arquivo > Abrir Pasta** nesta mesma pasta. Aceite a extensão **godot-tools** quando ele sugerir e, nas configurações dela, aponte o caminho do Godot. Depois disso, **Terminal > Executar Tarefa** tem "Jogar" e "Testar com o robô".

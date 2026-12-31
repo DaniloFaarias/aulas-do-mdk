@@ -78,6 +78,7 @@ O plano completo, com a divisão entre agentes, está em `docs/PLANO.md`; as ima
 - [ ] Medir a fluidez no PC do Danilo (F3 mostra os números) e combinar a meta
 - [x] Rodada B: colégio por dentro e por fora, carros novos, mapa e radar (feita em 31/12/2026, falta o Danilo jogar)
 - [ ] O Danilo jogar o colégio e aprovar
+  - Jogou em 31/12/2026: está mais avançado, mas sem acabamento, com coisa muito quadrada e coisa muito redonda. Espera que melhore ao longo do desenvolvimento.
 - [ ] Rodada C: quebrada e centro, armas e loja, trânsito e gente
 - [ ] Rodada D: orla, vila, serra, Cidade Nova, interiores e as missões nos lugares novos
 

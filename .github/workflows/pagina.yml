@@ -21,7 +21,7 @@ jobs:
       - uses: actions/cache@v4
         with:
           path: ~/.local/share/godot/export_templates
-          key: modelos-web-4.5.1
+          key: modelos-web-4.8
       - name: Exporta para a web
         run: bash ferramentas/web.sh
       - name: Publica na gh-pages

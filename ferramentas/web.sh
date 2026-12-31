@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Exporta o jogo para o navegador em exportado/web. Rode ferramentas/nuvem.sh antes.
 set -euo pipefail
-V=4.5.1
+V=4.8
 cd "$(dirname "$0")/.."
 M="$HOME/.local/share/godot/export_templates/$V.stable"
 if [ ! -f "$M/web_nothreads_release.zip" ]; then
