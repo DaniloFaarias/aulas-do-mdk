@@ -82,12 +82,17 @@ func tem_terra(area: Rect2) -> bool:
 				return true
 	return false
 
+func cobre(x: float, z: float) -> Color:
+	## O que cobre o chão ali: vermelho = terra, verde = cimento, azul = areia.
+	var e := _mascara.get_width() / reg.tamanho.x
+	return _mascara.get_pixel(clampi(int((x + reg.origem.x) * e), 0, _mascara.get_width() - 1), clampi(int((z + reg.origem.y) * e), 0, _mascara.get_height() - 1))
+
 # ---------- água ----------
 
 func agua() -> void:
 	var n := MeshInstance3D.new()
 	var m := PlaneMesh.new()
-	m.size = Vector2(9000, 9000)
+	m.size = Vector2(20000, 20000)
 	n.mesh = m
 	n.material_override = Obra.mats.mar
 	n.position = Vector3(800, reg.mar, 0)
@@ -179,7 +184,7 @@ func plantas(perto: Obra, longe: Obra, k: Vector2i) -> void:
 			"arvore", "arvore_rua":
 				var cor: Color = VERDES[qual % VERDES.size()]
 				perto.solta("carga_arvore_%d" % (qual % 4), x, cor.srgb_to_linear() * 1.7)
-				longe.solta("longe_arvore", x, cor.darkened(0.12))
+				longe.solta("longe_arvore", x, cor.darkened(0.42))
 				if tipo == "arvore_rua":
 					perto.em(p)
 					perto.caixa("tinta", Vector3(1.1, 0.03, 1.1), Vector3(0, 0.01, 0), Color(0.34, 0.25, 0.17), d[i + 4], 16)
@@ -298,7 +303,7 @@ func fundo() -> void:
 		for i in range(0, d.size(), 18):  # uma em cada três, um pouco maior
 			if d[i] == 0.0:
 				var e := d[i + 5] * 1.45
-				var c: Color = VERDES[i % VERDES.size()].darkened(0.12)
+				var c: Color = VERDES[i % VERDES.size()].darkened(0.42)
 				bolas.append_array([e, 0, 0, d[i + 1], 0, e, 0, d[i + 2], 0, 0, e, d[i + 3], c.r, c.g, c.b, 1.0])
 	var depois := []
 	o.entrega(cid, depois)

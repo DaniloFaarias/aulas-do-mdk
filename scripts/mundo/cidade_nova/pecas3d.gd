@@ -3,7 +3,7 @@ extends RefCounted
 ## O que se repete pela cidade: janela, grade, caixa d'água, poste, semáforo, planta. Cada peça é um molde
 ## feito uma vez só. Nome que não está aqui vem de Texturas.objeto. Só na linha principal.
 
-const BRANCO := Color(0.88, 0.87, 0.82)
+const BRANCO := Color(0.74, 0.73, 0.69)
 const FERRO := Color(0.17, 0.17, 0.18)
 const CONCRETO := Color(0.60, 0.58, 0.54)
 const VIDRO := Color(0.09, 0.13, 0.16)

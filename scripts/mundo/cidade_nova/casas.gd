@@ -12,7 +12,7 @@ const LIMPO := [Color(0.88, 0.88, 0.86), Color(0.80, 0.84, 0.88), Color(0.86, 0.
 const PORTA := [Color(0.44, 0.24, 0.15), Color(0.22, 0.38, 0.46), Color(0.56, 0.55, 0.52), Color(0.50, 0.18, 0.15), Color(0.25, 0.40, 0.28), Color(0.84, 0.82, 0.76)]
 const TIJOLO := Color(0.90, 0.88, 0.88)
 const TIJOLO_LONGE := Color(0.58, 0.34, 0.25)
-const LAJE := Color(0.60, 0.58, 0.54)
+const LAJE := Color(0.50, 0.48, 0.45)
 const TELHA_LONGE := Color(0.52, 0.29, 0.19)
 const LOJAS_VILA := ["BOTECO DO JOJO", "MERCEARIA", "SALÃO DA CREUZA", "BAR DO NEGUEBA", "BICICLETARIA", "BORRACHARIA", "AÇAÍ DO MORRO", "BARBEARIA 67", "DEPÓSITO DE GÁS", "MERCADINHO", "PASTEL E CALDO", "FRUTARIA", "CONSERTA-SE TV"]
 const LOJAS_CENTRO := ["MERCADO", "LOTÉRICA", "FARMÁCIA", "FITAS E DISCOS", "PADARIA", "PASTELARIA", "CÓPIAS", "CHAVEIRO", "BAZAR", "AÇOUGUE", "ADEGA", "SAPATARIA", "ÓTICA AURORA", "MODAS MANDRAKE", "LANCHES", "RELOJOARIA", "MÓVEIS", "BANCO MANDRAKE", "HOTEL AURORA", "PAPELARIA", "LIVRARIA"]
@@ -72,7 +72,7 @@ func _um(lista: Array) -> Variant:
 	return lista[s.randi() % lista.size()]
 
 func _tom(cor: Color) -> Color:
-	return Color.from_hsv(cor.h, cor.s * s.randf_range(0.62, 0.90), cor.v * s.randf_range(0.80, 0.94))  # tinta tomou sol
+	return Color.from_hsv(cor.h, cor.s * s.randf_range(0.62, 0.90), cor.v * s.randf_range(0.68, 0.84))  # tinta tomou sol
 
 func _janela(p: Vector3, n: Vector3, larga := false, grade := false) -> void:
 	## n = para onde ela olha, no lote.
@@ -157,7 +157,7 @@ func _picho(x: float, y: float, z: float, n: Vector3, larg: float) -> void:
 	var nome: String = _um(PICHO)
 	var r: float = Obra.letreiros[nome][4]
 	var a := minf(larg, 1.7 * r)
-	o.placa(nome, Vector3(x, y, z) + n * 0.015, n, a, Color(0.94, 0.92, 0.88))
+	o.placa(nome, Vector3(x, y, z) + n * 0.015, n, a, Color(0.78, 0.77, 0.74))
 
 func _muro(a: Vector3, b: Vector3, alto: float, mat: String, cor: Color, picho := false) -> void:
 	## Muro entre dois pontos, com rufo em cima.
@@ -268,11 +268,18 @@ func _quebrada() -> void:
 
 func _chao_da_frente(patio: float) -> void:
 	## O recuo entre a casa e a calçada é cimentado, no nível dela.
-	if l.bairro == "Morro":
+	if l.bairro == "Morro":  # soleira
+		o.caixa("cimento", Vector3(1.6, 1.2, 1.0), Vector3(-w * 0.08, -0.56, d / 2 + 0.45), LAJE.lightened(0.05), 0.0, 29)
+		o.colide(Vector3(1.6, 1.2, 1.0), Vector3(-w * 0.08, -0.56, d / 2 + 0.45))
 		return
 	var r: float = l.recuo + patio + 0.25
-	o.caixa("cimento", Vector3(w, 0.9, r), Vector3(0, -0.44, d / 2 - patio + r / 2 - 0.05), LAJE.lightened(0.05), 0.0, 29)
-	o.colide(Vector3(w, 0.9, r), Vector3(0, -0.44, d / 2 - patio + r / 2 - 0.05))
+	var g := _grosso()
+	o.caixa("cimento", Vector3(w, g, r), Vector3(0, 0.01 - g / 2, d / 2 - patio + r / 2 - 0.05), LAJE.lightened(0.05), 0.0, 29)
+	o.colide(Vector3(w, g, r), Vector3(0, 0.01 - g / 2, d / 2 - patio + r / 2 - 0.05))
+
+func _grosso() -> float:
+	## Quanto o chão da frente desce: na ladeira, a ponta de baixo tem de chegar à calçada.
+	return clampf(l.em.y - l.baixo + 0.6, 0.9, 5.0)
 
 func _terreo(z: float) -> void:
 	## Porta, janela com grade e, na casa larga, garagem.
@@ -362,7 +369,7 @@ func _laje(h: float, lw: float, ld: float, z: float, pele: String, pinta: Color,
 func _agua_furtada(h: float, lw: float, ld: float, z: float, mat: String) -> void:
 	## Telhado de duas águas, com a empena de tijolo.
 	var alto := lw * 0.17 if mat == "telha" else lw * 0.11
-	var cor: Color = Color.WHITE if mat == "telha" else _um([Color(0.62, 0.62, 0.60), Color(0.50, 0.40, 0.34), Color(0.52, 0.58, 0.62)])
+	var cor: Color = Color.WHITE if mat == "telha" else _um([Color(0.46, 0.46, 0.44), Color(0.42, 0.34, 0.29), Color(0.38, 0.42, 0.45)])
 	_duas_aguas(Vector3(0, h, z), lw + 0.5, ld + 0.7, alto, mat, cor)
 	for e: float in [1.0, -1.0]:
 		var zz := z + e * ld / 2
@@ -480,7 +487,7 @@ func _quintal() -> void:
 		o.peca("carga_old_tyre", Vector3(-w * 0.3, chao + 0.10, z0 - 0.9), 0.0, Vector3(1, 1, 1))
 
 func _igreja() -> void:
-	var cor := Color(0.90, 0.88, 0.80)
+	var cor := Color(0.72, 0.70, 0.64)
 	_sapata(Vector2(w, d), 0.0)
 	_chao_da_frente(0.0)
 	_corpo("pintura", Vector3(w, 4.4, d), Vector3(0, 0.12, 0), cor)
@@ -511,7 +518,7 @@ func _centro() -> void:
 		a = s.randi_range(2, 3)
 	elif s.randf() < 0.14:
 		a = s.randi_range(6, 8)
-	var claro := Color(0.84, 0.81, 0.74)
+	var claro := Color(0.68, 0.65, 0.59)
 	var h0 := 3.7
 	var h := h0 + a * 3.05
 	_sapata(Vector2(w, d), 0.0)
@@ -625,7 +632,7 @@ func _topo_de_predio(h: float, cor: Color, mat: String, alto: bool) -> void:
 
 func _conjunto() -> void:
 	## Bloco de quatro andares com a escada no meio, igual ao do lado, e cada janela de um jeito.
-	var cor: Color = [Color(0.88, 0.76, 0.56), Color(0.66, 0.78, 0.80), Color(0.84, 0.80, 0.70), Color(0.80, 0.62, 0.52)][(l.n / 3) % 4]
+	var cor: Color = [Color(0.72, 0.62, 0.46), Color(0.52, 0.62, 0.64), Color(0.68, 0.65, 0.57), Color(0.66, 0.50, 0.42)][(l.n / 3) % 4]
 	var forte := cor.darkened(0.42)
 	var a := 4 if w > 12.0 else 3
 	var h := a * 2.85 + 0.3
@@ -659,9 +666,11 @@ func _conjunto() -> void:
 	_topo_de_predio(h, cor, "pintura", false)
 	# frente: gradil, jardim e lugar de carro
 	var r: float = l.recuo
-	o.caixa("cimento", Vector3(2.4, 0.9, r + 0.3), Vector3(0, -0.44, z + r / 2), LAJE.lightened(0.05), 0.0, 29)
-	o.colide(Vector3(w, 0.9, r + 0.3), Vector3(0, -0.47, z + r / 2))
-	o.caixa("tinta", Vector3(w, 0.9, r + 0.2), Vector3(0, -0.47, z + r / 2), Color(0.38, 0.38, 0.24), 0.0, 29)
+	var g := _grosso()
+	o.caixa("cimento", Vector3(2.4, g, r + 0.3), Vector3(0, 0.02 - g / 2, z + r / 2), LAJE.lightened(0.05), 0.0, 29)
+	o.colide(Vector3(w, g, r + 0.3), Vector3(0, -g / 2, z + r / 2))
+	o.caixa("cimento", Vector3(w, g, r + 0.2), Vector3(0, -g / 2, z + r / 2), LAJE, 0.0, 13)
+	o.caixa("terreno", Vector3(w, g, r + 0.2), Vector3(0, -g / 2, z + r / 2), Color.WHITE, 0.0, 16)
 	if r > 1.8:
 		for e: float in [-1.0, 1.0]:
 			_muro(Vector3(e * w / 2 if e < 0 else 1.6, 0, z + r - 0.2), Vector3(-1.6 if e < 0 else w / 2, 0, z + r - 0.2), 0.75, "pintura", cor.lightened(0.1), s.randf() < 0.35)
@@ -674,7 +683,7 @@ func _conjunto() -> void:
 func _interior() -> void:
 	## Casa de telha com varanda, e de vez em quando um sobrado de esquina com venda.
 	var cor: Color = _tom(_um([Color(0.90, 0.88, 0.80), Color(0.86, 0.76, 0.52), Color(0.62, 0.74, 0.80), Color(0.84, 0.62, 0.52), Color(0.70, 0.80, 0.66), Color(0.92, 0.84, 0.66)]))
-	var madeira: Color = _um([Color(0.20, 0.36, 0.50), Color(0.24, 0.42, 0.28), Color(0.46, 0.26, 0.16), Color(0.52, 0.18, 0.16)])
+	var madeira: Color = _tom(_um([Color(0.20, 0.36, 0.50), Color(0.24, 0.42, 0.28), Color(0.46, 0.26, 0.16), Color(0.52, 0.18, 0.16)]))
 	var varanda := s.randf() < 0.62 and d > 8.0
 	var andares := 2 if s.randf() < 0.16 else 1
 	var ld := d - (1.9 if varanda else 0.0)
@@ -743,7 +752,7 @@ func _nova() -> void:
 		for x in [-w * 0.38, w * 0.38]:
 			o.peca("carga_planter_box_01", Vector3(x, 0.02, z + 0.5), 0.0, Vector3.ONE * 1.4)
 	var tipo := s.randi() % 3
-	var claro := Color(0.92, 0.91, 0.88)
+	var claro := Color(0.72, 0.71, 0.69)
 	for k in a:
 		var y := h0 + k * 3.0
 		if tipo == 0:
@@ -754,7 +763,7 @@ func _nova() -> void:
 				var x := (i + 0.5) * w / q - w / 2
 				if tipo == 1 or i % 2 == 0:  # sacada de vidro
 					o.caixa("cimento", Vector3(w / q - 0.7, 0.16, 1.2), Vector3(x, y, z + 0.6), claro)
-					o.caixa("vidro", Vector3(w / q - 0.7, 0.85, 0.04), Vector3(x, y + 0.52, z + 1.17), Color(0.35, 0.50, 0.54), 0.0, 3)
+					o.caixa("vidro", Vector3(w / q - 0.7, 0.85, 0.04), Vector3(x, y + 0.52, z + 1.17), Color(0.20, 0.28, 0.31), 0.0, 3)
 					f.caixa("longe", Vector3(w / q - 0.7, 0.9, 1.2), Vector3(x, y + 0.35, z + 0.6), Color(0.62, 0.70, 0.72), 0.0, 29)
 				_janela(Vector3(x, y + 1.6, z), Vector3.BACK, true)
 		if l.tras > 1.0:

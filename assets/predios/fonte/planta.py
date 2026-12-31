@@ -113,8 +113,8 @@ def terreno():
             y = float(amostra(a, f[0], f[1]))
         PLANO[n] = float(y) + (FIO if n in N['pisos'] else 0.0)
         dist = distancia(q)
-        borda = 6.0 if n not in ('cemiterio', 'hospital_velho') else 6.0
-        k = 1 - suave((dist - borda) / 16)
+        borda = 6.0
+        k = 1 - suave((dist - borda) / (55 if n in ('cemiterio', 'hospital_velho') else 16))
         rua_perto = suave((d0 - 6) / 6)   # a rua manda mais
         k = k * np.maximum(rua_perto, dist < 3)
         a = a * (1 - k) + (PLANO[n] - (0.27 if n in N['pisos'] else 0.0)) * k
@@ -216,6 +216,35 @@ em_grade(fechado, lambda x, z: altura_rua(x, z), 'asfalto')
 margem = CANAL.buffer(MARGEM, cap_style='flat').difference(CANAL.buffer(CENTRO_CANAL, cap_style='flat')).intersection(COSTA.buffer(-6)).difference(unary_union([RES['lago']]).buffer(0.2))
 em_grade(margem, lambda x, z: amostra(SEM_CANAL, x, z) + 0.02, 'margem')
 P_MARGEM = prep(CANAL.buffer(MARGEM + 1, cap_style='flat'))
+
+
+def abaixa():
+    """O chão nunca fura o asfalto nem a calçada: onde passar, desce os quatro pontos em volta."""
+    global T
+    x0, z0, x1, z1 = calcadas.bounds
+    px, pz = np.meshgrid(np.arange(x0, x1, 1.6), np.arange(z0, z1, 1.6))
+    px, pz = px.ravel(), pz.ravel()
+    dentro = contains_xy(calcadas, px, pz)
+    px, pz = px[dentro], pz[dentro]
+    h = np.fmin(altura_rua(px, pz, 8.0), altura_rua(px, pz, 3.2))
+    ok = ~np.isnan(h)
+    px, pz, h = px[ok], pz[ok], h[ok]
+    i, j = ((px + OX) / G).astype(int), ((pz + OZ) / G).astype(int)
+    for volta in range(12):
+        # a malha é de triângulos: confere pela quina mais alta da mistura
+        sobra = amostra(T, px, pz) - (h - 0.10)
+        q = sobra > 0.005
+        if not q.any():
+            break
+        baixa = np.zeros_like(T)
+        for a in (0, 1):
+            for b in (0, 1):
+                np.maximum.at(baixa, (j[q] + b, i[q] + a), sobra[q] + 0.03)
+        T -= baixa
+    print('chão que furava a rua: sobrou', int((amostra(T, px, pz) > h - 0.02).sum()), 'de', len(px))
+
+
+abaixa()
 
 # ---------- cabeça das ruas: onde começa a esquina ----------
 bocas = []
@@ -456,8 +485,7 @@ for i, l in enumerate(lotes):
             k = m
         return k
     if b == 'Morro':
-        ff = [loc(u, fu / 2 + 0.3) for u in (-fr / 2, 0, fr / 2)]
-        y = max(float(amostra(T, *q)) for q in ff) + 0.12
+        y = float(amostra(T, *loc(-fr * 0.08, fu / 2 + 0.5))) + 0.12   # a porta manda; de lado, a ladeira cobre um pouco da parede
         yy = [y, y]
         recuo = 0.0
     else:
@@ -471,7 +499,7 @@ for i, l in enumerate(lotes):
             recuo = 1.0
     dir_, esq, tras = livre(fr / 2, 0, fu * 0.8, (1, 0), 5), livre(-fr / 2, 0, fu * 0.8, (-1, 0), 5), livre(0, -fu / 2, fr * 0.96, (0, -1), 9)
     rua = [int(tudo_calc.intersects(ret(*loc(sx * (fr / 2 + 2.2), 0), g, 4.2, fu * 0.5))) for sx in (-1, 1)]
-    cantos = [float(amostra(T, *loc(u, v))) for u, v in ((-fr / 2, -fu / 2), (fr / 2, -fu / 2), (fr / 2, fu / 2), (-fr / 2, fu / 2))]
+    cantos = [float(amostra(T, *loc(u, v))) for u, v in ((-fr / 2, -fu / 2), (fr / 2, -fu / 2), (fr / 2, fu / 2), (-fr / 2, fu / 2), (0, -fu / 2), (0, fu / 2), (fr / 2, 0), (-fr / 2, 0))]
     finais.append([round(x, 2), round(z, 2), round(fr, 2), round(fu, 2), round(g, 1), b, round(y, 2), recuo, esq, dir_, tras, rua[0], rua[1], round(min(cantos), 2), round(max(cantos[:2]), 2)])
 
 # ---------- poste, árvore e móvel da calçada ----------
@@ -527,6 +555,17 @@ for t in TR:
 
 centros = np.array([[f[0], f[1]] for f in finais])
 bairro_perto = lambda x, z: (lambda d: finais[int(d.argmin())][5] if d.min() < 45 else '')(np.hypot(*(centros - (x, z)).T))
+# palmeira alta em fila dos dois lados: é a cara da entrada da cidade
+for t in TR:
+    if t.larg < 12 or t.ponte:
+        continue
+    for lado in (-1, 1):
+        d = bocas[t.k][0] + (7 if lado < 0 else 16)
+        while d < t.comp - bocas[t.k][1] - 5:
+            p = t.lado(d, lado * (t.larg / 2 + 0.75))
+            if not sem_calcada(p[0], p[2]) and vago(p[0], p[2], 1.0) and not RES['loja_armas'].buffer(4).contains(Point(p[0], p[2])):
+                solta('palmeira_rua', p[0], p[1] + FIO, p[2], S.uniform(0, 6.3), S.uniform(10.5, 15.0), 1.2)
+            d += 19
 falta = 4.0
 for b in beiras:
     if b is None:
@@ -550,11 +589,9 @@ for b in beiras:
     y += FIO
     if not onde_:
         solta('palmeira_rua', x, y, z, S.uniform(0, 6.3), S.uniform(9.5, 14), 1.2)
-    elif larga and r < 0.45:
-        solta('palmeira_rua', x, y, z, S.uniform(0, 6.3), S.uniform(9.5, 14.5), 1.2)
-    elif larga and r < 0.53:
+    elif larga and r < 0.12:
         solta('ponto', x + nx * 0.9, y, z + nz * 0.9, giro, 1.0, 2.6)
-    elif r < 0.36:
+    elif r < 0.36 and not larga:
         solta('arvore_rua', x, y, z, S.uniform(0, 6.3), S.uniform(4.2, 6.2), 1.2)
     elif r < 0.55:
         solta('lixeira', x, y, z, giro)
@@ -629,6 +666,8 @@ terra = np.maximum(terra, np.clip((r1 - 1.15) * 0.8, 0, 0.8))      # falha solta
 fazenda = [ret(FX, FZ, g_, 62, 44) for FX, FZ, g_ in ((230, -335, -10), (306, -352, 6), (262, -262, -22))]
 terra = np.maximum(terra, pinta(fazenda) * 0.8)
 cimento = np.clip((quintal - 0.55) * 2.0, 0, 1) * (r1 + 0.6 * r2 > 0.55)
+_l = N['reservas']['lago']
+cimento = np.maximum(cimento, pinta([Polygon([(_l[0] + 18.5 * math.cos(a), _l[1] - 5 + 10.6 * math.sin(a)) for a in np.linspace(0, 6.28, 40)])]))
 cimento = np.maximum(cimento, calc_m)        # debaixo da rua: assim ali não nasce capim
 cimento = np.maximum(cimento, pinta([CANAL.buffer(MARGEM - 1).difference(CANAL.buffer(MARGEM - 5.5))]) * 0.9)
 areia = np.clip(1.25 - (mar_d + 3.5 * r1) / 34, 0, 1) * (seco > 0.5) * np.clip((7.0 - alt_f) / 3.0, 0, 1)
@@ -673,6 +712,7 @@ def arvore(x, z, u, v):
 
 
 espalha(8.2, vale * (pred_d > 5), arvore)
+espalha(9.5, np.where(serra > 0.35, 0.9, 0) * (rua_d > 5) * (pred_d > 5), arvore)
 
 
 def do_quintal(x, z, u, v):

@@ -38,12 +38,12 @@ void fragment() {
 	vec3 c = mix(mato, texture(terra, p * 0.22).rgb * (0.80 + 0.45 * f), t);
 	c = mix(c, texture(cimento, p * 0.28).rgb * vec3(0.92, 0.89, 0.83) * (0.75 + 0.4 * f), smoothstep(0.42, 0.52, m.g + (d - 0.5) * 0.25));
 	float ar = smoothstep(0.35, 0.60, m.b + (f - 0.5) * 0.30);
-	c = mix(c, texture(areia, p * 0.17).rgb * (0.90 + 0.22 * g), ar);
+	c = mix(c, texture(areia, p * 0.17).rgb * (0.62 + 0.20 * g), ar);
 	vec3 n = normalize(vira);
 	vec2 lado = abs(n.x) > abs(n.z) ? mundo.zy : mundo.xy;
-	c = mix(c, texture(pedra, lado * 0.11).rgb * (0.75 + 0.5 * f), smoothstep(0.80, 0.68, n.y + (f - 0.5) * 0.14) * (1.0 - ar));
+	c = mix(c, texture(pedra, lado * 0.11).rgb * (0.50 + 0.4 * f), smoothstep(0.80, 0.68, n.y + (f - 0.5) * 0.14) * (1.0 - ar));
 	c *= mix(0.58, 1.0, smoothstep(mar + 0.1, mar + 0.9, mundo.y + (f - 0.5) * 0.5));   // areia molhada
-	c *= 0.86 + 0.28 * g;
+	c *= 0.70 + 0.24 * g;
 	ALBEDO = c;
 	ROUGHNESS = mix(0.45, 0.97, smoothstep(mar, mar + 0.8, mundo.y));
 	SPECULAR = 0.2;

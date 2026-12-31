@@ -93,7 +93,7 @@ func _piso(q: Obra, nome: String) -> void:
 	var g := q._grupo(mat)
 	var base := g.v.size()
 	var pisar := PackedVector3Array()
-	var cor: Color = {"calcada": Color(0.68, 0.66, 0.61), "cimento": Color(0.60, 0.58, 0.54)}.get(p.mat, Color.WHITE)
+	var cor: Color = {"calcada": Color(0.53, 0.51, 0.47), "cimento": Color(0.48, 0.46, 0.43)}.get(p.mat, Color.WHITE)
 	for v in p.v:
 		g.v.append(Vector3(v[0], p.y, v[1]))
 		g.n.append(Vector3.UP)
@@ -177,8 +177,8 @@ func _dormitorio() -> void:
 
 func _hospital() -> void:
 	_abre("hospital", 46.0, 15.0, 15.0)
-	var cor := Color(0.80, 0.84, 0.77)
-	var claro := Color(0.90, 0.90, 0.86)
+	var cor := Color(0.64, 0.68, 0.62)
+	var claro := Color(0.74, 0.74, 0.70)
 	_corpo("pastilha", Vector3(w, 13.0, d), Vector3.ZERO, cor)
 	_solido(Vector3(w, 13.0, d), Vector3.ZERO)
 	_corpo("pintura", Vector3(12.0, 16.0, 3.0), Vector3(0, 0, d / 2 + 0.2), claro, true)
@@ -205,7 +205,7 @@ func _hospital() -> void:
 
 func _oficina() -> void:
 	_abre("oficina", 22.0, 12.0, 8.0)
-	var cor := Color(0.76, 0.64, 0.86)
+	var cor := Color(0.60, 0.55, 0.66)
 	_corpo("pintura", Vector3(w, 5.6, d), Vector3.ZERO, cor)
 	_solido(Vector3(w, 5.6, d), Vector3.ZERO)
 	_duas_aguas(Vector3(0, 5.6, 0), w + 0.6, d + 0.6, 2.0, "zinco", Color(0.58, 0.58, 0.56))
@@ -225,7 +225,7 @@ func _oficina() -> void:
 func _posto() -> void:
 	_abre("posto", 12.0, 7.0, 16.0)   # a conveniência fica no fundo
 	var lar := Color(0.80, 0.30, 0.14)
-	var branco := Color(0.88, 0.86, 0.80)
+	var branco := Color(0.74, 0.72, 0.67)
 	_corpo("pintura", Vector3(w, 3.6, d), Vector3.ZERO, branco)
 	_solido(Vector3(w, 3.6, d), Vector3.ZERO)
 	_vitrine(0, d / 2 + 0.02, 7.4, lar)
@@ -260,7 +260,7 @@ func _posto() -> void:
 
 func _atacadao() -> void:
 	_abre("atacadao", 42.0, 20.0, 19.0)
-	var cor := Color(0.88, 0.62, 0.26)
+	var cor := Color(0.66, 0.46, 0.22)
 	_corpo("zinco", Vector3(w, 9.0, d), Vector3.ZERO, cor)
 	_solido(Vector3(w, 9.0, d), Vector3.ZERO)
 	var z := d / 2
@@ -290,7 +290,7 @@ func _estacao() -> void:
 	o.peca("porta", Vector3(0.0, 0, d / 2), 0.0, Vector3(1.6, 1.15, 1), Color(0.26, 0.40, 0.32))
 	_letreiro("ESTAÇÃO MANDRAKE", 0, 3.75, d / 2, 7.0)
 	var z := -d / 2 - 2.2
-	o.caixa("calcada", Vector3(52, 0.9, 3.2), Vector3(0, 0.25, z), Color(0.66, 0.64, 0.59))
+	o.caixa("calcada", Vector3(52, 0.9, 3.2), Vector3(0, 0.25, z), Color(0.48, 0.46, 0.42))
 	o.caixa("tinta", Vector3(52, 0.02, 0.25), Vector3(0, 0.71, z - 1.35), AMARELO_, 0.0, 16)
 	o.colide(Vector3(52, 0.9, 3.2), Vector3(0, 0.25, z))
 	o.colide(Vector3(3.0, 0.2, 2.4), Vector3(-14.5, 0.30, z + 2.4), 0.0, 0.30)
@@ -403,7 +403,7 @@ func _banco(p: Vector3, giro: float) -> void:
 func _arvore(p: Vector3, e: float) -> void:
 	var c: Color = Terreno.VERDES[s.randi() % 5]
 	o.peca("carga_arvore_%d" % (s.randi() % 4), p, s.randf() * TAU, Vector3.ONE * e, c.srgb_to_linear() * 1.7)
-	f.peca("longe_arvore", p, 0.0, Vector3.ONE * e, c)
+	f.peca("longe_arvore", p, 0.0, Vector3.ONE * e, c.darkened(0.42))
 	o.colide(Vector3(0.5, 3, 0.5), p + Vector3(0, 1.5, 0))
 
 func _palma(p: Vector3, e: float) -> void:
@@ -447,6 +447,10 @@ func _praca() -> void:
 			var q := Vector3(e * (5.0 + k * 1.1), 5.2 - 0.10 * (k * (8 - k)) * 0.5, -16.4 + k * 1.0)
 			o.quad("tinta", q + Vector3(-0.2, 0, 0), q + Vector3(0, -0.45, 0), q + Vector3(0.2, 0, 0), q + Vector3(0.2, 0, 0), [Color(0.8, 0.25, 0.2), Color(0.9, 0.72, 0.2), Color(0.2, 0.45, 0.7)][k % 3])
 			o.quad("tinta", q + Vector3(0.2, 0, 0), q + Vector3(0, -0.45, 0), q + Vector3(-0.2, 0, 0), q + Vector3(-0.2, 0, 0), [Color(0.8, 0.25, 0.2), Color(0.9, 0.72, 0.2), Color(0.2, 0.45, 0.7)][k % 3])
+	for k in 11:  # faixa escura no mosaico
+		o.caixa("mosaico", Vector3(0.7, 0.02, 24), Vector3(-25.0 + k * 5.0, 0.008, 0.5), Color(0.86, 0.80, 0.76), 0.0, 16)
+	for k in 5:
+		o.caixa("mosaico", Vector3(51, 0.02, 0.7), Vector3(0, 0.012, -10.8 + k * 5.6), Color(0.86, 0.80, 0.76), 0.0, 16)
 	for q in [[Vector3(11.5, 0, -8.5), Vector2(7, 5)], [Vector3(-13.0, 0, -11.0), Vector2(7, 5)], [Vector3(13.5, 0, 4.5), Vector2(5, 7)], [Vector3(-24.0, 0, -6.0), Vector2(4, 8)]]:
 		_canteiro(q[0], q[1])
 		_arvore(q[0] + Vector3(0, 0.3, 0), s.randf_range(6.0, 7.5))
@@ -533,7 +537,7 @@ func _campo() -> void:
 
 func _quadra() -> void:
 	_abre("quadra", 64.0, 30.0, 0.0)
-	var m := Vector3(-4.0, 0, -1.5)
+	var m := Vector3(-4.0, 0, 2.6)
 	var cal := Color(0.86, 0.85, 0.80)
 	o.caixa("pintura", Vector3(38, 0.03, 20), m + Vector3(0, 0.005, 0), Color(0.56, 0.27, 0.20), 0.0, 16)
 	o.caixa("pintura", Vector3(32, 0.05, 16), m + Vector3(0, 0.005, 0), Color(0.22, 0.42, 0.50), 0.0, 16)
@@ -668,7 +672,7 @@ func _trem(x: Array) -> void:
 
 func _tabuleiro(k: int, pa: Vector3, pb: Vector3, a: Array, vao: float) -> void:
 	## O viaduto da entrada da cidade: laje, mureta, viga e pilar aos pares.
-	var con := Color(0.66, 0.62, 0.55)
+	var con := Color(0.50, 0.47, 0.42)
 	var v := pb - pa
 	o.t = Transform3D(Basis.looking_at(v.normalized()), (pa + pb) / 2)
 	o.pe = pa.y - 3.4
@@ -762,9 +766,9 @@ func _corte(k: int) -> void:
 		var da := Vector3(pa.x, ya - 0.2, pa.z)
 		var db := Vector3(pb.x, yb - 0.2, pb.z)
 		if e > 0:
-			o.quad("cimento", da, pa, pb, db, con)
-		else:
 			o.quad("cimento", db, pb, pa, da, con)
+		else:
+			o.quad("cimento", da, pa, pb, db, con)
 		o.pisa(PackedVector3Array([da, pa, pb, da, pb, db]))
 		if ponte:
 			continue
@@ -779,7 +783,7 @@ func _corte(k: int) -> void:
 		if k % 5 == (1 if e > 0 else 3):  # dentro do canal, para quem olha do outro lado
 			var nome: String = PICHO[(k * 3 + int(e)) % PICHO.size()]
 			var lado := Vector3(-1, 0, 0) if (Basis(Vector3.UP, g) * Vector3(-1, 0, 0)).dot(wa * e) < 0.0 else Vector3(1, 0, 0)
-			o.placa(nome, Vector3(0, -1.5, 0) + lado * 0.26, lado, minf(7.0, 2.1 * Obra.letreiros[nome][4]))
+			o.placa(nome, Vector3(0, -1.5, 0) + lado * 0.26, lado, minf(7.0, 2.1 * Obra.letreiros[nome][4]), Color(0.78, 0.77, 0.74))
 		o.em(Vector3.ZERO)
 	if k == 1:  # boca da galeria
 		o.em(a[0], atan2(a[1].x, a[1].z))
@@ -789,6 +793,9 @@ func _corte(k: int) -> void:
 		for x in 6:
 			o.vara("ferro", Vector3(-2.5 + x, -FUNDO, 0.14), Vector3(-2.5 + x, -FUNDO + 2.4, 0.14), 0.07, Color(0.36, 0.24, 0.17))
 	o.em(Vector3.ZERO)
+
+func no_canal(p: Vector3) -> bool:
+	return _canal.any(func(x): return absf(x[0].x - p.x) < 17.0 and absf(x[0].z - p.z) < 4.0)
 
 func _pontes_perto(p: Vector3) -> bool:
 	return cid.marcos._pontes.any(func(x): return absf((p - x[0]).dot((x[1] as Vector3).cross(Vector3.UP))) < x[2] + 1.6 and (p - x[0]).length() < 26.0)

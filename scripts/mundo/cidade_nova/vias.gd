@@ -8,7 +8,7 @@ const CALCADA := 2.9
 const MEIO_FIO := 0.15     ## quanto a calçada sobe da rua
 const PASSO := 3.0
 const AMARELO := Color(0.82, 0.62, 0.16)
-const BRANCO := Color(0.82, 0.81, 0.76)
+const BRANCO := Color(0.70, 0.69, 0.65)
 const CONCRETO := Color(0.62, 0.60, 0.56)
 const LARANJA := Color(0.84, 0.38, 0.22)
 const TORRES := [300.0, 545.0]   ## metros da ponte da baía em que ficam as torres
@@ -375,6 +375,10 @@ func _beira(o: Obra, perto: Obra, f: Array) -> void:
 		for l: float in [-1.0, 1.0]:
 			var fora := ruas.ponto([i, 1], m, l * (meio + (4.2 if e.tipo != "estrada" and not e.ponte else 2.2)))
 			if fora.y - cid.regiao.altura(fora.x, fora.z) < 1.5:
+				if e.tipo == "avenida":
+					_mureta(o, i, a, b, l)
+				continue
+			if cid.marcos.no_canal(fora):
 				continue
 			var p := ruas.ponto([i, 1], a, l * (meio - 0.05))
 			var q := ruas.ponto([i, 1], b, l * (meio - 0.05))
@@ -418,6 +422,25 @@ func _beira(o: Obra, perto: Obra, f: Array) -> void:
 		for d in TORRES:
 			if d >= f[1] and d < f[2]:
 				torre(o, d, "ferro")
+
+func _mureta(o: Obra, i: int, a: float, b: float, l: float) -> void:
+	## Na orla, o banco de concreto que separa a calçada da areia.
+	var meio: float = ruas.trechos[i].largura / 2 + CALCADA - 0.2
+	var longe := ruas.ponto([i, 1], (a + b) / 2, l * (meio + 9.0))
+	if cid.terreno.cobre(longe.x, longe.z).b < 0.45 or cid.regiao.altura(longe.x, longe.z) < cid.regiao.mar or cid.ocupado(longe.x, longe.z):
+		return
+	var p := ruas.ponto([i, 1], a, l * meio) + Vector3(0, MEIO_FIO, 0)
+	var q := ruas.ponto([i, 1], b, l * meio) + Vector3(0, MEIO_FIO, 0)
+	var r := ruas.perto(p.lerp(q, 0.5), 20.0)
+	if r.trecho != i or int(a / 6.0) % 7 == 3:  # de vez em quando, passagem para a praia
+		return
+	o.t = Transform3D(Basis.looking_at((q - p).normalized()), (p + q) / 2)
+	o.pe = p.y
+	var comp := p.distance_to(q) + 0.05
+	o.caixa("cimento", Vector3(0.34, 0.62, comp), Vector3(0, 0.2, 0), Color(0.62, 0.60, 0.55))
+	o.caixa("cimento", Vector3(0.48, 0.10, comp), Vector3(0, 0.54, 0), Color(0.68, 0.66, 0.61))
+	o.colide(Vector3(0.36, 0.62, comp), Vector3(0, 0.24, 0))
+	o.em(Vector3.ZERO)
 
 func torre(o: Obra, d: float, mat: String) -> void:
 	## Torre em A da ponte da baía, com os cabos até o guarda-corpo.

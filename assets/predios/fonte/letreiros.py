@@ -84,7 +84,7 @@ def picho(nome, t, k, c, c2, w, h, torto=0.18):
     d.multiline_text((x + e * 2.4, y + e * 2.4), t, font=f, fill=(12, 12, 14, 255), stroke_width=e, stroke_fill=(12, 12, 14, 255), align='center', spacing=2)
     d.multiline_text((x, y), t, font=f, fill=c, stroke_width=e, stroke_fill=c2, align='center', spacing=2)
     alto = Image.new('RGBA', (w, h), (0, 0, 0, 0))
-    ImageDraw.Draw(alto).multiline_text((x, y), t, font=f, fill=tuple(min(255, int(v * 1.35 + 25)) for v in c[:3]) + (255,), align='center', spacing=2)
+    ImageDraw.Draw(alto).multiline_text((x, y), t, font=f, fill=tuple(min(255, int(v * 1.12 + 8)) for v in c[:3]) + (255,), align='center', spacing=2)
     faixa = Image.fromarray((np.linspace(1, 0, h)[:, None].repeat(w, 1) * 170).astype('u1'))
     alto.putalpha(ImageChops.multiply(alto.getchannel('A'), faixa))
     im.alpha_composite(alto)

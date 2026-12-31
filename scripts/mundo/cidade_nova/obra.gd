@@ -39,7 +39,7 @@ static func preparar(cid: Cidade) -> void:
 	f.frequency = 0.018
 	f.fractal_octaves = 4
 	ruido = ImageTexture.create_from_image(_mancha(f, 256))
-	for l in [["pintura", "predios", 0.33, Color(0.66, 0.66, 0.65), 0.7], ["gasto", "predios", 0.30, Color(0.66, 0.64, 0.61), 1.0], ["pastilha", "predios", 0.42, Color(0.66, 0.66, 0.66), 0.8], ["mosaico", "predios", 0.32, Color(1, 1, 1), 1.0], ["brita", "predios", 0.55, Color(1, 1, 1), 1.3],
+	for l in [["pintura", "predios", 0.33, Color(0.66, 0.66, 0.65), 0.7], ["gasto", "predios", 0.30, Color(0.66, 0.64, 0.61), 1.0], ["pastilha", "predios", 0.42, Color(0.66, 0.66, 0.66), 0.8], ["mosaico", "predios", 0.32, Color(1.2, 1.2, 1.2), 1.0], ["brita", "predios", 0.55, Color(1, 1, 1), 1.3],
 			["tijolo", "texturas", 0.52, Color(1, 1, 1), 1.0], ["cimento", "texturas", 0.35, Color(0.62, 0.61, 0.58), 0.8], ["telha", "texturas", 0.5, Color(1, 1, 1), 1.2], ["zinco", "texturas", 0.4, Color(0.42, 0.45, 0.45), 1.0], ["enrolar", "texturas", 0.5, Color(0.56, 0.57, 0.56), 1.0], ["madeira", "texturas", 0.6, Color(0.42, 0.28, 0.17), 1.0],
 			["calcada", "texturas", 0.5, Color(0.54, 0.52, 0.47), 1.0], ["asfalto", "texturas", 0.2, Color(1, 1, 1), 1.0]]:
 		var m := ShaderMaterial.new()
@@ -51,7 +51,7 @@ static func preparar(cid: Cidade) -> void:
 		m.set_shader_parameter("escala", l[2])
 		m.set_shader_parameter("media", Vector3(l[3].r, l[3].g, l[3].b))
 		m.set_shader_parameter("fundo", l[4])
-		m.set_shader_parameter("suja", 0.45 if l[0] in ["asfalto", "calcada", "mosaico", "brita"] else 1.0)
+		m.set_shader_parameter("suja", 0.45 if l[0] in ["asfalto", "calcada", "mosaico", "brita", "pastilha"] else 1.0)
 		m.set_shader_parameter("aspero", {"asfalto": 0.82, "zinco": 0.6, "enrolar": 0.6, "pastilha": 0.55}.get(l[0], 0.94))
 		m.set_shader_parameter("viva", 0.78 if l[0] in ["tijolo", "telha"] else 0.95)
 		mats[l[0]] = m
