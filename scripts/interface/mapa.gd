@@ -34,7 +34,7 @@ var _pagina: Paginas
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	clip_contents = true
-	desenho = DesenhoMapa.new([tela.malha, tela.rota.borda, tela.rota.miolo])
+	desenho = DesenhoMapa.new([tela.malha, tela.rota.borda, tela.rota.miolo], tela.fundo_mapa)
 	add_child(desenho)
 	mouse_exited.connect(func(): _cursor = Vector2.INF)
 	_cima.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)

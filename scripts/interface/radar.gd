@@ -20,7 +20,7 @@ func _init() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 func _ready() -> void:
-	desenho = DesenhoMapa.new([tela.malha, tela.rota.borda, tela.rota.miolo])
+	desenho = DesenhoMapa.new([tela.malha, tela.rota.borda, tela.rota.miolo], tela.fundo_mapa)
 	add_child(desenho)
 	_cima.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_cima.draw.connect(_icones)

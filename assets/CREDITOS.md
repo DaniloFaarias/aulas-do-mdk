@@ -17,5 +17,9 @@ Só entra aqui material com licença livre conferida. Nada vem de jogo comercial
 | `armas/modelos/taco.*` (textura reduzida) | lonesomeducky | CC0 | https://opengameart.org/content/old-wooden-baseball-bat |
 | `armas/modelos/maleta*` (cor nossa) | Nobiax (yughues) | CC0 | https://opengameart.org/content/weapon-box-pack |
 | `armas/modelos/extintor.*` (sem suporte, rótulo nosso) e `armas/pecas/` | Poly Haven | CC0 | https://polyhaven.com |
+| `predios/` areia, capim, seco, pedra, brita, mosaico, pastilha, gasto, pintura (cor acertada) | Poly Haven | CC0 | https://polyhaven.com (lista em `predios/fonte/texturas.py`) |
+| `predios/letreiros.png` (imagem nossa, com letras Bungee, Lobster, Anton, Titan One, Sedgwick Ave Display, Rubik Spray Paint e Rubik Wet Paint) | autores de cada fonte | SIL OFL 1.1 | https://github.com/google/fonts |
+| `predios/letreiros.png` (letra Permanent Marker) | autor da fonte | Apache 2.0 | https://github.com/google/fonts |
+| placas verdes de estrada, em `predios/` (imagem nossa, com letra DejaVu Sans Bold) | Bitstream e DejaVu | livre (Bitstream Vera) | https://dejavu-fonts.github.io |
 
 CC0 é domínio público: não exige crédito, mas fica aqui o agradecimento. O Besouro, a Motocka, o Jipão e o Circular são desenhados por `assets/carros/fonte/gera.py`; a sirene e os outros sons são feitos por código. As texturas de `colegio/` são nossas, feitas por `colegio/fazer_texturas.py`. Estilingue, ovo, gude, bombinha, garrafa e os sons de arma são feitos por `armas/fazer_modelos.py`.

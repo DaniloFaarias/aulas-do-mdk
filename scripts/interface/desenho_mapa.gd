@@ -36,6 +36,7 @@ const RUA := Color8(244, 241, 232)
 const RASTEIROS := [Color(0.7, 0.68, 0.6), Color(0.55, 0.30, 0.22), Color(0.78, 0.72, 0.60), Color(0.60, 0.48, 0.34), Color(0.26, 0.46, 0.52)]  ## caminho, quadra, praça, campo e o piso azul da quadra: sem sombra
 
 var _pele := ShaderMaterial.new()
+var _pele_fundo := ShaderMaterial.new()
 
 static func nova_malha(quantas: int) -> MultiMesh:
 	var quadro := ArrayMesh.new()
@@ -52,9 +53,15 @@ static func nova_malha(quantas: int) -> MultiMesh:
 	m.instance_count = quantas
 	return m
 
-func _init(malhas: Array = []) -> void:
+func _init(malhas: Array = [], fundo: Mesh = null) -> void:
 	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	_pele.shader = load("res://assets/interface/mapa.gdshader")
+	_pele_fundo.shader = load("res://assets/interface/mapa_fundo.gdshader")
+	if fundo:
+		var f := MeshInstance2D.new()
+		f.mesh = fundo
+		f.material = _pele_fundo
+		add_child(f)
 	for m in malhas:
 		var n := MultiMeshInstance2D.new()
 		n.multimesh = m
@@ -69,6 +76,7 @@ func apontar(centro: Vector2, em: Vector2, escala: float, giro := 0.0) -> void:
 
 func recortar(centro: Vector2, raio: float) -> void:
 	_pele.set_shader_parameter("circulo", Vector3(centro.x, centro.y, raio))
+	_pele_fundo.set_shader_parameter("circulo", Vector3(centro.x, centro.y, raio))
 
 # ---------- a cidade ----------
 
@@ -80,6 +88,8 @@ static func estrada(bordas: Pecas, miolos: Pecas, pontos: PackedVector2Array, la
 static func base(cid: Cidade) -> MultiMesh:
 	## Chão, ruas e prédios. Chamado uma vez.
 	var p := Pecas.new()
+	if cid is CidadeNova:
+		return _regiao(p, cid)
 	var t := cid.tamanho()
 	p.caixa(t / 2, Vector2.ONE * 3000.0, GRAMA)
 	for k in 30:  # os morros do horizonte, no lugar em que a cidade os põe
@@ -105,6 +115,54 @@ static func base(cid: Cidade) -> MultiMesh:
 				estrada(bordas, avenidas if av else miolos, r[0], 11.5 if av else 8.0, av)
 	p.lista.append_array(bordas.lista + miolos.lista + avenidas.lista)
 	_predios(p, casas)
+	return p.malha()
+
+static func fundo(cid: Cidade) -> ArrayMesh:
+	## Mar, terra, lago e praça da região, em polígonos. A cidade em grade não precisa.
+	if not cid is CidadeNova:
+		return null
+	var v := PackedVector2Array([Vector2(-9000, -9000), Vector2(9000, -9000), Vector2(9000, 9000), Vector2(-9000, 9000)])
+	var c := PackedColorArray([AGUA, AGUA, AGUA, AGUA])
+	var i := PackedInt32Array([0, 1, 2, 0, 2, 3])
+	for f in (cid as CidadeNova).formas:
+		if f[2] == "predio":
+			continue
+		var cor: Color = {"terra": GRAMA, "agua": AGUA, "parque": Color8(132, 170, 98), "praca": PISO}.get(f[2], f[1])
+		var k := v.size()
+		for x in Geometry2D.triangulate_polygon(f[0]):
+			i.append(k + x)
+		for q in f[0]:
+			v.append(q)
+			c.append(cor)
+	var a := []
+	a.resize(Mesh.ARRAY_MAX)
+	a[Mesh.ARRAY_VERTEX] = v
+	a[Mesh.ARRAY_COLOR] = c
+	a[Mesh.ARRAY_INDEX] = i
+	var m := ArrayMesh.new()
+	m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a)
+	return m
+
+static func _regiao(p: Pecas, cid: CidadeNova) -> MultiMesh:
+	## Ruas curvas e prédios tortos por cima do fundo.
+	var bordas := Pecas.new()
+	var ruas_ := Pecas.new()
+	var avenidas := Pecas.new()
+	p.linha(_plano(Array(cid.regiao.trem.tessellate_even_length(4, 20.0))), 3.0, BORDA_RUA, 2.0)
+	for t in cid.ruas.trechos:
+		var av: bool = t.tipo in ["avenida", "rodovia"]
+		estrada(bordas, avenidas if av else ruas_, _plano(Array(t.curva.tessellate_even_length(4, 14.0))), t.largura + (2.0 if av else 0.0), av)
+	p.lista.append_array(bordas.lista + ruas_.lista + avenidas.lista)
+	for q in cid.plantas:  # os prédios do colégio
+		if cid.colegio.terreno.grow(-2.0).encloses(q[0]):
+			p.caixa(q[0].get_center(), q[0].size / 2, q[1])
+	for f in cid.formas:
+		if f[2] == "predio" and f[0].size() == 4:
+			var u: Vector2 = f[0][1] - f[0][0]
+			var w: Vector2 = f[0][2] - f[0][1]
+			var meio: Vector2 = (f[0][0] + f[0][2]) / 2
+			p.caixa(meio + Vector2(1.2, 1.4), Vector2(u.length(), w.length()) / 2, SOMBRA, 0.0, u.angle())
+			p.caixa(meio, Vector2(u.length(), w.length()) / 2, (f[1] as Color).lerp(PISO, 0.25), 0.0, u.angle())
 	return p.malha()
 
 static func ruas(cid: Cidade) -> Array:

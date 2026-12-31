@@ -17,6 +17,7 @@ func jogar() -> void:
 		if r.is_empty():
 			_confere(false, "há rua até " + l)
 	_confere(Rotas.comprimento(c.rotas.caminho(de, c.regiao.ancoras["orla"])) > 1200.0, "a Orla fica longe e tem caminho", "%.0f m" % Rotas.comprimento(c.rotas.caminho(de, c.regiao.ancoras["orla"])))
+	await _mapa(c)
 	await _fotos(c)
 
 func _malha(r: Ruas) -> void:
@@ -75,3 +76,14 @@ func _fotos(c: CidadeNova) -> void:
 		RenderingServer.render_loop_enabled = false
 	jogo.local.set_process(true)
 	jogo.tela.visible = true
+
+func _mapa(c: CidadeNova) -> void:
+	## A região inteira cabe na tela do mapa, com mar, ruas curvas e prédios.
+	_confere(jogo.tela.fundo_mapa != null and jogo.tela.malha.instance_count > 5000, "o mapa desenha a região", jogo.tela.malha.instance_count)
+	if not fotos:
+		return
+	jogo.tela.ponto = c.regiao.ancoras["orla"]
+	jogo.tela.abrir_mapa(true)
+	await _foto("nova_mapa")
+	jogo.tela.abrir_mapa(false)
+	jogo.tela.ponto = Vector3.INF

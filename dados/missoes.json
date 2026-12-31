@@ -92,11 +92,11 @@
   "passos": [
    {"tipo": "dirigir", "alvo": "qualquer", "texto": "Pegue um carro com lugar para o paciente."},
    {"tipo": "buscar", "alvo": "paciente_1", "quem": "gente_4", "texto": "Busque o primeiro paciente no Centro e pare do lado dele.", "fala": "Eu só espirrei.", "tempo": 240},
-   {"tipo": "chegar", "alvo": "pronto_socorro", "texto": "Leve o paciente ao Hospital Velho.", "mesmo_tempo": true, "pede": "passageiro", "falta": "O paciente ficou no carro. Volte para ele e siga para o hospital.", "fala": "Um. O Jojo nem levantou a cabeça."},
+   {"tipo": "chegar", "alvo": "pronto_socorro", "texto": "Leve o paciente ao Hospital Santa Aurora.", "mesmo_tempo": true, "pede": "passageiro", "falta": "O paciente ficou no carro. Volte para ele e siga para o hospital.", "fala": "Um. O Jojo nem levantou a cabeça."},
    {"tipo": "buscar", "alvo": "paciente_2", "quem": "gente_9", "texto": "Agora o segundo, na Rua do Fliperama.", "fala": "Moço, é aqui que marca?", "mesmo_tempo": true},
-   {"tipo": "chegar", "alvo": "pronto_socorro", "texto": "Leve o paciente ao Hospital Velho.", "mesmo_tempo": true, "pede": "passageiro", "falta": "O paciente ficou no carro. Volte para ele e siga para o hospital.", "fala": "Dois. Esse já queria ir embora."},
+   {"tipo": "chegar", "alvo": "pronto_socorro", "texto": "Leve o paciente ao Hospital Santa Aurora.", "mesmo_tempo": true, "pede": "passageiro", "falta": "O paciente ficou no carro. Volte para ele e siga para o hospital.", "fala": "Dois. Esse já queria ir embora."},
    {"tipo": "buscar", "alvo": "paciente_3", "quem": "gente_2", "texto": "Falta um, no Distrito Industrial.", "fala": "Dirige devagar, que eu enjoo.", "mesmo_tempo": true},
-   {"tipo": "chegar", "alvo": "pronto_socorro", "texto": "Leve o paciente ao Hospital Velho.", "mesmo_tempo": true, "pede": "passageiro", "falta": "O paciente ficou no carro. Volte para ele e siga para o hospital.", "fala": "Três curados."}
+   {"tipo": "chegar", "alvo": "pronto_socorro", "texto": "Leve o paciente ao Hospital Santa Aurora.", "mesmo_tempo": true, "pede": "passageiro", "falta": "O paciente ficou no carro. Volte para ele e siga para o hospital.", "fala": "Três curados."}
   ]
  },
  "forca_maior": {

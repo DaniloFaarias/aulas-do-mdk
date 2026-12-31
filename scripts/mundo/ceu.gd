@@ -5,6 +5,7 @@ extends Node3D
 
 var hora := 17.5
 var noite := 0.0   ## 0 = dia, 1 = noite fechada
+var ar := 1.0      ## quanta neblina de dia; a região grande tem menos, para se ver longe
 var terror := 0.0  ## 0 a 1, só na madrugada
 var _env := Environment.new()
 var _sol := DirectionalLight3D.new()
@@ -46,10 +47,10 @@ func atualizar(dt: float) -> void:
 	_ceu.sky_top_color = alto
 	_ceu.sky_horizon_color = baixo
 	_ceu.ground_horizon_color = baixo
-	_ceu.ground_bottom_color = baixo.darkened(0.5)
+	_ceu.ground_bottom_color = baixo.darkened(0.08)
 	_ceu.sky_cover_modulate = Color(1.0, 0.98, 0.95).lerp(Color(1.0, 0.62, 0.45), tarde) * lerpf(0.75, 0.05, noite) * (1.0 - terror)
 	_env.fog_light_color = baixo
-	_env.fog_density = lerpf(0.0017, 0.0055, noite) + terror * 0.011
+	_env.fog_density = lerpf(0.0017 * ar, 0.0055, noite) + terror * 0.011
 	_env.ambient_light_color = Color(0.80, 0.83, 0.88).lerp(Color(0.42, 0.60, 0.72), noite)
 	_env.ambient_light_energy = lerpf(0.50, 0.60, noite) - terror * 0.10
 	_sol.rotation = Vector3(-clampf(asin(clampf(absf(alt), 0.18, 1.0)), 0.25, 1.35), 0.7 + (hora - 12.0) * 0.12, 0)

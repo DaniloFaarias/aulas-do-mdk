@@ -35,6 +35,7 @@ func _ready() -> void:
 	cidade = CidadeNova.new() if mundo_novo else Cidade.new()
 	add_child(cidade)
 	ceu = Ceu.new()
+	ceu.ar = 0.5 if cidade is CidadeNova else 1.0
 	add_child(ceu)
 	jogador = Personagem.new()
 	add_child(jogador)

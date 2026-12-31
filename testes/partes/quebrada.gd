@@ -143,11 +143,19 @@ func _loja_de_armas() -> void:
 	var r: Array = c.reservas["loja_armas"]
 	c.pedacos.garantir(Vector3(r[0], 0, r[1]), 20.0)
 	await _espera(0.1)
+	var loja: Array = jogo.find_children("*", "LojaArmas", true, false)
+	_confere(loja.size() == 1 and Vector2(loja[0].global_position.x - r[0], loja[0].global_position.z - r[1]).length() < 0.5, "a loja de armas está no terreno dela", loja)
+	var corpos := loja[0].find_children("*", "CollisionObject3D", true, false).map(func(x): return [x, x.collision_layer])
+	for x in corpos:  # tira a loja da frente do raio para medir o chão
+		x[0].collision_layer = 0
+	await _espera(0.1)
 	var y := []
 	for u in [-0.45, -0.2, 0.0, 0.2, 0.45]:
 		for v in [-0.45, 0.0, 0.45]:
 			var p := Vector3(r[0], 0, r[1]) + Basis(Vector3.UP, deg_to_rad(r[2])) * Vector3(r[3] * u, 0, r[4] * v)
 			y.append(_raio(p + Vector3(0, 9, 0), p - Vector3(0, 3, 0)).get("position", Vector3(0, -99, 0)).y)
+	for x in corpos:
+		x[0].collision_layer = x[1]
 	_confere(y.max() - y.min() < 0.05 and y.max() < 0.3, "o terreno da loja de armas está livre e plano", "%.2f a %.2f" % [y.min(), y.max()])
 
 func _anda_na_calcada() -> void:

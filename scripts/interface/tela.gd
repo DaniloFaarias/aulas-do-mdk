@@ -37,6 +37,7 @@ var _bairro_t := 0.0
 var _grande_t := 0.0
 var _versao_t := 15.0        ## a versão aparece no começo
 var _bairro := ""
+var fundo_mapa: ArrayMesh            ## terra e água da região, atrás das ruas
 var _faixas: Array[ColorRect] = []   ## em cima, embaixo e a tela toda
 var _abre := 0.0                     ## 0 a 1, quanto as faixas já entraram
 
@@ -45,6 +46,7 @@ func _ready() -> void:
 	Ajustes.carregar()
 	Ajustes.aplicar(jogo)
 	malha = DesenhoMapa.base(jogo.cidade)
+	fundo_mapa = DesenhoMapa.fundo(jogo.cidade)
 	rota.tela = self
 	filme.shader = load("res://shaders/filme.gdshader")
 	var f := ColorRect.new()
