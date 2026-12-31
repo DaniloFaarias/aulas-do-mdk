@@ -5,12 +5,29 @@ func _init() -> void:
 	ordem = 2
 
 func jogar() -> void:
+	_pecas()
 	_regiao()
 	_ancoras()
 	_rotas()
 	await _fluidez()
 	await _usaveis()
 	await _pedacos()
+
+func _pecas() -> void:
+	## Toda peça do Construtor mostra o lado de fora: a normal aponta para longe do meio dela.
+	var m := Texturas.liso(Color(0.5, 0.5, 0.5))
+	for nome in ["caixa", "cilindro", "bola"]:
+		var c := Construtor.new()
+		match nome:
+			"caixa": c.caixa(Vector3(2, 2, 2), Vector3.ZERO, m, false)
+			"cilindro": c.cilindro(1.0, 1.0, 2.0, Vector3(0, -1, 0), m, 12)
+			"bola": c.bola(1.0, Vector3.ZERO, m)
+		var g: Dictionary = c._malhas.values()[0]
+		var avesso := 0
+		for k in g.v.size():
+			avesso += int(g.n[k].dot(g.v[k]) < -0.01)
+		_confere(avesso == 0, nome + " não está do avesso", avesso)
+		c._corpo.free()
 
 func _regiao() -> void:
 	var r := Regiao.new()
@@ -175,7 +192,22 @@ func _pedacos() -> void:
 	jogo.jogador.set_physics_process(true)
 	pe.chegou.disconnect(ouve)
 	_confere(vieram[0] > 8 and perto[0] > pe.agora - 2.0, "a 166 km/h, os pedaços chegam antes", "%d chegaram, o mais tarde a %.0f m" % [vieram[0], perto[0]])
+	await _espera(1.0)
+	var pela_metade: Array = pe._tudo.keys().filter(func(n): return pe.tem(n) and not pe.inteiro(n))
+	_confere(pela_metade.is_empty() and pe.get_child(0).find_children("*", "MeshInstance3D", true, false).size() > 5, "o que chegou termina de aparecer", pela_metade)
 	_confere(Texturas._cache.size() == cores, "montar pedaço não cria material novo", Texturas._cache.size() - cores)
+	var fora: Node3D = c._pedaco(3, 1)  # o que a outra linha monta não pode ter malha nem letreiro prontos
+	_confere(fora.find_children("*", "GeometryInstance3D", true, false).is_empty() and fora.get_meta("depois").size() > 10 and fora.find_children("*", "CollisionShape3D", true, false).size() > 10, "fora da linha principal só se montam as contas e o chão")
+	fora.free()
+	var buracos := []  # volta inteira pela calçada de fora, sem vão nos cruzamentos nem nos cantos
+	var beira := Rect2(Vector2.ZERO, c.tamanho()).grow(Cidade.RUA + Cidade.CALCADA / 2)
+	for k in 240:
+		var q := Vector2(lerpf(beira.position.x, beira.end.x, k % 60 / 60.0), beira.position.y if k < 60 else beira.end.y) if k < 120 else Vector2(beira.position.x if k < 180 else beira.end.x, lerpf(beira.position.y, beira.end.y, k % 60 / 60.0))
+		pe.garantir(Vector3(q.x, 0, q.y), 5.0)
+		await get_tree().physics_frame
+		if not _tem_chao(Vector3(q.x, 0.07, q.y)):
+			buracos.append(q)
+	_confere(buracos.is_empty(), "a calçada de fora não tem buraco", buracos.slice(0, 5))
 	# toda âncora tem chão embaixo
 	var vazias := []
 	for n in c.pontos:

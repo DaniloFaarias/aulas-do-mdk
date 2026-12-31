@@ -211,17 +211,15 @@ func _pedaco(i: int, j: int) -> Node3D:
 	## Um cruzamento, as duas ruas que saem dele para leste e sul e a quadra entre elas.
 	var n := Node3D.new()
 	n.name = "quadra_%d_%d" % [i, j]
-	var c := Construtor.new()
-	_rua(c, i, j)
-	c.terminar(n, 330.0)
-	c = Construtor.new()
-	_poste(c, i, j)
-	c.terminar(n, 190.0)
-	c = Construtor.new()
-	_semaforo(c, i, j)
-	c.terminar(n, 140.0)
+	var depois := []
+	for peca in [[_rua, 330.0], [_poste, 190.0], [_semaforo, 140.0]]:
+		var c := Construtor.new()
+		c.depois = depois
+		peca[0].call(c, i, j)
+		c.terminar(n, peca[1])
 	if i < colunas and j < fileiras:
-		Quadras.new(self, n).fazer(linhas[j][i], i, j)
+		Quadras.new(self, n, depois).fazer(linhas[j][i], i, j)
+	n.set_meta("depois", depois)
 	return n
 
 func _eixos(i: int, j: int) -> Array:
@@ -240,6 +238,13 @@ func _rua(c: Construtor, i: int, j: int) -> void:
 	var amarela := Texturas.liso(Color(0.85, 0.65, 0.18))
 	var o := no(i, j)
 	c.caixa(Vector3(RUA * 2, 0.4, RUA * 2), o + Vector3(0, -0.2, 0), asf)
+	var w := RUA + CALCADA
+	for b in [[j == 0, Vector3(0, 0, -1)], [j == fileiras, Vector3(0, 0, 1)], [i == 0, Vector3(-1, 0, 0)], [i == colunas, Vector3(1, 0, 0)]]:
+		if b[0]:  # na beira da cidade a rua não segue: a calçada fecha o vão, canto incluído
+			var ao_lado: Vector3 = b[1].cross(Vector3.UP).abs()
+			c.caixa(b[1].abs() * CALCADA + ao_lado * RUA * 2 + Vector3(0, 0.4, 0), o + b[1] * (RUA + CALCADA / 2) + Vector3(0, -0.13, 0), calc)
+	if i in [0, colunas] and j in [0, fileiras]:
+		c.caixa(Vector3(CALCADA, 0.4, CALCADA), o + Vector3((-1.0 if i == 0 else 1.0) * (w - CALCADA / 2), -0.13, (-1.0 if j == 0 else 1.0) * (w - CALCADA / 2)), calc)
 	for e in _eixos(i, j):
 		var d: Vector3 = e[0]
 		var s: Vector3 = e[1]

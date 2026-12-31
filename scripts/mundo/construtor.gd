@@ -6,6 +6,7 @@ var _malhas := {}
 var _corpo := StaticBody3D.new()
 var desloca := Vector3.ZERO
 var mudo := false        ## só faz de conta: serve para saber a planta de uma quadra sem construir
+var depois = null        ## lista: em vez de criar as malhas já, guarda aqui o que falta fazer na linha principal
 var camada := 1          ## 1 = cenário; 16 = miudeza da calçada, que segura gente mas não carro
 
 func _grupo(mat: Material) -> Dictionary:
@@ -98,7 +99,7 @@ func cilindro(r0: float, r1: float, alt: float, pos: Vector3, mat: Material, lad
 	for i in lados:
 		var p := Vector3(cos(TAU * i / lados), 0, sin(TAU * i / lados))
 		var q := Vector3(cos(TAU * (i + 1) / lados), 0, sin(TAU * (i + 1) / lados))
-		quad(mat, pos + p * r0, pos + p * r1 + Vector3(0, alt, 0), pos + q * r1 + Vector3(0, alt, 0), pos + q * r0)
+		quad(mat, pos + q * r0, pos + q * r1 + Vector3(0, alt, 0), pos + p * r1 + Vector3(0, alt, 0), pos + p * r0)
 		if r1 > 0.01:
 			quad(mat, pos + Vector3(0, alt, 0), pos + p * r1 + Vector3(0, alt, 0), pos + q * r1 + Vector3(0, alt, 0), pos + Vector3(0, alt, 0))
 
@@ -113,7 +114,7 @@ func bola(r: float, pos: Vector3, mat: Material, achata := 0.85) -> void:
 				var t := PI * u / a
 				var f := TAU * v / l + u * 0.3
 				return pos + Vector3(sin(t) * cos(f), cos(t) * achata, sin(t) * sin(f)) * r
-			quad(mat, p.call(i + 1, j), p.call(i, j), p.call(i, j + 1), p.call(i + 1, j + 1))
+			quad(mat, p.call(i + 1, j + 1), p.call(i, j + 1), p.call(i, j), p.call(i + 1, j))
 
 func terminar(pai: Node3D, longe := 0.0) -> void:
 	if mudo:
@@ -125,19 +126,24 @@ func terminar(pai: Node3D, longe := 0.0) -> void:
 	else:
 		_corpo.free()
 	for mat in _malhas:
-		var g: Dictionary = _malhas[mat]
-		var arr := []
-		arr.resize(Mesh.ARRAY_MAX)
-		arr[Mesh.ARRAY_VERTEX] = g.v
-		arr[Mesh.ARRAY_NORMAL] = g.n
-		arr[Mesh.ARRAY_COLOR] = g.c
-		arr[Mesh.ARRAY_INDEX] = g.i
-		var m := ArrayMesh.new()
-		m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
-		var no := MeshInstance3D.new()
-		no.mesh = m
-		no.material_override = mat
-		if longe > 0.0:
-			no.visibility_range_end = longe
-		pai.add_child(no)
-	_malhas.clear()
+		if depois == null:
+			_malha(pai, mat, _malhas[mat], longe)
+		else:
+			depois.append(Construtor._malha.bind(pai, mat, _malhas[mat], longe))
+	_malhas = {}
+
+static func _malha(pai: Node3D, mat: Material, g: Dictionary, longe: float) -> void:
+	var arr := []
+	arr.resize(Mesh.ARRAY_MAX)
+	arr[Mesh.ARRAY_VERTEX] = g.v
+	arr[Mesh.ARRAY_NORMAL] = g.n
+	arr[Mesh.ARRAY_COLOR] = g.c
+	arr[Mesh.ARRAY_INDEX] = g.i
+	var m := ArrayMesh.new()
+	m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
+	var no := MeshInstance3D.new()
+	no.mesh = m
+	no.material_override = mat
+	if longe > 0.0:
+		no.visibility_range_end = longe
+	pai.add_child(no)

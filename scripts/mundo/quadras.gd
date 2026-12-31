@@ -22,11 +22,13 @@ var cor_planta := Color(0.55, 0.45, 0.36)
 
 var pai: Node3D          ## o pedaço que está sendo montado
 var so_planta := false
+var depois: Array        ## placas e malhas, que só podem nascer na linha principal
 
-func _init(cidade: Cidade, onde: Node3D = null) -> void:
+func _init(cidade: Cidade, onde: Node3D = null, lista := []) -> void:
 	cid = cidade
 	pai = onde
 	so_planta = onde == null
+	depois = lista
 
 func fazer(tipo: String, i: int, j: int) -> void:
 	c = Construtor.new()
@@ -37,6 +39,9 @@ func fazer(tipo: String, i: int, j: int) -> void:
 	miudo.camada = 16
 	c.mudo = so_planta
 	miudo.mudo = so_planta
+	if not so_planta:
+		c.depois = depois
+		miudo.depois = depois
 	s.seed = i * 100 + j * 7 + 67
 	var chao := "mato" if tipo in "TGPDRQ" else ("terra" if tipo == "N" else "calcada")
 	c.caixa(Vector3(M * 2, 0.4, M * 2), Vector3(0, -0.2, 0), Texturas.material(chao, 0.22 if chao != "calcada" else 0.3, Color.WHITE if chao != "calcada" else Color(0.80, 0.80, 0.79)))
@@ -74,8 +79,10 @@ func _cor(sat := 0.35, val := 0.95) -> Color:
 	return Color.from_hsv(s.randf(), sat * s.randf_range(0.5, 1.0), val)
 
 func _placa(t: String, p: Vector3, tam: float, cor := Color(0.95, 0.94, 0.88), giro := 0.0) -> void:
-	if so_planta:
-		return
+	if not so_planta:
+		depois.append(Quadras._letreiro.bind(pai, t, o + p, tam, cor, giro))
+
+static func _letreiro(pai_: Node3D, t: String, p: Vector3, tam: float, cor: Color, giro: float) -> void:
 	var l := Label3D.new()
 	l.text = t
 	l.font_size = 72
@@ -83,10 +90,10 @@ func _placa(t: String, p: Vector3, tam: float, cor := Color(0.95, 0.94, 0.88), g
 	l.modulate = cor
 	l.outline_modulate = Color(0.05, 0.06, 0.07)
 	l.outline_size = 14
-	l.position = o + p
+	l.position = p
 	l.rotation.y = giro
 	l.visibility_range_end = 120.0
-	pai.add_child(l)
+	pai_.add_child(l)
 
 func _objeto(nome: String, p: Vector3, giro := 0.0, e := 1.0, colide := Vector3.ZERO) -> void:
 	## Peça de assets/objetos. As repetidas viram uma malha múltipla por quadra.
@@ -101,19 +108,22 @@ func _soltar_objetos() -> void:
 		if so_planta:
 			Texturas.objeto(nome)  # fica pronto para quando a quadra for construída
 			continue
-		var mm := MultiMesh.new()
-		mm.transform_format = MultiMesh.TRANSFORM_3D
-		mm.mesh = Texturas.objeto(nome)
-		mm.instance_count = _objetos[nome].size()
-		for k in mm.instance_count:
-			mm.set_instance_transform(k, _objetos[nome][k])
-		var n := MultiMeshInstance3D.new()
-		n.multimesh = mm
-		n.visibility_range_end = 240.0 if nome in ["palmeira", "coqueiro", "conteiner_verde", "conteiner_cinza"] else 130.0
-		if nome in ["capim", "flor_amarela", "flor_vermelha"]:
-			n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		pai.add_child(n)
-	_objetos.clear()
+		depois.append(Quadras._repetidos.bind(pai, nome, _objetos[nome]))
+	_objetos = {}
+
+static func _repetidos(pai_: Node3D, nome: String, onde: Array) -> void:
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.mesh = Texturas.objeto(nome)
+	mm.instance_count = onde.size()
+	for k in mm.instance_count:
+		mm.set_instance_transform(k, onde[k])
+	var n := MultiMeshInstance3D.new()
+	n.multimesh = mm
+	n.visibility_range_end = 240.0 if nome in ["palmeira", "coqueiro", "conteiner_verde", "conteiner_cinza"] else 130.0
+	if nome in ["capim", "flor_amarela", "flor_vermelha"]:
+		n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	pai_.add_child(n)
 
 func _janelas(p: Vector3, tam: Vector3, andares: int, porta := true, sacada := 0) -> void:
 	## Janelas nas quatro faces de um bloco; algumas ficam acesas à noite.
