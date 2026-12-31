@@ -6,6 +6,8 @@ extends Node3D
 
 const CHEGA := 85.0
 const SAI := 105.0
+const PELOS := [Color(0.62, 0.38, 0.17), Color(0.62, 0.38, 0.17), Color(0.13, 0.11, 0.10), Color(0.78, 0.74, 0.66)]  ## o caramelo é o mais comum
+const FIO := Color(0.25, 0.08, 0.06)
 
 var gente: Gente
 var trama: Trama
@@ -13,16 +15,21 @@ var lista: Array = []         ## {tipo, q, s, em, fora, junto, aqui, pecas, quem
 var embarcaram := 0           ## para o robô
 var _celas := {}              ## célula de 64 m -> índices
 var _vivos := {}              ## índice -> true
+var _estreito := {}           ## calçada -> onde há ponto coberto: quem passa vai pela beirada
 static var _moldes := {}
+static var _moveis := {}      ## o que o cenário já põe na calçada da região
 static var _panos: Array[Material] = []
 
 func _ready() -> void:
 	trama = Trama.da(gente.cid)
+	_aquecer()
 	var nova := gente.cid is CidadeNova
+	if nova:
+		_do_cenario()
 	if gente._transito:
 		for l in gente._transito.linhas:
 			for p in l.paradas:
-				if lista.all(func(x): return x.em.distance_to(p.em) > 18.0):
+				if not p.has("cenario") and lista.all(func(x): return x.tipo != "ponto" or x.em.distance_to(p.em) > 18.0):
 					var s: int = p.s
 					_por("ponto", s >> 1, 1 if s & 1 == 0 else -1, p.d if s & 1 == 0 else trama.comp[s] - p.d)
 	var d: Dictionary = Rotina.dados().lugares
@@ -38,11 +45,71 @@ func _ready() -> void:
 				var tipo := _sorteia(r, d.pesos) if nova else ("roda" if r.randf() < 0.35 else "nada")
 				var em := trama.calcada(t, lado, s)
 				var ladeira := absf(trama.calcada(t, lado, s + 2.0).y - trama.calcada(t, lado, s - 2.0).y) > 0.4
-				if tipo != "nada" and not ladeira and lista.all(func(x): return x.em.distance_to(em) > 12.0) and gente.cid.pontos.values().all(func(x): return x.distance_to(em) > 7.0):
+				if tipo != "nada" and not ladeira and _vago(em, 12.0) and gente.cid.pontos.values().all(func(x): return x.distance_to(em) > 7.0):
 					_por(tipo, t, lado, s)
 				s += d.vao * r.randf_range(0.8, 1.4)
 	for i in lista.size():
 		Transito._guarda(_celas, Transito._celula(lista[i].em, 64.0), i)
+
+static func moveis(c: CidadeNova) -> Dictionary:
+	## Tipo -> posições do que planta.py pôs na calçada; em "giro_", para onde cada um olha.
+	if _moveis.is_empty():
+		for tipo in ["ponto", "banco", "lixeira", "orelhao", "caixa_luz", "arvore_rua", "palmeira_rua", "cacamba", "blocos", "saco"]:
+			_moveis[tipo] = []
+			_moveis["giro_" + tipo] = []
+		for q in c.planta.ladrilhos.values():
+			if not q.has("coisas"):
+				continue
+			for i in range(int(q.coisas[0]), int(q.coisas[0] + q.coisas[1] * 6), 6):
+				var tipo: String = c.planta.tipos[int(c.dados[i])]
+				if _moveis.has(tipo):
+					_moveis[tipo].append(Vector3(c.dados[i + 1], c.dados[i + 2], c.dados[i + 3]))
+					_moveis["giro_" + tipo].append(c.dados[i + 4])
+		_moveis.poste = c.planta.postes.map(func(p): return Vector3(p[0], p[1], p[2]))
+	return _moveis
+
+func _do_cenario() -> void:
+	## Ponto e banco são os que já estão na rua; bar, só em frente a boteco e adega.
+	var m := moveis(gente.cid)
+	for tipo in ["ponto", "banco"]:
+		for i in m[tipo].size():
+			var p: Vector3 = m[tipo][i]
+			var l := gente.na_calcada(p, 6.0)
+			if l.is_empty():
+				continue
+			var g: float = m["giro_" + tipo][i] + (PI if tipo == "banco" else 0.0)
+			var fora := -Vector3(sin(g), 0, cos(g))
+			lista.append({"tipo": tipo, "q": l[0], "s": l[1], "em": p, "fora": fora, "junto": Vector3.UP.cross(fora), "pecas": null, "quem": [], "cenario": true})
+			if tipo == "ponto":
+				Transito._guarda(_estreito, l[0], l[1])
+	for v in GenteLojas.vaos(gente.cid):
+		if v.tipo != "bar" or v.repete:
+			continue
+		var l := gente.na_calcada(v.em, 9.0)
+		if l.is_empty():
+			continue
+		for k in [0.0, 2.0, -2.0, 4.0, -4.0]:  # a mesa cabe onde não há poste nem lixeira
+			var s := clampf(l[1] + k, 6.0, trama.comp[l[0].x * 2] - 6.0)
+			if _vago(trama.calcada(l[0].x, l[0].y, s), 6.0):
+				_por("bar", l[0].x, l[0].y, s)
+				break
+
+func _vago(em: Vector3, longe: float) -> bool:
+	if lista.any(func(x): return x.em.distance_to(em) < longe):
+		return false
+	if gente.cid is CidadeNova:
+		var m := moveis(gente.cid)
+		for tipo in ["orelhao", "caixa_luz", "arvore_rua", "palmeira_rua", "cacamba", "blocos", "poste"]:
+			if m[tipo].any(func(p): return p.distance_to(em) < 1.5):
+				return false
+	return true
+
+func beira(q: Vector2i, s: float) -> float:
+	## Quanto se chega para a rua ali; INF se a calçada está livre.
+	for x in _estreito.get(q, []):
+		if absf(x - s) < 3.4:
+			return -1.05
+	return INF
 
 func _sorteia(r: RandomNumberGenerator, pesos: Dictionary) -> String:
 	var soma := 0.0
@@ -60,7 +127,7 @@ func _por(tipo: String, t: int, lado: int, s: float) -> void:
 	var fora := em - trama.ponto(t * 2, s)   # da rua para as casas
 	fora.y = 0.0
 	fora = fora.normalized()
-	lista.append({"tipo": tipo, "q": Vector2i(t, lado), "s": s, "em": em, "fora": fora, "junto": Vector3.UP.cross(fora), "aqui": false, "pecas": null, "quem": []})
+	lista.append({"tipo": tipo, "q": Vector2i(t, lado), "s": s, "em": em, "fora": fora, "junto": Vector3.UP.cross(fora), "pecas": null, "quem": []})
 
 func aberto(tipo: String) -> bool:
 	var h := Rotina.hora
@@ -117,7 +184,7 @@ func atualizar(js: Array, enche: bool) -> void:
 				_povoar(l, js)
 
 func _montar(l: Dictionary) -> void:
-	if l.tipo == "roda":
+	if l.tipo == "roda" or l.has("cenario"):
 		return
 	if not _moldes.has(l.tipo):
 		_moldes[l.tipo] = _molde(l.tipo)
@@ -133,7 +200,7 @@ func _cheio(js: Array) -> bool:
 	return gente.lista.filter(func(p): return not p.fixo.is_empty()).size() >= cabe
 
 func _povoar(l: Dictionary, js: Array) -> void:
-	if l.tipo != "ponto" and _cheio(js):
+	if not l.tipo in ["ponto", "bar"] and _cheio(js):
 		return
 	l.quem = []
 	match l.tipo:
@@ -141,13 +208,14 @@ func _povoar(l: Dictionary, js: Array) -> void:
 			var n := randi_range(1, 4)
 			for i in n:
 				if i == 0:
-					_senta(l, -0.4, 0.92)
+					_senta(l, 0.0 if l.has("cenario") else -0.4, 0.36 if l.has("cenario") else 0.92)
 				else:
-					_em_pe(l, -1.0 + i * 0.8, randf_range(-0.7, -0.4), -l.fora, ["telefone", "parado", "bracos"].pick_random())
+					_em_pe(l, -1.0 + i * 0.8, randf_range(-0.7, -0.4) - (0.0 if not l.has("cenario") else 0.15), -l.fora, ["telefone", "parado", "bracos"].pick_random())
 		"banco":
-			_senta(l, -0.4, 0.95)
+			var z := -0.05 if l.has("cenario") else 0.95
+			_senta(l, -0.4, z)
 			if randf() < 0.6:
-				_senta(l, 0.42, 0.95)
+				_senta(l, 0.42, z)
 		"roda":
 			var n := randi_range(2, 4)
 			var gira := randf() * TAU
@@ -189,7 +257,7 @@ func embarcar(onibus: Carro, ponto: Vector3) -> void:
 	## O ônibus encostou: quem esperava sobe pela porta, e às vezes alguém desce.
 	for i in _vivos:
 		var l: Dictionary = lista[i]
-		if l.tipo != "ponto" or l.em.distance_to(ponto) > 18.0:
+		if l.tipo != "ponto" or l.em.distance_to(ponto) > 14.0:
 			continue
 		var porta: Vector3 = onibus.global_position + onibus.global_basis.x * (onibus.dados.W / 2 + 0.2) - onibus.global_basis.z * (onibus.dados.L / 2 - 1.6)
 		porta.y = l.em.y
@@ -228,6 +296,21 @@ func _volta_gente(i: int) -> void:
 		l.quem.append(p)
 
 # ---------- as peças ----------
+
+func _aquecer() -> void:
+	## Faz já todo material e molde daqui. O estoque de Texturas é um só, e quem monta os pedaços do mundo
+	## noutra linha lê dele: material novo no meio da montagem pode derrubar o jogo. Espera quem está montando.
+	for p in gente.cid.pedacos._tudo.values():
+		while p.tarefa >= 0 and not WorkerThreadPool.is_task_completed(p.tarefa):
+			OS.delay_msec(1)
+	for tipo in ["ponto", "banco", "banca", "bar"]:
+		if not _moldes.has(tipo):
+			_moldes[tipo] = _molde(tipo)
+	for cor in PELOS + [FIO, TransitoEfeitos.BAU]:
+		Texturas.liso(cor)
+	var no := Node3D.new()
+	mochila(no)
+	no.free()
 
 func _molde(tipo: String) -> Node3D:
 	## x acompanha a rua, +z olha para ela. A calçada vai de -1,45 a 1,45.
@@ -336,7 +419,7 @@ func cachorro(p: Dictionary) -> void:
 	var n: Node3D = (load("res://assets/objetos/cachorro.fbx") as PackedScene).instantiate()
 	n.scale = Vector3.ONE * randf_range(0.075, 0.1)
 	n.position = Vector3(0.5, 0, 0.55)
-	var pelo := Texturas.liso([Color(0.62, 0.38, 0.17), Color(0.62, 0.38, 0.17), Color(0.13, 0.11, 0.10), Color(0.78, 0.74, 0.66)].pick_random())  # o caramelo é o mais comum
+	var pelo := Texturas.liso(PELOS.pick_random())
 	for m: MeshInstance3D in n.find_children("*", "MeshInstance3D", true, false):
 		m.material_override = pelo
 		m.visibility_range_end = 80.0
@@ -350,7 +433,7 @@ func cachorro(p: Dictionary) -> void:
 	var b := BoxMesh.new()
 	b.size = Vector3(0.015, 0.015, 0.62)
 	fio.mesh = b
-	fio.material_override = Texturas.liso(Color(0.25, 0.08, 0.06))
+	fio.material_override = Texturas.liso(FIO)
 	fio.transform = Transform3D(Basis.looking_at(Vector3(0.22, -0.2, 0.55)), Vector3(0.36, 0.5, 0.33))
 	fio.visibility_range_end = 40.0
 	p.no.add_child(fio)

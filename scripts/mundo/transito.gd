@@ -241,6 +241,7 @@ func por_na_rua(tipo: String, s: int, d: float) -> Carro:
 	## Um carro com motorista, já andando na pista.
 	var r := trama.rumo(s, d)
 	var c := criar(tipo, trama.ponto(s, d, trama.faixa[s]) + Vector3(0, 0.05, 0), atan2(-r.x, -r.z))
+	c.position.y += _altura(c.position)
 	c.do_transito = true
 	c.ligado = true
 	c.velocidade = 6.0
@@ -250,7 +251,7 @@ func por_na_rua(tipo: String, s: int, d: float) -> Carro:
 		"v": 6.0, "a": 0.0, "lado": trama.faixa[s],   # velocidade, aceleração e distância do eixo
 		"genio": randf_range(0.85, 1.12) if tipo != "moto" else randf_range(1.35, 1.6),
 		"vez": false, "livre": INF, "barra": null,    # tem a vez no cruzamento; espaço livre e quem fecha
-		"travado": 0.0, "espera": 0.0, "desvio": 0.0, "susto": 0.0, "trilho": false, "y": c.position.y, "fora": 0.0, "longe": 0.0}
+		"travado": 0.0, "espera": 0.0, "desvio": 0.0, "susto": 0.0, "trilho": false, "y": c.position.y, "fora": 0.0, "longe": 0.0, "andou": 6.0, "onde": c.position, "sobe_f": 0.0, "sobe_t": 0.0}
 	if tipo == "moto":
 		efeitos.motoboy(c)
 	_no_trilho(c, _ia[c], longe_de(c.position, olhos()))
@@ -274,12 +275,20 @@ func _escolhe(s: int) -> int:
 	return l[-1]
 
 func _no_trilho(c: Carro, e: Dictionary, d: float) -> void:
-	if not e.trilho and e.travado > (3.0 if e.fora < 1.0 else 7.0) and e.barra == null and e.fora < SAIU and d > 5.0:
+	if not e.trilho and not c.capotado and e.travado > (3.0 if e.fora < 1.0 else 7.0) and e.barra == null and e.fora < 9.0 and d > 5.0:
+		if e.fora > 1.5 and not e.vira.is_empty():  # saiu no meio da esquina: recomeça na rua mais perto
+			_achar_se(c, e)
 		e.travado = 0.0
+		e.firme = _quadro + 360
 		c.set_meta("re", 0.0)
-		_soltar_do_trilho(c, e, false)  # enroscou no chão: o trilho leva
+		_soltar_do_trilho(c, e, false)  # enroscou: o trilho leva de volta para a pista
 		return
-	var quer: bool = d > trilho + (0.0 if e.trilho else 8.0) and (e.barra == null or d > 70.0) and e.susto <= 0.0
+	if e.get("firme", 0) > _quadro and e.trilho and e.barra == null:
+		return
+	var solto_a := trilho + (0.0 if e.trilho else 8.0)
+	if e.trilho and absf(c.rotation.x) > 0.21:  # ladeira de mais de 20%: ali o corpo só solta se encostarem nele
+		solto_a = 5.0
+	var quer: bool = d > solto_a and (e.barra == null or d > 70.0) and e.susto <= 0.0
 	if quer == e.trilho or (quer and (c.capotado or e.fora > 0.8 or c.get_meta("re", 0.0) > 0.0)):
 		return
 	if quer or _tem_chao(c.global_position):
@@ -290,8 +299,15 @@ func _soltar_do_trilho(c: Carro, e: Dictionary, solta: bool) -> void:
 	c.set_physics_process(solta)
 	if solta:
 		c.velocity = c.plano()
+		e.andou = maxf(1.0, e.v)
+		e.onde = c.global_position
 	elif e.vira.is_empty():  # volta de onde está, sem pulo
 		e.lado = (c.global_position - trama.ponto(e.s, e.d)).dot(trama.rumo(e.s, e.d).cross(Vector3.UP))
+
+func _altura(p: Vector3, falta := 0.0) -> float:
+	## Quanto o asfalto de verdade está acima do desenho da rua ali. Na esquina em ladeira passa de meio metro.
+	var h := get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(p + Vector3(0, 1.5, 0), p - Vector3(0, 1.2, 0), 1))
+	return h.position.y - p.y if h else falta
 
 func _tem_chao(p: Vector3) -> bool:
 	return not get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(p + Vector3(0, 1.5, 0), p - Vector3(0, 1.5, 0), 1)).is_empty()
@@ -399,6 +415,8 @@ func _guiar(c: Carro, e: Dictionary, dt: float) -> void:
 	if c.capotado:
 		e.v = 0.0
 		e.travado += dt
+		if e.travado > (6.0 if not na_tela(c.global_position, 90.0) else 18.0) and e.longe > 5.0:
+			_desvirar(c, e)  # senão a esquina fica fechada para sempre
 		return
 	var quer := _quanto_acelera(c, e, dt)
 	if e.trilho:
@@ -416,7 +434,7 @@ func _medir(c: Carro, e: Dictionary, dt: float) -> void:
 	r = r.normalized()
 	var falta := p - q
 	if falta.y < -0.7 and falta.y > -6.0 and Vector2(falta.x, falta.z).length() < 4.0:  # o chão sumiu e voltou: sobe de volta
-		c.global_position.y = q.y + 0.1
+		c.global_position.y = q.y + _altura(q) + 0.1
 		c.velocity = Vector3.ZERO
 	falta.y = 0.0
 	var anda := clampf(falta.dot(r), -1.5, 3.0)
@@ -427,26 +445,42 @@ func _medir(c: Carro, e: Dictionary, dt: float) -> void:
 	e.fora = (falta - r * falta.dot(r)).length()
 	e.y = q.y
 	e.v = c.velocidade
+	e.andou = lerpf(e.andou, p.distance_to(e.onde) / dt, 0.05)  # preso num vinco do chão, o carro acha que anda
+	e.onde = p
+	if e.andou < 0.4 and absf(e.v) > 1.5:
+		e.v = 0.0
 	if c.tranco > 2.0 and not c.capotado and e.susto <= 0.0:  # bateu: para e liga o alerta
 		e.susto = randf_range(3.5, 6.0)
 		e.bateu = _quadro
 		efeitos.bateu(c)
 	c.tranco = 0.0
 	if e.fora > SAIU + 2.0 or absf(falta.dot(r)) > 14.0:  # foi parar longe: acha a rua de novo
-		var a := trama.achar(p)
-		if not a.is_empty():
-			var bico := -c.global_basis.z
-			var s: int = a[0] if bico.dot(trama.rumo(a[0], a[1])) > 0.0 else a[0] ^ 1
-			e.d = a[1] if s == a[0] else trama.comp[s] - a[1]
-			if s != e.s or not e.vira.is_empty():
-				e.s = s
-				e.vira = {}
-				e.veio = {}
-				e.vez = false
-				e.prox = _escolhe(s)
-				if e.has("linha"):
-					e.erase("linha")
-			e.d = minf(e.d, trama.comp[s] - trama.corte[s] - 0.1)
+		_achar_se(c, e)
+
+func _desvirar(c: Carro, e: Dictionary) -> void:
+	c.de_pe()
+	_achar_se(c, e)
+	e.travado = 0.0
+	e.firme = _quadro + 360
+	_soltar_do_trilho(c, e, false)
+
+func _achar_se(c: Carro, e: Dictionary) -> void:
+	var a := trama.achar(c.global_position)
+	if a.is_empty():
+		return
+	var s: int = a[0] if (-c.global_basis.z).dot(trama.rumo(a[0], a[1])) > 0.0 else a[0] ^ 1
+	e.d = a[1] if s == a[0] else trama.comp[s] - a[1]
+	if s != e.s or not e.vira.is_empty():
+		e.s = s
+		e.vira = {}
+		e.veio = {}
+		e.vez = false
+		e.desvio = 0.0
+		e.lado = trama.faixa[s]
+		e.prox = _escolhe(s)
+		if e.has("linha"):
+			e.erase("linha")
+	e.d = minf(e.d, trama.comp[s] - trama.corte[s] - 0.1)
 
 func _andar_no_caminho(e: Dictionary) -> void:
 	## Passa da rua para a virada e da virada para a próxima rua.
@@ -508,6 +542,12 @@ func _quanto_acelera(c: Carro, e: Dictionary, dt: float) -> float:
 		var o: Dictionary = na_frente[0]
 		a = minf(a, _seguir(v, alvo, na_frente[1] - (L + o.c.dados.L) / 2, o.v))
 		por_sinal = o.get("no_sinal", false)
+	if na_rua:  # alguém vem na contramão, passando por um parado: espera ele voltar para a mão dele
+		for o in _filas.get(e.s ^ 1, []):
+			if o.desvio < 0.0:
+				var volta: float = trama.comp[e.s] - o.volta_em - e.d - L / 2
+				if volta > -1.0:
+					a = minf(a, _seguir(v, alvo, maxf(0.2, volta), 0.0))
 	# o cruzamento
 	e.no_sinal = false
 	if na_rua and not e.vez and falta < 60.0:
@@ -594,7 +634,7 @@ func _tem_vez(e: Dictionary, par: float, v: float) -> bool:
 	## Sinal verde, ninguém cruzando na frente e lugar para sair do outro lado.
 	var n := trama.ate[e.s]
 	if not cid.ruas.aberto(trama.sent[e.s]):
-		return v > 3.0 and par < v * v / 14.0  # fechou em cima: passa
+		return v > 3.0 and par < v * v / (2.2 * minf(9.0, e.c.dados.freio))  # fechou em cima, e nem no freio todo parava
 	for o in _virando.get(n, []):
 		var s2: int = o.s if o.vira.is_empty() else o.vira.de
 		var p2: int = o.prox if o.vira.is_empty() else o.vira.para
@@ -626,7 +666,7 @@ func _no_ponto(c: Carro, e: Dictionary, v: float, alvo: float, dt: float) -> flo
 	var falta: float = p.d - e.d
 	if falta > 40.0:
 		return 9.0
-	e.desvio = minf(0.7, falta * 0.1) if falta > 2.0 else 0.7  # encosta
+	e.desvio = _encosta(e, p)
 	if falta < 1.2 and v < 0.6:
 		if not e.get("parado_no_ponto", false):
 			e.parado_no_ponto = true
@@ -638,6 +678,16 @@ func _no_ponto(c: Carro, e: Dictionary, v: float, alvo: float, dt: float) -> flo
 			e.parado_no_ponto = false
 			e.desvio = 0.0
 	return _seguir(v, alvo, maxf(0.2, falta + 1.4), 0.0)
+
+func _encosta(e: Dictionary, p: Dictionary) -> float:
+	## Quanto o ônibus vai para a direita. Se há carro estacionado ali, para na pista mesmo.
+	var cabe: float = cid.ruas.trechos[e.s >> 1].largura / 2 - 1.5 - trama.faixa[e.s]
+	if cabe > 0.8:
+		var onde := trama.ponto(e.s, p.d, trama.faixa[e.s])
+		for k in _parados:
+			if cid.vagas[k][0].distance_to(onde) < 17.0:
+				return 0.4
+	return maxf(0.0, cabe)
 
 func _olhar(c: Carro, e: Dictionary, v: float) -> void:
 	## O espaço livre no caminho, sem contar quem está em fila.
@@ -668,6 +718,8 @@ var _barrou: Node3D    ## o último que _frente() achou
 func _paciencia(c: Carro, e: Dictionary, v: float, dt: float) -> void:
 	## Alguém na frente: buzina, espera um pouco e, se der, passa pelo outro lado.
 	var b = e.barra
+	if e.desvio < 0.0 and e.d > e.volta_em:
+		e.desvio = 0.0
 	if b == null or not is_instance_valid(b) or e.livre > 9.0:
 		e.espera = maxf(0.0, e.espera - dt) if not e.has("linha") else e.espera
 		if e.desvio < 0.0:
@@ -682,7 +734,8 @@ func _paciencia(c: Carro, e: Dictionary, v: float, dt: float) -> void:
 			efeitos.buzina(c, e)
 		if e.espera > 3.0 and v < 1.5 and e.desvio == 0.0 and e.vira.is_empty() and _dah_para_passar(e):
 			e.desvio = -1.0
-			e.larga = 4.5
+			e.larga = 12.0
+			e.volta_em = e.d + e.livre + c.dados.L / 2 + 9.0 + (b.dados.L if b is Carro else 0.0)
 			if not e.trilho and e.livre < 4.0:  # sem lugar para virar: antes dá uma ré
 				c.set_meta("re", 1.0)
 				c.set_meta("lado", 0.0)
@@ -696,7 +749,7 @@ func _paciencia(c: Carro, e: Dictionary, v: float, dt: float) -> void:
 	if not viaturas.is_empty() and longe_de(c.global_position, viaturas) < 35.0:
 		padrao += 0.6  # abre para a sirene
 	var lado: float = padrao + e.desvio if e.desvio >= 0.0 else -padrao * 0.9
-	e.lado = move_toward(e.lado, lado, dt * maxf(1.6 if e.desvio < 0.0 else 0.0, minf(v * 0.45, 2.4)))
+	e.lado = move_toward(e.lado, lado, dt * maxf(1.6 if e.desvio < 0.0 or absf(e.lado - lado) > 2.0 else 0.0, minf(v * 0.45, 2.4)))
 
 func _dah_para_passar(e: Dictionary) -> bool:
 	var fim: float = trama.comp[e.s] - trama.corte[e.s] - e.d
@@ -758,6 +811,13 @@ func _deslizar(c: Carro, e: Dictionary, a: float, dt: float) -> void:
 		var eixo: float = c.dados.eixo
 		var f := caminho(e, eixo)
 		var t := caminho(e, -eixo)
+		if e.longe < 160.0 and cid is CidadeNova:  # as rodas no asfalto que se vê
+			var esquina: bool = not e.vira.is_empty() or e.d < 24.0 or trama.comp[e.s] - e.d < 24.0
+			if (_quadro + c.get_instance_id() / 64) % (2 if esquina else 8) == 0:
+				e.sobe_f = _altura(f, e.sobe_f)
+				e.sobe_t = _altura(t, e.sobe_t)
+			f.y += e.sobe_f
+			t.y += e.sobe_t
 		if f.distance_squared_to(t) > 0.1:
 			var antes := c.rotation.y
 			c.global_transform = Transform3D(Basis.looking_at(f - t), (f + t) / 2)
@@ -869,7 +929,7 @@ func _inspetoria(js: Array) -> void:
 			l[2] = trama.ponto(s, l[1], -trama.faixa[s])
 		if not _tem_chao(l[2]):
 			continue
-		var c := criar("viatura", l[2] + Vector3(0, 0.05, 0), atan2(-r.x, -r.z))
+		var c := criar("viatura", l[2] + Vector3(0, 0.05 + _altura(l[2]), 0), atan2(-r.x, -r.z))
 		c.ligado = true
 		c.velocidade = 8.0
 		viaturas.append(c)
@@ -890,7 +950,7 @@ func _pela_rua(c: Carro, o: Vector3) -> Vector3:
 		return o
 	var falta := trama.custos(la[0] >> 1, la[1])
 	var t: int = la[0] >> 1
-	if not c.has_meta("para"):
+	if not c.has_meta("para") or not c.has_meta("via"):
 		var eu := trama.achar(p, 400.0)
 		if eu.is_empty():
 			return o
@@ -954,11 +1014,14 @@ func _perseguir(c: Carro, dt: float) -> void:
 		alvo = _pela_rua(c, o)
 		if alvo.distance_to(c.global_position) < 4.0:  # fim da rua: daqui, direto
 			alvo = o
-		var s: int = c.get_meta("via")
-		var q := trama._curvas[s >> 1].get_closest_offset(c.global_position)
-		q = q if s & 1 == 0 else trama.comp[s] - q
-		reta = trama.comp[s] - q
-		teto = minf(21.0, trama.limite(s, q) * (1.25 if trama.limite(s, q) < 9.0 else 2.1))
+		if c.has_meta("via"):
+			var s: int = c.get_meta("via")
+			var q := trama._curvas[s >> 1].get_closest_offset(c.global_position)
+			q = q if s & 1 == 0 else trama.comp[s] - q
+			reta = trama.comp[s] - q
+			teto = minf(21.0, trama.limite(s, q) * (1.25 if trama.limite(s, q) < 9.0 else 2.1))
+		else:  # ele ou o jogador está longe de qualquer rua: vai reto, sem pressa
+			teto = 12.0
 	elif c.has_meta("para"):
 		c.remove_meta("para")
 	var v := teto if reta > 24.0 else 9.0  # corre na reta e freia para o cruzamento

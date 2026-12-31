@@ -144,6 +144,9 @@ func montar(sempre: Obra, perto: Obra, k: Vector2i) -> void:
 	var q: Dictionary = cid.planta.ladrilhos.get("%d,%d" % [k.x, k.y], {})
 	for c in q.get("chao", []):
 		_chao(sempre, c, pisar)
+	if q.has("piso"):  # o asfalto de pisar: menos triângulos que o de ver
+		var d: PackedFloat32Array = cid.dados.slice(q.piso[0], q.piso[0] + q.piso[1] * 3)
+		pisar.append_array(d.to_byte_array().to_vector3_array())
 	for c in q.get("calcada", []):
 		_calcada(sempre, c, pisar)
 	for f in _fatias.get(k, []):
@@ -177,7 +180,8 @@ func _chao(o: Obra, c: Array, pisar: PackedVector3Array) -> void:
 	for i in t.size():
 		var j := base + int(t[i])
 		g.i.append(j)
-		pisar.append(g.v[j])
+		if c[0] != "asfalto":
+			pisar.append(g.v[j])
 
 func _calcada(o: Obra, c: Array, pisar: PackedVector3Array) -> void:
 	## Cada ponto: x, altura, z, para fora (x, z), metro da volta, altura do meio-fio, tem calçada.
@@ -185,6 +189,7 @@ func _calcada(o: Obra, c: Array, pisar: PackedVector3Array) -> void:
 	var m := o._grupo("cimento")
 	var d: PackedFloat32Array = cid.dados.slice(c[0], c[0] + c[1] * 8)
 	var ant := []
+	var voltas := []
 	var cinza := Color(0.55, 0.54, 0.51)
 	var piso := Color(0.53, 0.51, 0.47)
 	var tatil := Color(0.44, 0.25, 0.20)
@@ -203,9 +208,28 @@ func _calcada(o: Obra, c: Array, pisar: PackedVector3Array) -> void:
 			_tira(g, ant[0][3], l[3], ant[0][4], l[4], Vector3.UP, ant[1] * 1.6, d[i + 5] * 1.6, 0.0, 0.48, tatil, vira)
 			_tira(g, ant[0][4], l[4], ant[0][5], l[5], Vector3.UP, ant[1], d[i + 5], 2.05, 2.9, piso, vira)
 			_tira(m, ant[0][5], l[5], ant[0][6], l[6], n, ant[1], d[i + 5], 0.0, 1.45, cinza, vira)
-			for q in [[0, 1], [1, 3], [3, 5], [5, 6]]:
-				pisar.append_array([ant[0][q[0]], l[q[0]], l[q[1]], ant[0][q[0]], l[q[1]], ant[0][q[1]]])
 		ant = [l, d[i + 5], n, f]
+		voltas.append([l[0], l[1], l[3], l[5], l[6], f])
+	_pisar_calcada(voltas, pisar)
+
+func _pisar_calcada(l: Array, pisar: PackedVector3Array) -> void:
+	## Para pisar, um trecho reto de calçada é uma peça só: a física paga por triângulo perto do carro.
+	var a := 0
+	while a < l.size() - 1:
+		var b := a + 1
+		while b + 1 < l.size() and l[b + 1][5] == l[a][5] and l[a][1].distance_squared_to(l[b + 1][1]) < 196.0 and _reto(l, a, b + 1):
+			b += 1
+		for q in [[0, 1], [1, 3], [3, 4]] if l[a][5] == MEIO_FIO and l[b][5] == MEIO_FIO else [[0, 1], [1, 2], [2, 3], [3, 4]]:
+			pisar.append_array([l[a][q[0]], l[b][q[0]], l[b][q[1]], l[a][q[0]], l[b][q[1]], l[a][q[1]]])
+		a = b
+
+func _reto(l: Array, a: int, b: int) -> bool:
+	for k in range(a + 1, b):
+		for q in [1, 3]:
+			var p: Vector3 = Geometry3D.get_closest_point_to_segment(l[k][q], l[a][q], l[b][q])
+			if p.distance_squared_to(l[k][q]) > 0.0009:
+				return false
+	return true
 
 func _tira(g: Obra.Grupo, a: Vector3, b: Vector3, a2: Vector3, b2: Vector3, n: Vector3, u0: float, u1: float, v0: float, v1: float, cor: Color, vira: bool) -> void:
 	var k := g.v.size()
@@ -387,6 +411,8 @@ func _beira(o: Obra, perto: Obra, f: Array) -> void:
 				q = ruas.ponto([i, 1], b, l * (meio + CALCADA - 0.1)) + Vector3(0, MEIO_FIO, 0)
 				if ruas.perto(p.lerp(q, 0.5), 20.0).trecho != i:
 					continue
+			if [p, p.lerp(q, 0.5), q].any(func(x): return _na_outra(x, i)):
+				continue  # na esquina a mureta fecharia a rua que cruza
 			var v := q - p
 			var t := Transform3D(Basis.looking_at(v.normalized()), (p + q) / 2)
 			o.t = t
@@ -422,6 +448,18 @@ func _beira(o: Obra, perto: Obra, f: Array) -> void:
 		for d in TORRES:
 			if d >= f[1] and d < f[2]:
 				torre(o, d, "ferro")
+
+func _na_outra(p: Vector3, i: int) -> bool:
+	## p cai no asfalto, esquina redonda incluída, de outra rua que encontra esta?
+	for n in [ruas.trechos[i].a, ruas.trechos[i].b]:
+		if ruas.saem[n].size() < 3 or Vector2(p.x - ruas.nos[n].x, p.z - ruas.nos[n].z).length() > 40.0:
+			continue
+		for s in ruas.saem[n]:
+			if s[0] != i:
+				var q: Vector3 = ruas.trechos[s[0]].curva.get_closest_point(p)
+				if Vector2(q.x - p.x, q.z - p.z).length() < ruas.trechos[s[0]].largura / 2 + 1.8:
+					return true
+	return false
 
 func _mureta(o: Obra, i: int, a: float, b: float, l: float) -> void:
 	## Na orla, o banco de concreto que separa a calçada da areia.

@@ -21,6 +21,8 @@ var segue: Array[PackedInt32Array] = []    ## para onde dá para ir no fim
 var meio_fio := 0.07
 var enterrada := {}                        ## trechos que o morro cobre (o desenho da região ainda tem disso): ninguém passa
 var _curvas: Array[Curve3D] = []
+var _bocas := []                           ## por trecho, onde a esquina começa em cada ponta
+var _faixas := {}                          ## sentido que sai do cruzamento -> metros até a faixa pintada
 var _quinas := {}
 var _viradas := {}
 var _perfis := {}
@@ -45,14 +47,22 @@ func _montar(c: Cidade) -> void:
 		for d in [1, -1]:
 			sent.append([i, d])
 			comp.append(e.comp)
-			faixa.append(e.faixa)
+			faixa.append(e.faixa if e.largura < 12.0 else 2.3)  # rua larga tem uma pista e mais o acostamento, onde há carro parado
 			de.append(e.a if d > 0 else e.b)
 			ate.append(e.b if d > 0 else e.a)
+	if c is CidadeNova:  # esquina arredondada e faixa pintada: vale o que está no chão
+		_bocas = c.planta.bocas
+		for f in c.planta.faixas:
+			var t := int(f[0])
+			_faixas[t * 2 if f[2] > 0.0 else t * 2 + 1] = f[1] if f[2] > 0.0 else comp[t * 2] - f[1]
 	for s in sent.size():
 		var larga := 0.0
 		for x in ruas.saem[ate[s]]:
 			larga = maxf(larga, ruas.trechos[x[0]].largura / 2)
-		corte.append(minf(larga + (2.4 if grau(ate[s]) > 1 else 0.0), comp[s] * 0.4))
+		larga += 2.4 if grau(ate[s]) > 1 else 0.0
+		if grau(ate[s]) > 2:
+			larga = clampf(boca(s ^ 1) + 0.5, larga, larga + 4.0)
+		corte.append(minf(larga, comp[s] * 0.4))
 	if c is CidadeNova:
 		for i in ruas.trechos.size():
 			for k in int(comp[i * 2] / 6.0):
@@ -66,6 +76,9 @@ func _montar(c: Cidade) -> void:
 			var k := numero(x)
 			(r if grau(ate[k]) > 1 and k != s ^ 1 and not enterrada.has(k >> 1) else fim).append(k)
 		segue.append(r if not r.is_empty() else fim)
+
+func boca(s: int) -> float:
+	return 0.0 if _bocas.is_empty() else float(_bocas[s >> 1][s & 1])
 
 static func numero(s: Array) -> int:
 	return s[0] * 2 + (0 if s[1] > 0 else 1)
@@ -91,6 +104,11 @@ func ponto(s: int, d: float, lado := 0.0) -> Vector3:
 	var v := c.sample_baked(b) - c.sample_baked(b - 0.8)
 	var r := Vector3(-v.z, 0, v.x).normalized() * lado
 	return p + r if s & 1 == 0 else p - r
+
+func ladeira(s: int, d: float) -> float:
+	## Quanto sobe por metro naquele ponto do sentido.
+	d = clampf(d, 3.0, maxf(3.0, comp[s] - 3.0))
+	return (ponto(s, d + 3.0).y - ponto(s, d - 3.0).y) / 6.0
 
 func rumo(s: int, d: float) -> Vector3:
 	return ruas.direcao(sent[s], d)
@@ -131,6 +149,9 @@ func virada(s: int, p: int) -> Dictionary:
 		d = d.normalized()
 		v = minf(v, sqrt(4.2 * (l / n) / maxf(0.001, antes.angle_to(d))) if i > 0 else v)
 		antes = d
+	var quebra := absf(ladeira(s, comp[s] - 5.0)) + absf(ladeira(p, 5.0))
+	if quebra > 0.2:  # esquina em ladeira: devagar, que o chão entorta
+		v = minf(v, 4.5)
 	var r := {"curva": c, "comp": l, "v": maxf(v, 2.6), "de": s, "para": p}
 	_viradas[k] = r
 	return r
@@ -151,7 +172,8 @@ func _perfil(s: int) -> PackedFloat32Array:
 		var dobra := rumo(s, d - 3.0).angle_to(rumo(s, d + 3.0)) / 6.0
 		var meio := clampf(d, 4.0, maxf(4.0, comp[s] - 4.0))
 		var salta := absf(ponto(s, meio - 4.0).y + ponto(s, meio + 4.0).y - 2.0 * ponto(s, meio).y) / 16.0  # lombada e fundo de ladeira
-		r.append(minf(CORRE.get(tipo(s), 10.0), minf(sqrt(3.4 / maxf(0.0001, dobra)), sqrt(4.0 / maxf(0.0001, salta)))))
+		var boa: float = minf(CORRE.get(tipo(s), 10.0), minf(sqrt(3.4 / maxf(0.0001, dobra)), sqrt(4.0 / maxf(0.0001, salta))))
+		r.append(minf(boa, 8.0) if absf(ladeira(s, d)) > 0.22 else boa)
 	for i in range(n - 1, -1, -1):
 		r[i] = minf(r[i], sqrt(r[i + 1] * r[i + 1] + 2.0 * 2.2 * PASSO))
 	return r
@@ -175,7 +197,7 @@ func cruzam(s1: int, p1: int, s2: int, p2: int) -> bool:
 
 func parada(s: int) -> float:
 	## Onde fica o para-choque de quem espera, contado do fim do sentido.
-	return travessia(s ^ 1) + 1.7
+	return travessia(s ^ 1) + (1.7 if _faixas.is_empty() else 2.7)
 
 func pare(s: int, L: float) -> float:
 	## Até onde vai o meio do carro de comprimento L que espera a vez. Em rua curtinha, o rabo sobra para trás.
@@ -218,6 +240,9 @@ func quina(s: int, lado: int) -> Dictionary:
 		var sn := maxf(sin(menor), 0.25)
 		a = clampf((h2 + h1 * cos(menor)) / sn, 0.6, comp[s] * 0.42)
 		b = clampf((h1 + h2 * cos(menor)) / sn, 0.6, comp[viz] * 0.42)
+		if menor > 0.7:  # a esquina é redonda: corta por dentro dela
+			a = minf(maxf(a, boca(s) - 0.6), comp[s] * 0.42)
+			b = minf(maxf(b, boca(viz) - 0.6), comp[viz] * 0.42)
 	var r := {"a": a, "b": b, "viz": viz, "lado": -lado}
 	if menor > PI + 0.35 and viz != s:  # por fora da curva: dá a volta em vez de cortar pelo asfalto
 		var w := rumo(viz, 4.0)
@@ -226,13 +251,17 @@ func quina(s: int, lado: int) -> Dictionary:
 		r.meio = ruas.nos[de[s]] + bico * h * (1.05 if cid is CidadeNova else 1.0 / maxf(0.7, cos((menor - PI) / 2))) + Vector3(0, meio_fio, 0)
 	elif viz != s:  # duas ruas quase juntas: as calçadas não se encontram, e ali se dá meia-volta
 		var p := ponto(s, a, h1 * lado)
-		r.fim = p.distance_to(ponto(viz, b, -h2 * lado)) > 4.0
+		r.fim = p.distance_to(ponto(viz, b, -h2 * lado)) > (4.0 if menor < 0.7 else 11.0)
+		for q in [0.25, 0.5, 0.75]:  # nem se corta pelo asfalto
+			var m := p.lerp(ponto(viz, b, -h2 * lado), q)
+			var x := ruas.perto(m, 20.0)
+			r.fim = r.fim or not x.is_empty() and x.longe < ruas.trechos[x.trecho].largura / 2 - 0.2
 	_quinas[k] = r
 	return r
 
 func travessia(s: int) -> float:
 	## A faixa de pedestre de quem sai do cruzamento por s: distância até o meio dela.
-	return minf(maxf(quina(s, 1).a, quina(s, -1).a) + 0.55, comp[s] * 0.44)
+	return _faixas[s] if _faixas.has(s) else minf(maxf(quina(s, 1).a, quina(s, -1).a) + 0.55, comp[s] * 0.44)
 
 func fechado_por(s: int, seg: float) -> bool:
 	## O sinal no fim deste sentido está vermelho e continua assim por mais esse tempo?

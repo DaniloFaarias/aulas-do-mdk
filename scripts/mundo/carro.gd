@@ -60,6 +60,7 @@ func _ready() -> void:
 	collision_layer = 8
 	collision_mask = 1 | 8
 	floor_max_angle = deg_to_rad(50)
+	safe_margin = 0.02  # com a folga de fábrica, de 1 mm, o Godot refaz a conta do chão e o carro pesa o dobro
 	var forma := CollisionShape3D.new()
 	var caixa := BoxShape3D.new()
 	var alto: float = 0.7 if dados.has("moto") else dados.teto - dados.roda - 0.1

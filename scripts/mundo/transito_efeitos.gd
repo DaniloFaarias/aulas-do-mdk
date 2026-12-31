@@ -6,6 +6,7 @@ extends Node3D
 signal chegou_no_ponto(onibus: Carro, ponto: Vector3)
 
 const VOZES := 4
+const BAU := Color(0.72, 0.13, 0.10)   ## a mochila de entrega
 
 var transito: Transito
 var buzinas := 0              ## quantas já tocaram, para o robô
@@ -99,7 +100,7 @@ func _physics_process(_dt: float) -> void:
 func motoboy(c: Carro) -> void:
 	## Um da rua, de mochila de entrega. A pose é uma só: não gasta nada por quadro.
 	if not _bau:
-		_bau = Texturas.liso(Color(0.72, 0.13, 0.10))
+		_bau = Texturas.liso(BAU)
 	var n: Node3D = (load("res://assets/bonecos/gente_%d.glb" % randi_range(1, 12)) as PackedScene).instantiate()
 	n.rotation.y = PI
 	n.position = Vector3(0, 0.12, 0.30)

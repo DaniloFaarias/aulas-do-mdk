@@ -1,5 +1,5 @@
 {
- "_leia": "O horário da cidade. hora: pontos [hora, fração do pico], com reta entre eles. via e bairro multiplicam. lojas: períodos [abre, fecha]; tipo que faltar usa o de loja. linhas: a volta do ônibus na região, com os pontos em [x, z] do jogo (cada um cai na rua mais perto). lugares: o que se sorteia pelas calçadas da região, por bairro.",
+ "_leia": "O horário da cidade. hora: pontos [hora, fração do pico], com reta entre eles. via e bairro multiplicam. lojas: períodos [abre, fecha]; tipo que faltar usa o de loja. linhas: a volta do ônibus na região, com os pontos em [x, z] do jogo (cada um cai na rua mais perto). lugares: roda de conversa e banca que se sorteiam pelas calçadas da região; ponto e banco são os do cenário, e bar é em frente a boteco e adega.",
  "transito": {
   "pico": 34,
   "hora": [[0, 0.03], [5, 0.06], [6, 0.5], [7, 1.0], [8.5, 1.0], [10, 0.72], [12, 0.8], [14, 0.66], [16.5, 0.8], [17.5, 1.0], [19, 1.0], [20.5, 0.55], [21.9, 0.3], [22, 0.05]],
@@ -21,6 +21,8 @@
   "armas": [[9, 20]],
   "farmacia": [[7, 22]],
   "oficina": [[8, 18]],
+  "lanche": [[10, 22]],
+  "hotel": [[0, 24]],
   "fliperama": [[12, 22]],
   "colegio": [[6.5, 18]]
  },
@@ -33,7 +35,7 @@
   "roda": [7.5, 21.5],
   "banco": [6.5, 21],
   "bar": [16.5, 22],
-  "pesos": {"banco": 3, "roda": 3, "banca": 2, "bar": 2, "nada": 3},
+  "pesos": {"roda": 3, "banca": 2, "nada": 2},
   "vias": ["rua", "avenida"]
  },
  "onibus": [5, 21.9],

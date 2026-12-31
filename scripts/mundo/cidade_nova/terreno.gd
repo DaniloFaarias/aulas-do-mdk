@@ -157,13 +157,23 @@ func montar(sempre: Obra, pai: Node3D, area: Rect2) -> void:
 			g.i.append_array([a, a + 1, a + n, a + 1, a + n + 1, a + n])
 	var corpo := StaticBody3D.new()
 	var forma := CollisionShape3D.new()
-	var h := HeightMapShape3D.new()
-	h.map_width = n
-	h.map_depth = n
-	h.map_data = alt
-	forma.shape = h
-	forma.scale = Vector3(PASSO, 1, PASSO)
-	forma.position = Vector3(area.get_center().x, 0, area.get_center().y)
+	if cid.planta.ladrilhos.get("%d,%d" % [floori(area.position.x / CidadeNova.LADO), floori(area.position.y / CidadeNova.LADO)], {}).has("piso"):
+		# debaixo de rua, o mapa de altura pesaria em todo carro, mesmo sem encostar; em triângulos, não
+		var f := ConcavePolygonShape3D.new()
+		var t := PackedVector3Array()
+		for k in range(0, (n - 1) * (n - 1) * 6):
+			t.append(g.v[g.i[g.i.size() - (n - 1) * (n - 1) * 6 + k]])
+		f.backface_collision = true
+		f.set_faces(t)
+		forma.shape = f
+	else:
+		var h := HeightMapShape3D.new()
+		h.map_width = n
+		h.map_depth = n
+		h.map_data = alt
+		forma.shape = h
+		forma.scale = Vector3(PASSO, 1, PASSO)
+		forma.position = Vector3(area.get_center().x, 0, area.get_center().y)
 	corpo.add_child(forma)
 	pai.add_child(corpo)
 

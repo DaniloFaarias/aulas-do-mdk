@@ -48,10 +48,29 @@ func _init(t: Trama, d: Dictionary) -> void:
 	for s in rota:
 		inicio.append(volta)
 		volta += t.comp[s]
+	_no_cenario()
 	for p in paradas:
 		p.q = inicio[p.i] + p.d
 	for i in int(d.carros):
 		frota.append({"q": volta * i / d.carros, "espera": 0.0, "carro": null})
+
+func _no_cenario() -> void:
+	## Onde a rua já tem ponto com cobertura do lado certo, é nele que se para; os inventados perto somem.
+	if not trama.cid is CidadeNova:
+		return
+	var novas := []
+	for p in GenteLugares.moveis(trama.cid).ponto:
+		var a := trama.achar(p, 12.0)
+		if a.is_empty():
+			continue
+		var s: int = a[0] if a[2] > 0.0 else a[0] ^ 1
+		var d: float = a[1] if s == a[0] else trama.comp[s] - a[1]
+		var i := rota.find(s)
+		if i < 0 or d < trama.entrada(s) + 8.0 or d > trama.comp[s] - trama.parada(s) - 7.0:
+			continue
+		if novas.all(func(x): return absf(inicio[x.i] + x.d - inicio[i] - d) > 90.0):
+			novas.append({"i": i, "d": d, "s": s, "em": p, "cenario": true})
+	paradas = novas + paradas.filter(func(p): return novas.all(func(x): return absf(inicio[x.i] + x.d - inicio[p.i] - p.d) > 160.0))
 
 func _metros(r: PackedInt32Array) -> float:
 	var c := 0.0
