@@ -1,0 +1,37 @@
+# A cada envio: o robô joga e, se passar, a versão web vai para a branch gh-pages, que o GitHub Pages mostra.
+name: Página do jogo
+on:
+  push:
+    branches: [main, "claude/**"]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: pagina
+  cancel-in-progress: true
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Baixa o Godot e importa o projeto
+        run: bash ferramentas/nuvem.sh
+      - name: O robô joga
+        run: godot --headless --path . --fixed-fps 60 res://testes/robo.tscn
+      - uses: actions/cache@v4
+        with:
+          path: ~/.local/share/godot/export_templates
+          key: modelos-web-4.5.1
+      - name: Exporta para a web
+        run: bash ferramentas/web.sh
+      - name: Publica na gh-pages
+        run: |
+          cd exportado/web
+          touch .nojekyll
+          git init -q -b gh-pages
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -q -m "Jogo exportado de $GITHUB_REF_NAME ($GITHUB_SHA)"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY" gh-pages

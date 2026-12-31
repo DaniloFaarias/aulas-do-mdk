@@ -14,6 +14,8 @@ func _enter_tree() -> void:
 		if not InputMap.has_action(acao):
 			InputMap.add_action(acao, 0.2)
 		for t in TECLAS[acao]:
+			if t == KEY_CTRL and OS.has_feature("web"):
+				continue  # Ctrl+W fecharia a aba do navegador; lá se agacha com o C
 			var e := InputEventKey.new()
 			e.physical_keycode = t
 			InputMap.action_add_event(acao, e)

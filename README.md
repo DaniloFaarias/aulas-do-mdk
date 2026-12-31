@@ -17,6 +17,11 @@ Mundo aberto de terror com a turma do MDK. Feito no Godot 4.5.
 
 A nuvem escreve código e roda o robô de teste. Quem sente se está gostoso de jogar é você, no seu PC.
 
+## Jogar no navegador
+A cada envio, o GitHub roda o robô e publica o jogo em https://danilofaarias.github.io/aulas-do-mdk/. O arquivo é `.github/workflows/pagina.yml`. Aparece sempre a última branch enviada. O site é público.
+
+No navegador, agache com o C, porque Ctrl+W fecha a aba. Para exportar na mão: `bash ferramentas/web.sh`.
+
 ## Teclas
 | Tecla | Ação |
 |---|---|
