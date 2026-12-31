@@ -42,7 +42,11 @@ func _ready() -> void:
 		quais = quais.filter(func(q): return q in pede)
 	var fila: Array[ParteRobo] = []
 	for q in quais:
-		var p: ParteRobo = load("res://testes/partes/%s.gd" % q).new()
+		var script: GDScript = load("res://testes/partes/%s.gd" % q)
+		if not script or not script.can_instantiate():
+			_confere(false, "a parte '%s' compila" % q)  # senão o robô ficava pendurado
+			continue
+		var p: ParteRobo = script.new()
 		p.robo = self
 		p.name = q
 		fila.append(p)

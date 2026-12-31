@@ -145,7 +145,7 @@ func _loja_de_armas() -> void:
 	await _espera(0.1)
 	var loja: Array = jogo.find_children("*", "LojaArmas", true, false)
 	_confere(loja.size() == 1 and Vector2(loja[0].global_position.x - r[0], loja[0].global_position.z - r[1]).length() < 0.5, "a loja de armas está no terreno dela", loja)
-	var corpos := loja[0].find_children("*", "CollisionObject3D", true, false).map(func(x): return [x, x.collision_layer])
+	var corpos: Array = loja[0].find_children("*", "CollisionObject3D", true, false).map(func(x): return [x, x.collision_layer])
 	for x in corpos:  # tira a loja da frente do raio para medir o chão
 		x[0].collision_layer = 0
 	await _espera(0.1)
