@@ -23,12 +23,6 @@ func _ready() -> void:
 	Partida.cena_acabou.connect(func(_id): visible = true)
 	Partida.missao_acabou.connect(func(_id, _ok): _guardar())
 
-func lugar(q: Array) -> Vector3:
-	## [coluna, fileira, x, z]: quadra e metros a partir do meio dela. A altura é a do chão que houver ali.
-	var p := jogo.cidade.centro(int(q[0]), int(q[1])) + Vector3(q[2], 0, q[3])
-	var h := get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(p + Vector3(0, 40, 0), p - Vector3(0, 1, 0), 1))
-	return h.position if h else p
-
 func _preparar() -> void:
 	for n in _pecas:
 		n.queue_free()
@@ -87,15 +81,9 @@ func _ir_embora(p: Personagem) -> void:
 # ---------- itens ----------
 
 func _espalhar(p: Dictionary) -> void:
-	var meio: Vector3 = jogo.cidade.pontos[Partida.missoes[Partida.missao].inicio]
-	var q := Vector2i(int(meio.x / Cidade.P), int(meio.z / Cidade.P))
-	for k in int(p.quantos):
-		var pos: Vector3
-		if p.has("onde"):
-			pos = lugar(p.onde[k])
-		else:
-			var qq := Vector2i(clampi(q.x + k % 2, 0, jogo.cidade.colunas - 1), clampi(q.y + k / 3 % 2, 0, jogo.cidade.fileiras - 1))
-			pos = jogo.gente._lugar(qq, 0.35 + k * 1.37)[0]
+	## Cada item nasce numa âncora de dados/cidade.json.
+	for nome in p.onde:
+		var pos: Vector3 = jogo.cidade.pontos[nome]
 		Partida.itens.append(pos)
 		_base.append(pos)
 		_pecas.append(_peca(NOMES[p.alvo], pos))
@@ -246,8 +234,7 @@ func _nascer() -> void:
 	var a := randf() * TAU
 	for tenta in 12:
 		var p := o + Vector3(cos(a + tenta), 0, sin(a + tenta)) * randf_range(17.0, 26.0)
-		var t := jogo.cidade.tamanho()
-		if p.x < 0.0 or p.z < 0.0 or p.x > t.x or p.z > t.y:
+		if not jogo.cidade.dentro(p):
 			continue
 		p.y = 1.0
 		var forma := PhysicsShapeQueryParameters3D.new()

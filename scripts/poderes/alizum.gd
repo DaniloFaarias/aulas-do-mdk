@@ -62,7 +62,6 @@ func _coluna(raio: float) -> CylinderMesh:
 func _livre(p: Personagem, longe: float) -> Vector3:
 	var espaco := p.get_world_3d().direct_space_state
 	var f := Vector3.FORWARD.rotated(Vector3.UP, p.comando.olhar)
-	var t := jogo.cidade.tamanho()
 	var forma := CapsuleShape3D.new()
 	forma.radius = 0.34
 	forma.height = 1.6
@@ -72,7 +71,7 @@ func _livre(p: Personagem, longe: float) -> Vector3:
 	while longe >= 2.0:
 		var q := p.global_position + f * longe
 		longe -= 0.5
-		if q.x < -23.0 or q.z < -23.0 or q.x > t.x + 23.0 or q.z > t.y + 23.0:
+		if not jogo.cidade.dentro(q, 23.0):
 			continue  # não sai da cidade
 		var chao := espaco.intersect_ray(PhysicsRayQueryParameters3D.create(q + Vector3(0, 1.4, 0), q + Vector3(0, -1.5, 0), 1))
 		if not chao or chao.normal.y < 0.8:

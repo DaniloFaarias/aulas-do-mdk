@@ -5,6 +5,7 @@ extends RefCounted
 var _malhas := {}
 var _corpo := StaticBody3D.new()
 var desloca := Vector3.ZERO
+var mudo := false        ## só faz de conta: serve para saber a planta de uma quadra sem construir
 var camada := 1          ## 1 = cenário; 16 = miudeza da calçada, que segura gente mas não carro
 
 func _grupo(mat: Material) -> Dictionary:
@@ -14,6 +15,8 @@ func _grupo(mat: Material) -> Dictionary:
 
 func quad(mat: Material, a: Vector3, b: Vector3, c: Vector3, d: Vector3) -> void:
 	## Vértices em sentido horário vistos de fora.
+	if mudo:
+		return
 	var cor := Color.WHITE
 	if mat.has_meta("junto"):  # mesma textura em outra cor: vai na mesma malha, com a cor no vértice
 		var j: Array = mat.get_meta("junto")
@@ -42,6 +45,8 @@ func face(centro: Vector3, n: Vector3, larg: float, alt: float, mat: Material) -
 	quad(mat, centro - u + w, centro + u + w, centro + u - w, centro - u - w)
 
 func fio(a: Vector3, b: Vector3, folga: float, mat: Material) -> void:
+	if mudo:
+		return
 	var n := 6
 	var lado := (b - a).cross(Vector3.UP).normalized() * 0.018
 	var alto := Vector3(0, 0.018, 0)
@@ -53,6 +58,8 @@ func fio(a: Vector3, b: Vector3, folga: float, mat: Material) -> void:
 			quad(mat, q - e, q + e, p + e, p - e)
 
 func caixa(tam: Vector3, pos: Vector3, mat: Material, solido := true, giro := 0.0) -> void:
+	if mudo:
+		return
 	var b := Basis(Vector3.UP, giro)
 	var h := tam / 2
 	for f in [[Vector3.RIGHT, Vector3.UP, Vector3.BACK], [Vector3.LEFT, Vector3.UP, Vector3.FORWARD], [Vector3.UP, Vector3.BACK, Vector3.RIGHT], [Vector3.DOWN, Vector3.FORWARD, Vector3.RIGHT], [Vector3.BACK, Vector3.UP, Vector3.LEFT], [Vector3.FORWARD, Vector3.UP, Vector3.RIGHT]]:
@@ -63,13 +70,15 @@ func caixa(tam: Vector3, pos: Vector3, mat: Material, solido := true, giro := 0.
 	if solido:
 		colisor(tam, pos, giro)
 
-func colisor(tam: Vector3, pos: Vector3, giro := 0.0) -> void:
+func colisor(tam: Vector3, pos: Vector3, giro := 0.0, inclina := 0.0) -> void:
+	if mudo:
+		return
 	var c := CollisionShape3D.new()
 	var s := BoxShape3D.new()
 	s.size = tam
 	c.shape = s
 	c.position = pos + desloca
-	c.rotation.y = giro
+	c.rotation = Vector3(inclina, giro, 0)
 	_corpo.add_child(c)
 
 func telhado(larg: float, prof: float, alt: float, pos: Vector3, mat: Material) -> void:
@@ -94,6 +103,8 @@ func cilindro(r0: float, r1: float, alt: float, pos: Vector3, mat: Material, lad
 			quad(mat, pos + Vector3(0, alt, 0), pos + p * r1 + Vector3(0, alt, 0), pos + q * r1 + Vector3(0, alt, 0), pos + Vector3(0, alt, 0))
 
 func bola(r: float, pos: Vector3, mat: Material, achata := 0.85) -> void:
+	if mudo:
+		return
 	var a := 5
 	var l := 8
 	for i in a:
@@ -105,6 +116,9 @@ func bola(r: float, pos: Vector3, mat: Material, achata := 0.85) -> void:
 			quad(mat, p.call(i + 1, j), p.call(i, j), p.call(i, j + 1), p.call(i + 1, j + 1))
 
 func terminar(pai: Node3D, longe := 0.0) -> void:
+	if mudo:
+		_corpo.free()
+		return
 	if _corpo.get_child_count() > 0 or longe == 0.0:
 		_corpo.collision_layer = camada
 		pai.add_child(_corpo)

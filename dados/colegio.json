@@ -1,0 +1,19 @@
+{
+ "_leia": "O colégio fica ao norte da cidade, com o portão na primeira rua. terreno = [x, z, largura, profundidade] em metros do mundo: só o colégio constrói ali dentro. em = [x, altura, z] da origem do colégio. As âncoras são [x, altura, z] a partir dessa origem; ronda_1, ronda_2... é por onde o inspetor passa.",
+ "terreno": [110, -165, 200, 157.5],
+ "em": [210, 0.02, -16],
+ "ancoras": {
+  "portao_colegio": [0, 0.05, 10],
+  "entrada": [0, 0.1, -18],
+  "disjuntor": [19.0, 0.1, -40.8],
+  "caderno": [-9.0, 0.1, -38.6],
+  "corredor_a": [-1, 0.1, -27.9],
+  "corredor_b": [6, 0.1, -27.9],
+  "inspetor": [-17, 0.1, -16.6],
+  "ronda_1": [-14, 0.1, -27.9],
+  "ronda_2": [0, 0.1, -20],
+  "ronda_3": [13, 0.1, -27.9],
+  "ronda_4": [4.6, 0.1, -40.9],
+  "ronda_5": [-9, 0.1, -37]
+ }
+}

@@ -9,7 +9,7 @@ const TECLAS := {
 	"pular_cena": [KEY_SPACE, KEY_ENTER],
 	"lanterna": [KEY_F], "mapa": [KEY_M, KEY_TAB], "turma": [KEY_G], "buzina": [KEY_H],
 	"poder_1": [KEY_Q], "poder_2": [KEY_R], "poder_3": [KEY_V],
-	"dormir": [KEY_T], "soltar_mouse": [KEY_ESCAPE], "recomecar": [KEY_F5],
+	"dormir": [KEY_T], "soltar_mouse": [KEY_ESCAPE], "recomecar": [KEY_F5], "fluidez": [KEY_F3],
 }
 
 const MOUSE := {"golpear": MOUSE_BUTTON_LEFT, "esquivar": MOUSE_BUTTON_RIGHT}

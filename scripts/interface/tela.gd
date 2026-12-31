@@ -350,10 +350,10 @@ func _desenha_radar() -> void:
 	_radar.draw_string(ThemeDB.fallback_font, norte + Vector2(-6, 6), "N", HORIZONTAL_ALIGNMENT_LEFT, -1, 16)
 
 func _escala_mapa() -> Array:
-	var t := jogo.cidade.tamanho()
+	var t := jogo.cidade.limites()
 	var area := _mapa.size - Vector2(120, 130)
-	var e := minf(area.x / t.x, area.y / t.y)
-	return [e, (_mapa.size - t * e) / 2 + Vector2(0, 22)]
+	var e := minf(area.x / t.size.x, area.y / t.size.y)
+	return [e, (_mapa.size - t.size * e) / 2 + Vector2(0, 22) - t.position * e]
 
 func _desenha_mapa() -> void:
 	if not mapa_aberto:
@@ -384,8 +384,8 @@ func _desenha_mapa() -> void:
 		_marca(_mapa, o + Vector2(m[0].x, m[0].z) * e, m)
 	var j := jogo.jogador
 	_seta(_mapa, o + Vector2(j.global_position.x, j.global_position.z) * e, -(j.carro.rotation.y if j.carro else j.rotation.y) - PI / 2, 1.2)
-	_mapa.draw_string(fonte, Vector2(o.x, 44), "Mapa da cidade", HORIZONTAL_ALIGNMENT_LEFT, -1, 28, AMARELO)
-	_mapa.draw_string(fonte, Vector2(o.x + 260, 42), "%d de %d missões, respeito %d. Clique para marcar um ponto, M fecha." % [Partida.feitas.size(), Partida.missoes.size(), Partida.respeito], HORIZONTAL_ALIGNMENT_LEFT, -1, 17, Color(0.85, 0.88, 0.84))
+	_mapa.draw_string(fonte, Vector2(o.x + jogo.cidade.limites().position.x * e, 44), "Mapa da cidade", HORIZONTAL_ALIGNMENT_LEFT, -1, 28, AMARELO)
+	_mapa.draw_string(fonte, Vector2(o.x + jogo.cidade.limites().position.x * e + 260, 42), "%d de %d missões, respeito %d. Clique para marcar um ponto, M fecha." % [Partida.feitas.size(), Partida.missoes.size(), Partida.respeito], HORIZONTAL_ALIGNMENT_LEFT, -1, 17, Color(0.85, 0.88, 0.84))
 
 func _clique_mapa(e: InputEvent) -> void:
 	if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT:

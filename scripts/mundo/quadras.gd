@@ -1,6 +1,9 @@
 class_name Quadras
 extends RefCounted
 ## O que existe em cada tipo de quadra. Para criar um tipo novo: escreva _x() e ponha a letra em fazer().
+## Cada quadra passa por aqui duas vezes: no começo do jogo só a planta (o mapa e as vagas), e depois
+## a construção, quando um jogador chega perto. A construção roda fora da linha principal: nada aqui
+## pode mudar a cidade fora da planta, nem criar material que a planta já não tenha criado.
 
 const M := 34.5  ## metade do miolo da quadra (sem a calçada)
 
@@ -17,8 +20,13 @@ var s := RandomNumberGenerator.new()
 var _objetos := {}
 var cor_planta := Color(0.55, 0.45, 0.36)
 
-func _init(cidade: Cidade) -> void:
+var pai: Node3D          ## o pedaço que está sendo montado
+var so_planta := false
+
+func _init(cidade: Cidade, onde: Node3D = null) -> void:
 	cid = cidade
+	pai = onde
+	so_planta = onde == null
 
 func fazer(tipo: String, i: int, j: int) -> void:
 	c = Construtor.new()
@@ -27,16 +35,19 @@ func fazer(tipo: String, i: int, j: int) -> void:
 	miudo = Construtor.new()
 	miudo.desloca = o
 	miudo.camada = 16
+	c.mudo = so_planta
+	miudo.mudo = so_planta
 	s.seed = i * 100 + j * 7 + 67
-	var chao := "mato" if tipo in "TGPDRC" else ("terra" if tipo == "N" else "calcada")
+	var chao := "mato" if tipo in "TGPDRQ" else ("terra" if tipo == "N" else "calcada")
 	c.caixa(Vector3(M * 2, 0.4, M * 2), Vector3(0, -0.2, 0), Texturas.material(chao, 0.22 if chao != "calcada" else 0.3, Color.WHITE if chao != "calcada" else Color(0.80, 0.80, 0.79)))
-	cid.plantas.append([Rect2(o.x - 37.4, o.z - 37.4, 74.8, 74.8), {"mato": Color(0.33, 0.47, 0.28), "terra": Color(0.48, 0.38, 0.29), "calcada": Color(0.62, 0.60, 0.54)}[chao]])
+	if so_planta:
+		cid.plantas.append([Rect2(o.x - 37.4, o.z - 37.4, 74.8, 74.8), {"mato": Color(0.33, 0.47, 0.28), "terra": Color(0.48, 0.38, 0.29), "calcada": Color(0.62, 0.60, 0.54)}[chao]])
 	match tipo:
 		"V": _vila()
 		"N": _morro()
 		"K": _conjunto()
 		"M": _centro()
-		"C": _colegio()
+		"Q": _quadra()
 		"R": _dormitorios()
 		"P": _praca(j)
 		"A": _atacadao()
@@ -50,21 +61,21 @@ func fazer(tipo: String, i: int, j: int) -> void:
 		_: _mata()
 	_calcada(tipo)
 	_soltar_objetos()
-	c.terminar(cid, 380.0)
-	miudo.terminar(cid, 130.0)
+	c.terminar(pai, 380.0)
+	miudo.terminar(pai, 130.0)
 
 # ---------- peças ----------
 
-func _marca(nome: String, p: Vector3) -> void:
-	cid.pontos[nome] = o + p
-
 func _planta(p: Vector3, tam: Vector3, cor := cor_planta) -> void:
-	cid.plantas.append([Rect2(o.x + p.x - tam.x / 2, o.z + p.z - tam.z / 2, tam.x, tam.z), cor])
+	if so_planta:
+		cid.plantas.append([Rect2(o.x + p.x - tam.x / 2, o.z + p.z - tam.z / 2, tam.x, tam.z), cor])
 
 func _cor(sat := 0.35, val := 0.95) -> Color:
 	return Color.from_hsv(s.randf(), sat * s.randf_range(0.5, 1.0), val)
 
 func _placa(t: String, p: Vector3, tam: float, cor := Color(0.95, 0.94, 0.88), giro := 0.0) -> void:
+	if so_planta:
+		return
 	var l := Label3D.new()
 	l.text = t
 	l.font_size = 72
@@ -75,7 +86,7 @@ func _placa(t: String, p: Vector3, tam: float, cor := Color(0.95, 0.94, 0.88), g
 	l.position = o + p
 	l.rotation.y = giro
 	l.visibility_range_end = 120.0
-	cid.add_child(l)
+	pai.add_child(l)
 
 func _objeto(nome: String, p: Vector3, giro := 0.0, e := 1.0, colide := Vector3.ZERO) -> void:
 	## Peça de assets/objetos. As repetidas viram uma malha múltipla por quadra.
@@ -87,6 +98,9 @@ func _objeto(nome: String, p: Vector3, giro := 0.0, e := 1.0, colide := Vector3.
 
 func _soltar_objetos() -> void:
 	for nome in _objetos:
+		if so_planta:
+			Texturas.objeto(nome)  # fica pronto para quando a quadra for construída
+			continue
 		var mm := MultiMesh.new()
 		mm.transform_format = MultiMesh.TRANSFORM_3D
 		mm.mesh = Texturas.objeto(nome)
@@ -98,7 +112,7 @@ func _soltar_objetos() -> void:
 		n.visibility_range_end = 240.0 if nome in ["palmeira", "coqueiro", "conteiner_verde", "conteiner_cinza"] else 130.0
 		if nome in ["capim", "flor_amarela", "flor_vermelha"]:
 			n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		cid.add_child(n)
+		pai.add_child(n)
 	_objetos.clear()
 
 func _janelas(p: Vector3, tam: Vector3, andares: int, porta := true, sacada := 0) -> void:
@@ -286,7 +300,8 @@ func _arvores(n: int, raio: float, evita := 0.0) -> void:
 			_arvore(p, s.randf_range(0.8, 1.35))
 
 func _vaga(p: Vector3, giro: float, tipo := "") -> void:
-	cid.vagas.append([o + p, giro, tipo])
+	if so_planta:
+		cid.vagas.append([o + p, giro, tipo])
 
 # ---------- tipos ----------
 
@@ -335,14 +350,9 @@ func _morro() -> void:
 	for k in 42:  # escadaria: rampa invisível por cima dos degraus
 		c.caixa(Vector3(3.6, 0.26, 0.66), Vector3(0, 0.13 + k * 0.25, 33.6 - k * 0.62), Texturas.material("calcada", 0.6), false)
 	var rampa := Vector3(3.6, 0.3, 30.2)
-	var col := CollisionShape3D.new()
-	var f := BoxShape3D.new()
-	f.size = rampa
-	col.shape = f
-	col.position = o + Vector3(0, 4.93, 21.33)
-	col.rotation.x = atan2(10.4, 26.0)
-	c._corpo.add_child(col)
-	cid.plantas.append([Rect2(o.x - 1.8, o.z + 7, 3.6, 28), Color(0.7, 0.68, 0.6)])
+	c.colisor(rampa, Vector3(0, 4.93, 21.33), 0.0, atan2(10.4, 26.0))
+	if so_planta:
+		cid.plantas.append([Rect2(o.x - 1.8, o.z + 7, 3.6, 28), Color(0.7, 0.68, 0.6)])
 	_vaga(Vector3(12, 0, 39.2), PI / 2)
 
 func _conjunto() -> void:
@@ -374,29 +384,58 @@ func _centro() -> void:
 				var nome: String = nomes[(q + int(o.x + o.z) / 84) % nomes.size()]
 				q += 1
 				_loja(p, Vector2(19, 19), f, nome)
-	if not cid.pontos.has("mercado"):
-		_marca("mercado", Vector3(-23, 0, 36))
 	for k in 2:
 		_vaga(Vector3(-22 + k * 14, 0, 39.2), PI / 2)
 		_vaga(Vector3(-39.2, 0, -12 + k * 22), PI)
 
-func _colegio() -> void:
-	cid.colegio = Colegio.new()
-	cid.colegio.position = o + Vector3(0, -0.05, 26)
-	cid.add_child(cid.colegio)
-	for k in cid.colegio.pontos:
-		cid.pontos[k] = cid.colegio.position + cid.colegio.pontos[k]
-	_planta(Vector3(0, 0, -2), Vector3(42, 0, 28), Color(0.72, 0.40, 0.30))
-	_marca("portao_colegio", Vector3(0, 0, 36))
-	# quadra de esportes nos fundos
-	c.caixa(Vector3(26, 0.05, 14), Vector3(0, 0.02, -26), Texturas.material("terra", 0.4, Color(1.7, 1.0, 0.7)), false)
-	_planta(Vector3(0, 0, -26), Vector3(26, 0, 14), Color(0.80, 0.48, 0.30))
-	for x in [-13.0, 13.0]:
-		c.caixa(Vector3(0.15, 3.4, 0.15), Vector3(x, 1.7, -26), Texturas.material("metal"))
-		c.caixa(Vector3(0.08, 1.1, 1.7), Vector3(x * 0.97, 3.3, -26), Texturas.material("reboco", 1.0, Color(1.4, 1.4, 1.4)), false)
-	for x in [-28.0, 28.0]:
-		for z in [-28.0, -10.0, 8.0, 26.0]:
-			_arvore(Vector3(x, 0, z), 1.1)
+func _quadra() -> void:
+	## Quadra de esportes do bairro: piso pintado, traves, tabela, alambrado e arquibancada.
+	var piso := Texturas.liso(Color(0.16, 0.36, 0.42))
+	var borda := Texturas.liso(Color(0.55, 0.23, 0.15))
+	var cal := Texturas.liso(Color(0.90, 0.89, 0.84))
+	var ferro := Texturas.liso(FERRO)
+	var claro := Texturas.liso(GELO)
+	var rede := Texturas.liso(Color(0.42, 0.45, 0.45))
+	c.caixa(Vector3(44, 0.06, 28), Vector3(0, 0.0, -6), borda, false)
+	c.caixa(Vector3(38, 0.07, 22), Vector3(0, 0.0, -6), piso, false)
+	_planta(Vector3(0, 0, -6), Vector3(44, 0, 28), Color(0.55, 0.30, 0.22))
+	_planta(Vector3(0, 0, -6), Vector3(38, 0, 22), Color(0.26, 0.46, 0.52))
+	for x in [-19.0, 0.0, 19.0]:
+		c.caixa(Vector3(0.12, 0.02, 22), Vector3(x, 0.035, -6), cal, false)
+	for z in [-17.0, 5.0]:
+		c.caixa(Vector3(38, 0.02, 0.12), Vector3(0, 0.035, z), cal, false)
+	for k in 20:  # círculo do meio
+		var a := TAU * k / 20
+		c.caixa(Vector3(0.12, 0.02, 0.98), Vector3(cos(a) * 3.0, 0.035, -6 + sin(a) * 3.0), cal, false, -a)
+	for lado in [-1.0, 1.0]:
+		var x: float = lado * 19.3
+		for z in [-7.5, -4.5]:
+			c.caixa(Vector3(0.12, 2.1, 0.12), Vector3(x, 1.05, z), cal)
+		c.caixa(Vector3(0.12, 0.12, 3.1), Vector3(x, 2.1, -6), cal, false)
+		c.caixa(Vector3(0.16, 3.6, 0.16), Vector3(lado * 20.6, 1.8, -6), ferro)
+		c.caixa(Vector3(1.4, 0.12, 0.12), Vector3(lado * 20.0, 3.5, -6), ferro, false)
+		c.caixa(Vector3(0.06, 1.1, 1.7), Vector3(lado * 19.3, 3.4, -6), claro, false)
+		c.cilindro(0.26, 0.26, 0.05, Vector3(lado * 19.0, 3.02, -6), Texturas.liso(Color(0.80, 0.30, 0.10)), 10)
+	for lado in [-1.0, 1.0]:  # alambrado atrás dos gols; as laterais ficam abertas
+		for k in 8:
+			c.caixa(Vector3(0.08, 3.4, 0.08), Vector3(lado * 23.0, 1.7, -20 + k * 4.0), ferro, false)
+		for y in [0.1, 1.7, 3.4]:
+			c.caixa(Vector3(0.05, 0.05, 28), Vector3(lado * 23.0, y, -6), ferro, false)
+		for k in 56:
+			for f in [-1.0, 1.0]:
+				miudo.face(Vector3(lado * 23.0, 1.75, -19.75 + k * 0.5), Vector3(f, 0, 0), 0.03, 3.3, rede)
+		c.colisor(Vector3(0.12, 3.4, 28), Vector3(lado * 23.0, 1.7, -6))
+	for k in 3:
+		c.caixa(Vector3(30, 0.4 + k * 0.4, 1.0), Vector3(0, 0.2 + k * 0.2, -22.5 - k), Texturas.material("calcada", 0.5))
+	_placa("QUADRA DA VILA", Vector3(0, 2.0, -25.1), 0.9)
+	_predio(Vector3(-24, 0, 24), Vector2(13, 9), 1, Texturas.material("reboco", 0.4, Color(0.62, 0.80, 0.66)))
+	for p in [Vector3(-4, 0, 14), Vector3(6, 0, 14), Vector3(16, 0, 14)]:
+		_objeto("banco", p, PI, 3.0, Vector3(1.8, 0.6, 0.8))
+	for p in [Vector3(-28, 0, -28), Vector3(28, 0, -28), Vector3(-28, 0, 8), Vector3(28, 0, 8), Vector3(26, 0, 25), Vector3(8, 0, 24)]:
+		_arvore(p, 1.1)
+	for k in 40:
+		var p := Vector3(s.randf_range(-33, 33), 0, s.randf_range(12, 33) * (1 if k % 3 else -1))
+		_objeto(["capim", "capim", "arbusto"][k % 3], p, s.randf() * TAU, s.randf_range(1.6, 2.4))
 	_vaga(Vector3(14, 0, 39.2), PI / 2, "hatch")
 	_vaga(Vector3(-16, 0, 39.2), PI / 2, "besouro")
 
@@ -424,14 +463,12 @@ func _praca(j: int) -> void:
 		c.caixa(Vector3(0.9, 1.15, 0.6), Vector3(0, 1.65, -7), Texturas.material("madeira", 0.8))
 		c.cilindro(0.02, 0.02, 0.36, Vector3(0, 2.22, -6.9), Texturas.material("metal", 1.0), 6)  # microfone
 		c.cilindro(0.055, 0.045, 0.13, Vector3(0, 2.56, -6.9), Texturas.material("metal", 2.0, Color(0.35, 0.35, 0.38)), 8)
-		_marca("praca", Vector3(0, 0, 6))
 	else:
 		for k in 24:  # lago
 			var a := TAU * k / 24
 			c.caixa(Vector3(3.2, 0.3, 0.7), Vector3(cos(a) * 11.5, 0.12, sin(a) * 11.5), pedra, true, -a + PI / 2)
 		c.cilindro(11.4, 11.4, 0.12, Vector3(0, 0.02, 0), Texturas.material("agua", 0.3), 24)
 		_planta(Vector3.ZERO, Vector3(20, 0, 20), Color(0.28, 0.52, 0.62))
-		_marca("lago", Vector3(0, 0, 14.5))
 	for k in 8:
 		var a := TAU * (k + 0.5) / 8
 		_objeto("banco", Vector3(cos(a) * 14, 0.06, sin(a) * 14), -a - PI / 2, 3.0, Vector3(1.8, 0.6, 0.8))
@@ -448,7 +485,6 @@ func _atacadao() -> void:
 	_placa("ATACADÃO CÓSMICO", Vector3(0, 6.9, 2.3), 3.2, Color(0.98, 0.93, 0.7))
 	_placa("PROMOÇÃO FINAL: SOBREVIVA", Vector3(0, 4.7, 2.2), 1.1, Color(1.0, 0.75, 0.5))
 	c.caixa(Vector3(8, 3.2, 0.3), Vector3(0, 1.6, 2.1), Texturas.material("agua", 0.4, Color(0.6, 0.6, 0.6)), false)
-	_marca("atacadao", Vector3(0, 0, 9))
 	var tinta := Texturas.material("reboco", 1.0, Color(1.5, 1.5, 1.4))
 	for k in 12:
 		c.caixa(Vector3(0.12, 0.02, 5), Vector3(-27.5 + k * 5, 0.012, 27), tinta, false)
@@ -480,7 +516,6 @@ func _oficina() -> void:
 		c.caixa(Vector3(6.5, 4, 0.3), Vector3(x, 2, -11.4), Texturas.material("metal", 1.0, Color(0.5, 0.5, 0.55)), false)
 	_planta(Vector3(-15, 0, -20), Vector3(30, 0, 17), Color(0.55, 0.44, 0.66))
 	_placa("OFICINA DO FUSCA", Vector3(-15, 5.1, -11.3), 1.3)
-	_marca("oficina", Vector3(-14, 0, -5))
 	# posto
 	c.caixa(Vector3(22, 0.7, 13), Vector3(16, 5.2, 16), Texturas.material("reboco", 0.5, Color(1.3, 0.45, 0.4)), false)
 	for x in [8.0, 24.0]:
@@ -497,7 +532,6 @@ func _fliperama() -> void:
 	_planta(Vector3(-10, 0, 14), Vector3(34, 0, 22), Color(0.36, 0.38, 0.62))
 	_placa("FLIPERAMA", Vector3(-10, 6.2, 25.2), 2.4, Color(0.5, 1.0, 0.85))
 	c.caixa(Vector3(10, 3, 0.2), Vector3(-10, 1.5, 25.05), cid._janela_acesa, false)
-	_marca("fliperama", Vector3(-10, 0, 31))
 	_predio(Vector3(22, 0, 14), Vector2(20, 22), 4, Texturas.material("tijolo", 0.4))
 	_predio(Vector3(-20, 0, -18), Vector2(24, 20), 3, Texturas.material("reboco", 0.4, _cor()))
 	_predio(Vector3(16, 0, -18), Vector2(30, 20), 5, Texturas.material("reboco", 0.4, _cor()))
@@ -509,7 +543,6 @@ func _hospital() -> void:
 	for x in [-5.0, 5.0]:
 		c.caixa(Vector3(0.4, 3.5, 0.4), Vector3(x, 1.75, 7.5), Texturas.material("reboco"))
 	_placa("HOSPITAL SANTA AURORA", Vector3(0, 11.6, 2.4), 1.9, Color(0.85, 0.35, 0.3))
-	_marca("hospital", Vector3(0, 0, 12))
 	_arvores(9, 32.0, 24.0)
 	for x in [-34.0, 34.0]:
 		c.caixa(Vector3(0.25, 2.4, 60), Vector3(x, 1.2, 0), Texturas.material("tijolo", 0.5))
@@ -528,7 +561,6 @@ func _estacao() -> void:
 		c.caixa(Vector3(16.5, 1.0, 3.06), Vector3(-20 + v * 19, 2.6, -1.2), cid._janela_acesa, false)
 	_planta(Vector3(0, 0, 4), Vector3(62, 0, 17), Color(0.55, 0.58, 0.62))
 	_placa("ESTAÇÃO MANDRAKE", Vector3(0, 6.4, 13.6), 1.7)
-	_marca("estacao", Vector3(0, 0, 20))
 	_predio(Vector3(-20, 0, -24), Vector2(24, 14), 3, Texturas.material("tijolo", 0.4))
 	_predio(Vector3(16, 0, -24), Vector2(28, 14), 2, Texturas.material("reboco", 0.4, _cor()))
 	_vaga(Vector3(-10, 0, 39.2), PI / 2, "onibus")
@@ -547,7 +579,6 @@ func _campo() -> void:
 		c.caixa(Vector3(0.14, 0.14, 7.3), Vector3(x, 2.4, 0), cal, false)
 	for k in 3:
 		c.caixa(Vector3(30, 0.4, 1.0), Vector3(0, 0.3 + k * 0.45, -25 - k * 1.0), Texturas.material("calcada", 0.5))
-	_marca("campo", Vector3(0, 0, 0))
 	for k in 40:
 		_objeto("capim", Vector3(s.randf_range(-33, 33), 0, s.randf_range(22, 33) * (1 if k % 2 else -1)), s.randf() * TAU, s.randf_range(1.6, 2.6))
 	_arvores(8, 33.0, 29.0)
@@ -568,7 +599,6 @@ func _cemiterio() -> void:
 	_predio(Vector3(0, 0, -25), Vector2(9, 11), 2, Texturas.material("reboco", 0.4, Color(0.95, 0.92, 0.82)), "telhado")
 	c.caixa(Vector3(0.2, 2.4, 0.2), Vector3(0, 9.4, -25), Texturas.material("metal"), false)
 	c.caixa(Vector3(1.3, 0.2, 0.2), Vector3(0, 9.7, -25), Texturas.material("metal"), false)
-	_marca("cemiterio", Vector3(0, 0, 30))
 	for l in [[Vector3(30, 2, 0.3), Vector3(-19, 1, 34)], [Vector3(30, 2, 0.3), Vector3(19, 1, 34)], [Vector3(0.3, 2, 68), Vector3(-34, 1, 0)], [Vector3(0.3, 2, 68), Vector3(34, 1, 0)], [Vector3(68, 2, 0.3), Vector3(0, 1, -34)]]:
 		c.caixa(l[0], l[1], Texturas.material("tijolo", 0.5))
 	_arvores(10, 31.0, 24.0)

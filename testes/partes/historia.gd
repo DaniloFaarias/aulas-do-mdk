@@ -1,0 +1,100 @@
+extends ParteRobo
+## Os lugares da cidade, a coleta e a primeira noite, do convite à praça.
+
+func _init() -> void:
+	ordem = 3
+
+func jogar() -> void:
+	if jogo.turma.is_empty():  # rodando só esta parte: a turma já estaria na rua
+		jogo.chamar_turma()
+	var p := jogo.jogador
+	var pt := jogo.cidade.pontos
+	for l in [["05_praca", "praca", 0.0], ["06_centro", "mercado", 0.5], ["07_atacadao", "atacadao", 0.3], ["08_vila", "oficina", 0.4], ["09_estacao", "estacao", 0.3], ["10_cemiterio", "cemiterio", 0.0], ["11_lago", "lago", 0.2]]:
+		_por(pt[l[1]] + Vector3(0, 0, 5))
+		p.comando.olhar = l[2]
+		p.rotation.y = l[2]
+		await _espera(3.0)
+		_confere(p.global_position.y > -0.5, "chão em " + l[1], p.global_position)
+		await _foto(l[0], l[2], -0.02)
+	# sobe o morro pela escadaria
+	var base := jogo.cidade.centro(0, 3)
+	_por(base + Vector3(0, 0, 36))
+	p.comando.olhar = 0.0
+	p.comando.mover = Vector2(0, 1)
+	await _espera(17.0)
+	p.comando.mover = Vector2.ZERO
+	_confere(p.global_position.y > 7.0, "sobe a escadaria do morro", p.global_position)
+	await _foto("12_morro", PI, -0.2)
+	# coleta
+	jogo.ceu.hora = 18.0
+	_por(pt["mercado"])
+	await _espera(0.3)
+	await _usa()
+	_confere(Partida.missao == "cebola" and Partida.itens.size() == 6, "missão de coleta começa")
+	await _pula_cena("cebola_inicio")
+	while not Partida.itens.is_empty() and _tempo < 900.0:
+		_por(Partida.itens[0])
+		await _espera(0.2)
+	_por(pt["mercado"])
+	await _espera(0.3)
+	_confere("cebola" in Partida.feitas, "cumpre a missão da cebola", Partida.dinheiro)
+	await _pula_cena("cebola_fim")
+	await _foto("13_fim_de_tarde", 0.9, -0.05)
+	# a primeira noite
+	jogo.chamar_turma()
+	jogo.ceu.hora = 22.5
+	_por(pt["portao_colegio"])
+	p.vida = 100000.0  # um inspetor da rua pode aparecer durante a espera
+	await _espera(5.0)
+	_confere(jogo.gente.lista.size() < 6 and jogo.transito.limite == 2, "madrugada esvazia a rua")
+	await _foto("14_madrugada", 0.25, 0.0)
+	await _usa()
+	_confere(Partida.missao == "primeira_noite", "a primeira noite começa")
+	await _pula_cena("primeira_noite_inicio")
+	_por(pt["entrada"] + Vector3(0, 0, 1))
+	p.vida = 100000.0
+	await _espera(0.4)
+	_confere(Partida.passo == 1, "entra no colégio")
+	await _foto("15_colegio", 0.2, -0.03)
+	_confere(await _ir(pt["disjuntor"], 0.9), "acha o disjuntor")
+	await _usa()
+	_confere(Partida.energia and jogo.inspetor.estado != Inspetor.Estado.DORMINDO, "luz liga, inspetor acorda")
+	_confere(await _ir(pt["caderno"], 0.9, 60.0), "acha o caderno")
+	await _usa()
+	_confere(Partida.passo == 3, "pega o caderno")
+	jogo.inspetor.global_position = pt["corredor_b"]
+	jogo.inspetor.rotation.y = PI / 2
+	_por(pt["corredor_a"])
+	p.rotation.y = -PI / 2
+	p.comando.olhar = -PI / 2
+	jogo.local.virar_para(-PI / 2, 0.02)
+	await _espera(0.45)
+	_confere(jogo.inspetor.estado == Inspetor.Estado.PERSEGUE, "inspetor vê e persegue")
+	await _foto("16_inspetor")
+	var antes := p.vida
+	await _espera(4.0)
+	_confere(p.vida < antes, "inspetor alcança e fere")
+	p.vida = 100.0
+	Partida.passo = 3
+	_limpar_rua(pt["portao_colegio"], 30.0)  # o E pega o carro mais perto, e um da rua pode estar passando
+	var c := jogo.transito.criar("besouro", pt["portao_colegio"] + Vector3(0, 0, 5.4), -PI / 2)
+	_por(c.global_position + Vector3(0, 0, -1.8))
+	await _espera(0.2)
+	await _usa()
+	_confere(p.carro == c and Partida.passo == 4, "foge no besouro", "%s, passo %d, vida %.0f, a %.1f m" % [p.carro.dados.nome if p.carro else "a pé", Partida.passo, p.vida, p.global_position.distance_to(c.global_position)])
+	await _espera(0.5)
+	await _foto("17_fuga", p.carro.rotation.y + 0.35 if p.carro else 0.0, -0.12)
+	c.global_position = pt["praca"] + Vector3(0, 0.2, 5)
+	await _espera(0.3)
+	_confere("primeira_noite" in Partida.feitas, "cumpre a primeira noite", Partida.dinheiro)
+	await _pula_cena("primeira_noite_fim")
+	if fotos:
+		jogo.tela.abrir_mapa(true)
+		await _foto("18_mapa")
+		jogo.tela.abrir_mapa(false)
+	if p.carro:
+		c.velocidade = 0.0
+		await _usa()
+	for id in Jogo.TURMA:
+		jogo.trocar(id)
+	_confere(true, "os dez bonecos carregam")

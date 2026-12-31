@@ -34,7 +34,7 @@ func _ready() -> void:
 	add_child(ceu)
 	jogador = Personagem.new()
 	add_child(jogador)
-	jogador.global_position = cidade.pontos["portao_colegio"] + Vector3(0, 0.1, 1.5)
+	jogador.global_position = cidade.nasce + Vector3(0, 0.1, 1.5)
 	jogador.reset_physics_interpolation()
 	jogador.caiu.connect(_caiu)
 	jogador.acertou.connect(func(forte): sons.tocar("batida", 0.45 if forte else 0.28, 1.3 if forte else 1.7))
@@ -57,9 +57,7 @@ func _ready() -> void:
 	gente.ceu = ceu
 	add_child(gente)
 	inspetor = Inspetor.new()
-	var base := cidade.colegio.global_position
-	for p in [Vector3(-14, 0.1, -27.9), Vector3(0, 0.1, -20), Vector3(13, 0.1, -27.9), Vector3(4.6, 0.1, -40.9), Vector3(-9, 0.1, -37)]:
-		inspetor.rota.append(base + p)
+	inspetor.rota = cidade.colegio.ronda()
 	add_child(inspetor)
 	sons = Sons.new()
 	add_child(sons)
@@ -77,6 +75,9 @@ func _ready() -> void:
 	tela = Tela.new()
 	tela.jogo = self
 	add_child(tela)
+	var medidor := Medidor.new()
+	medidor.cidade = cidade
+	add_child(medidor)
 	for id in Partida.missoes:
 		_marcas[id] = _marcador(cidade.pontos[Partida.missoes[id].inicio], Color(0.96, 0.84, 0.36))
 	_marcas["alvo"] = _marcador(Vector3.ZERO, Color(0.95, 0.35, 0.25))
@@ -87,7 +88,7 @@ func _ready() -> void:
 		sons.tocar("ponto", 0.4)
 		if inspetor.estado != Inspetor.Estado.DORMINDO or not Partida.energia:
 			inspetor.dormir()
-			inspetor.global_position = base + Vector3(-17, 0.1, -16.6)
+			inspetor.global_position = cidade.pontos["inspetor"]
 			inspetor.reset_physics_interpolation())
 	Partida.missao_acabou.connect(func(_id, ok): sons.tocar("ponto" if ok else "golpe", 0.5, 0.7 if ok else 0.6))
 	tela.grande("AULAS DO MDK", 5.0)
@@ -244,7 +245,7 @@ func _caiu() -> void:
 	while Partida.cena != "":  # a ambulância não entra no meio de uma cena
 		await get_tree().process_frame
 	jogador.vida = 100.0
-	jogador.global_position = cidade.pontos["hospital"] + Vector3(0, 0.3, 0)
+	jogador.global_position = cidade.acorda + Vector3(0, 0.3, 0)
 	jogador.reset_physics_interpolation()
 	Partida.dinheiro = maxi(0, Partida.dinheiro - 50)
 	tela.falar("O Jojo remendou você no hospital velho. Foram R$ 50.", 6.0)

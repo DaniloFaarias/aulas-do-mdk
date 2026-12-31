@@ -29,6 +29,16 @@ Tudo depende disto, então não se divide.
 - Missões, pontos e nascimento passam a usar âncoras com nome, e não quadra e fileira. A cidade atual continua jogável até a nova ficar pronta.
 - Mostra a fluidez (quadros por segundo) na tela com uma tecla, e define a meta com o Danilo no PC dele.
 
+#### Como a base ficou (31/12/2026)
+- **Região:** `dados/regiao.json` sai de `ferramentas/regiao.py`, que lê a geografia aprovada. `Regiao` responde altura, estrada mais perto, lugar e âncora. O ponto (374, 968) da região é o (0, 0) do jogo: assim o portão do colégio é o mesmo nos dois, e a cidade nova nasce por cima da atual. Ainda não há cenário da região, só os dados.
+- **Pedaços:** `Pedacos.registrar(nome, área, função)`. A função monta um `Node3D` fora da linha principal, então só pode ler o que é dos outros e não pode criar material novo. Quem precisa do chão antes de chegar chama `garantir()`.
+- **Planta:** o mapa, as vagas, os postes e as âncoras existem desde o começo; só o que se vê e se toca carrega.
+- **Âncoras:** `cidade.pontos["nome"]`, em metros do mundo. As da cidade estão em `dados/cidade.json` e as do colégio em `dados/colegio.json`. Missão, cena e nascimento só usam o nome.
+- **Colégio:** saiu da quadra de 84 m e foi para um terreno próprio de 200 por 157 m ao norte da primeira rua, no lugar em que ele fica na região. O resto do jogo só usa `pontos`, `terreno`, `dentro()`, `ronda()` e `_energia()`. No lugar antigo há uma quadra de esportes.
+- **Rotas:** `cidade.rotas.caminho(de, ate)` devolve o caminho pelas ruas.
+- **Robô:** cada arquivo de `testes/partes/` é uma parte e estende `ParteRobo`. É só criar o arquivo.
+- **Fluidez:** F3.
+
 ### Rodada B: três frentes juntas
 | Frente | Faz | Arquivos |
 |---|---|---|

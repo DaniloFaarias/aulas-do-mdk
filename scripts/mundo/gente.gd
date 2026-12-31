@@ -186,5 +186,4 @@ func _madrugada(o: Vector3) -> void:
 			inspetores.append(i)
 
 func dentro_do_colegio(p: Vector3) -> bool:
-	var q := p - cid.colegio.global_position
-	return absf(q.x) < 22.0 and q.z < -13.0 and q.z > -43.0
+	return cid.colegio.dentro(p)

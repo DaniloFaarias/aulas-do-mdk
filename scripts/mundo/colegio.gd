@@ -1,20 +1,27 @@
 class_name Colegio
 extends NavigationRegion3D
-## O colégio por dentro. Medidas em metros a partir da porta da frente (z = -14).
+## O colégio: terreno, prédio por dentro e âncoras. Medidas em metros a partir da origem dele.
+## Onde fica e as âncoras estão em dados/colegio.json. O resto do jogo só usa "pontos", "terreno",
+## dentro() e _energia().
 
 const ALT := 3.1
 const ESP := 0.18
 const PORTA := 1.35
 const PORTA_ALT := 2.6
 
-var pontos := {}
+var pontos := {}         ## âncoras, já em metros do mundo
+var terreno := Rect2()   ## só o colégio constrói aqui dentro
 var luzes: Array[Light3D] = []
 var _tubo := StandardMaterial3D.new()
 var c := Construtor.new()
 var _pisca := 0.0
 
 func _init() -> void:
-	pontos = {"entrada": Vector3(0, 0.1, -18), "disjuntor": Vector3(19.0, 0.1, -40.8), "caderno": Vector3(-9.0, 0.1, -38.6)}
+	var d: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://dados/colegio.json"))
+	terreno = Rect2(d.terreno[0], d.terreno[1], d.terreno[2], d.terreno[3])
+	position = Vector3(d.em[0], d.em[1], d.em[2])
+	for nome in d.ancoras:
+		pontos[nome] = position + Vector3(d.ancoras[nome][0], d.ancoras[nome][1], d.ancoras[nome][2])
 
 func _ready() -> void:
 	_tubo.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
@@ -31,6 +38,18 @@ func _ready() -> void:
 	navigation_mesh = n
 	bake_navigation_mesh(false)
 	Partida.energia_mudou.connect(_energia)
+
+func dentro(p: Vector3) -> bool:
+	## Debaixo do telhado: ali quem ronda é o inspetor do colégio, e não os da rua.
+	var q := p - global_position
+	return absf(q.x) < 22.0 and q.z < -13.0 and q.z > -43.0
+
+func ronda() -> Array[Vector3]:
+	## Por onde o inspetor passa.
+	var r: Array[Vector3] = []
+	while pontos.has("ronda_%d" % (r.size() + 1)):
+		r.append(pontos["ronda_%d" % (r.size() + 1)])
+	return r
 
 func _process(dt: float) -> void:
 	_pisca -= dt
@@ -86,7 +105,14 @@ func parede(a: Vector2, b: Vector2, mat: Material, portas := [], janelas := []) 
 		ate = v[1]
 	pedaco.call(ate, comp, 0.0, ALT)
 
+func _chao() -> void:
+	var t := Rect2(terreno.position - Vector2(position.x, position.z), terreno.size)
+	var m := t.get_center()
+	caixa(Vector3(t.size.x, 0.5, t.size.y), Vector3(m.x, -0.25 - position.y, m.y), Texturas.material("mato", 0.1))
+	caixa(Vector3(5, 0.06, 22), Vector3(0, 0.0, -3), Texturas.material("calcada", 0.4), false)
+
 func _construir() -> void:
+	_chao()
 	var fora := Texturas.material("reboco", 0.4, Color(1.15, 0.72, 0.55))
 	var dentro := Texturas.material("parede_escola", 0.5)
 	var x0 := -21.0

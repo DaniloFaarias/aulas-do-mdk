@@ -74,7 +74,8 @@ Trazer as nove que faltam. Tipos de passo novos: buscar passageiro, derrubar ins
 
 ## 4. Mundo novo (é a próxima)
 O plano completo, com a divisão entre agentes, está em `docs/PLANO.md`; as imagens aprovadas, em `docs/conceito/`.
-- [ ] Rodada A: a base. Região em dados, mundo que carrega andando, âncoras com nome, robô em partes
+- [x] Rodada A: a base. Região em dados, mundo que carrega andando, âncoras com nome, robô em partes
+- [ ] Medir a fluidez no PC do Danilo (F3 mostra os números) e combinar a meta
 - [ ] Rodada B: colégio por dentro e por fora, carros novos, mapa e radar
 - [ ] O Danilo jogar o colégio e aprovar
 - [ ] Rodada C: quebrada e centro, armas e loja, trânsito e gente

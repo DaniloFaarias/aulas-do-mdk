@@ -34,7 +34,7 @@
   "inicio": "mercado",
   "convite": "Vou fazer um bolo de cebola. Pega seis pra mim, e sem chorar.",
   "passos": [
-   {"tipo": "coletar", "alvo": "cebolas", "quantos": 6, "raio": 70, "tempo": 150, "texto": "Pegue as cebolas espalhadas pelo centro.", "fala": "Seis cebolas. O bolo ficou pronto e ninguém pediu o segundo pedaço."},
+   {"tipo": "coletar", "alvo": "cebolas", "quantos": 6, "onde": ["cebola_1", "cebola_2", "cebola_3", "cebola_4", "cebola_5", "cebola_6"], "tempo": 150, "texto": "Pegue as cebolas espalhadas pelo centro.", "fala": "Seis cebolas. O bolo ficou pronto e ninguém pediu o segundo pedaço."},
    {"tipo": "chegar", "alvo": "mercado", "texto": "Leve as cebolas de volta."}
   ]
  },
@@ -57,7 +57,7 @@
   "convite": "Rapazes, vocês já sabem qual o procedimento. Ninguém sabe, mas vai.",
   "passos": [
    {"tipo": "chegar", "alvo": "beco", "texto": "Passo 1: vá até o outro lado da quadra e finja que sabe o que está fazendo.", "tempo": 130, "fala": "Convincente."},
-   {"tipo": "chegar", "alvo": "cruzamento", "texto": "Passo 2: vá até a esquina do colégio.", "mesmo_tempo": true, "pede": "olhar", "falta": "Passo 2: na esquina do colégio, olhe bem para os dois lados. Gire a câmera.", "fala": "Ninguém viu."},
+   {"tipo": "chegar", "alvo": "cruzamento", "texto": "Passo 2: vá até a esquina da quadra de esportes.", "mesmo_tempo": true, "pede": "olhar", "falta": "Passo 2: na esquina da quadra, olhe bem para os dois lados. Gire a câmera.", "fala": "Ninguém viu."},
    {"tipo": "chegar", "alvo": "calcada_campo", "texto": "Passo 3: agora sim.", "mesmo_tempo": true, "pede": "agachado", "falta": "Passo 3: chegue ao fliperama a pé e agachado, como quem tem calça larga.", "fala": "Encolheu, mas serviu."},
    {"tipo": "chegar", "alvo": "esquina", "texto": "Passo 4: volte e não comente com ninguém.", "mesmo_tempo": true}
   ]
@@ -69,7 +69,7 @@
   "inicio": "mata",
   "convite": "A Liga da Justiça come um pernilongo por dia, no mínimo. Pega cinco na mata.",
   "passos": [
-   {"tipo": "coletar", "alvo": "pernilongos", "quantos": 5, "tempo": 100, "texto": "Pegue os pernilongos da mata.", "onde": [[0, 0, -20, 20], [0, 0, -8, -6], [0, 0, 18, -20], [0, 0, -24, -24], [0, 0, 14, 10]], "fala": "Cinco. Ela já está lambendo as patas."},
+   {"tipo": "coletar", "alvo": "pernilongos", "quantos": 5, "tempo": 100, "texto": "Pegue os pernilongos da mata.", "onde": ["pernilongo_1", "pernilongo_2", "pernilongo_3", "pernilongo_4", "pernilongo_5"], "fala": "Cinco. Ela já está lambendo as patas."},
    {"tipo": "chegar", "alvo": "mata", "texto": "Leve o jantar para o Dias."}
   ]
  },
@@ -118,7 +118,7 @@
   "inicio": "fliperama",
   "convite": "Tem oito cartuchos escondidos pela cidade. É bão pegar todos.",
   "passos": [
-   {"tipo": "coletar", "alvo": "cartuchos", "quantos": 8, "escondido": true, "texto": "Ache os cartuchos.", "onde": [[1, 0, 0, 6], [0, 3, 0, 0], [5, 0, 6, 6], [5, 1, -6, 20], [2, 4, 0, 24], [3, 4, 8, 26], [5, 2, 36, -10], [2, 1, 3.5, -8.5]], "fala": "Cem por cento."},
+   {"tipo": "coletar", "alvo": "cartuchos", "quantos": 8, "escondido": true, "texto": "Ache os cartuchos.", "onde": ["cartucho_1", "cartucho_2", "cartucho_3", "cartucho_4", "cartucho_5", "cartucho_6", "cartucho_7", "cartucho_8"], "fala": "Cem por cento."},
    {"tipo": "chegar", "alvo": "fliperama", "texto": "Leve os cartuchos ao fliperama."}
   ]
  },
@@ -129,7 +129,7 @@
   "inicio": "lan",
   "convite": "Caiu o sistema da cidade. Quatro terminais para religar, e eu tô bravo.",
   "passos": [
-   {"tipo": "coletar", "alvo": "terminais", "quantos": 4, "tempo": 150, "texto": "Religue os terminais.", "onde": [[1, 1, -24, 36], [1, 0, 24, 36], [2, 1, 36, -22], [2, 2, -24, -36]], "fala": "Sistema no ar. Era só tirar da tomada e colocar de novo."},
+   {"tipo": "coletar", "alvo": "terminais", "quantos": 4, "tempo": 150, "texto": "Religue os terminais.", "onde": ["terminal_1", "terminal_2", "terminal_3", "terminal_4"], "fala": "Sistema no ar. Era só tirar da tomada e colocar de novo."},
    {"tipo": "chegar", "alvo": "lan", "texto": "Volte e avise o Danilo."}
   ]
  },
@@ -140,7 +140,7 @@
   "inicio": "adega",
   "convite": "Bom dia especial! Leve um buquê para cinco pessoas antes que vire boa tarde.",
   "passos": [
-   {"tipo": "coletar", "alvo": "buques", "quantos": 5, "tempo": 150, "texto": "Entregue os buquês.", "onde": [[3, 2, 36, -18], [4, 2, -10, -36], [4, 1, -36, 18], [3, 1, 12, 36], [2, 2, 36, 6]], "fala": "Cinco buquês entregues."},
+   {"tipo": "coletar", "alvo": "buques", "quantos": 5, "tempo": 150, "texto": "Entregue os buquês.", "onde": ["buque_1", "buque_2", "buque_3", "buque_4", "buque_5"], "fala": "Cinco buquês entregues."},
    {"tipo": "chegar", "alvo": "adega", "texto": "Volte para a adega."}
   ]
  },

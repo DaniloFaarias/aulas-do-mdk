@@ -63,6 +63,7 @@ func _comecar(id: String) -> void:
 	_limpar()
 	_dados = Partida.cenas[id]
 	_ancora = cidade.pontos[_dados.ancora]
+	cidade.pedacos.garantir(_ancora)
 	_antes = get_viewport().get_camera_3d()
 	_total = 0.0
 	_saindo = -1.0
