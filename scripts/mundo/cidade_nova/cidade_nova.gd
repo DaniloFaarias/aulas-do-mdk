@@ -21,6 +21,23 @@ var formas: Array = []           ## para o mapa: [PackedVector2Array, Color, tip
 var _lotes := {}                 ## ladrilho -> lotes
 var _celas := {}                 ## Vector2i de 20 m -> [lote, ...], para saber o que está ocupado
 
+func _um_ponto_so() -> void:
+	## A planta às vezes põe dois pontos de ônibus colados (no atacadão, a 8 m). O segundo vai para
+	## debaixo da terra, como a planta que fica no lugar da rampa da represa.
+	var vistos: Array[Vector3] = []
+	var qual := (planta.tipos as Array).find("ponto")
+	for k in planta.ladrilhos.values():
+		if not k.has("coisas"):
+			continue
+		for i in range(int(k.coisas[0]), int(k.coisas[0] + k.coisas[1] * 6), 6):
+			if int(dados[i]) != qual:
+				continue
+			var p := Vector3(dados[i + 1], dados[i + 2], dados[i + 3])
+			if vistos.any(func(x): return x.distance_to(p) < 15.0):
+				dados[i + 2] -= 60.0
+			else:
+				vistos.append(p)
+
 func _ready() -> void:
 	_bulbo.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	_janela_acesa.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
@@ -29,6 +46,7 @@ func _ready() -> void:
 	dados_json = JSON.parse_string(FileAccess.get_file_as_string("res://dados/cidade_nova.json"))
 	planta = JSON.parse_string(FileAccess.get_file_as_string("res://assets/predios/planta.json"))
 	dados = FileAccess.get_file_as_bytes("res://assets/predios/planta.bin").to_float32_array()
+	_um_ponto_so()
 	reservas = dados_json.reservas
 	_regiao()
 	ruas = Ruas.da_regiao(regiao)
