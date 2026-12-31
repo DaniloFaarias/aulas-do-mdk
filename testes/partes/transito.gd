@@ -196,7 +196,8 @@ func _medir_carros() -> void:
 			var longe := Vector2(q.x - c.global_position.x, q.z - c.global_position.z).length()
 			var lado: float = (c.global_position - tm.ponto(s, e.d)).dot(tm.rumo(s, e.d).cross(Vector3.UP))
 			var cabe: float = jogo.cidade.ruas.trechos[s >> 1].largura / 2 + 0.25 - c.dados.W / 2
-			if lado > cabe or (lado < -0.4 and e.lado > 0.4) or absf(_acima(c)) > 0.45 or longe > 6.0:
+			# quem ainda está voltando para a faixa (fim de ultrapassagem) não conta: o corpo leva um segundo para alcançar a linha
+			if lado > cabe or (lado < -0.4 and e.lado > 0.4 and absf(e.lado - tm.faixa[s]) < 0.3) or absf(_acima(c)) > 0.45 or longe > 6.0:
 				_fora.append([c.tipo, c.global_position.snappedf(0.1), "lado %.1f de %.1f" % [lado, cabe], snappedf(e.v, 0.1), "trilho" if e.trilho else "corpo", s, snappedf(e.lado, 0.1), snappedf(e.fora, 0.1), snappedf(_acima(c), 0.01), snappedf(c.global_position.y - q.y, 0.01)])
 
 func _aberto_ha(s: int, seg: float) -> bool:
