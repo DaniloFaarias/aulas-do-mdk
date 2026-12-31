@@ -24,6 +24,11 @@ var _tonto := 0.0
 var _caido := false
 var _aguenta := 5        ## socos até cair
 var _empurrao := Vector3.ZERO
+var efeitos := Efeitos.new()   ## poderes agindo nele: cego, encantado, congelado, dancando, fugindo, lento, preso, banido, controlado, distraido
+var _de_quem: Node3D           ## quem encantou, espantou, controla ou distrai
+var _enfeite: Node3D           ## gelo ou teia em volta dele
+
+const PERDIDO := ["cego", "encantado", "congelado", "dancando", "fugindo", "preso", "banido", "controlado", "distraido"]  ## não vê nem ataca ninguém
 
 func _ready() -> void:
 	add_to_group("inimigos")
@@ -48,13 +53,169 @@ func _ready() -> void:
 	_anim.parado = "zumbi"
 	_anim.andar = "anda_formal"
 	visible = false
+	efeitos.acabou.connect(_desencantar)
+
+func dormir() -> void:
+	efeitos.limpar()
+	estado = Estado.DORMINDO
+	visible = false
+
+func perdido() -> bool:
+	return PERDIDO.any(efeitos.tem)
+
+func ameaca() -> bool:
+	return estado != Estado.DORMINDO and not perdido()
+
+func enfeiticar(nome: String, dura: float, quem: Node3D = null) -> void:
+	## Um poder pegou nele. Só um tira ele do ar por vez; "lento" soma com os outros.
+	if estado == Estado.DORMINDO or efeitos.tem("banido"):
+		return
+	if nome != "lento":
+		for n in PERDIDO:
+			if n != nome:
+				efeitos.tirar(n)
+		estado = Estado.PATRULHA
+		presa = null
+		_arma = -1.0
+		_de_quem = quem
+	var novo := not efeitos.tem(nome)
+	efeitos.por(nome, dura)
+	if not novo:
+		return
+	match nome:
+		"congelado":
+			_enfeite = Enfeite.gelo(_visual, 2.9, 1.7)  # o modelo é encolhido
+		"preso":
+			_enfeite = Enfeite.teia(self)
+		"encantado":
+			Enfeite.letra(self, "♥", Color(1.0, 0.45, 0.65), 2.5)
+		"cego":
+			Enfeite.letra(self, "?", Color(0.7, 0.9, 1.0), 2.5)
+		"lento":
+			Enfeite.cobrir(_visual, Enfeite.cor(Color(0.55, 0.2, 0.75, 0.4)))
+		"controlado":
+			Enfeite.cobrir(_visual, Enfeite.cor(Color(0.3, 1.0, 0.5, 0.3)))
+		"banido":
+			visible = false
+			collision_layer = 0
+
+func _desencantar(nome: String) -> void:
+	match nome:
+		"congelado":
+			Enfeite.degelo(_visual, _enfeite)
+		"preso":
+			if is_instance_valid(_enfeite):
+				_enfeite.queue_free()
+		"lento":
+			Enfeite.descobrir(_visual, Enfeite.cor(Color(0.55, 0.2, 0.75, 0.4)))
+		"controlado":
+			Enfeite.descobrir(_visual, Enfeite.cor(Color(0.3, 1.0, 0.5, 0.3)))
+		"banido":  # volta pelo canto mais longe de todo mundo
+			visible = true
+			collision_layer = 4
+			if not rota.is_empty():
+				global_position = _canto_longe()
+				reset_physics_interpolation()
+	if nome != "lento":
+		_de_quem = null
+		_nav.target_position = global_position
+
+func _canto_longe() -> Vector3:
+	var melhor := rota[0]
+	var longe := -1.0
+	for r in rota:
+		var d := INF
+		for p: Node3D in get_tree().get_nodes_in_group("personagens"):
+			d = minf(d, p.global_position.distance_to(r))
+		if d > longe:
+			longe = d
+			melhor = r
+	return melhor
+
+func derrubar(dura: float, empurra: Vector3) -> void:
+	## Vai ao chão de uma vez, sem contar socos.
+	if estado == Estado.DORMINDO or efeitos.tem("banido"):
+		return
+	for n in ["encantado", "dancando", "congelado", "distraido"]:
+		efeitos.tirar(n)
+	_arma = -1.0
+	_caido = true
+	_tonto = maxf(_tonto, dura)
+	_empurrao = empurra
+
+static func protegido_por_circulo(arvore: SceneTree, p: Vector3) -> Node3D:
+	## O círculo da Bíblia que contém este ponto.
+	for c: Node3D in arvore.get_nodes_in_group("circulos"):
+		if Vector2(c.global_position.x - p.x, c.global_position.z - p.z).length() < c.get_meta("raio"):
+			return c
+	return null
+
+func _enfeiticado(dt: float) -> bool:
+	## O que ele faz enquanto está perdido. Devolve falso se a cabeça dele está no lugar.
+	if efeitos.tem("congelado"):
+		velocity = Vector3(0, velocity.y - 18.0 * dt if not is_on_floor() else -0.5, 0)
+		move_and_slide()
+		return true  # sem mexer nem a animação
+	_anim.acao = ""
+	_anim.perseguindo = false
+	if efeitos.tem("preso") or efeitos.tem("dancando"):
+		_mover(Vector3.ZERO, 0.0, dt)
+	elif efeitos.tem("controlado"):
+		if not is_instance_valid(_de_quem):
+			efeitos.tirar("controlado")
+			return false
+		var c: Comando = _de_quem.comando
+		var d := Vector3(c.mover.x, 0, -c.mover.y).limit_length(1.0).rotated(Vector3.UP, c.olhar)
+		_mover(d.normalized(), (5.6 if c.correr else 2.4) * d.length(), dt)
+	elif efeitos.tem("fugindo"):
+		var de := _de_quem.global_position if is_instance_valid(_de_quem) else global_position + global_basis.z
+		if na_rua:
+			var d := global_position - de
+			d.y = 0.0
+			_nav.target_position = global_position + (d.normalized() if d.length() > 0.1 else -global_basis.z) * 20.0
+		elif not rota.is_empty():
+			_nav.target_position = _canto_longe()
+		_mover(_rumo(), 5.4 if not _chegou() else 0.0, dt)
+	elif efeitos.tem("distraido") or efeitos.tem("encantado"):
+		if not is_instance_valid(_de_quem):
+			efeitos.tirar("distraido")
+			efeitos.tirar("encantado")
+			return false
+		var brinca := efeitos.tem("distraido")
+		_nav.target_position = _de_quem.global_position
+		var longe := global_position.distance_to(_de_quem.global_position)
+		_anim.perseguindo = brinca
+		_mover(_rumo(), (4.0 if brinca else 1.3) if longe > (0.9 if brinca else 2.4) else 0.0, dt)
+	else:
+		return false
+	return true
+
+func _rumo() -> Vector3:
+	var d := (_nav.target_position if na_rua else _nav.get_next_path_position()) - global_position
+	d.y = 0.0
+	return d.normalized()
+
+func _mover(dir: Vector3, v: float, dt: float) -> void:
+	if v > 0.0 and dir.length() > 0.1:
+		rotation.y = lerp_angle(rotation.y, atan2(-dir.x, -dir.z), 1.0 - exp(-dt * 7.0))
+	var vai := dir * v
+	var c := protegido_por_circulo(get_tree(), global_position)
+	if c and not efeitos.tem("controlado"):  # dentro do círculo ele é empurrado para fora
+		var fora := global_position - c.global_position
+		fora.y = 0.0
+		vai = (fora.normalized() if fora.length() > 0.05 else Vector3.RIGHT) * 6.0
+	elif not efeitos.tem("controlado") and protegido_por_circulo(get_tree(), global_position + vai * dt * 2.0):
+		vai = Vector3.ZERO
+	velocity = Vector3(vai.x, velocity.y - 18.0 * dt if not is_on_floor() else -0.5, vai.z)
+	move_and_slide()
+	_anim.atualizar(dt, Vector2(get_real_velocity().x, get_real_velocity().z).length())
 
 func acordar() -> void:
 	estado = Estado.PATRULHA
 	visible = true
 
 func ve(p: Personagem) -> bool:
-	if p.vida <= 0.0 or p.carro or p.em_cena:
+	if p.vida <= 0.0 or p.carro or p.em_cena or p.efeitos.tem("invisivel") or p.efeitos.tem("voando") or perdido():
 		return false
 	var olho := global_position + Vector3(0, 1.8, 0)
 	var dele := p.global_position + Vector3(0, 0.7 if p.comando.agachar else 1.4, 0)
@@ -88,6 +249,10 @@ func _chegou() -> bool:
 func _physics_process(dt: float) -> void:
 	if estado == Estado.DORMINDO:
 		return
+	efeitos.passar(dt)
+	if efeitos.tem("banido"):
+		return
+	_anim.dancando = efeitos.tem("dancando") and _tonto <= 0.0
 	_golpe = maxf(0.0, _golpe - dt)
 	_empurrao = _empurrao.move_toward(Vector3.ZERO, 12.0 * dt)
 	if _tonto > 0.0:
@@ -101,6 +266,8 @@ func _physics_process(dt: float) -> void:
 		_anim.acao_k = 1.0 - clampf(_tonto / 0.7, 0.0, 1.0)
 		_anim.atualizar(dt, 0.0, Animador.CAIDO if _caido else Animador.DE_PE)
 		return
+	if _enfeiticado(dt):
+		return
 	# arma o braço, acerta em 1 e ainda completa o movimento
 	_anim.acao = "golpe" if _arma >= 0.0 or _golpe > 1.1 else ""
 	_anim.acao_k = 1.0 - _arma / 0.45 if _arma >= 0.0 else 1.0 + (1.4 - _golpe) / 0.45
@@ -109,7 +276,7 @@ func _physics_process(dt: float) -> void:
 			presa = p
 			estado = Estado.PERSEGUE
 			_perdeu = 0.0
-		elif estado != Estado.PERSEGUE and p.vida > 0.0 and p.barulho > global_position.distance_to(p.global_position):
+		elif estado != Estado.PERSEGUE and not perdido() and not p.efeitos.tem("invisivel") and p.vida > 0.0 and p.barulho > global_position.distance_to(p.global_position):
 			estado = Estado.INVESTIGA
 			_nav.target_position = p.global_position
 	var v := 0.0
@@ -138,7 +305,7 @@ func _physics_process(dt: float) -> void:
 		Estado.PERSEGUE:
 			v = V_PERSEGUE
 			_perdeu += dt
-			if not is_instance_valid(presa) or presa.vida <= 0.0 or presa.carro or presa.em_cena:
+			if not is_instance_valid(presa) or presa.vida <= 0.0 or presa.carro or presa.em_cena or presa.efeitos.tem("invisivel"):
 				estado = Estado.PATRULHA
 			else:
 				if _perdeu < 1.2:
@@ -149,24 +316,21 @@ func _physics_process(dt: float) -> void:
 					v = 0.0
 					if _golpe <= 0.0 and _arma < 0.0:
 						_arma = 0.45
+	if efeitos.tem("lento"):
+		v *= 0.4
 	if _arma >= 0.0:
 		v = 0.0
 		_arma -= dt
 		if _arma < 0.0:
 			_golpe = 1.4
-			if is_instance_valid(presa) and not presa.carro and not presa.intocavel() and global_position.distance_to(presa.global_position) < 1.6:
+			if is_instance_valid(presa) and not presa.carro and not presa.intocavel() and not protegido_por_circulo(get_tree(), presa.global_position) and global_position.distance_to(presa.global_position) < 1.6:
 				var d := presa.global_position - global_position
 				d.y = 0.0
 				presa.levar_dano(34.0)
 				presa._balancar(d.normalized() * 4.0)
+			elif is_instance_valid(presa) and presa.efeitos.tem("protegido") and global_position.distance_to(presa.global_position) < 1.6:
+				var d := global_position - presa.global_position  # bateu em quem está protegido: quem voa é ele
+				d.y = 0.0
+				derrubar(4.0, d.normalized() * 9.0)
 	_anim.perseguindo = estado == Estado.PERSEGUE
-	var dir := Vector3.ZERO
-	if v > 0.0:
-		dir = (_nav.target_position if na_rua else _nav.get_next_path_position()) - global_position
-		dir.y = 0.0
-		dir = dir.normalized()
-		if dir.length() > 0.1:
-			rotation.y = lerp_angle(rotation.y, atan2(-dir.x, -dir.z), 1.0 - exp(-dt * 7.0))
-	velocity = Vector3(dir.x * v, velocity.y - 18.0 * dt if not is_on_floor() else -0.5, dir.z * v)
-	move_and_slide()
-	_anim.atualizar(dt, Vector2(get_real_velocity().x, get_real_velocity().z).length())
+	_mover(_rumo() if v > 0.0 else Vector3.ZERO, v, dt)

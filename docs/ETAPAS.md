@@ -52,19 +52,26 @@ Sensação desejada: a dos jogos de 2004, com carro pesado, que derrapa mas é f
 - [x] Cidade com fachadas, lojas, sacadas, grades, fiação, orelhão, árvores e objetos na calçada
 - [x] Nuvens, sombra perto do chão, marca de pneu e fumaça
 - [x] O robô confere poses, pé no chão, objetos, créditos e marcas
-- [ ] O Danilo jogar e aprovar
+- [x] O Danilo mandou seguir (31/12/2026)
 
 ## 2. Poderes
 Trazer os 29 poderes de `docs/referencia/poderes.js`. Um arquivo por personagem em `scripts/poderes/`, com teclas Q, R e V, e o tempo de recarga na tela.
+- [x] Os 29 poderes, com os números em `dados/poderes.json`
+- [x] Recarga e duração na tela; brilho, onda no chão e som em cada um
+- [x] Funcionam para qualquer personagem, não só para o primeiro jogador
+- [x] O robô usa os 29 e confere o efeito de cada um
+- [x] Comparado com o protótipo do navegador: os 29 são os mesmos
+- [ ] Abrir porta trancada com Hackear e Bundada, e passar voando com as Asas: junto da porta do hospital, na etapa 4
+- [ ] O Danilo jogar e aprovar
 
 ## 3. Missões da turma
 Trazer as nove que faltam. Tipos de passo novos: buscar passageiro, derrubar inspetores e dança no ritmo.
 
 ## 4. História de terror
-Hospital velho, estação e cemitério por dentro, uma pista em cada, alucinações e o final no palanque.
+Hospital velho, estação e cemitério por dentro, uma pista em cada, alucinações e o final no palanque. A porta do hospital é trancada: Danilo hackeia, Negueba arromba, Dias entra voando. O Souza começa sumido e só é liberado no palanque.
 
 ## 5. Mais San Andreas
-Rádio nos carros com músicas livres, oficina que pinta, lojas, mais interiores, rampas e saltos.
+Rádio nos carros com músicas livres, oficina que pinta o carro e zera o procurado (R$ 50), padaria que enche a vida da turma (R$ 20), outras lojas, mais interiores, rampas e saltos.
 
 ## 6. Multiplayer
 Um jogador hospeda e os outros entram. O código já separa comando de personagem para isso.

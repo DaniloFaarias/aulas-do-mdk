@@ -51,6 +51,8 @@ func _unhandled_input(e: InputEvent) -> void:
 		alvo.comando.pular = true
 	elif e.is_action_pressed("usar"):
 		alvo.comando.usar = true
+	elif e.is_action_pressed("poder_1") or e.is_action_pressed("poder_2") or e.is_action_pressed("poder_3"):
+		alvo.comando.poder = 0 if e.is_action("poder_1") else (1 if e.is_action("poder_2") else 2)
 	elif e.is_action_pressed("lanterna") and not alvo.carro:
 		alvo.lanterna.visible = not alvo.lanterna.visible
 
@@ -90,6 +92,7 @@ func _process(dt: float) -> void:
 	var grande := 0.0 if not no_carro else maxf(0.0, alvo.carro.dados.L - 3.9)
 	var ritmo := alvo.carro.plano().length() if no_carro else 0.0
 	var base: Vector3
+	var olha: CharacterBody3D = alvo.controla if alvo.controla else alvo  # com o poder do Mauro, segue o inspetor
 	if no_carro:
 		base = alvo.carro.get_global_transform_interpolated().origin
 		if _alt < INF:
@@ -97,11 +100,11 @@ func _process(dt: float) -> void:
 		base.y += 1.7 + grande * 0.3
 		_pe = Vector3.INF
 	else:
-		base = alvo.get_global_transform_interpolated().origin
+		base = olha.get_global_transform_interpolated().origin
 		if _pe == Vector3.INF or _pe.distance_to(base) > 2.5:
 			_pe = base
 		# segue a velocidade e corrige a diferença aos poucos: sem atraso na reta e sem tranco na quina
-		_pe += Vector3(alvo.velocity.x, 0, alvo.velocity.z) * dt
+		_pe += Vector3(olha.velocity.x, 0, olha.velocity.z) * dt
 		var falta := base - _pe
 		_pe += Vector3(falta.x * (1.0 - exp(-dt * 9.0)), falta.y * (1.0 - exp(-dt * 13.0)), falta.z * (1.0 - exp(-dt * 9.0)))
 		base = _pe + Vector3(0, lerpf(1.5, 1.1, alvo._agacha), 0)
@@ -114,7 +117,7 @@ func _process(dt: float) -> void:
 	# chega na hora quando tem parede e volta devagar quando ela acaba
 	_dist = minf(livre, lerpf(_dist, livre, 1.0 - exp(-dt * 5.0)))
 	camera.global_position = ombro + volta * (_dist / longe)
-	var cola := _dist < (0.75 if not _perto else 0.95)
+	var cola := olha == alvo and _dist < (0.75 if not _perto else 0.95)
 	if not no_carro and cola != _perto:
 		_perto = cola
 		alvo.mostrar(not cola)

@@ -16,6 +16,7 @@ var tela: Tela
 var sons: Sons
 var cena: Cena
 var rastro := Rastro.new()
+var poderes: Poderes
 var medo := 0.0
 var _passo := 0.0
 var _rotacao := 0.6    ## tom do motor do jogador, suavizado
@@ -67,6 +68,9 @@ func _ready() -> void:
 	cena.sons = sons
 	cena.transito = transito
 	add_child(cena)
+	poderes = Poderes.new()
+	poderes.jogo = self
+	add_child(poderes)
 	tela = Tela.new()
 	tela.jogo = self
 	add_child(tela)
@@ -79,14 +83,13 @@ func _ready() -> void:
 	Partida.missao_comecou.connect(func(_id):
 		sons.tocar("ponto", 0.4)
 		if inspetor.estado != Inspetor.Estado.DORMINDO or not Partida.energia:
+			inspetor.dormir()
 			inspetor.global_position = base + Vector3(-17, 0.1, -16.6)
-			inspetor.reset_physics_interpolation()
-			inspetor.estado = Inspetor.Estado.DORMINDO
-			inspetor.visible = false)
+			inspetor.reset_physics_interpolation())
 	Partida.missao_acabou.connect(func(_id, ok): sons.tocar("ponto" if ok else "golpe", 0.5, 0.7 if ok else 0.6))
 	Partida.objetivo_mudou.connect(func(_t): _espalhar())
 	tela.grande("AULAS DO MDK", 5.0)
-	tela.falar("A cidade é de vocês. M abre o mapa, E entra nos carros, Espaço pula, clique soca, botão direito esquiva.", 9.0)
+	tela.falar("A cidade é de vocês. M abre o mapa, E entra nos carros, Espaço pula, clique soca, botão direito esquiva. Q, R e V são os poderes.", 9.0)
 
 func _marcador(p: Vector3, cor: Color) -> MeshInstance3D:
 	var m := MeshInstance3D.new()
@@ -196,6 +199,8 @@ func missao_aqui() -> String:
 func dica() -> String:
 	if tela.mapa_aberto:
 		return ""
+	if jogador.controla:
+		return "E  largar o controle"
 	var m := missao_aqui()
 	if m != "":
 		if Partida.missoes[m].get("so_a_noite", false) and ceu.noite < 0.7:
@@ -212,8 +217,18 @@ func dica() -> String:
 func _perto(onde: Vector3, d: float) -> bool:
 	return Vector2(onde.x - jogador.global_position.x, onde.z - jogador.global_position.z).length() < d
 
+func pegar(i: int) -> void:
+	## Alguém recolheu o item i da missão.
+	_itens[i].queue_free()
+	_itens.remove_at(i)
+	sons.tocar("ponto", 0.4)
+	Partida.pegou(i)
+
 func usar() -> void:
 	if jogador.vida <= 0.0:
+		return
+	if jogador.controla:
+		poderes.parar(jogador, "controlando")
 		return
 	var m := missao_aqui()
 	if m != "" and (not jogador.carro or absf(jogador.carro.velocidade) < 3.0):
@@ -274,10 +289,8 @@ func _physics_process(dt: float) -> void:
 	transito.limite = int(lerpf(20.0, 9.0, ceu.noite)) if not ceu.madrugada() else 2
 	transito.atualizar(dt)
 	gente.atualizar(dt)
-	var visto := false
-	for v in transito.viaturas:
-		visto = visto or v.global_position.distance_to(o) < 38.0
-	Partida.atualizar(dt, visto)
+	poderes.atualizar(dt)
+	Partida.atualizar(dt, transito.a_vista(jogador))
 	if Partida.cena != "":
 		for m in _marcas.values():
 			m.visible = false
@@ -288,10 +301,7 @@ func _physics_process(dt: float) -> void:
 		Partida.aconteceu("chegar", p.alvo)
 	for i in range(Partida.itens.size() - 1, -1, -1):
 		if _perto(Partida.itens[i], 2.4 if jogador.carro else 1.2):
-			_itens[i].queue_free()
-			_itens.remove_at(i)
-			sons.tocar("ponto", 0.4)
-			Partida.pegou(i)
+			pegar(i)
 			break
 	if tela.ponto != Vector3.INF and _perto(tela.ponto, 7.0):
 		tela.ponto = Vector3.INF
@@ -306,7 +316,7 @@ func _physics_process(dt: float) -> void:
 func _clima(dt: float) -> void:
 	var quer := 0.0
 	for i in gente.inspetores + [inspetor]:
-		if i.estado != Inspetor.Estado.DORMINDO:
+		if i.ameaca():
 			var d: float = i.global_position.distance_to(jogador.global_position)
 			quer = maxf(quer, clampf(1.0 - d / 18.0, 0.0, 1.0) * (1.0 if i.estado == Inspetor.Estado.PERSEGUE else 0.55))
 	medo = move_toward(medo, quer, dt * 0.8)

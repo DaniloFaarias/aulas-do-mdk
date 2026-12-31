@@ -76,10 +76,31 @@ func expulsar(c: Carro) -> void:
 	n.reset_physics_interpolation()
 	lista[-1].fora = p - _lugar(q, melhor)[0]
 
-func assustar(p: Vector3, raio: float) -> void:
+func assustar(p: Vector3, raio: float, dura := 6.0) -> void:
 	for g in lista:
 		if g.no.global_position.distance_to(p) < raio:
-			g.medo = 6.0
+			g.medo = dura
+
+func perto(p: Vector3, raio: float) -> Array:
+	return lista.filter(func(g): return g.no.global_position.distance_to(p) < raio)
+
+func enfeiticar(p: Dictionary, nome: String, dura: float, quem: Node3D = null) -> void:
+	## Poder em pedestre: dancando, encantado ou congelado. Um de cada vez.
+	_desencantar(p)
+	p.feitico = nome
+	p.feitico_t = dura
+	p.de_quem = quem
+	p.medo = 0.0
+	if nome == "congelado":
+		p.gelo = Enfeite.gelo(p.no)
+	elif nome == "encantado":
+		Enfeite.letra(p.no, "♥", Color(1.0, 0.45, 0.65), 2.5)
+
+func _desencantar(p: Dictionary) -> void:
+	if p.get("feitico", "") == "congelado":
+		Enfeite.degelo(p.no, p.gelo)
+	p.feitico = ""
+	p.anim.dancando = false
 
 func levar_golpe(no: Node3D, d: Vector3, quem: Node3D) -> void:
 	## Pedestre cai, levanta e sai correndo. A inspetoria não gosta.
@@ -100,6 +121,19 @@ func _andar(p: Dictionary, dt: float, o: Vector3) -> void:
 		p.medo = 8.0
 		p.anim.atualizar(dt, 0.0, Animador.CAIDO)
 		return
+	if p.get("feitico", "") != "":
+		p.feitico_t -= dt
+		if p.feitico_t <= 0.0:
+			_desencantar(p)
+		elif p.feitico != "congelado":
+			p.anim.dancando = p.feitico == "dancando"
+			if p.feitico == "encantado" and is_instance_valid(p.de_quem):
+				var olha: Vector3 = p.de_quem.global_position - p.no.global_position
+				p.no.rotation.y = lerp_angle(p.no.rotation.y, atan2(olha.x, olha.z), 1.0 - exp(-dt * 6.0))
+			p.anim.atualizar(dt, 0.0)
+			return
+		else:
+			return
 	p.medo = maxf(0.0, p.medo - dt)
 	p.para -= dt
 	if p.para < -14.0 and randf() < dt * 0.15:
@@ -132,7 +166,7 @@ func _madrugada(o: Vector3) -> void:
 	if ceu.madrugada() and not foco.carro and ceu.terror > 0.6 and not dentro_do_colegio(o):
 		quer = 3
 	for i in inspetores.duplicate():
-		if i.global_position.distance_to(o) > 95.0 or not ceu.madrugada():
+		if (i.global_position.distance_to(o) > 95.0 and not i.efeitos.tem("banido") and not i.efeitos.tem("controlado")) or not ceu.madrugada():
 			inspetores.erase(i)
 			i.queue_free()
 	if inspetores.size() < quer:

@@ -31,6 +31,9 @@ var amassa := 0.0            ## pouso
 var inclina := Vector2.ZERO  ## x = para a frente (acelera, freia), y = para o lado (curva)
 var _j: Array[Node3D] = []
 var _asa: Array[Node3D] = []
+var magia := 0.0             ## 1 na hora em que o poder sai; vai baixando
+var na_prancha := false
+var batendo_asas := false
 var _centro := QUADRIL   ## altura do quadril deste boneco; o inspetor é mais alto
 var _pernas := [Vector3.ZERO, Vector3.ZERO]
 var _q: Array[Quaternion] = []       ## pose pedida
@@ -99,6 +102,7 @@ func _soma(j: int, r: Vector3) -> void:
 
 func atualizar(dt: float, vel: float, estado := DE_PE, agachado := 0.0) -> void:
 	tempo += dt
+	magia = maxf(0.0, magia - dt * 1.6)
 	_caindo = _caindo + dt if estado == CAIDO else 0.0
 	var ciclo := lerpf(PASSO[andar], PASSO.corre, clampf((vel - 2.0) / 1.6, 0.0, 1.0))
 	ciclo = lerpf(ciclo, PASSO.dispara, clampf((vel - 4.4) / 1.6, 0.0, 1.0))
@@ -133,7 +137,7 @@ func atualizar(dt: float, vel: float, estado := DE_PE, agachado := 0.0) -> void:
 	_j[7].position = _pernas[1] + h
 	for i in _asa.size():
 		var q := 1.0 - i * 2.0
-		_asa[i].rotation = Vector3(0, q * (0.45 + sin(tempo * 4.0) * 0.1), q * 0.42)
+		_asa[i].rotation = Vector3(0, q * (0.45 + sin(tempo * (55.0 if batendo_asas else 4.0)) * (0.6 if batendo_asas else 0.1)), q * 0.42)
 
 func _sentar(moto: bool) -> void:
 	_h = Vector3.ZERO
@@ -180,7 +184,23 @@ func _abrir() -> void:
 	_q[3] = Quaternion(Vector3.BACK, -SOLTO) * _q[3]
 
 func _agir(vel: float) -> void:
+	if na_prancha:  # de lado, joelho dobrado e braços abertos
+		_clipe("agacha", tempo / _clipes.agacha.dura, 0.4)
+		_poe(0, Vector3(0.12, 0.9, sin(tempo * 3.0) * 0.08))
+		_poe(1, Vector3(0, -0.8, 0))
+		for i in 2:
+			_poe(2 + i, Vector3(0, 0, (1.0 - i * 2.0) * (1.35 + sin(tempo * 3.0) * 0.15)))
+	if magia > 0.0:  # braços para o alto
+		var w := smoothstep(0.0, 0.5, magia)
+		for i in 2:
+			_poe(2 + i, Vector3(-2.7, 0, (1.0 - i * 2.0) * 0.45), w)
+			_poe(4 + i, Vector3(-0.2, 0, 0), w)
 	match acao:
+		"bundada":
+			_clipe("agacha", 0.5, 0.8)
+			_soma(0, Vector3(0.5, 0, 0))
+			for i in 2:
+				_poe(2 + i, Vector3(-1.4, 0, 0))
 		"soco":  # o punho chega no fim do clipe exatamente quando o golpe acerta
 			var nome := "soco_2" if forte or lado < 0.0 else "soco_1"
 			var bate: float = _clipes[nome].impacto

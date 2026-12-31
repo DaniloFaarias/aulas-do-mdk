@@ -23,6 +23,7 @@ var _semaforos := {}         ## material -> quando acende
 var _bulbo := StandardMaterial3D.new()
 var _janela_acesa := StandardMaterial3D.new()
 var _t := 0.0
+var apagao := 0.0      ## segundos que as luzes ainda ficam apagadas
 
 func _ready() -> void:
 	var d: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://dados/cidade.json"))
@@ -79,6 +80,9 @@ func aberto(no_: Vector2i, vertical: bool) -> bool:
 
 func atualizar(dt: float, olho: Vector3, noite: float, medo: float) -> void:
 	_t += dt
+	if apagao > 0.0:  # o Danilo hackeou: poste e janela apagam
+		apagao -= dt
+		noite = 0.0
 	_bulbo.albedo_color = Color(0.45, 0.44, 0.40).lerp(Color(1.0, 0.86, 0.58), noite)
 	_janela_acesa.albedo_color = Color(0.20, 0.26, 0.30).lerp(Color(0.95, 0.74, 0.38), noite)
 	for m in _semaforos:

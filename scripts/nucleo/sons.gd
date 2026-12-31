@@ -10,7 +10,7 @@ var _tocadores := {}
 var _rua: Array[AudioStreamPlayer3D] = []   ## os últimos são da sirene
 
 func _ready() -> void:
-	for nome in LACOS + ["passo", "luz", "golpe", "batida", "buzina", "ponto"]:
+	for nome in LACOS + ["passo", "luz", "golpe", "batida", "buzina", "ponto", "poder", "sumir", "gelo", "trovao", "asas", "batidao", "vento_giro"]:
 		var t := AudioStreamPlayer.new()
 		var arq := "res://assets/sons/%s.ogg" % nome
 		t.stream = load(arq) if ResourceLoader.exists(arq) else _fazer(nome)
@@ -72,7 +72,7 @@ func tocar(nome: String, v := 0.5, p := 1.0) -> void:
 	_tocadores[nome].play()
 
 func _fazer(nome: String) -> AudioStreamWAV:
-	var dur: float = {"vento": 4.0, "coracao": 1.0, "motor": 0.5, "motor_moto": 0.5, "pneu": 0.5, "sirene": 1.6, "chiado": 1.5, "passo": 0.14, "luz": 0.9, "golpe": 0.5, "batida": 0.4, "buzina": 0.5, "ponto": 0.25}[nome]
+	var dur: float = {"vento": 4.0, "coracao": 1.0, "motor": 0.5, "motor_moto": 0.5, "pneu": 0.5, "sirene": 1.6, "chiado": 1.5, "passo": 0.14, "luz": 0.9, "golpe": 0.5, "batida": 0.4, "buzina": 0.5, "ponto": 0.25, "poder": 0.6, "sumir": 0.6, "gelo": 0.7, "trovao": 0.8, "asas": 1.0, "batidao": 1.6, "vento_giro": 0.6}[nome]
 	var n := int(HZ * dur)
 	var dados := PackedByteArray()
 	dados.resize(n * 2)
@@ -97,6 +97,13 @@ func _fazer(nome: String) -> AudioStreamWAV:
 			"batida": s = (r * 0.8 + g * 3.0) * exp(-t * 12.0)
 			"buzina": s = 0.25 * (signf(sin(TAU * 392.0 * t)) + signf(sin(TAU * 494.0 * t))) * minf(1.0, (dur - t) * 20.0)
 			"ponto": s = 0.5 * sin(TAU * (660.0 if t < 0.1 else 990.0) * t) * exp(-t * 9.0)
+			"poder": s = 0.3 * sin(TAU * (300.0 + 500.0 * k) * t) * sin(PI * k) + 0.15 * sin(TAU * (600.0 + 1000.0 * k) * t) * sin(PI * k)
+			"sumir": s = 0.35 * sin(TAU * (700.0 - 500.0 * k) * t) * (1.0 - k) + g * 1.5 * sin(PI * k)
+			"gelo": s = (0.25 * sin(TAU * 1760.0 * t) + 0.2 * sin(TAU * 2637.0 * t) + r * 0.3 * float(fposmod(t * 23.0, 1.0) < 0.2)) * exp(-t * 5.0)
+			"trovao": s = (g * 5.0 + g2 * 10.0 + 0.4 * sin(TAU * (70.0 - 30.0 * k) * t)) * exp(-t * 4.0)
+			"asas": s = 0.22 * signf(sin(TAU * (118.0 + 8.0 * sin(TAU * 6.0 * t)) * t)) * sin(PI * k)
+			"batidao": s = 0.8 * sin(TAU * 58.0 * t) * exp(-fposmod(t, 0.4) * 14.0) + r * 0.25 * exp(-fposmod(t + 0.2, 0.4) * 30.0) + 0.14 * signf(sin(TAU * [220.0, 262.0, 220.0, 330.0][int(t / 0.2) % 4] * t)) * exp(-fposmod(t, 0.2) * 10.0)
+			"vento_giro": s = g * 4.0 * absf(sin(TAU * 4.0 * t)) * sin(PI * k)
 			"golpe": s = (g * 4.0 + 0.6 * sin(TAU * 60.0 * t)) * exp(-t * 9.0)
 		dados.encode_s16(i * 2, int(clampf(s, -1.0, 1.0) * 30000))
 	var w := AudioStreamWAV.new()

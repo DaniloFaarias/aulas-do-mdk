@@ -12,6 +12,7 @@ var _txt := {}
 var _radar := Control.new()
 var _barras := Control.new()
 var _mapa := Control.new()
+var _poderes := Control.new()
 var _fala_t := 0.0
 var _bairro_t := 0.0
 var _grande_t := 0.0
@@ -48,6 +49,10 @@ func _ready() -> void:
 	_barras.position += Vector2(-228, 96)
 	_barras.draw.connect(_desenha_barras)
 	add_child(_barras)
+	_poderes.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
+	_poderes.position += Vector2(-228, 172)
+	_poderes.draw.connect(_desenha_poderes)
+	add_child(_poderes)
 	_mapa.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_mapa.visible = false
 	_mapa.draw.connect(_desenha_mapa)
@@ -98,6 +103,7 @@ func _em_cena(sim: bool) -> void:
 		_txt[nome].visible = sim == (nome in ["legenda", "pular"])
 	_radar.visible = not sim
 	_barras.visible = not sim
+	_poderes.visible = not sim
 
 func _cinema(dt: float) -> void:
 	_abre = move_toward(_abre, 1.0 if Partida.cena != "" else 0.0, dt * 4.0)
@@ -157,7 +163,8 @@ func _process(dt: float) -> void:
 		_txt.objetivo.text = "%s Faltam %d." % [Partida.passo_atual().texto, Partida.itens.size()]
 	filme.set_shader_parameter("medo", jogo.medo)
 	filme.set_shader_parameter("terror", jogo.ceu.terror)
-	for c in [_radar, _barras, _mapa]:
+	filme.set_shader_parameter("loucura", jogo.poderes.loucura)
+	for c in [_radar, _barras, _poderes, _mapa]:
 		c.queue_redraw()
 
 func _desenha_barras() -> void:
@@ -165,6 +172,27 @@ func _desenha_barras() -> void:
 	for b in [[0, p.vida, Color(0.82, 0.18, 0.16)], [14, p.folego, Color(0.40, 0.68, 0.78)]]:
 		_barras.draw_rect(Rect2(-3, b[0] - 3, 206, 14), Color(0.02, 0.03, 0.04, 0.9))
 		_barras.draw_rect(Rect2(0, b[0], 200.0 * clampf(b[1], 0, 100) / 100.0, 8), b[2])
+
+func _desenha_poderes() -> void:
+	## Tecla, nome e quanto falta. Verde enquanto o efeito dura, cinza enquanto recarrega, amarelo quando está pronto.
+	var f := ThemeDB.fallback_font
+	var p := jogo.jogador
+	var l := Poderes.lista(p.id)
+	for i in l.size():
+		var d: Dictionary = l[i]
+		var y := i * 32.0
+		var falta := jogo.poderes.falta(p, i)
+		var dura := jogo.poderes.durando(p, i)
+		var pronto := falta <= 0.0 and not p.carro
+		var c := Color(0.45, 0.85, 0.50) if dura > 0.0 else (AMARELO if pronto else Color(0.55, 0.58, 0.55))
+		_poderes.draw_rect(Rect2(-3, y - 3, 206, 28), Color(0.02, 0.03, 0.04, 0.78))
+		var cheio: float = clampf(dura / d.get("dura", 1.0), 0.0, 1.0) if dura > 0.0 else 1.0 - clampf(falta / d.recarga, 0.0, 1.0)
+		_poderes.draw_rect(Rect2(26, y + 19, 174.0 * cheio, 3), c)
+		_poderes.draw_rect(Rect2(0, y, 22, 22), c)
+		_poderes.draw_string(f, Vector2(0, y + 17), "QRV"[i], HORIZONTAL_ALIGNMENT_CENTER, 22, 16, Color(0.03, 0.04, 0.05))
+		_poderes.draw_string(f, Vector2(30, y + 14), d.nome, HORIZONTAL_ALIGNMENT_LEFT, 136, 15, Color(0.97, 0.96, 0.92) if pronto or dura > 0.0 else Color(0.68, 0.70, 0.67))
+		if falta > 0.0 or dura > 0.0:
+			_poderes.draw_string(f, Vector2(166, y + 14), "%d s" % ceili(dura if dura > 0.0 else falta), HORIZONTAL_ALIGNMENT_RIGHT, 34, 15, c)
 
 func marcas() -> Array:
 	## Tudo que aparece no radar e no mapa: [posição, cor, tamanho, prende na borda, letra]
@@ -183,7 +211,7 @@ func marcas() -> Array:
 	for v in jogo.transito.viaturas:
 		r.append([v.global_position, Color(0.95, 0.15, 0.15) if int(Time.get_ticks_msec() / 200) % 2 else Color(0.3, 0.5, 1.0), 5.0, true, ""])
 	for i in jogo.gente.inspetores + [jogo.inspetor]:
-		if i.estado == Inspetor.Estado.PERSEGUE:
+		if i.estado == Inspetor.Estado.PERSEGUE and i.ameaca():
 			r.append([i.global_position, Color(0.9, 0.1, 0.1), 5.0, true, ""])
 	return r
 

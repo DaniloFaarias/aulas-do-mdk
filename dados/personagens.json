@@ -3,109 +3,60 @@
   "nome": "Danilo",
   "papel": "Hacker",
   "jeito": "Ministro da agressividade. Vira discussão em dois minutos, segura metade da resenha e some na hora do aperto.",
-  "poderes": [
-   "Hackear",
-   "Feromônios",
-   "Abandono"
-  ],
   "modelo": "danilo"
  },
  "enzo": {
   "nome": "Enzo",
   "papel": "Fôlego da turma",
   "jeito": "Observador oficial do caos. Joga lenha na fogueira, dá risada e come cebola como se fosse maçã.",
-  "poderes": [
-   "Cebola",
-   "Giro",
-   "Ficar seco"
-  ],
   "modelo": "enzo"
  },
  "jojo": {
   "nome": "Jojo",
   "papel": "Médico",
   "jeito": "Fundador e veterano. Já viu coisa demais nesse grupo e cura todo mundo com cara de cansaço.",
-  "poderes": [
-   "Curar",
-   "Abandono",
-   "Músculos"
-  ],
   "modelo": "jojo"
  },
  "davi": {
   "nome": "Davi",
   "papel": "Pai dos minis",
   "jeito": "Último resquício de normalidade. Anima qualquer rolê e não briga com ninguém.",
-  "poderes": [
-   "Minis",
-   "Break",
-   "Calma aí, pow"
-  ],
   "modelo": "davi"
  },
  "alizum": {
   "nome": "Alizum",
   "papel": "Exorcista",
   "jeito": "Entidade misteriosa. Aparece do nada, some do nada, e ninguém sabe se é ele ou a força maior.",
-  "poderes": [
-   "Exorcizar",
-   "Força maior",
-   "Bíblia"
-  ],
   "modelo": "alizum"
  },
  "kevin": {
   "nome": "Kevin",
   "papel": "Motorista",
   "jeito": "Sobrevivente profissional. Manda bom dia especial, dirige o fusca e perde o capacete.",
-  "poderes": [
-   "Fusca",
-   "Moto",
-   "Valhalla"
-  ],
   "modelo": "kevin"
  },
  "dias": {
   "nome": "Dias",
   "papel": "Homem-mosca",
   "jeito": "Fala pouco e acerta em cheio. Anda com a aranha Liga da Justiça.",
-  "poderes": [
-   "Asas de mosca",
-   "Liga da Justiça"
-  ],
   "modelo": "dias"
  },
  "negueba": {
   "nome": "Negueba",
   "papel": "Dançarino",
   "jeito": "Líder informal. O procedimento já foi decidido, só ele sabe qual é.",
-  "poderes": [
-   "Rebolar",
-   "Bundada",
-   "Inveja"
-  ],
   "modelo": "negueba"
  },
  "mauro": {
   "nome": "Mauro Games",
   "papel": "Gamer surfista",
   "jeito": "Quase figura mitológica: aparece pouco e vê a barra de vida de todo mundo.",
-  "poderes": [
-   "Iogurte gelado",
-   "Controle",
-   "Prancha"
-  ],
   "modelo": "mauro"
  },
  "souza": {
   "nome": "Souza",
   "papel": "O sumido",
   "jeito": "Vilão burocrático. Fala por todo mundo, cria regra para tudo e não aguenta silêncio.",
-  "poderes": [
-   "Loucura",
-   "Espantar",
-   "Aura de fome"
-  ],
   "modelo": "souza"
  }
 }

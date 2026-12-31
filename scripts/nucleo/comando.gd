@@ -12,4 +12,5 @@ var usar := false
 var pular := false         ## estes três valem por um toque: quem obedece apaga
 var golpear := false
 var esquivar := false
+var poder := -1             ## 0, 1 ou 2: qual dos poderes usar; também vale por um toque
 var freio_mao := false     ## só vale para quem dirige

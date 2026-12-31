@@ -34,7 +34,9 @@ Tomar carro com gente dentro ou quase atropelar dá estrela. Com duas ou mais, v
 | Mauro | Iogurte gelado: congela os inspetores por 12 s<br>Controle: joga com um inspetor por 30 s<br>Prancha: surfa em qualquer chão por 14 s |
 | Souza | Loucura: a cidade alucina e os inspetores se perdem<br>Espantar: grita e todo mundo corre<br>Aura de fome: suga a energia de quem persegue |
 
-Os poderes já funcionam na versão do navegador (`docs/referencia/poderes.js`) e entram aqui na etapa 2.
+Teclas Q, R e V, na ordem da tabela. Alcance, duração, recarga e fala estão em `dados/poderes.json`. A pé apenas. Quem ataca alguém protegido é jogado longe, e inspetor não alcança quem voa. A viatura também perde de vista quem sumiu.
+
+Abrir porta trancada (Hackear e Bundada) espera a primeira porta trancada do jogo, na etapa 4.
 
 ## Missões
 Prontas: A primeira noite, Cadê meu capacete?, Bolo de cebola, Regra 67.

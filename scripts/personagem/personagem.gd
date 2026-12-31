@@ -20,6 +20,9 @@ const ALCANCE := 1.45        ## do soco
 const T_SOCO := 0.40
 const T_ESQUIVA := 0.44
 const T_SUBIR := 0.50
+const V_PRANCHA := 10.0
+const V_VOO := 9.0
+const ALTO_VOO := 4.6        ## metros acima do chão
 
 @export var id := "danilo"
 
@@ -48,6 +51,9 @@ var _de := Vector3.ZERO
 var _ate := Vector3.ZERO
 var amigo_de: Personagem = null  ## se for da turma, segue este
 var vaga := 0
+var efeitos := Efeitos.new() ## poderes agindo nele: protegido, rapido, folego, invisivel, voando, surfando...
+var controla: Inspetor = null  ## inspetor que ele dirige com o poder do Mauro
+var levado_por: Personagem = null  ## quem voa com ele
 var em_cena := false         ## parado e a salvo enquanto passa uma cutscene
 
 func _ready() -> void:
@@ -75,6 +81,7 @@ func _ready() -> void:
 
 func vestir(novo: String) -> void:
 	id = novo
+	efeitos.limpar()
 	if _visual:
 		_visual.queue_free()
 	_visual = (load("res://assets/bonecos/%s.glb" % id) as PackedScene).instantiate()
@@ -87,6 +94,7 @@ func _physics_process(dt: float) -> void:
 		barulho = 0.0
 		velocity = Vector3.ZERO  # congelado: nem carro nem gente empurra
 		return
+	efeitos.passar(dt)
 	if carro:
 		_largar_acao()
 		_fora = 0.0
@@ -103,19 +111,34 @@ func _physics_process(dt: float) -> void:
 		return
 	if amigo_de:
 		_seguir()
+	if is_instance_valid(levado_por):
+		_de_carona(dt)
+		return
+	if efeitos.tem("voando"):
+		_voar(dt)
+		return
+	if efeitos.tem("controlando"):
+		_largar_acao()  # as teclas agora são do inspetor
 	_decidir(dt)
 	if acao == "subir":
 		_subir()
 		_animar(dt, 0.0)
 		return
 	var querer := Vector3(comando.mover.x, 0, -comando.mover.y).limit_length(1.0).rotated(Vector3.UP, comando.olhar)
+	if efeitos.tem("controlando"):
+		querer = Vector3.ZERO
 	var correndo := comando.correr and not _cansado and not comando.agachar and querer.length() > 0.1
-	folego = clampf(folego + (-16.0 if correndo else 11.0) * dt, 0.0, 100.0)
+	folego = clampf(folego + (-16.0 if correndo and not efeitos.tem("folego") else 11.0) * dt, 0.0, 100.0)
 	if folego <= 0.0:
 		_cansado = true
 	elif folego > 25.0:
 		_cansado = false
 	var v := AGACHADO if comando.agachar else (CORRER if correndo else ANDAR)
+	v *= 1.4 if efeitos.tem("rapido") else 1.0
+	if efeitos.tem("surfando"):
+		v = V_PRANCHA
+	if efeitos.tem("break"):
+		v = ANDAR
 	var plano := Vector3(velocity.x, 0, velocity.z)
 	var antes := plano
 	var chao := is_on_floor()
@@ -123,6 +146,8 @@ func _physics_process(dt: float) -> void:
 		"esquiva", "recuo":
 			var k := _t / _dura
 			plano = _dir * (9.0 if acao == "esquiva" else 6.0) * (1.0 - k * k)
+		"bundada":
+			plano = _dir * 15.0
 		"soco":
 			plano = plano.move_toward(-global_basis.z * (1.6 if _t < 0.16 else 0.2), 30.0 * dt)
 		"apanhar":
@@ -130,7 +155,7 @@ func _physics_process(dt: float) -> void:
 		_:
 			var alvo := querer * v
 			# mudar de direção correndo custa: o corpo precisa frear antes
-			plano = plano.move_toward(alvo, (NO_AR if not chao else (FREIA if alvo.length() < plano.length() or alvo.dot(plano) < 0.0 else ARRANCA)) * dt)
+			plano = plano.move_toward(alvo, (NO_AR if not chao else (7.0 if efeitos.tem("surfando") else FREIA if alvo.length() < plano.length() or alvo.dot(plano) < 0.0 else ARRANCA)) * dt)
 	var queda := velocity.y
 	velocity = Vector3(plano.x, (-0.5 if chao and velocity.y <= 0.0 else velocity.y - (SOBE if velocity.y > 0.0 else DESCE) * dt), plano.z)
 	move_and_slide()
@@ -159,6 +184,9 @@ func _physics_process(dt: float) -> void:
 
 func _animar(dt: float, vel: float) -> void:
 	_anim.acao = acao
+	_anim.batendo_asas = false
+	_anim.dancando = efeitos.tem("dancando") and vel < 0.4
+	_anim.na_prancha = efeitos.tem("surfando")
 	_anim.acao_k = clampf(_t / _dura, 0.0, 1.0)
 	_anim.no_ar = move_toward(_anim.no_ar, 1.0 if _fora > 0.08 and acao == "" else 0.0, dt * 9.0)
 	_anim.amassa = move_toward(_anim.amassa, 0.0, dt * 5.0)
@@ -180,7 +208,7 @@ func _comecar(nome: String, dura: float) -> void:
 
 func intocavel() -> bool:
 	## Na maior parte da esquiva nenhum golpe pega.
-	return em_cena or acao in ["esquiva", "recuo"] and _t < _dura * 0.8
+	return em_cena or efeitos.tem("protegido") or acao in ["esquiva", "recuo"] and _t < _dura * 0.8
 
 func _decidir(dt: float) -> void:
 	## Lê os toques do Comando e troca de ação.
@@ -232,6 +260,51 @@ func _decidir(dt: float) -> void:
 		_comecar("subir", T_SUBIR)  # no ar, agarra a beirada
 	comando.esquivar = false
 	comando.golpear = false
+
+# ---------- poderes que mudam o corpo ----------
+
+func _voar(dt: float) -> void:
+	## Asas de mosca: sobe até ALTO_VOO acima do chão e anda para onde o Comando manda. Agachar desce.
+	_largar_acao()
+	var querer := Vector3(comando.mover.x, 0, -comando.mover.y).limit_length(1.0).rotated(Vector3.UP, comando.olhar)
+	var chao := get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(global_position + Vector3(0, 0.3, 0), global_position + Vector3(0, -40, 0), 1))
+	var alto: float = (chao.position.y if chao else 0.0) + (1.0 if comando.agachar else ALTO_VOO)
+	var plano := Vector3(velocity.x, 0, velocity.z).move_toward(querer * V_VOO, 16.0 * dt)
+	velocity = Vector3(plano.x, clampf((alto - global_position.y) * 2.5, -5.0, 5.0), plano.z)
+	move_and_slide()
+	if querer.length() > 0.1:
+		rotation.y = lerp_angle(rotation.y, atan2(-querer.x, -querer.z), 1.0 - exp(-dt * 7.0))
+	_fora = 0.2
+	barulho = 8.0
+	_anim.no_ar = 1.0
+	_anim.batendo_asas = true
+	_anim.inclina = _anim.inclina.lerp(Vector2(plano.length() * 0.07, 0), 1.0 - exp(-dt * 5.0))
+	_anim.atualizar(dt, 0.0)
+
+func _de_carona(dt: float) -> void:
+	## Pendurado em quem voa.
+	_largar_acao()
+	velocity = levado_por.velocity
+	global_position = levado_por.global_position + levado_por.global_basis.x * 0.55 + Vector3(0, -0.5, 0)
+	rotation.y = levado_por.rotation.y
+	_fora = 0.2
+	barulho = 0.0
+	_anim.no_ar = 1.0
+	_anim.magia = 1.0  # de braços para cima, segurando
+	_anim.atualizar(dt, 0.0)
+
+func bundada() -> void:
+	## Avança de costas para onde a câmera olha. O impacto é com o poder do Negueba.
+	_dir = Vector3.FORWARD.rotated(Vector3.UP, comando.olhar)
+	rotation.y = atan2(_dir.x, _dir.z)
+	_comecar("bundada", 0.38)
+
+func gastar_folego() -> void:
+	folego = 0.0
+	_cansado = true
+
+func conjurar() -> void:
+	_anim.magia = 1.0
 
 # ---------- subir ----------
 
@@ -327,7 +400,7 @@ func apontar_lanterna(inclinacao: float) -> void:
 	lanterna.rotation = Vector3(inclinacao, comando.olhar - rotation.y, 0)
 
 func levar_dano(q: float) -> void:
-	if vida <= 0.0 or em_cena:
+	if vida <= 0.0 or em_cena or efeitos.tem("protegido"):
 		return
 	vida = maxf(0.0, vida - q)
 	if vida <= 0.0:

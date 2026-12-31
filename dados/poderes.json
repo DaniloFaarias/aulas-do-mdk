@@ -1,0 +1,52 @@
+{
+ "_leia": "Distâncias em metros, tempos em segundos. A ordem é a das teclas Q, R e V. tonto = tempo no chão, empurra = m/s.",
+ "danilo": [
+  {"id": "hackear", "nome": "Hackear", "recarga": 14, "dura": 7, "raio": 60, "fala": "Luzes hackeadas: ninguém te enxerga por 7 segundos.", "som": "sumir"},
+  {"id": "feromonios", "nome": "Feromônios", "recarga": 20, "dura": 10, "raio": 11, "fala": "Foi sem querer, juro.", "som": "poder"},
+  {"id": "abandono", "nome": "Abandono", "recarga": 22, "dura": 8, "falha": 0.2, "fala": "Rapaziada, deu minha hora.", "fala_falha": "O abandono falhou: dessa vez ele ficou.", "som": "sumir"}
+ ],
+ "enzo": [
+  {"id": "cebola", "nome": "Cebola", "recarga": 14, "dura": 8, "raio": 9, "fala": "Cebola pura. Bora correr.", "som": "poder"},
+  {"id": "giro", "nome": "Giro", "recarga": 7, "raio": 5.2, "tonto": 4, "empurra": 11, "fala": "Aprendi no joguinho.", "som": "vento_giro"},
+  {"id": "ficar_seco", "nome": "Ficar seco", "recarga": 24, "dura": 8, "fala": "Seco. Faraó fitness.", "som": "poder"}
+ ],
+ "jojo": [
+  {"id": "curar", "nome": "Curar", "recarga": 14, "raio": 9, "fala": "Deixa eu ver isso aí. Pronto, próximo.", "som": "poder"},
+  {"id": "abandono", "nome": "Abandono", "recarga": 22, "dura": 8, "falha": 0.0, "fala": "Eu vou dar uma sumida.", "som": "sumir"},
+  {"id": "musculos", "nome": "Músculos", "recarga": 22, "dura": 10, "raio": 1.5, "empurra": 13, "fala": "Pqp, vou ter que resolver.", "som": "trovao"}
+ ],
+ "davi": [
+  {"id": "minis", "nome": "Minis", "recarga": 18, "dura": 11, "raio": 16, "quantos": 4, "fala": "Vai, criançada!", "som": "poder"},
+  {"id": "moinho", "nome": "Break", "recarga": 12, "dura": 2.6, "raio": 4.5, "volta": 0.52, "tonto": 2.5, "empurra": 9, "fala": "Abre a roda!", "som": "vento_giro"},
+  {"id": "calma", "nome": "Calma aí, pow", "recarga": 30, "dura": 7, "raio": 16, "fala": "Calma aí, pow. Sem briga.", "som": "poder"}
+ ],
+ "alizum": [
+  {"id": "exorcizar", "nome": "Exorcizar", "recarga": 20, "dura": 60, "raio": 9.5, "fala": "Sai desse corpo que não te pertence.", "som": "trovao"},
+  {"id": "forca_maior", "nome": "Força maior", "recarga": 9, "longe": 13, "fala": "Não fui eu, foi a força.", "fala_falha": "A força não achou lugar aí na frente.", "som": "sumir"},
+  {"id": "biblia", "nome": "Bíblia", "recarga": 24, "dura": 14, "raio": 4.8, "fala": "Aqui ele não pisa.", "som": "poder"}
+ ],
+ "kevin": [
+  {"id": "fusca", "nome": "Fusca", "recarga": 10, "carro": "besouro", "fala": "Fusca na área. Aperte E: cabe a turma toda.", "som": "buzina"},
+  {"id": "moto", "nome": "Moto", "recarga": 10, "carro": "moto", "fala": "Sem capacete mesmo. Sumiu.", "som": "buzina"},
+  {"id": "valhalla", "nome": "Valhalla", "recarga": 28, "dura": 10, "raio": 10, "tonto": 3, "empurra": 9, "fala": "Hoje a gente janta em Valhalla, rpzd!", "som": "trovao"}
+ ],
+ "dias": [
+  {"id": "asas", "nome": "Asas de mosca", "recarga": 16, "dura": 7, "raio": 6, "fala": "Zzzz. Segura aí.", "som": "asas"},
+  {"id": "liga", "nome": "Liga da Justiça", "recarga": 12, "dura": 12, "raio": 18, "fala": "Liga da Justiça, pega!", "fala_falha": "Nenhum inspetor por perto para a Liga pegar.", "som": "poder"}
+ ],
+ "negueba": [
+  {"id": "rebolar", "nome": "Rebolar", "recarga": 14, "dura": 6, "raio": 10, "inspetores": 10, "pedestres": 8, "fala": "Olha o procedimento.", "som": "batidao"},
+  {"id": "bundada", "nome": "Bundada", "recarga": 9, "raio": 5, "tonto": 5, "empurra": 10, "carro": 8, "fala": "Licença, papai!", "som": "trovao"},
+  {"id": "inveja", "nome": "Inveja", "recarga": 26, "dura": 8, "raio": 13, "paga": 15, "fala": "Os cara hj sente inveja de nois.", "som": "ponto"}
+ ],
+ "mauro": [
+  {"id": "iogurte", "nome": "Iogurte gelado", "recarga": 14, "dura": 12, "raio": 10, "fala": "Congelou o servidor.", "som": "gelo"},
+  {"id": "controle", "nome": "Controle", "recarga": 34, "dura": 30, "raio": 15, "empurra": 9, "fala": "Peguei o controle dois.", "fala_falha": "Nenhum inspetor por perto para controlar.", "som": "ponto"},
+  {"id": "prancha", "nome": "Prancha", "recarga": 18, "dura": 14, "fala": "Dá pra surfar aqui, é bão.", "som": "poder"}
+ ],
+ "souza": [
+  {"id": "loucura", "nome": "Loucura", "recarga": 20, "dura": 8, "raio": 100, "fala": "Regra nova: ninguém sabe onde está.", "som": "sumir"},
+  {"id": "espantar", "nome": "Espantar", "recarga": 12, "dura": 9, "raio": 13, "tonto": 0.7, "empurra": 6, "fala": "SIX SEVEN!!!", "som": "trovao"},
+  {"id": "fome", "nome": "Aura de fome", "recarga": 22, "dura": 15, "raio": 14, "cura": 20, "cura_cada": 15, "fala": "Pior q eu tô com fome.", "som": "gelo"}
+ ]
+}

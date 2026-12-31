@@ -11,6 +11,7 @@ var limite := 20
 var _ia := {}          ## Carro -> {a, b, espera, travado}
 var _parados := {}     ## índice da vaga -> Carro
 var viaturas: Array[Carro] = []
+var cegas := 0.0       ## enquanto dura, as viaturas não acham ninguém
 var _conta := 0.0
 var _pisca := 0.0
 var _sorteio: Array[String] = []
@@ -52,7 +53,12 @@ func mais_perto(p: Vector3, d: float) -> Carro:
 			melhor = c
 	return melhor
 
+func a_vista(p: Personagem) -> bool:
+	## Tem viatura perto e ela consegue ver?
+	return cegas <= 0.0 and not p.efeitos.tem("invisivel") and viaturas.any(func(v): return v.global_position.distance_to(p.global_position) < 38.0)
+
 func atualizar(dt: float) -> void:
+	cegas = maxf(0.0, cegas - dt)
 	for c in _ia.keys():
 		_guiar(c, _ia[c], dt)
 	for c in viaturas:
@@ -201,7 +207,12 @@ func _inspetoria(o: Vector3) -> void:
 			viaturas.erase(c)
 			c.queue_free()
 	if viaturas.size() < quer:
-		var t := _trecho(o, 55.0, 110.0)
+		var t := []
+		for tenta in 4:  # vindo para cá: de costas, ela ia embora até sumir do mapa
+			t = _trecho(o, 55.0, 110.0)
+			if not t.is_empty() and cid.no(t[1].x, t[1].y).distance_to(o) < cid.no(t[0].x, t[0].y).distance_to(o):
+				break
+			t = []
 		if not t.is_empty():
 			var c := criar("viatura", t[2] + Vector3(0, 0.05, 0), t[3])
 			c.ligado = true
@@ -250,6 +261,11 @@ func _pela_rua(c: Carro, o: Vector3) -> Vector3:
 	return a + d * clampf(s + maxf(3.0, 13.0 - fora), 0.0, Cidade.P)  # longe do eixo, volta primeiro para a rua
 
 func _perseguir(c: Carro, dt: float) -> void:
+	c.comando.freio_mao = false
+	if cegas > 0.0 or foco.efeitos.tem("invisivel"):  # perdeu de vista: para e procura
+		c.comando.mover = Vector2.ZERO
+		c.comando.freio_mao = true
+		return
 	var o := foco.global_position
 	var alvo := o
 	var d := c.global_position.distance_to(o)

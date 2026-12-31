@@ -8,7 +8,7 @@ Jogo 3D de mundo aberto no estilo dos jogos de 2004, com terror de madrugada e a
 
 ## Comandos
 - Testar: `godot --headless --path . --fixed-fps 60 res://testes/robo.tscn` (o robô joga sozinho e sai com erro se algo quebrar)
-- Partes do robô ao mesmo tempo, cada uma num processo: acrescente `-- pista`, `-- rua` ou `-- historia`
+- Partes do robô ao mesmo tempo, cada uma num processo: acrescente `-- pista`, `-- rua`, `-- historia`, `-- cenas` ou `-- poderes`
 - Fotos: `xvfb-run -a godot --path . --rendering-driver opengl3 --resolution 960x540 --fixed-fps 60 res://testes/robo.tscn -- fotos`, salvas em `testes/fotos/`
 - Depois de criar script ou arquivo novo: `godot --headless --import --path .`
 
@@ -32,8 +32,9 @@ Jogo 3D de mundo aberto no estilo dos jogos de 2004, com terror de madrugada e a
 | `scripts/nucleo` | `jogo.gd` junta tudo, `partida.gd` guarda o estado, sons e teclas |
 | `scripts/mundo` | cidade, quadras, colégio, céu, trânsito, gente e carros |
 | `scripts/personagem` | personagem, câmera e teclado, inspetor, animação |
+| `scripts/poderes` | um arquivo por personagem; `poderes.gd` cuida da recarga e do que dura |
 | `scripts/interface` | radar, mapa, dinheiro e textos |
-| `dados` | cidade, carros, missões e personagens |
+| `dados` | cidade, carros, missões, personagens e poderes |
 | `docs/referencia` | código da versão do navegador, com as 12 missões e os 29 poderes |
 
 Convenções do mundo: x é leste, z é sul, em metros. Uma quadra tem 84 m de rua a rua. Camada 1 é cenário, 2 é personagem, 8 é carro e 16 é miudeza da calçada (segura gente, não carro).
