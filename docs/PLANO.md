@@ -7,7 +7,7 @@ Aprovado pelo Danilo em 31/12/2026, depois de ver as imagens de `docs/conceito/`
 - Região de uns 2,4 por 1,8 km no lugar da grade de 504 por 420 m, com três lugares: **Cidade Mandrake**, **Vila da Cebola** (interior, com hospital velho, cemitério, estação e represa) e **Cidade Nova** (porto, orla, Atacadão). Estrada, ponte e trem ligam tudo. Os nomes são sugestão.
 - Clima de San Andreas na quebrada brasileira, e clima de colégio interno antigo no Colégio MDK.
 - Carros com cara de carro. Interiores de verdade. Loja de armas.
-- Armas de zoeira no colégio: estilingue, bombinha, bomba de fedor, bolinha de gude, ovo, taco, extintor. Armas de fogo na cidade. **Proposta ainda sem resposta do Danilo:** arma de fogo não entra no colégio, o inspetor toma no portão. Até ele responder, valha a proposta.
+- Armas de zoeira no colégio: estilingue, bombinha, bomba de fedor, bolinha de gude, ovo, taco, extintor. Armas de fogo na cidade. Arma de fogo não entra no colégio: o inspetor toma no portão (confirmado pelo Danilo em 31/12/2026).
 - Física e sensação chegam perto pelo nosso ajuste: carro que balança, derrapa e capota, salto, escalada, nado e mapa que carrega andando.
 
 ## O que não muda
@@ -56,6 +56,11 @@ O Danilo joga o colégio e aprova antes da rodada C.
 - **Peso:** parede grande feita com `Construtor.caixa` esconde sozinha o que está atrás. A parte `peso` do robô, com janela, reprova lugar com 1.500 desenhos por quadro ou mais.
 - **Malha só nasce na linha principal.** Montar pedaço em outra linha criando malha derrubava o jogo às vezes; `Construtor.depois` guarda o que falta fazer.
 
+### Rodada de acabamento (antes da C, pedida pelo Danilo depois de jogar a B)
+Primeira leva feita em 31/12/2026: texturas com relevo, quinas, árvores, capim, calçada e janelas. O PC dele é um Ryzen 5700X com RTX 4060, então o alvo de detalhe subiu. O modo gráfico continua `gl_compatibility`: o avançado foi comparado e lava os bonecos sem ganho que pague refazer a luz.
+Falta: postes, semáforos e orelhões, morros do horizonte, água, interior das vitrines e luz da noite.
+Peça pronta vem antes de peça desenhada por código: Poly Haven e OpenGameArt. O itch.io recusa robô; de lá, só o que o Danilo baixar e mandar.
+
 ### Rodada C: três frentes juntas
 | Frente | Faz | Arquivos |
 |---|---|---|
@@ -72,7 +77,7 @@ A história de terror usa o colégio e a vila. Multiplayer fica por último.
 ## Esperando o Danilo
 - A turma aprovar as falas.
 - Vozes: escolher o serviço pago e ter a autorização de cada um para **clonar** a voz. Primeiro só a cena da escola, ele ouve, depois o resto. Gravação e chave nunca entram no repositório nem no chat.
-- Confirmar os nomes das cidades e a regra das armas de fogo no colégio.
+- Confirmar os nomes das cidades.
 
 ## Modelos usados nas imagens
 Páginas abertas e licença CC0 conferida em 31/12/2026. Nenhum está no jogo ainda.

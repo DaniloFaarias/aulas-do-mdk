@@ -6,8 +6,8 @@ static var arquivo := "user://ajustes.json"
 static var volume := 1.0
 static var sensibilidade := 1.0     ## multiplica o giro da câmera pelo mouse
 static var tela_cheia := false
-static var escala := 0.75           ## resolução do 3D; a interface é sempre inteira
-static var sombra := 1              ## 0 sem, 1 média, 2 alta
+static var escala := 1.0           ## resolução do 3D; a interface é sempre inteira
+static var sombra := 2              ## 0 sem, 1 média, 2 alta
 
 static func carregar() -> void:
 	var d = JSON.parse_string(FileAccess.get_file_as_string(arquivo)) if FileAccess.file_exists(arquivo) else null
@@ -26,6 +26,7 @@ static func guardar() -> void:
 static func aplicar(jogo: Jogo) -> void:
 	AudioServer.set_bus_volume_db(0, linear_to_db(maxf(volume, 0.0001)))
 	jogo.get_viewport().scaling_3d_scale = escala
+	jogo.get_viewport().msaa_3d = Viewport.MSAA_4X if escala >= 1.0 else (Viewport.MSAA_2X if escala > 0.6 else Viewport.MSAA_DISABLED)
 	jogo.ceu._sol.shadow_enabled = sombra > 0
 	RenderingServer.directional_shadow_atlas_set_size([1024, 2048, 4096][sombra], true)
 	if DisplayServer.get_name() == "headless":

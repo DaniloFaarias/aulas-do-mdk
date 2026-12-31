@@ -649,40 +649,6 @@ func _quadra() -> void:
 
 # ---------- árvores e folhas ----------
 
-func _molde(semente: int) -> ColegioObra:
-	## Árvore de um metro de altura: tronco, galhos e cachos de folha.
-	var o := ColegioObra.new()
-	var r := RandomNumberGenerator.new()
-	r.seed = semente
-	var casca := ColegioObra.tex("casca", 0.12).duplicate()
-	casca.vertex_color_use_as_albedo = false  # a cor de cada árvore é só para as folhas
-	casca.set_meta("tronco", true)
-	var folha: StandardMaterial3D = ColegioObra.figura("folhas", false, true)
-	var torto := Vector3(r.randf_range(-0.04, 0.04), 0.42, r.randf_range(-0.04, 0.04))
-	o.torno([[0.030, 0.0], [0.020, 0.05], [0.017, 0.22], [0.013, 0.42]], Vector3.ZERO, casca, 6)
-	for k in 6:
-		var a := TAU * k / 6.0 + r.randf() * 0.7
-		var de := Vector3(0, r.randf_range(0.26, 0.42), 0)
-		var ate := Vector3(cos(a) * r.randf_range(0.14, 0.24), r.randf_range(0.55, 0.80), sin(a) * r.randf_range(0.14, 0.24))
-		o.tubo(de, ate, 0.006, casca, 4)
-	o.tubo(Vector3(0, 0.40, 0), torto + Vector3(0, 0.45, 0), 0.008, casca, 4)
-	var meio := Vector3(0, 0.66, 0)
-	for k in 15:
-		var a := TAU * k * 0.382
-		var h := (k + 0.5) / 15.0 * 2.0 - 1.0
-		var p := meio + Vector3(cos(a) * sqrt(1.0 - h * h) * 0.21, h * 0.24, sin(a) * sqrt(1.0 - h * h) * 0.21) * r.randf_range(0.65, 1.1)
-		var n := Vector3(r.randf_range(-1, 1), r.randf_range(-0.35, 0.8), r.randf_range(-1, 1)).normalized()
-		var cima := n.cross(Vector3(r.randf_range(-1, 1), 0.2, r.randf_range(-1, 1))).normalized()
-		var tam := r.randf_range(0.26, 0.37)
-		for s in [-1.0, 1.0]:
-			o.imagem(folha, p, n * s, tam, tam, Rect2(0, 0, 1, 1), Color.WHITE, cima)
-	# luz macia: a folha responde como se a copa fosse uma bola
-	for mat in o._figuras:
-		var g: Dictionary = o._figuras[mat]
-		for i in g.v.size():
-			g.n[i] = ((g.v[i] - meio) * Vector3(1, 0.8, 1) + Vector3(0, 0.12, 0)).normalized()
-	return o
-
 func _verdura() -> void:
 	var cores := [Color(0.62, 0.28, 0.09), Color(0.66, 0.40, 0.11), Color(0.52, 0.18, 0.08), Color(0.56, 0.44, 0.16), Color(0.36, 0.35, 0.14)]
 	var perto: Array = [[] as Array[Transform3D], [] as Array[Transform3D], [] as Array[Transform3D]]
@@ -708,14 +674,21 @@ func _verdura() -> void:
 			n += 1
 	tronco.terminar(self)
 	for k in 3:
-		_molde(k * 11 + 5).repetir(self, perto[k], 0.0, cores.slice(k) + cores.slice(0, k))
-		var m := _molde(k * 7 + 40)
+		Verde.molde(k * 11 + 5).repetir(self, perto[k], 0.0, cores.slice(k) + cores.slice(0, k))
+		var m := Verde.molde(k * 7 + 40)
 		m.sombra = false
 		var palidas := []
 		for c: Color in cores:
 			palidas.append(c.lerp(Color(0.44, 0.38, 0.30), 0.5))
 		m.repetir(self, mata[k], 0.0, palidas.slice(k) + palidas.slice(0, k))
 	_folhas(cores)
+	var capim: Array[Transform3D] = []
+	for k in 15000:
+		var x := _acaso.randf_range(area.position.x + 1.0, area.end.x - 1.0)
+		var z := _acaso.randf_range(-100.0, area.end.y - 1.0)
+		if vazio(x, z, 0.3):
+			capim.append(Transform3D(Basis(Vector3.UP, _acaso.randf() * TAU).scaled(Vector3.ONE * _acaso.randf_range(0.8, 1.3)), Vector3(x, altura(x, z), z)))
+	Verde.gramado(self, capim)
 
 func _folhas(cores: Array) -> void:
 	## Folha caída, em pedaços que somem de longe.

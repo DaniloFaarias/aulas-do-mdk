@@ -1,0 +1,25 @@
+[remap]
+
+importer="wavefront_obj"
+importer_version=1
+type="Mesh"
+uid="uid://duxq325d1du8n"
+path="res://.godot/imported/palmeira_2.obj-18a4f3faef2f39682a70c0ad03bc0c9e.mesh"
+
+[deps]
+
+files=["res://.godot/imported/palmeira_2.obj-18a4f3faef2f39682a70c0ad03bc0c9e.mesh"]
+
+source_file="res://assets/pecas/palmeiras/palmeira_2.obj"
+dest_files=["res://.godot/imported/palmeira_2.obj-18a4f3faef2f39682a70c0ad03bc0c9e.mesh", "res://.godot/imported/palmeira_2.obj-18a4f3faef2f39682a70c0ad03bc0c9e.mesh"]
+
+[params]
+
+generate_tangents=true
+generate_lods=true
+generate_shadow_mesh=true
+generate_lightmap_uv2=false
+generate_lightmap_uv2_texel_size=0.2
+scale_mesh=Vector3(1, 1, 1)
+offset_mesh=Vector3(0, 0, 0)
+force_disable_mesh_compression=false

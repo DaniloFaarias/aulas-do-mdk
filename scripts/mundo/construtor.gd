@@ -64,15 +64,58 @@ func caixa(tam: Vector3, pos: Vector3, mat: Material, solido := true, giro := 0.
 		return
 	var b := Basis(Vector3.UP, giro)
 	var h := tam / 2
+	var menor := minf(tam.x, minf(tam.y, tam.z))
+	if menor >= 0.2 and not (tam.y < 0.6 and minf(tam.x, tam.z) > 2.0):  # chão e laje se emendam: ali quina viraria sulco
+		_chanfrada(h, clampf(menor * 0.12, 0.02, 0.07), pos, b, mat)
+	else:
+		_seis_faces(h, pos, b, mat)
+	if solido:
+		colisor(tam, pos, giro)
+		if tam.y > 2.4 and maxf(tam.x, tam.z) > 2.4 and not (mat is BaseMaterial3D and mat.transparency != BaseMaterial3D.TRANSPARENCY_DISABLED):
+			tapume(tam, pos, giro)
+
+func _chanfrada(h: Vector3, q: float, pos: Vector3, b: Basis, mat: Material) -> void:
+	## Caixa com a quina cortada: a luz pega na aresta, como em parede e móvel de verdade.
+	var d := h - Vector3.ONE * q
+	for e in 3:
+		for s in [-1.0, 1.0]:
+			var n := Vector3.ZERO
+			n[e] = s
+			var u := Vector3.ZERO
+			u[(e + 1) % 3] = 1.0
+			var w := n.cross(u)
+			var c := n * h[e]
+			_voltado(mat, pos, b, n, [c - u * d - w * d, c + u * d - w * d, c + u * d + w * d, c - u * d + w * d])
+			for r in [-1.0, 1.0]:  # arestas: entre esta face e a seguinte
+				var m := Vector3.ZERO
+				m[(e + 1) % 3] = r
+				var l := Vector3.ZERO
+				l[(e + 2) % 3] = d[(e + 2) % 3]
+				var p1 := n * h[e] + m * d
+				var p2 := n * d[e] + m * h
+				_voltado(mat, pos, b, n + m, [p1 - l, p1 + l, p2 + l, p2 - l])
+	for x in [-1.0, 1.0]:
+		for y in [-1.0, 1.0]:
+			for z in [-1.0, 1.0]:
+				var g := Vector3(x, y, z)
+				var i := Vector3(x * h.x, y * d.y, z * d.z)
+				var j := Vector3(x * d.x, y * h.y, z * d.z)
+				var k := Vector3(x * d.x, y * d.y, z * h.z)
+				_voltado(mat, pos, b, g, [i, j, k, k])
+
+func _voltado(mat: Material, pos: Vector3, b: Basis, n: Vector3, l: Array) -> void:
+	## Põe os quatro pontos na ordem em que a face olha para n.
+	if (l[2] - l[0]).cross(l[1] - l[0]).dot(n) >= 0.0:
+		quad(mat, pos + b * l[0], pos + b * l[1], pos + b * l[2], pos + b * l[3])
+	else:
+		quad(mat, pos + b * l[2], pos + b * l[1], pos + b * l[0], pos + b * (l[0] if l[3] == l[2] else l[3]))
+
+func _seis_faces(h: Vector3, pos: Vector3, b: Basis, mat: Material) -> void:
 	for f in [[Vector3.RIGHT, Vector3.UP, Vector3.BACK], [Vector3.LEFT, Vector3.UP, Vector3.FORWARD], [Vector3.UP, Vector3.BACK, Vector3.RIGHT], [Vector3.DOWN, Vector3.FORWARD, Vector3.RIGHT], [Vector3.BACK, Vector3.UP, Vector3.LEFT], [Vector3.FORWARD, Vector3.UP, Vector3.RIGHT]]:
 		var n: Vector3 = f[0] * h
 		var u: Vector3 = f[1] * h
 		var w: Vector3 = f[2] * h
 		quad(mat, pos + b * (n - u + w), pos + b * (n + u + w), pos + b * (n + u - w), pos + b * (n - u - w))
-	if solido:
-		colisor(tam, pos, giro)
-		if tam.y > 2.4 and maxf(tam.x, tam.z) > 2.4 and not (mat is BaseMaterial3D and mat.transparency != BaseMaterial3D.TRANSPARENCY_DISABLED):
-			tapume(tam, pos, giro)
 
 func tapume(tam: Vector3, pos: Vector3, giro := 0.0) -> void:
 	## Um pouco menor que a parede, para não esconder o que está encostado nela.
@@ -121,26 +164,44 @@ func telhado(larg: float, prof: float, alt: float, pos: Vector3, mat: Material) 
 	quad(mat, a, e, e, d)
 	quad(mat, c, f, f, b)
 
+func _curvo(mat: Material, p: Array, n: Array) -> void:
+	## Quatro pontos com a normal de cada um: superfície redonda sem quina.
+	var k: int = _grupo_de(mat).v.size()
+	quad(mat, p[0], p[1], p[2], p[3])
+	var g := _grupo_de(mat)
+	if g.v.size() > k:
+		for i in 4:
+			g.n[k + i] = n[i]
+
+func _grupo_de(mat: Material) -> Dictionary:
+	return _grupo(mat.get_meta("junto")[0] if mat.has_meta("junto") else mat)
+
 func cilindro(r0: float, r1: float, alt: float, pos: Vector3, mat: Material, lados := 8) -> void:
+	if mudo:
+		return
+	lados = maxi(lados, 10 if maxf(r0, r1) < 0.12 else (18 if maxf(r0, r1) < 1.0 else 32))
+	var cima := Vector3(0, alt, 0)
+	var sobe := (r0 - r1) / maxf(alt, 0.001)
 	for i in lados:
 		var p := Vector3(cos(TAU * i / lados), 0, sin(TAU * i / lados))
 		var q := Vector3(cos(TAU * (i + 1) / lados), 0, sin(TAU * (i + 1) / lados))
-		quad(mat, pos + q * r0, pos + q * r1 + Vector3(0, alt, 0), pos + p * r1 + Vector3(0, alt, 0), pos + p * r0)
+		var np := (p + Vector3(0, sobe, 0)).normalized()
+		var nq := (q + Vector3(0, sobe, 0)).normalized()
+		_curvo(mat, [pos + q * r0, pos + q * r1 + cima, pos + p * r1 + cima, pos + p * r0], [nq, nq, np, np])
 		if r1 > 0.01:
-			quad(mat, pos + Vector3(0, alt, 0), pos + p * r1 + Vector3(0, alt, 0), pos + q * r1 + Vector3(0, alt, 0), pos + Vector3(0, alt, 0))
+			quad(mat, pos + cima, pos + p * r1 + cima, pos + q * r1 + cima, pos + cima)
 
 func bola(r: float, pos: Vector3, mat: Material, achata := 0.85) -> void:
 	if mudo:
 		return
-	var a := 5
-	var l := 8
+	var a := 8 if r < 5.0 else 14
+	var l := 16 if r < 5.0 else 40
+	var ponto := func(u: int, v: int) -> Vector3:
+		return Vector3(sin(PI * u / a) * cos(TAU * v / l), cos(PI * u / a) * achata, sin(PI * u / a) * sin(TAU * v / l))
 	for i in a:
 		for j in l:
-			var p := func(u: int, v: int) -> Vector3:
-				var t := PI * u / a
-				var f := TAU * v / l + u * 0.3
-				return pos + Vector3(sin(t) * cos(f), cos(t) * achata, sin(t) * sin(f)) * r
-			quad(mat, p.call(i + 1, j + 1), p.call(i, j + 1), p.call(i, j), p.call(i + 1, j))
+			var q := [ponto.call(i + 1, j + 1), ponto.call(i, j + 1), ponto.call(i, j), ponto.call(i + 1, j)]
+			_curvo(mat, q.map(func(x): return pos + x * r), q.map(func(x): return (x / Vector3(1, achata, 1) / Vector3(1, achata, 1)).normalized()))
 
 func _entregar_tapumes(pai: Node3D) -> void:
 	if _tapumes.is_empty():

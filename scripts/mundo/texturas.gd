@@ -1,7 +1,7 @@
 class_name Texturas
 extends RefCounted
-## Texturas pequenas feitas por código, no tamanho das de 2004.
-## Para trocar por fotos, ponha o arquivo em assets/texturas/<nome>.png com o mesmo nome.
+## Os materiais da cidade. Se houver assets/texturas/<nome>.jpg, vale a foto, com relevo (_n) e aspereza (_r);
+## senão, a textura é feita por código. ferramentas/polyhaven.py baixa as fotos e acerta a cor média.
 
 static var _cache := {}
 
@@ -9,7 +9,7 @@ static func material(nome: String, escala := 1.0, tinta := Color.WHITE) -> Stand
 	var chave := "%s|%s|%s" % [nome, escala, tinta]
 	if not _cache.has(chave):
 		var m := StandardMaterial3D.new()
-		var arq := "res://assets/texturas/%s.png" % nome
+		var arq := "res://assets/texturas/%s.jpg" % nome
 		if not _cache.has(arq):
 			_cache[arq] = load(arq) if ResourceLoader.exists(arq) else _fazer(nome)
 		m.albedo_texture = _cache[arq]
@@ -19,7 +19,13 @@ static func material(nome: String, escala := 1.0, tinta := Color.WHITE) -> Stand
 		m.uv1_triplanar = true
 		m.uv1_world_triplanar = true
 		m.uv1_scale = Vector3.ONE * escala
-		m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+		m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
+		if ResourceLoader.exists(arq):
+			m.normal_enabled = true
+			m.normal_texture = load(arq.replace(".jpg", "_n.jpg"))
+			m.roughness = 1.0
+			m.metallic_specular = 0.5 if nome in ["asfalto", "zinco", "porta_enrolar"] else 0.15
+			m.roughness_texture = load(arq.replace(".jpg", "_r.jpg"))
 		_cache[chave] = m
 		_juntar(m, "%s|%s" % [nome, escala])
 	return _cache[chave]
@@ -56,7 +62,25 @@ static func objeto(nome: String) -> Mesh:
 	var chave := "objeto|" + nome
 	if _cache.has(chave):
 		return _cache[chave]
-	var cena: Node3D = (load("res://assets/objetos/%s.glb" % nome) as PackedScene).instantiate()
+	if nome.begins_with("arvore_"):
+		_cache[chave] = Verde.arvore(int(nome.trim_prefix("arvore_")))
+		return _cache[chave]
+	if nome.begins_with("palmeira_"):
+		var palma: ArrayMesh = (load("res://assets/pecas/palmeiras/%s.obj" % nome) as ArrayMesh).duplicate()
+		var m := StandardMaterial3D.new()
+		m.albedo_texture = load("res://assets/pecas/palmeiras/palmeira.png")
+		m.albedo_color = Color(1.35, 1.35, 1.15)
+		m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
+		m.alpha_scissor_threshold = 0.4
+		m.cull_mode = BaseMaterial3D.CULL_DISABLED
+		m.normal_enabled = true
+		m.normal_texture = load("res://assets/pecas/palmeiras/palmeira_n.png")
+		m.roughness = 0.8
+		palma.surface_set_material(0, m)
+		_cache[chave] = palma
+		return palma
+	var foto := "res://assets/pecas/%s/%s.gltf" % [nome, nome]  # peça do Poly Haven: já vem com material pronto
+	var cena: Node3D = (load(foto if ResourceLoader.exists(foto) else "res://assets/objetos/%s.glb" % nome) as PackedScene).instantiate()
 	var junta := ArrayMesh.new()
 	for m: MeshInstance3D in cena.find_children("*", "MeshInstance3D", true, false):
 		var t := m.transform
@@ -69,7 +93,7 @@ static func objeto(nome: String) -> Mesh:
 			st.append_from(m.mesh, i, t)
 			st.commit(junta)
 			var mat: Material = m.get_active_material(i).duplicate()
-			if mat is StandardMaterial3D:
+			if mat is StandardMaterial3D and not ResourceLoader.exists(foto):
 				mat.metallic = 0.0
 				mat.roughness = 0.95
 				mat.shading_mode = BaseMaterial3D.SHADING_MODE_PER_PIXEL  # o pacote vem sem sombra, e brilhava de noite

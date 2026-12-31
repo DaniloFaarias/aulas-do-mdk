@@ -183,19 +183,32 @@ func _fora() -> void:
 	var t := tamanho()
 	var w := RUA + CALCADA
 	var fora := Construtor.new()
-	var mato := Texturas.material("mato", 0.1)
+	var mato := Texturas.material("mato", 0.12)
+	var morro := Texturas.material("mato", 0.06, Color(0.62, 0.68, 0.52))
 	var c: Rect2 = colegio.terreno   # o chão dali é do colégio
 	var x0 := -350.0 - w
 	var x1 := t.x + 350.0 + w
 	var z0 := minf(-350.0, c.position.y - 200.0)
 	for r in [Rect2(x0, z0, x1 - x0, c.position.y - z0), Rect2(x0, c.position.y, c.position.x - x0, -w - c.position.y), Rect2(c.end.x, c.position.y, x1 - c.end.x, -w - c.position.y), Rect2(x0, t.y + w, x1 - x0, 350), Rect2(x0, -w, 350, t.y + w * 2), Rect2(t.x + w, -w, 350, t.y + w * 2)]:
 		fora.caixa(Vector3(r.size.x, 0.5, r.size.y), Vector3(r.get_center().x, -0.25, r.get_center().y), mato)
+	var r := RandomNumberGenerator.new()
+	r.seed = 67
+	var matas := [[] as Array[Transform3D], [] as Array[Transform3D], [] as Array[Transform3D]]
 	for k in 30:
 		var a := TAU * k / 30
 		var p := Vector3(t.x / 2 + cos(a) * (t.x / 2 + 170), -12, t.y / 2 + sin(a) * (t.y / 2 + 170))
 		if c.grow(75.0).has_point(Vector2(p.x, p.z)):  # atrás do colégio, e não em cima
 			p.z = c.position.y - 85.0
-		fora.bola(55.0 + k * 37 % 40, p, mato, 0.75)
+		var raio := 55.0 + k * 37 % 40
+		fora.bola(raio, p, morro, 0.75)
+		for q in 70:  # a mata que cobre o morro, só do lado que se vê
+			var g := r.randf() * TAU
+			var u := sqrt(r.randf_range(0.0, 0.93))
+			var alto := sqrt(1.0 - u * u) * 0.75 * raio - 12.0
+			if alto > 0.5:
+				matas[q % 3].append(Transform3D(Basis(Vector3.UP, g * 7.0).scaled(Vector3(1.25, 1, 1.25) * r.randf_range(7.0, 12.0)), Vector3(p.x + cos(g) * u * raio, alto - 0.4, p.z + sin(g) * u * raio)))
+	for k in 3:
+		Verde.mata(self, matas[k], k)
 	# muro invisível, por enquanto: contorna a cidade e o terreno do colégio
 	var volta := [Vector2(-26, -26), Vector2(c.position.x, -26), c.position, Vector2(c.end.x, c.position.y), Vector2(c.end.x, -26), Vector2(t.x + 26, -26), Vector2(t.x + 26, t.y + 26), Vector2(-26, t.y + 26)]
 	for k in volta.size():
@@ -236,7 +249,12 @@ func _rua(c: Construtor, i: int, j: int) -> void:
 	var calc := Texturas.material("calcada", 0.5)
 	var tinta := Texturas.liso(Color(0.86, 0.84, 0.72))
 	var amarela := Texturas.liso(Color(0.85, 0.65, 0.18))
+	var guia := Texturas.material("cimento", 0.5, Color(1.0, 0.99, 0.95))
+	var tatil := Texturas.material("calcada", 1.6, Color(0.95, 0.46, 0.35))
+	var remendo := Texturas.material("asfalto", 0.31, Color(0.84, 0.84, 0.86))
 	var o := no(i, j)
+	var r := RandomNumberGenerator.new()
+	r.seed = i * 31 + j * 7
 	c.caixa(Vector3(RUA * 2, 0.4, RUA * 2), o + Vector3(0, -0.2, 0), asf)
 	var w := RUA + CALCADA
 	for b in [[j == 0, Vector3(0, 0, -1)], [j == fileiras, Vector3(0, 0, 1)], [i == 0, Vector3(-1, 0, 0)], [i == colunas, Vector3(1, 0, 0)]]:
@@ -255,6 +273,11 @@ func _rua(c: Construtor, i: int, j: int) -> void:
 			c.caixa(d * 3.0 + s * 0.14 + Vector3(0, 0.02, 0), o + d * (12.0 + k * 7.5) + Vector3(0, 0.004, 0), amarela, false)
 		for lado in [-1.0, 1.0]:
 			c.caixa(d * comp + s * CALCADA + Vector3(0, 0.4, 0), m + s * lado * (RUA + CALCADA / 2) + Vector3(0, -0.13, 0), calc)
+			c.caixa(d * comp + s * 0.24 + Vector3(0, 0.24, 0), m + s * lado * (RUA + 0.09) + Vector3(0, -0.035, 0), guia, false)
+			c.caixa(d * comp + s * 0.42 + Vector3(0, 0.02, 0), m + s * lado * (RUA + 1.95) + Vector3(0, 0.068, 0), tatil, false)
+		for k in 3:  # remendo do asfalto, como em toda rua daqui
+			var larg := r.randf_range(0.9, 2.2)
+			c.caixa(d * r.randf_range(1.2, 4.5) + s * larg + Vector3(0, 0.02, 0), o + d * r.randf_range(14.0, P - 14.0) + s * r.randf_range(-RUA + larg, RUA - larg) + Vector3(0, -0.006, 0), remendo, false)
 		for ponta in [RUA + 2.0, P - RUA - 2.0]:
 			for k in 8:
 				c.caixa(d * 2.2 + s * 0.55 + Vector3(0, 0.02, 0), o + d * ponta + s * (-3.85 + k * 1.1) + Vector3(0, 0.005, 0), tinta, false)

@@ -18,6 +18,7 @@ var miudo: Construtor    ## grades, corrimãos e aparelhos, que somem de longe
 var o: Vector3
 var s := RandomNumberGenerator.new()
 var _objetos := {}
+var _pisos: Array[Rect2] = []   ## onde não nasce capim: prédio, quadra, caminho
 var cor_planta := Color(0.55, 0.45, 0.36)
 
 var pai: Node3D          ## o pedaço que está sendo montado
@@ -37,6 +38,7 @@ func fazer(tipo: String, i: int, j: int) -> void:
 	miudo = Construtor.new()
 	miudo.desloca = o
 	miudo.camada = 16
+	_pisos.clear()
 	c.mudo = so_planta
 	miudo.mudo = so_planta
 	if not so_planta:
@@ -65,6 +67,8 @@ func fazer(tipo: String, i: int, j: int) -> void:
 		"G": _cemiterio()
 		_: _mata()
 	_calcada(tipo)
+	if tipo in "TGPDRQ":
+		_capim({"T": 9000, "G": 6000, "P": 11000, "D": 5000, "R": 7000, "Q": 6000}[tipo])
 	_soltar_objetos()
 	c.terminar(pai, 380.0)
 	miudo.terminar(pai, 130.0)
@@ -72,8 +76,12 @@ func fazer(tipo: String, i: int, j: int) -> void:
 # ---------- peças ----------
 
 func _planta(p: Vector3, tam: Vector3, cor := cor_planta) -> void:
+	_piso(p, tam)
 	if so_planta:
 		cid.plantas.append([Rect2(o.x + p.x - tam.x / 2, o.z + p.z - tam.z / 2, tam.x, tam.z), cor])
+
+func _piso(p: Vector3, tam: Vector3) -> void:
+	_pisos.append(Rect2(p.x - tam.x / 2, p.z - tam.z / 2, tam.x, tam.z).grow(0.25))
 
 func _cor(sat := 0.35, val := 0.95) -> Color:
 	return Color.from_hsv(s.randf(), sat * s.randf_range(0.5, 1.0), val)
@@ -95,11 +103,11 @@ static func _letreiro(pai_: Node3D, t: String, p: Vector3, tam: float, cor: Colo
 	l.visibility_range_end = 120.0
 	pai_.add_child(l)
 
-func _objeto(nome: String, p: Vector3, giro := 0.0, e := 1.0, colide := Vector3.ZERO) -> void:
+func _objeto(nome: String, p: Vector3, giro := 0.0, e := 1.0, colide := Vector3.ZERO, cor := Color.WHITE) -> void:
 	## Peça de assets/objetos. As repetidas viram uma malha múltipla por quadra.
 	if not _objetos.has(nome):
 		_objetos[nome] = []
-	_objetos[nome].append(Transform3D(Basis(Vector3.UP, giro).scaled(Vector3.ONE * e), o + p))
+	_objetos[nome].append([Transform3D(Basis(Vector3.UP, giro).scaled(Vector3.ONE * e), o + p), cor])
 	if colide != Vector3.ZERO:
 		c.colisor(colide, p + Vector3(0, colide.y / 2, 0), giro)
 
@@ -114,13 +122,16 @@ func _soltar_objetos() -> void:
 static func _repetidos(pai_: Node3D, nome: String, onde: Array) -> void:
 	var mm := MultiMesh.new()
 	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.use_colors = nome.begins_with("arvore_")
 	mm.mesh = Texturas.objeto(nome)
 	mm.instance_count = onde.size()
 	for k in mm.instance_count:
-		mm.set_instance_transform(k, onde[k])
+		mm.set_instance_transform(k, onde[k][0])
+		if mm.use_colors:
+			mm.set_instance_color(k, (onde[k][1] as Color).srgb_to_linear() * 1.7)
 	var n := MultiMeshInstance3D.new()
 	n.multimesh = mm
-	n.visibility_range_end = 240.0 if nome in ["palmeira", "coqueiro", "conteiner_verde", "conteiner_cinza"] else 130.0
+	n.visibility_range_end = 300.0 if nome.begins_with("arvore_") or nome.begins_with("palmeira_") else (240.0 if nome in ["conteiner_verde", "conteiner_cinza", "covered_car"] else 90.0)
 	if nome in ["capim", "flor_amarela", "flor_vermelha"]:
 		n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	pai_.add_child(n)
@@ -149,7 +160,9 @@ func _janelas(p: Vector3, tam: Vector3, andares: int, porta := true, sacada := 0
 				var alta := sacada > 0 and a >= sacada and f < 2 and k % 2 == 0
 				var h := 1.95 if alta else 1.1
 				var meio := pos - Vector3(0, (h - 1.1) / 2, 0)
-				c.face(meio + n * 0.03, n, 1.46, h + 0.26, moldura)
+				for lado in [-1.0, 1.0]:
+					c.caixa(u * 0.11 + n.abs() * 0.12 + Vector3(0, h + 0.22, 0), meio + u * lado * 0.675 + n * 0.05, moldura, false)
+					c.caixa(u * 1.24 + n.abs() * 0.12 + Vector3(0, 0.11, 0), meio + Vector3(0, lado * (h / 2 + 0.055), 0) + n * 0.05, moldura, false)
 				miudo.face(meio + n * 0.036, n, 1.26, h + 0.06, fundo)
 				for m in [-0.31, 0.31]:  # duas folhas
 					c.face(meio + u * m + n * 0.042, n, 0.56, h - 0.06, cid._janela_acesa if acesa else vidro)
@@ -182,10 +195,11 @@ func _predio(p: Vector3, tam: Vector2, andares: int, mat: Material, topo := "laj
 		var n: Vector3 = [Vector3.BACK, Vector3.FORWARD, Vector3.RIGHT, Vector3.LEFT][k]
 		var larg := tam.x if k < 2 else tam.y
 		var longe := (tam.y if k < 2 else tam.x) / 2
-		c.face(p + n * (longe + 0.015) + Vector3(0, 0.45, 0), n, larg, 0.9, barra)
+		if not loja or k > 1:  # na loja, a frente é porta e vitrine até o chão
+			c.caixa(n.cross(Vector3.UP).abs() * (larg + 0.14) + n.abs() * 0.14 + Vector3(0, 0.9, 0), p + n * longe + Vector3(0, 0.45, 0), barra, false)
 		if andares > 2:
 			for a in range(1, andares):
-				c.face(p + n * (longe + 0.012) + Vector3(0, a * 3.0 + 0.12, 0), n, larg, 0.14, claro)
+				c.caixa(n.cross(Vector3.UP).abs() * (larg + 0.12) + n.abs() * 0.12 + Vector3(0, 0.2, 0), p + n * longe + Vector3(0, a * 3.0 + 0.12, 0), claro, false)
 	if not loja:  # porta com batente, almofadas e degrau
 		var frente := p + Vector3(0, 0, tam.y / 2)
 		c.face(frente + Vector3(0, 1.2, 0.03), Vector3.BACK, 1.5, 2.4, claro)
@@ -196,9 +210,13 @@ func _predio(p: Vector3, tam: Vector2, andares: int, mat: Material, topo := "laj
 	if topo == "telhado":
 		c.telhado(tam.x + 1.0, tam.y + 1.0, 2.2, p + Vector3(0, h, 0), Texturas.material("telha", 0.5))
 		return
+	for q in [Vector2(-1, -1), Vector2(1, 1)]:  # calha descendo na quina
+		c.cilindro(0.055, 0.055, h - 0.3, p + Vector3(q.x * (tam.x / 2 - 0.25), 0.15, q.y * (tam.y / 2 + 0.08)), claro, 10)
+	c.caixa(Vector3(tam.x + 0.36, 0.24, tam.y + 0.36), p + Vector3(0, h - 0.05, 0), claro, false)  # cornija
 	for k in 4:
 		var lado: Vector3 = [Vector3(tam.x / 2, 0, 0), Vector3(-tam.x / 2, 0, 0), Vector3(0, 0, tam.y / 2), Vector3(0, 0, -tam.y / 2)][k]
 		c.caixa(Vector3(0.2, 0.7, tam.y) if k < 2 else Vector3(tam.x, 0.7, 0.2), p + lado + Vector3(0, h + 0.35, 0), mat, false)
+	c.caixa(Vector3(tam.x - 0.3, 0.1, tam.y - 0.3), p + Vector3(0, h + 0.03, 0), Texturas.material("cimento", 0.25, Color(0.72, 0.70, 0.66)), false)  # laje
 	c.cilindro(0.9, 1.0, 1.3, p + Vector3(tam.x * 0.22, h + 0.25, -tam.y * 0.2), Texturas.material("reboco", 1.0, Color(0.35, 0.6, 0.9)))
 	if s.randf() < 0.5:  # parabólica
 		var q := p + Vector3(-tam.x * 0.25, h, tam.y * 0.2)
@@ -282,7 +300,7 @@ func _calcada(tipo: String) -> void:
 			if x < 0.34 and not tipo in "MI":
 				c.caixa(Vector3(1.1, 0.1, 1.1), p + Vector3(0, 0.03, 0), terra, false)
 				if s.randf() < 0.3:
-					_objeto("palmeira", p, s.randf() * TAU, s.randf_range(3.6, 4.6), Vector3(0.4, 3, 0.4))
+					_palmeira(p)
 				else:
 					_arvore(p, s.randf_range(0.62, 0.85))
 			elif x < 0.60:
@@ -295,13 +313,37 @@ func _calcada(tipo: String) -> void:
 				_objeto(["cacamba", "cacamba_aberta"][s.randi() % 2], p - Vector3(0, 0, 0.3).rotated(Vector3.UP, g), g, 2.9, Vector3(1.7, 1.4, 1.2))
 			elif x < 0.86 and tipo in "MVI":
 				_objeto("blocos", p, s.randf() * TAU, 1.8)
+			elif x < 0.93:
+				var caixa := s.randi() % 2
+				_objeto(["utility_box_01", "utility_box_02"][caixa], p, g + PI)
+				miudo.colisor(Vector3(0.8, 1.2, 0.5), p + Vector3(0, 0.6, 0), g)
+			elif tipo in "MVNIKOF":
+				for k in 2 + s.randi() % 3:
+					_objeto("trashbag" if s.randf() < 0.7 else "cardboard_box_01", p + Vector3(s.randf_range(-0.7, 0.7), 0, s.randf_range(-0.2, 0.3)).rotated(Vector3.UP, g), s.randf() * TAU, s.randf_range(0.85, 1.15))
 
 func _arvore(p: Vector3, e := 1.0) -> void:
-	c.cilindro(0.24 * e, 0.16 * e, 3.4 * e, p, Texturas.material("madeira", 0.8, Color(0.8, 0.75, 0.7)), 6)
+	var verdes := [Color(0.36, 0.50, 0.20), Color(0.28, 0.43, 0.16), Color(0.44, 0.52, 0.20), Color(0.24, 0.38, 0.17)]
+	_objeto("arvore_%d" % (s.randi() % 4), p - Vector3(0, 0.05, 0), s.randf() * TAU, e * s.randf_range(6.2, 7.6), Vector3.ZERO, verdes[s.randi() % 4])
 	c.colisor(Vector3(0.5, 3, 0.5), p + Vector3(0, 1.5, 0))
-	var folha := Texturas.material("mato", 0.5, Color(0.8, 1.15, 0.75) if s.randf() < 0.5 else Color(1.0, 1.25, 0.8))
-	for q in [Vector3(0, 4.7, 0), Vector3(1.0, 3.9, 0.3), Vector3(-0.9, 4.0, -0.4), Vector3(0.1, 3.9, -1.0)]:
-		c.bola((1.7 if q.y > 4.5 else 1.3) * e, p + q * e, folha)
+
+func _palmeira(p: Vector3) -> void:
+	_objeto("palmeira_%d" % (1 + s.randi() % 2), p - Vector3(0, 0.05, 0), s.randf() * TAU, s.randf_range(7.5, 11.0))
+	c.colisor(Vector3(0.45, 3, 0.45), p + Vector3(0, 1.5, 0))
+
+func _capim(n: int, area := Rect2(-34, -34, 68, 68)) -> void:
+	## Gramado de verdade em volta de quem joga. Desvia do que está na planta e dos caminhos.
+	var r := RandomNumberGenerator.new()  # próprio, para não mudar o sorteio do resto da quadra
+	r.seed = s.seed + 5
+	var onde: Array[Transform3D] = []
+	for k in n:
+		var q := Vector2(r.randf_range(area.position.x, area.end.x), r.randf_range(area.position.y, area.end.y))
+		if _pisos.any(func(x): return x.has_point(q)):
+			continue
+		onde.append(Transform3D(Basis(Vector3.UP, r.randf() * TAU).scaled(Vector3(1, r.randf_range(0.7, 1.35), 1) * r.randf_range(0.85, 1.3)), o + Vector3(q.x, 0, q.y)))
+	if so_planta:
+		Verde.tufo()
+	else:
+		depois.append(Verde.gramado.bind(pai, onde))
 
 func _arvores(n: int, raio: float, evita := 0.0) -> void:
 	for k in n:
@@ -333,6 +375,10 @@ func _vila() -> void:
 				c.caixa(Vector3(l * 0.55, 1.5, 0.18), m + Vector3(-l * 0.2, 0, 0).rotated(Vector3.UP, g), Texturas.material("reboco", 0.4, _cor(0.25, 0.8)), true, g)
 			x += l
 	_arvores(5, 12.0)
+	if s.randf() < 0.6:
+		_objeto("covered_car", Vector3(3, 0, -3), s.randf() * TAU, 1.0, Vector3(1.8, 1.4, 4.2))
+	for k in 3:
+		_objeto(["plastic_monobloc_chair_01", "old_tyre", "planter_box_01"][k], Vector3(-6 + k * 5 + s.randf(), 0, 6 + s.randf() * 3), s.randf() * TAU)
 	_vaga(Vector3(-20, 0, 39.2), PI / 2)
 	_vaga(Vector3(39.2, 0, 10), 0.0)
 
@@ -407,6 +453,7 @@ func _quadra() -> void:
 	var claro := Texturas.liso(GELO)
 	var rede := Texturas.liso(Color(0.42, 0.45, 0.45))
 	c.caixa(Vector3(44, 0.06, 28), Vector3(0, 0.0, -6), borda, false)
+	_piso(Vector3(0, 0, -23.5), Vector3(30, 0, 3.5))
 	c.caixa(Vector3(38, 0.07, 22), Vector3(0, 0.0, -6), piso, false)
 	_planta(Vector3(0, 0, -6), Vector3(44, 0, 28), Color(0.55, 0.30, 0.22))
 	_planta(Vector3(0, 0, -6), Vector3(38, 0, 22), Color(0.26, 0.46, 0.52))
@@ -463,6 +510,8 @@ func _praca(j: int) -> void:
 	c.caixa(Vector3(5, 0.08, 69), Vector3(0, 0.02, 0), pedra, false)
 	c.caixa(Vector3(69, 0.08, 5), Vector3(0, 0.02, 0), pedra, false)
 	c.caixa(Vector3(24, 0.09, 24), Vector3(0, 0.02, 0), pedra, false)
+	_piso(Vector3.ZERO, Vector3(5, 0, 69))
+	_piso(Vector3.ZERO, Vector3(69, 0, 5))
 	_planta(Vector3.ZERO, Vector3(24, 0, 24), Color(0.78, 0.72, 0.60))
 	if j == 1:
 		c.caixa(Vector3(11, 1.1, 5), Vector3(0, 0.55, -8.5), Texturas.material("madeira", 0.5))
@@ -489,7 +538,7 @@ func _praca(j: int) -> void:
 	_arvores(16, 32.0, 17.0)
 
 func _atacadao() -> void:
-	c.caixa(Vector3(56, 9, 34), Vector3(0, 4.5, -15), Texturas.material("metal", 0.25, Color(2.3, 1.7, 0.6)))
+	c.caixa(Vector3(56, 9, 34), Vector3(0, 4.5, -15), Texturas.material("zinco", 0.35, Color(2.1, 1.5, 0.55)))
 	c.caixa(Vector3(57, 1.6, 35), Vector3(0, 8.6, -15), Texturas.material("reboco", 0.4, Color(0.9, 0.35, 0.2)), false)
 	_planta(Vector3(0, 0, -15), Vector3(56, 0, 34), Color(0.86, 0.52, 0.22))
 	_placa("ATACADÃO CÓSMICO", Vector3(0, 6.9, 2.3), 3.2, Color(0.98, 0.93, 0.7))
@@ -507,8 +556,8 @@ func _industrial() -> void:
 	for z in [-19.0, 14.0]:
 		for x in [-17.0, 17.0]:
 			var alt := s.randf_range(7, 10)
-			c.caixa(Vector3(29, alt, 24), Vector3(x, alt / 2, z), Texturas.material("metal", 0.25, _cor(0.4, 1.7)))
-			c.telhado(30, 25, 3, Vector3(x, alt, z), Texturas.material("metal", 0.4))
+			c.caixa(Vector3(29, alt, 24), Vector3(x, alt / 2, z), Texturas.material("zinco", 0.35, _cor(0.4, 1.7)))
+			c.telhado(30, 25, 3, Vector3(x, alt, z), Texturas.material("zinco", 0.4))
 			c.caixa(Vector3(7, 4.6, 0.3), Vector3(x, 2.3, z + 12.1), Texturas.material("metal", 1.2, Color(0.9, 0.9, 0.9)), false)
 			_planta(Vector3(x, 0, z), Vector3(29, 0, 24), Color(0.50, 0.54, 0.56))
 	c.cilindro(1.5, 1.0, 24, Vector3(0, 0, -30), Texturas.material("tijolo", 0.4))

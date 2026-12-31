@@ -29,6 +29,7 @@ func jogar() -> void:
 			if m.surface_get_material(i).shading_mode == BaseMaterial3D.SHADING_MODE_UNSHADED:
 				acesos.append(nome)
 	_confere(acesos.is_empty(), "objeto da rua escurece de noite", acesos)
+	_acabamento()
 	if DisplayServer.get_name() == "headless":
 		return
 	var pt := c.pontos
@@ -42,3 +43,36 @@ func jogar() -> void:
 		var n := RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)
 		RenderingServer.render_loop_enabled = not fotos
 		_confere(n > 50 and n < TETO, "peso: " + l[0], "%d desenhos" % n)
+
+func _acabamento() -> void:
+	## Textura com relevo, quina chanfrada, copa com folha e gramado que desvia dos caminhos.
+	var lisas := ["asfalto", "calcada", "tijolo", "reboco", "mato", "terra", "telha", "madeira", "porta_enrolar", "zinco", "cimento"].filter(func(n):
+		var m := Texturas.material(n)
+		return not (m.normal_enabled and m.normal_texture and m.roughness_texture and m.albedo_texture.get_width() >= 512))
+	_confere(lisas.is_empty(), "textura da cidade tem relevo", lisas)
+	var seca := Construtor.new()
+	seca.caixa(Vector3(1, 1, 1), Vector3.ZERO, Texturas.liso(Color.WHITE), false)
+	var chao := Construtor.new()
+	chao.caixa(Vector3(10, 0.4, 10), Vector3.ZERO, Texturas.liso(Color.WHITE), false)
+	var a: Dictionary = seca._malhas.values()[0]
+	var fora := 0
+	for k in a.v.size():
+		fora += int(a.n[k].dot(a.v[k]) <= 0.0)
+	_confere(a.v.size() == 104 and fora == 0 and chao._malhas.values()[0].v.size() == 24, "quina de móvel é chanfrada e a de chão não", "%d pontos, %d do avesso" % [a.v.size(), fora])
+	seca._corpo.free()
+	chao._corpo.free()
+	_confere(Texturas.objeto("arvore_0").get_surface_count() == 2 and Texturas.objeto("palmeira_1").get_aabb().size.y > 0.9, "árvore tem tronco e folha")
+	var tufos := 0
+	var no_caminho := 0
+	var o: Vector3 = jogo.cidade.centro(2, 1)
+	var solto := Node3D.new()
+	var lista := []
+	Quadras.new(jogo.cidade, solto, lista).fazer("P", 2, 1)
+	for f: Callable in lista:
+		if f.get_method() == "gramado":
+			for x: Transform3D in f.get_bound_arguments()[1]:
+				var p := x.origin - o
+				tufos += 1
+				no_caminho += int(minf(absf(p.x), absf(p.z)) < 2.4 or maxf(absf(p.x), absf(p.z)) < 11.9)
+	solto.free()
+	_confere(tufos > 3000 and no_caminho == 0, "praça tem grama, e não em cima do caminho", "%d tufos, %d no caminho" % [tufos, no_caminho])
