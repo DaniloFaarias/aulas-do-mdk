@@ -165,9 +165,12 @@ func _anda_na_calcada() -> void:
 		for x in k.get("calcada", []):
 			var d: PackedFloat32Array = c.dados.slice(x[0], x[0] + x[1] * 8)
 			for i in range(0, d.size(), 8):
-				perto.append([Vector2(d[i] - 185.0, d[i + 2] - 100.0).length(), Vector3(d[i] + d[i + 3] * 2.35, d[i + 1] + Vias.MEIO_FIO, d[i + 2] + d[i + 4] * 2.35)])
+				perto.append([Vector2(d[i] - 185.0, d[i + 2] - 100.0).length(), Vector3(d[i] + d[i + 3] * 2.35, d[i + 1] + Vias.MEIO_FIO, d[i + 2] + d[i + 4] * 2.35),
+						Vector3(d[i] + d[i + 3] * 1.0, d[i + 1] + Vias.MEIO_FIO, d[i + 2] + d[i + 4] * 1.0)])
 	perto.sort_custom(func(a, b): return a[0] < b[0])
-	perto = perto.slice(0, 900).map(func(x): return x[1])
+	# cada ponto da volta vem com o seu par rente à outra borda, por onde se contorna uma mesa de bar
+	var pares: Array = perto.slice(0, 900).map(func(x): return [x[1], x[2]])
+	perto = pares.map(func(x): return x[0])
 	var p := jogo.jogador
 	_por(perto[0])
 	c.pedacos.garantir(perto[0], 90.0)
@@ -177,12 +180,17 @@ func _anda_na_calcada() -> void:
 	var t := 0.0
 	var ant := p.global_position
 	var rumo := Vector3.ZERO
+	var preso := 0.0    # parado contra algo da calçada
+	var borda := 0      # 1: contornando pela outra borda
+	var desvio := 0.0   # quanto falta andar por ela
+	var recua := 0.0
 	while t < 60.0 and andou < 110.0:
 		var onde := p.global_position
-		perto = perto.filter(func(q): return Vector2(q.x - onde.x, q.z - onde.z).length() > 1.0)
+		pares = pares.filter(func(x): return Vector2(x[0].x - onde.x, x[0].z - onde.z).length() > 1.0 and Vector2(x[1].x - onde.x, x[1].z - onde.z).length() > 1.0)
 		var alvo := Vector3.INF
 		var nota := 6.0
-		for q: Vector3 in perto:  # o mais perto, sem dar meia-volta
+		for x in pares:  # o mais perto, sem dar meia-volta
+			var q: Vector3 = x[borda]
 			var l := (q - onde) * Vector3(1, 0, 1)
 			var n := l.length() - 2.5 * l.normalized().dot(rumo)
 			if l.length() < 6.0 and n < nota:
@@ -193,10 +201,21 @@ func _anda_na_calcada() -> void:
 		rumo = rumo.lerp(((alvo - onde) * Vector3(1, 0, 1)).normalized(), 0.2)
 		var d := alvo - p.global_position
 		p.comando.olhar = atan2(-d.x, -d.z)
-		p.comando.mover = Vector2(0, 1)
+		p.comando.mover = Vector2(0, -1 if recua > 0.0 else 1)  # recua um passo antes de contornar
+		recua -= 1.0 / 60.0
 		await _espera(1.0 / 60.0)
 		t += 1.0 / 60.0
-		andou += Vector2(p.global_position.x - ant.x, p.global_position.z - ant.z).length()
+		var passo := Vector2(p.global_position.x - ant.x, p.global_position.z - ant.z).length()
+		andou += passo
+		desvio -= passo
+		if borda == 1 and desvio <= 0.0:
+			borda = 0
+		preso = preso + 1.0 / 60.0 if passo < 0.01 else 0.0
+		if preso > 0.4:  # empacou: troca de borda por uns metros, como quem contorna
+			borda = 1 - borda
+			desvio = 7.0
+			preso = -0.5
+			recua = 0.35
 		ant = p.global_position
 		caiu += int(p.global_position.y < c.ruas.perto(p.global_position, 20.0).em.y - 0.1)
 	p.comando.mover = Vector2.ZERO
@@ -227,6 +246,14 @@ func _luzes() -> void:
 			ult[k] = verde
 	_confere(mudou > 10 and erros == 0, "semáforo troca junto com o trânsito", "%d trocas, %d erros" % [mudou, erros])
 
+func _carro_na_frente(x: Carro) -> Carro:
+	## Outro carro do trânsito colado na frente deste, até 7 m.
+	for o: Carro in get_tree().get_nodes_in_group("carros"):
+		var d := o.global_position - x.global_position
+		if o != x and d.length() < 7.0 and d.normalized().dot(-x.global_basis.z) > 0.6:
+			return o
+	return null
+
 func _da_uma_volta() -> void:
 	## Um carro com Comando faz um passeio pela cidade: colégio, centro, conjunto, morro e rodovia.
 	var nos := []
@@ -251,6 +278,7 @@ func _da_uma_volta() -> void:
 	var k := 0
 	var t := 0.0
 	var parado := 0.0
+	var fila := 0.0
 	var andou := 0.0
 	while k < linha.size() - 1 and t < 420.0 and parado < 6.0:
 		while k < linha.size() - 1 and Vector2(linha[k].x - x.global_position.x, linha[k].z - x.global_position.z).length() < 4.5:
@@ -262,7 +290,16 @@ func _da_uma_volta() -> void:
 		await _espera(1.0 / 60.0)
 		t += 1.0 / 60.0
 		andou += absf(x.velocidade) / 60.0
-		parado = parado + 1.0 / 60.0 if absf(x.velocidade) < 0.5 else 0.0
+		var na_frente := _carro_na_frente(x)
+		if na_frente and absf(x.velocidade) < 2.0:  # parado ou empurrando, atrás de outro carro (ônibus no ponto, sinal) é trânsito, não buraco do mapa
+			fila += 1.0 / 60.0
+			if fila > 8.0:  # cansou de esperar: tira ele, como _limpar_rua
+				jogo.transito.largar(na_frente)
+				na_frente.free()
+				fila = 0.0
+		else:
+			fila = 0.0
+			parado = parado + 1.0 / 60.0 if absf(x.velocidade) < 0.5 else 0.0
 	jogo.jogador.process_mode = Node.PROCESS_MODE_INHERIT
 	jogo.jogador.collision_layer = 2
 	_confere(k >= linha.size() - 1 and andou > 1200.0, "carro dá a volta na cidade sem prender", "%d ruas, ponto %d de %d, %.0f m em %.0f s, em %s, esbarra em %s" % [vai.size(), k, linha.size(), andou, t, x.global_position, _esbarra(x)])

@@ -75,7 +75,9 @@ static func cavar(cidade: CidadeNova) -> void:
 			var x := Vector2(i, j) * r._passo - r.origem
 			var q := Geometry2D.get_closest_point_to_segment(x, s0, s1)
 			if q.distance_to(x) < 6.5 and cidade.ruas.perto(Vector3(x.x, 0, x.y), 7.0).is_empty():
-				r._alt[j * r._col + i] = lerpf(y0, y1, s0.distance_to(q) / s0.distance_to(s1))
+				# o começo fica rente à estrada: a grade tem 5 m, e a altura de uma casa dela vaza no asfalto ao lado
+				var pe := 6.0
+				r._alt[j * r._col + i] = lerpf(y0, y1, clampf((s0.distance_to(q) - pe) / (s0.distance_to(s1) - pe), 0.0, 1.0))
 	for k in cidade.planta.ladrilhos.values():  # planta que ficou no lugar antigo do chão
 		if not k.has("coisas"):
 			continue
