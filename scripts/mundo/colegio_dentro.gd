@@ -91,6 +91,8 @@ func _pano(o: ColegioObra, x0: float, x1: float, z0: float, z1: float, lado: Str
 		if c > corte:
 			o.face(no.call(m, (corte + c) / 2), n, s1 - s0, c - corte, p)
 		o.colisor(Vector3(s1 - s0, c - a, 0.3) if ao_x else Vector3(0.3, c - a, s1 - s0), no.call(m, (a + c) / 2) - n * 0.15)
+		if s1 - s0 > 0.6 and c - a > 1.0:
+			o.tapume(Vector3(s1 - s0 + 0.2, c - a + 0.2, 0.05) if ao_x else Vector3(0.05, c - a + 0.2, s1 - s0 + 0.2), no.call(m, (a + c) / 2) - n * 0.06)
 	vaos.sort_custom(func(q, r): return q[0] < r[0])
 	var s := de
 	for v in vaos:
@@ -501,7 +503,7 @@ func _corredor() -> void:
 	_armarios(o, Vector3(7.0, F, -22.57), Vector3.RIGHT, Vector3.FORWARD, 10)
 	o.imagem(ColegioObra.figura("mural", true), Vector3(0, F + 1.95, -22.33), Vector3.FORWARD, 2.4, 1.2)
 	o.torno([[0.2, 0.0], [0.24, 0.7], [0.2, 0.7]], Vector3(-2.6, F, -22.75), _ferro, 10)
-	_letra("BIBLIOTECA  ←            →  MANUTENÇÃO", Vector3(1.2, F + 3.1, -25.96), 0.17, 0.0, Color(0.93, 0.80, 0.48), "corredor")
+	_letra("BIBLIOTECA  ←            →  MANUTENÇÃO", Vector3(1.2, F + 3.1, -25.96), 0.2, 0.0, Color(0.24, 0.10, 0.05), "corredor")
 	for x in [-9.0, 0.0, 9.0]:
 		_pendente(o, "corredor", Vector3(x, F + 3.15, -24.15), BAIXO, 1.4, 8.0, x == 0.0)
 	_porta(o, Vector3(-5.6, F, -26.15), 0.0, 1.9, 2.6, "BIBLIOTECA", ["corredor", "biblioteca"])

@@ -72,6 +72,11 @@ static func objeto(nome: String) -> Mesh:
 			if mat is StandardMaterial3D:
 				mat.metallic = 0.0
 				mat.roughness = 0.95
+				mat.shading_mode = BaseMaterial3D.SHADING_MODE_PER_PIXEL  # o pacote vem sem sombra, e brilhava de noite
+				if "metal" in mat.resource_name:
+					mat.albedo_color = Color(0.34, 0.36, 0.38)
+				if "planks" in mat.resource_name:
+					mat.albedo_color = Color(0.95, 0.78, 0.60)
 				if "wood" in mat.resource_name:
 					mat.albedo_color = Color(0.42, 0.33, 0.24)
 				if "leaf" in mat.resource_name or "grass" in mat.resource_name:

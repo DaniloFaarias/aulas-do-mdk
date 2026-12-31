@@ -141,6 +141,10 @@ func colisor(tam: Vector3, pos: Vector3, giro := 0.0, inclina := 0.0) -> void:
 	c.transform = t * Transform3D(Basis.from_euler(Vector3(inclina, giro, 0)), pos)
 	_corpo.add_child(c)
 
+func tapume(tam: Vector3, pos: Vector3, giro := 0.0) -> void:
+	super(tam, pos, giro)
+	_tapumes[-1] = t * _tapumes[-1]
+
 func entre(a: Vector3, b: Vector3, mat: Material, solido := false) -> void:
 	## Caixa de um canto ao outro.
 	caixa((b - a).abs(), (a + b) / 2.0, mat, solido)
@@ -236,13 +240,14 @@ func terminar(pai: Node3D, longe := 0.0) -> void:
 		pai.add_child(_corpo)
 	else:
 		_corpo.free()
+	_entregar_tapumes(pai)
 	if _malhas.is_empty() and _figuras.is_empty():
 		return
 	var no := MeshInstance3D.new()
 	no.mesh = _malha()
 	no.layers = luz
 	no.visibility_range_end = longe
-	if not sombra:
+	if interior or not sombra:  # em cômodo o sol não entra: a casca de fora já faz a sombra
 		no.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	pai.add_child(no)
 
@@ -262,6 +267,6 @@ func repetir(pai: Node3D, lugares: Array[Transform3D], longe := 0.0, cores := []
 	no.multimesh = mm
 	no.layers = luz
 	no.visibility_range_end = longe
-	if not sombra:
+	if interior or not sombra:  # em cômodo o sol não entra: a casca de fora já faz a sombra
 		no.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	pai.add_child(no)

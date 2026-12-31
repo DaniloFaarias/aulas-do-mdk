@@ -60,7 +60,7 @@ func _no_mapa() -> void:
 	var caminho := Color(0.66, 0.62, 0.54)
 	var predio := Color(0.55, 0.30, 0.23)
 	for r in [
-		[terreno.position - o, terreno.size, Color(0.42, 0.45, 0.24)],
+		[terreno.position - o, terreno.size, Color(0.45, 0.58, 0.32)],
 		[Vector2(-3.2, -58), Vector2(6.4, 66), caminho], [Vector2(-46, -34.7), Vector2(94, 3.2), caminho], [Vector2(-13, -44), Vector2(26, 22), caminho],
 		[Vector2(-27, ColegioFora.PRINCIPAL - 13), Vector2(54, 13), predio], [Vector2(-14, ColegioFora.PRINCIPAL - 36), Vector2(28, 23), predio],
 		[Vector2(-68, -66), Vector2(23, 12), predio], [Vector2(50, -64), Vector2(23, 12), predio], [Vector2(-84, -30), Vector2(24, 24), Color(0.52, 0.56, 0.58)],

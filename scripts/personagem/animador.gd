@@ -19,7 +19,14 @@ var tempo := randf() * 10.0
 var fase := randf()          ## 0 a 1 dentro do passo
 var perseguindo := false
 var dancando := false
-var suave := true
+var suave := true:           ## perto do jogador; de longe também não faz sombra, que ali ninguém vê
+	set(v):
+		if v != suave:
+			suave = v
+			for m: MeshInstance3D in _pecas:
+				if is_instance_valid(m):
+					m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if v else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+var _pecas: Array[Node] = []
 var parado := "parado"       ## como fica quando não anda: parado, bracos, telefone, conversa, zumbi
 var andar := "anda"
 var acao := ""               ## soco, esquiva, recuo, subir, apanhar, golpe, fala, aponta
@@ -62,6 +69,7 @@ static func impacto(nome: String) -> float:
 func _init(modelo: Node3D) -> void:
 	if _clipes.is_empty():
 		_carregar()
+	_pecas = modelo.find_children("*", "MeshInstance3D", true, false).filter(func(m): return m.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_ON)
 	for nome in _ordem:
 		_j.append(modelo.find_child(nome, true, false))
 		_q.append(Quaternion.IDENTITY)

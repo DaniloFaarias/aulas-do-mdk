@@ -4,6 +4,7 @@ extends RefCounted
 
 var _malhas := {}
 var _corpo := StaticBody3D.new()
+var _tapumes: Array[Transform3D] = []   ## paredes grandes: o que fica atrás delas nem é desenhado
 var desloca := Vector3.ZERO
 var mudo := false        ## só faz de conta: serve para saber a planta de uma quadra sem construir
 var depois = null        ## lista: em vez de criar as malhas já, guarda aqui o que falta fazer na linha principal
@@ -70,6 +71,31 @@ func caixa(tam: Vector3, pos: Vector3, mat: Material, solido := true, giro := 0.
 		quad(mat, pos + b * (n - u + w), pos + b * (n + u + w), pos + b * (n + u - w), pos + b * (n - u - w))
 	if solido:
 		colisor(tam, pos, giro)
+		if tam.y > 2.4 and maxf(tam.x, tam.z) > 2.4 and not (mat is BaseMaterial3D and mat.transparency != BaseMaterial3D.TRANSPARENCY_DISABLED):
+			tapume(tam, pos, giro)
+
+func tapume(tam: Vector3, pos: Vector3, giro := 0.0) -> void:
+	## Um pouco menor que a parede, para não esconder o que está encostado nela.
+	if not mudo:
+		var menor := (tam - Vector3.ONE * 0.3).max(tam * 0.2)
+		_tapumes.append(Transform3D(Basis(Vector3.UP, giro) * Basis.from_scale(menor), pos + desloca))
+
+static func _soltar_tapumes(pai: Node3D, l: Array[Transform3D]) -> void:
+	var v := PackedVector3Array()
+	var i := PackedInt32Array()
+	for t in l:
+		var k := v.size()
+		for x in [-0.5, 0.5]:
+			for y in [-0.5, 0.5]:
+				for z in [-0.5, 0.5]:
+					v.append(t * Vector3(x, y, z))
+		for f in [0, 1, 3, 0, 3, 2, 4, 6, 7, 4, 7, 5, 0, 4, 5, 0, 5, 1, 2, 3, 7, 2, 7, 6, 0, 2, 6, 0, 6, 4, 1, 5, 7, 1, 7, 3]:
+			i.append(k + f)
+	var o := ArrayOccluder3D.new()
+	o.set_arrays(v, i)
+	var n := OccluderInstance3D.new()
+	n.occluder = o
+	pai.add_child(n)
 
 func colisor(tam: Vector3, pos: Vector3, giro := 0.0, inclina := 0.0) -> void:
 	if mudo:
@@ -116,6 +142,14 @@ func bola(r: float, pos: Vector3, mat: Material, achata := 0.85) -> void:
 				return pos + Vector3(sin(t) * cos(f), cos(t) * achata, sin(t) * sin(f)) * r
 			quad(mat, p.call(i + 1, j + 1), p.call(i, j + 1), p.call(i, j), p.call(i + 1, j))
 
+func _entregar_tapumes(pai: Node3D) -> void:
+	if _tapumes.is_empty():
+		return
+	if depois == null:
+		_soltar_tapumes(pai, _tapumes)
+	else:
+		depois.append(Construtor._soltar_tapumes.bind(pai, _tapumes))
+
 func terminar(pai: Node3D, longe := 0.0) -> void:
 	if mudo:
 		_corpo.free()
@@ -125,6 +159,7 @@ func terminar(pai: Node3D, longe := 0.0) -> void:
 		pai.add_child(_corpo)
 	else:
 		_corpo.free()
+	_entregar_tapumes(pai)
 	for mat in _malhas:
 		if depois == null:
 			_soltar_malha(pai, mat, _malhas[mat], longe)
