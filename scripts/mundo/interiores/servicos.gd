@@ -132,11 +132,11 @@ func _linha(i: int) -> void:
 		c.custom_minimum_size = Vector2(34, 18)
 		c.add_theme_stylebox_override("panel", Estilo.caixa(Color(o.cor), 5, 0, Color(1, 1, 1, 0.35)))
 		h.add_child(c)
-	var n := Estilo.rotulo(o.nome + (" (%d de 3)" % Partida.treino[o.tipo] if o.faz == "treino" else ""), 16)
+	var n := Estilo.rotulo(o.nome + (" (%d de 3)" % Partida.treino[o.tipo] if o.faz == "treino" else "") + _guardado(o), 16)
 	n.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	h.add_child(n)
 	if not o.has("cor"):
-		h.add_child(Estilo.rotulo(Estilo.dinheiro(preco(o)) if preco(o) > 0 else "no máximo", 15, Estilo.CLARO, true))
+		h.add_child(Estilo.rotulo(Estilo.dinheiro(preco(o)) if preco(o) > 0 else ("instalado" if o.faz == "peca" else "no máximo"), 15, Estilo.CLARO, true))
 	for q in h.get_children() + [h]:
 		q.mouse_filter = Control.MOUSE_FILTER_IGNORE
 
@@ -171,8 +171,8 @@ func escolher(i: int) -> void:
 	_grana.text = Estilo.dinheiro(Partida.dinheiro)
 	_nome.text = o.nome
 	_jeito.text = o.jeito
-	_compra.text = "Pagar  %s" % Estilo.dinheiro(int(o.preco))
-	_compra.add_theme_color_override("font_color", Estilo.CLARO if Partida.dinheiro >= int(o.preco) else Color(1.0, 0.62, 0.52))
+	_compra.text = "Pagar  %s" % Estilo.dinheiro(preco(o)) if preco(o) > 0 or o.has("cor") else "Já tem"
+	_compra.add_theme_color_override("font_color", Estilo.CLARO if Partida.dinheiro >= preco(o) else Color(1.0, 0.62, 0.52))
 	if o.has("cor"):
 		_amostra.add_theme_stylebox_override("panel", Estilo.caixa(Color(o.cor), 10, 0, Color(1, 1, 1, 0.25)))
 	for k in _lista.get_child_count():
@@ -189,6 +189,12 @@ func comprar() -> void:
 			return
 	else:
 		erro = vender(fregues, o)
+		if erro == "":  # o que já se tem aparece do lado do nome (nível, cargas, instalado)
+			for b in _lista.get_children():
+				_lista.remove_child(b)
+				b.queue_free()
+			for i in _opcoes.size():
+				_linha(i)
 	_recado.text = erro if erro != "" else "Negócio fechado. " + _efeito(o)
 	_recado.modulate = Color(1.0, 0.62, 0.52) if erro != "" else Color(0.72, 1.0, 0.76)
 	if erro != "":
@@ -203,6 +209,14 @@ static func _efeito(o: Dictionary) -> String:
 		"ficha": return "A inspetoria acha que você é outra pessoa."
 		"hora": return "Já são %02dh." % int(Rotina.hora)
 		"treino": return "Nível %d de 3 para a turma toda." % Partida.treino[o.tipo]
+		"nitro": return "%d cargas guardadas. Shift dirigindo." % Partida.nitro
+		"peca": return "Instalado. Vale em qualquer carro que a turma pegar."
+	return ""
+
+static func _guardado(o: Dictionary) -> String:
+	## O que a turma já tem da autopeças, do lado do nome.
+	if o.get("faz", "") == "nitro":
+		return " (%d de %d)" % [Partida.nitro, int(o.maximo)]
 	return ""
 
 static func preco(o: Dictionary) -> int:
@@ -210,6 +224,8 @@ static func preco(o: Dictionary) -> int:
 	if o.get("faz", "") == "treino":
 		var n: int = Partida.treino[o.tipo]
 		return 0 if n >= 3 else int(o.preco) * (1 << n)
+	if o.get("faz", "") == "peca" and Partida.pecas.get(o.peca, false):
+		return 0
 	return int(o.preco)
 
 # ---------- o que se paga ----------
@@ -270,6 +286,22 @@ func vender(p: Personagem, o: Dictionary) -> String:
 			var erro := cobrar(preco(o))
 			if erro == "":
 				Partida.treino[o.tipo] += 1
+				Partida._guardar()
+			return erro
+		"nitro":
+			if Partida.nitro + int(o.cargas) > int(o.maximo):
+				return "Cabem só %d garrafinhas no porta-malas. Gasta umas primeiro." % int(o.maximo)
+			var erro := cobrar(int(o.preco))
+			if erro == "":
+				Partida.nitro += int(o.cargas)
+				Partida._guardar()
+			return erro
+		"peca":
+			if Partida.pecas.get(o.peca, false):
+				return "Já está instalado. Dois não cabem."
+			var erro := cobrar(int(o.preco))
+			if erro == "":
+				Partida.pecas[o.peca] = true
 				Partida._guardar()
 			return erro
 		"hora":

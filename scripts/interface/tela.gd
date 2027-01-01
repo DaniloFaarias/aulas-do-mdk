@@ -160,6 +160,8 @@ func _montar_hud() -> void:
 	m.add_child(_barras)
 	_texto(m, "estrelas", 22, Estilo.AMARELO)
 	_txt.estrelas.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_texto(m, "nitro", 16, Color(0.45, 0.75, 1.0), true)  # cargas de nitro, só dentro do carro
+	_txt.nitro.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	_poderes.draw.connect(_desenha_poderes)
 	v.add_child(_poderes)
 	_armas.tela = self
@@ -300,6 +302,10 @@ func _process(dt: float) -> void:
 	_txt.grana.text = Estilo.dinheiro(Partida.dinheiro)
 	_txt.estrelas.text = "★".repeat(ceili(Partida.procurado))
 	_txt.estrelas.visible = Partida.procurado > 0.0
+	var car: Carro = jogo.jogador.carro
+	_txt.nitro.visible = car != null and (Partida.nitro > 0 or car.nitro_t > 0.0)
+	if _txt.nitro.visible:
+		_txt.nitro.text = ("NITRO!  " if car.nitro_t > 0.0 else "NITRO  ") + "●".repeat(mini(Partida.nitro, 9)) + "  Shift"
 	var d := jogo.dica()
 	_dica.visible = d != ""
 	var tecla := d.get_slice("  ", 0) if d.find("  ") == 1 else ""  # "E  entrar: Besouro"

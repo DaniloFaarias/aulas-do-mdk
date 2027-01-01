@@ -98,6 +98,8 @@ func _unhandled_input(e: InputEvent) -> void:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED  # este clique só prende o mouse
 	elif _tecla_de_arma(e):
 		get_viewport().set_input_as_handled()
+	elif e.is_action_pressed("nitro") and alvo.carro:
+		alvo.comando.nitro = true
 	elif e.is_action_pressed("golpear"):
 		alvo.comando.golpear = true
 	elif e.is_action_pressed("esquivar"):

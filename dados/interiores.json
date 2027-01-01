@@ -36,6 +36,8 @@
   "cripta": {"nome": "Cripta do Cemitério", "reserva": "cemiterio", "tam": [7, 8], "recuo": 35, "mapa": "", "alto": 4.0, "breu": true, "fundo": -14.0,
    "vaos": [[0, 1.7, 0, 2.6, "porta"]],
    "ancoras": {"pista_cemiterio": [0, -9.0, -15.2], "cripta_capela": [0, 0, 1.6], "cripta_alcapao": [1.6, 0, -1.9], "cripta_fundo": [0, -9.0, -1.2],
-    "ronda_cemiterio_1": [0, -9.0, -3.0], "ronda_cemiterio_2": [0, -9.0, -12.0], "ronda_cemiterio_3": [-5.0, -9.0, -8.0], "ronda_cemiterio_4": [5.0, -9.0, -8.0]}}
+    "ronda_cemiterio_1": [0, -9.0, -3.0], "ronda_cemiterio_2": [0, -9.0, -12.0], "ronda_cemiterio_3": [-5.0, -9.0, -8.0], "ronda_cemiterio_4": [5.0, -9.0, -8.0]}},
+  "autopecas": {"nome": "Autopeças Laje Turbo", "lote": [324.0, 485.2], "mapa": "loja", "letreiro": "AUTOPEÇAS", "alto": 3.6, "hora": "loja",
+   "vaos": [[-5.6, 5.2, 0.7, 2.8, "vidro"], [-1.4, 2.0, 0, 2.6, "porta"], [4.6, 5.4, 0, 3.0, "enrolar"]]}
  }
 }

@@ -381,6 +381,9 @@ func _clima(dt: float) -> void:
 		if c.tranco > 2.0:
 			sons.tocar("batida", clampf(c.tranco * 0.05, 0.12, 0.7), randf_range(0.8, 1.1))
 		c.tranco = 0.0
+		if c.nitro_novo:  # soltou uma carga de nitro
+			c.nitro_novo = false
+			sons.tocar("nitro", 0.6)
 		_rotacao = lerpf(_rotacao, Sons.giro_do_motor(c), 1.0 - exp(-dt * 9.0))
 		sons.tom("motor_moto" if moto else "motor", _rotacao)
 		sons.tom("pneu", 0.85 + clampf(c.plano().length() / 60.0, 0.0, 0.35))

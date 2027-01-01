@@ -20,4 +20,5 @@ var sacar := ""            ## arma pedida pelo nome, ou "mao" para guardar; vale
 var mirar := false
 var atirar := false        ## o gatilho: usa o que estiver na mão
 var recarregar := false    ## vale por um toque
+var nitro := false         ## só para quem dirige: solta uma carga de nitro; vale por um toque
 var alvo := Vector3.INF    ## ponto do mundo para onde se olha; sem ele, vale a direção de "olhar"

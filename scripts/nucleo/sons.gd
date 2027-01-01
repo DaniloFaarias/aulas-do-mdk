@@ -11,7 +11,7 @@ var _tocadores := {}
 var _rua: Array[AudioStreamPlayer3D] = []   ## os últimos são da sirene
 
 func _ready() -> void:
-	for nome in LACOS + ["passo", "luz", "golpe", "batida", "buzina", "ponto", "poder", "sumir", "gelo", "trovao", "asas", "batidao", "vento_giro", "respingo", "bracada", "bolhas", "apito", "sino"] + ARMAS:
+	for nome in LACOS + ["passo", "luz", "golpe", "batida", "buzina", "ponto", "poder", "sumir", "gelo", "trovao", "asas", "batidao", "vento_giro", "respingo", "bracada", "bolhas", "apito", "sino", "nitro"] + ARMAS:
 		var t := AudioStreamPlayer.new()
 		var arq := "res://assets/%s/%s.ogg" % ["armas/sons" if nome in ARMAS else "sons", nome]
 		t.stream = load(arq) if ResourceLoader.exists(arq) else _fazer(nome)
@@ -81,7 +81,7 @@ func tocar(nome: String, v := 0.5, p := 1.0) -> void:
 	_tocadores[nome].play()
 
 func _fazer(nome: String) -> AudioStreamWAV:
-	var dur: float = {"vento": 4.0, "coracao": 1.0, "motor": 0.5, "motor_moto": 0.5, "pneu": 0.5, "sirene": 1.6, "chiado": 1.5, "passo": 0.14, "luz": 0.9, "golpe": 0.5, "batida": 0.4, "buzina": 0.5, "ponto": 0.25, "poder": 0.6, "sumir": 0.6, "gelo": 0.7, "trovao": 0.8, "asas": 1.0, "batidao": 1.6, "vento_giro": 0.6, "mar": 9.0, "trem": 1.2, "respingo": 0.7, "bracada": 0.55, "bolhas": 0.8, "apito": 2.4, "sino": 0.55}[nome]
+	var dur: float = {"vento": 4.0, "coracao": 1.0, "motor": 0.5, "motor_moto": 0.5, "pneu": 0.5, "sirene": 1.6, "chiado": 1.5, "passo": 0.14, "luz": 0.9, "golpe": 0.5, "batida": 0.4, "buzina": 0.5, "ponto": 0.25, "poder": 0.6, "sumir": 0.6, "gelo": 0.7, "trovao": 0.8, "asas": 1.0, "batidao": 1.6, "vento_giro": 0.6, "mar": 9.0, "trem": 1.2, "respingo": 0.7, "bracada": 0.55, "bolhas": 0.8, "apito": 2.4, "sino": 0.55, "nitro": 1.6}[nome]
 	var n := int(HZ * dur)
 	var dados := PackedByteArray()
 	dados.resize(n * 2)
@@ -123,6 +123,8 @@ func _fazer(nome: String) -> AudioStreamWAV:
 			"apito": s = (0.20 * sin(TAU * 311.0 * t) + 0.17 * sin(TAU * 370.0 * t) + 0.16 * sin(TAU * 466.0 * t) + 0.06 * signf(sin(TAU * 311.0 * t)) + g * 0.25) * minf(1.0, t * 9.0) * minf(1.0, (dur - t) * 4.0)
 			"sino": s = (0.35 * sin(TAU * 880.0 * t) + 0.22 * sin(TAU * 2217.0 * t) + 0.12 * sin(TAU * 3520.0 * t)) * exp(-t * 9.0)
 			"golpe": s = (g * 4.0 + 0.6 * sin(TAU * 60.0 * t)) * exp(-t * 9.0)
+			"nitro":  # estalo da válvula, o chiado do gás e o ronco grosso subindo
+				s = r * 0.55 * exp(-t * 40.0) + (r * 0.22 + g * 2.5) * minf(1.0, t * 6.0) * (1.0 - k) + 0.22 * signf(sin(TAU * (70.0 + 50.0 * k) * t)) * sin(PI * minf(1.0, k * 1.4)) * (1.0 - k * 0.6)
 		dados.encode_s16(i * 2, int(clampf(s, -1.0, 1.0) * 30000))
 	var w := AudioStreamWAV.new()
 	w.format = AudioStreamWAV.FORMAT_16_BITS
