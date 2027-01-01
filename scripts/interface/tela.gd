@@ -10,6 +10,9 @@ const LEGENDA := [["Objetivo e rota", "o", Estilo.ROXO, "!"], ["Missão da turma
 	["Loja de armas", "q", Color8(196, 110, 52), "A"], ["Salto", "q", Color8(240, 200, 60), "S"]]
 const LUGAR := {"loja": 2, "oficina": 3, "hospital": 4, "lazer": 5, "estacao": 6, "terror": 7, "armas": 11}  ## tipo do lugar -> linha da legenda
 
+const LEVE := Color(0.078, 0.09, 0.106, 0.0)   ## o canto direito não tem painel: cada peça traz o seu fundo escuro
+const PODER := 36.0                          ## altura de uma linha de poder
+
 var jogo: Jogo
 var filme := ShaderMaterial.new()
 var delirio := 0.0            ## segundos de alucinação da história; a passos.gd quem liga
@@ -21,7 +24,7 @@ var _txt := {}
 var _hud := Control.new()
 var _radar := Radar.new()
 var _mapa := TelaMapa.new()
-var _barras := Control.new()
+var _barras := HudBarras.new()    ## vida, fôlego e procurado, em hud.gd
 var _poderes := Control.new()
 var _roda := Control.new()
 var _armas := ArmaTela.new()
@@ -144,22 +147,20 @@ func _montar_hud() -> void:
 	_texto(m, "tempo", 22, Estilo.AMARELO, true)
 	_texto(v, "versao", 12, Estilo.CLARO, false, 5)
 	_txt.versao.text = versao()
-	# em cima, à direita: hora, dinheiro, vida, fôlego, estrelas e poderes
+	# em cima, à direita: hora e dinheiro, as barras de vida, fôlego e procurado, e os poderes
 	v = _pilha(Control.PRESET_TOP_RIGHT, Control.GROW_DIRECTION_BEGIN, Rect2(-20, 18, -20, 18))
 	v.add_child(_estado)
-	_estado.custom_minimum_size.x = 216
+	_estado.custom_minimum_size.x = 272
+	_estado.add_theme_stylebox_override("panel", Estilo.caixa(LEVE, 12, 10))
 	m = VBoxContainer.new()
-	m.add_theme_constant_override("separation", 7)
+	m.add_theme_constant_override("separation", 4)
 	_estado.add_child(m)
 	var h := HBoxContainer.new()
 	m.add_child(h)
-	_texto(h, "hora", 19, Estilo.CLARO, true).size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_texto(h, "grana", 19, Estilo.CLARO, true)
-	_barras.custom_minimum_size = Vector2(192, 18)
-	_barras.draw.connect(_desenha_barras)
+	_texto(h, "hora", 19, Estilo.CLARO, true, 5).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_texto(h, "grana", 19, Color8(140, 226, 150), true, 5)
+	_barras.tela = self
 	m.add_child(_barras)
-	_texto(m, "estrelas", 22, Estilo.AMARELO)
-	_txt.estrelas.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	_texto(m, "nitro", 16, Color(0.45, 0.75, 1.0), true)  # cargas de nitro, só dentro do carro
 	_txt.nitro.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	_poderes.draw.connect(_desenha_poderes)
@@ -300,8 +301,6 @@ func _process(dt: float) -> void:
 	_txt.bairro.modulate.a = clampf(_bairro_t, 0.0, 1.0)
 	_txt.hora.text = jogo.ceu.relogio()
 	_txt.grana.text = Estilo.dinheiro(Partida.dinheiro)
-	_txt.estrelas.text = "★".repeat(ceili(Partida.procurado))
-	_txt.estrelas.visible = Partida.procurado > 0.0
 	var car: Carro = jogo.jogador.carro
 	_txt.nitro.visible = car != null and (Partida.nitro > 0 or car.nitro_t > 0.0)
 	if _txt.nitro.visible:
@@ -321,7 +320,7 @@ func _process(dt: float) -> void:
 	filme.set_shader_parameter("medo", jogo.medo)
 	filme.set_shader_parameter("terror", jogo.ceu.terror)
 	filme.set_shader_parameter("loucura", maxf(jogo.poderes.loucura, clampf(delirio, 0.0, 1.0)))
-	for c in [_barras, _poderes, _roda]:
+	for c in [_poderes, _roda]:
 		c.queue_redraw()
 
 func objetivo() -> String:
@@ -369,36 +368,35 @@ func _desenha_roda() -> void:
 		_roda.draw_circle(p, 6.0, Estilo.ESCURO, true, -1.0, true)
 		_roda.draw_circle(p, 4.0, Estilo.VERDE if i < d.acertos else (Estilo.VERMELHO if i < d.n else Color(0.5, 0.5, 0.5)), true, -1.0, true)
 
-func _desenha_barras() -> void:
-	var p := jogo.jogador
-	for b in [[0, p.vida, Estilo.VERMELHO], [11, p.folego, Estilo.AZUL]]:
-		_barras.draw_style_box(Estilo.caixa(Color(1, 1, 1, 0.14), 4, 0), Rect2(0, b[0], _barras.size.x, 7))
-		var larg: float = _barras.size.x * clampf(b[1], 0, 100) / 100.0
-		if larg > 3.0:
-			_barras.draw_style_box(Estilo.caixa(b[2], 4, 0), Rect2(0, b[0], larg, 7))
-
 func _desenha_poderes() -> void:
-	## Tecla, nome e quanto falta. Verde enquanto o efeito dura, cinza enquanto recarrega, amarelo quando está pronto.
+	## Cada poder como as barras de cima: a tecla num círculo e uma barra fina de recarga.
+	## Verde enquanto o efeito dura, cinza enquanto recarrega, amarelo quando está pronto.
 	var p := jogo.jogador
 	var l := Poderes.lista(p.id)
-	_poderes.custom_minimum_size.y = l.size() * 34.0 + 10.0
+	var alto := l.size() * PODER + 14.0
+	_poderes.custom_minimum_size.y = alto
 	var larg := _poderes.size.x
-	_poderes.draw_style_box(Estilo.caixa(), Rect2(0, 0, larg, l.size() * 34.0 + 10.0))
+	_poderes.draw_style_box(Estilo.caixa(LEVE, 12, 0), Rect2(0, 0, larg, alto))
 	for i in l.size():
 		var d: Dictionary = l[i]
-		var y := i * 34.0 + 10.0
+		var y := i * PODER + 7.0
 		var falta := jogo.poderes.falta(p, i)
 		var dura := jogo.poderes.durando(p, i)
 		var pronto := falta <= 0.0 and not p.carro
 		var c := Estilo.VERDE if dura > 0.0 else (Estilo.AMARELO if pronto else Estilo.CINZA)
 		var cheio: float = clampf(dura / d.get("dura", 1.0), 0.0, 1.0) if dura > 0.0 else 1.0 - clampf(falta / d.recarga, 0.0, 1.0)
-		_poderes.draw_style_box(Estilo.caixa(c, 5, 0), Rect2(10, y, 24, 24))
-		Estilo.escrever(_poderes, Vector2(22, y + 12), "QRV"[i], 14, Estilo.ESCURO)
-		_poderes.draw_string(Estilo.letra, Vector2(43, y + 14), d.nome, HORIZONTAL_ALIGNMENT_LEFT, larg - 90.0, 14, Estilo.CLARO if pronto or dura > 0.0 else Estilo.CINZA)
+		var o := Vector2(10.0 + HudBarras.RAIO, y + PODER / 2.0)
+		HudBarras.circulo(_poderes, o, "", c)
+		if cheio < 1.0 or dura > 0.0:  # o anel em volta fecha junto com a barra
+			_poderes.draw_arc(o, HudBarras.RAIO - 1.5, -PI / 2, -PI / 2 + TAU * cheio, 32, c, 2.5, true)
+		Estilo.escrever(_poderes, o, "QRV"[i], 14, c)
+		var x := 10.0 + HudBarras.RAIO * 2.0 + 10.0
+		_poderes.draw_string_outline(Estilo.letra, Vector2(x, y + 15), d.nome, HORIZONTAL_ALIGNMENT_LEFT, larg - x - 50.0, 14, 5, Color(Estilo.ESCURO, 0.8))
+		_poderes.draw_string(Estilo.letra, Vector2(x, y + 15), d.nome, HORIZONTAL_ALIGNMENT_LEFT, larg - x - 50.0, 14, Estilo.CLARO if pronto or dura > 0.0 else Estilo.CINZA)
 		if falta > 0.0 or dura > 0.0:
-			_poderes.draw_string(Estilo.forte, Vector2(larg - 50.0, y + 14), "%d s" % ceili(dura if dura > 0.0 else falta), HORIZONTAL_ALIGNMENT_RIGHT, 40, 13, c)
-		_poderes.draw_rect(Rect2(43, y + 20, larg - 53.0, 3), Color(1, 1, 1, 0.12))
-		_poderes.draw_rect(Rect2(43, y + 20, (larg - 53.0) * cheio, 3), c)
+			_poderes.draw_string_outline(Estilo.forte, Vector2(larg - 52.0, y + 15), "%d s" % ceili(dura if dura > 0.0 else falta), HORIZONTAL_ALIGNMENT_RIGHT, 40, 13, 5, Color(Estilo.ESCURO, 0.8))
+			_poderes.draw_string(Estilo.forte, Vector2(larg - 52.0, y + 15), "%d s" % ceili(dura if dura > 0.0 else falta), HORIZONTAL_ALIGNMENT_RIGHT, 40, 13, c)
+		HudBarras.barra(_poderes, Rect2(x, y + 22, larg - x - 12.0, 5), cheio, c)
 
 # ---------- o que aparece no radar e no mapa ----------
 
