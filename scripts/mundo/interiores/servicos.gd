@@ -132,7 +132,7 @@ func _linha(i: int) -> void:
 		c.custom_minimum_size = Vector2(34, 18)
 		c.add_theme_stylebox_override("panel", Estilo.caixa(Color(o.cor), 5, 0, Color(1, 1, 1, 0.35)))
 		h.add_child(c)
-	var n := Estilo.rotulo(o.nome + (" (%d de 3)" % Partida.treino[o.tipo] if o.faz == "treino" else "") + _guardado(o), 16)
+	var n := Estilo.rotulo(o.nome + (" (%d de 3)" % Partida.treino[o.tipo] if o.get("faz", "") == "treino" else "") + _guardado(o), 16)
 	n.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	h.add_child(n)
 	if not o.has("cor") or o.has("faz"):  # a cor da oficina não tem preço por linha; o boné tem
