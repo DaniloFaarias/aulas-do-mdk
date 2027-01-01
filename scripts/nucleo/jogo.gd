@@ -22,6 +22,7 @@ var rastro := Rastro.new()
 var poderes: Poderes
 var armas: Armas
 var interiores: Interiores      ## lojas, casa da turma e lugares do terror, por dentro
+var saltos: Saltos              ## as rampas da cidade; só na região
 var radio: Radio                ## o rádio dos carros
 var passos: Passos              ## o que a missão põe na rua
 var medo := 0.0
@@ -85,6 +86,10 @@ func _ready() -> void:
 	interiores = Interiores.new()
 	interiores.jogo = self
 	add_child(interiores)
+	if cidade is CidadeNova:
+		saltos = Saltos.new()
+		saltos.jogo = self
+		add_child(saltos)
 	radio = Radio.new()
 	radio.jogo = self
 	add_child(radio)

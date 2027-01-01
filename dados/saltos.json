@@ -1,0 +1,12 @@
+{
+ "_leia": [
+  "Os saltos da cidade: uma rampa em lugar aberto, com pista para tomar velocidade antes e chão livre depois.",
+  "em = [x, z] do pé da rampa; rumo = [x, z] para onde ela aponta; minimo = metros de voo, da ponta da rampa até o pouso, para contar; premio só paga na primeira vez."
+ ],
+ "saltos": [
+  {"nome": "Salto do Trevo", "em": [1428.3, -77.3], "rumo": [-0.661, -0.751], "minimo": 12, "premio": 150},
+  {"nome": "Salto da Rodovia", "em": [447.6, -259.9], "rumo": [-0.636, 0.772], "minimo": 12, "premio": 200},
+  {"nome": "Salto do Morro do Cebolão", "em": [1213.0, -302.5], "rumo": [-0.974, -0.225], "minimo": 12, "premio": 250},
+  {"nome": "Salto da Fazenda", "em": [240.3, -215.7], "rumo": [-0.883, 0.47], "minimo": 12, "premio": 150}
+ ]
+}

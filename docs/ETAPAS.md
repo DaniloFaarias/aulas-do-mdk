@@ -92,7 +92,7 @@ O plano completo, com a divisão entre agentes, está em `docs/PLANO.md`; as ima
 Hospital velho, estação e cemitério por dentro, uma pista em cada, alucinações e o final no palanque. A porta do hospital é trancada: Danilo hackeia, Negueba arromba, Dias entra voando. O Souza começa sumido e só é liberado no palanque. Quatro missões em ordem, com cenas de começo e fim; o robô joga tudo na parte `terror`. Falas são rascunho.
 
 ## 6. Mais San Andreas (é a próxima)
-Já vieram com a etapa 4: rádio nos carros com músicas livres, oficina que pinta o carro e zera o procurado, padaria que enche a vida da turma e mais interiores. Faltam outras lojas, rampas e saltos.
+Já vieram com a etapa 4: rádio nos carros com músicas livres, oficina que pinta o carro e zera o procurado, padaria que enche a vida da turma e mais interiores. Rampas de salto com prêmio vieram em 31/12 (quatro na região, parte `saltos` do robô). Faltam outras lojas.
 
 ## 7. Multiplayer
 Um jogador hospeda e os outros entram. O código já separa comando de personagem para isso.

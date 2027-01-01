@@ -36,7 +36,7 @@ Ainda instáveis:
 Não remova nem afrouxe conferência sem o Danilo aprovar.
 
 ## Próximo passo
-1. Etapa 6: outras lojas, rampas e saltos. Por último, o multiplayer.
+1. Etapa 6: outras lojas (as rampas de salto já estão prontas). Por último, o multiplayer.
 2. Olhar as falhas instáveis da tabela.
 3. Vozes só no fim, a pedido do Danilo, e com autorização de cada pessoa.
 

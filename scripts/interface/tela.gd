@@ -7,7 +7,7 @@ const LEGENDA := [["Objetivo e rota", "o", Estilo.ROXO, "!"], ["Missão da turma
 	["Loja", "q", Estilo.VERDE, "$"], ["Oficina", "q", Estilo.AZUL, "O"], ["Hospital", "q", Estilo.VERMELHO, "+"],
 	["Diversão", "q", Color8(58, 142, 138), "D"], ["Estação", "q", Color8(110, 112, 118), "E"], ["Cemitério", "q", Color8(74, 68, 84), "†"],
 	["Polícia atrás de você", "policia", Estilo.VERMELHO, ""], ["Inspetor atrás de você", "o", Color8(150, 30, 30), "I"], ["Você", "seta", Estilo.CLARO, ""],
-	["Loja de armas", "q", Color8(196, 110, 52), "A"]]
+	["Loja de armas", "q", Color8(196, 110, 52), "A"], ["Salto", "q", Color8(240, 200, 60), "S"]]
 const LUGAR := {"loja": 2, "oficina": 3, "hospital": 4, "lazer": 5, "estacao": 6, "terror": 7, "armas": 11}  ## tipo do lugar -> linha da legenda
 
 var jogo: Jogo
@@ -425,6 +425,10 @@ func marcas() -> Array:
 	for i in Partida.itens:
 		if not escondido or i.distance_to(jogo.jogador.global_position) < 55.0:
 			r.append([i, Color8(224, 160, 214), 4.5, true, "", "o"])
+	if jogo.saltos:  # rampa que ainda não pagou
+		for x in jogo.saltos.lista:
+			if not x.nome in Partida.saltos:
+				r.append([x.no.global_position, LEGENDA[12][2], 6.0, false, "S", "q"])
 	for v in jogo.transito.viaturas:
 		r.append([v.global_position, Estilo.VERMELHO if int(Time.get_ticks_msec() / 220) % 2 else Estilo.AZUL, 5.0, true, "", "policia"])
 	for i in jogo.gente.inspetores + [jogo.inspetor]:

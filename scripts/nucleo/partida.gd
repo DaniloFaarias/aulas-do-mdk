@@ -33,6 +33,7 @@ var _bolsas_lidas: Array = []  ## as do arquivo, na ordem dos jogadores
 var radio := ""              ## última estação que alguém escolheu num carro
 var garagem := {}            ## o carro guardado na casa da turma: {tipo, cor}; vazio se não tem
 var abertas: Array = []      ## portas trancadas que alguém já abriu
+var saltos: Array = []       ## saltos da cidade que já pagaram o prêmio
 var hora := -1.0             ## a hora em que dormiram; -1 = começa na de sempre
 var _calmo := 0.0
 var salvar := true
@@ -63,6 +64,7 @@ func zerar() -> void:
 	radio = ""
 	garagem = {}
 	abertas = []
+	saltos = []
 	hora = -1.0
 	if salvar and FileAccess.file_exists(arquivo):
 		var d = JSON.parse_string(FileAccess.get_file_as_string(arquivo))
@@ -77,13 +79,15 @@ func zerar() -> void:
 			garagem = g if g is Dictionary else {}
 			var a = d.get("abertas", [])
 			abertas = a if a is Array else []
+			var sl = d.get("saltos", [])
+			saltos = sl if sl is Array else []
 			hora = float(d.get("hora", -1.0))
 
 func _guardar() -> void:
 	if salvar:
 		var f := FileAccess.open(arquivo, FileAccess.WRITE)
 		f.store_string(JSON.stringify({"dinheiro": dinheiro, "respeito": respeito, "feitas": feitas, "bolsas": jogadores.map(bolsa),
-			"radio": radio, "garagem": garagem, "abertas": abertas, "hora": hora}))
+			"radio": radio, "garagem": garagem, "abertas": abertas, "saltos": saltos, "hora": hora}))
 
 func bolsa(p: Node) -> Dictionary:
 	## As armas de cada um. A do jogador vem do arquivo; a dos outros nasce vazia.
