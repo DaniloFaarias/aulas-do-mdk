@@ -16,3 +16,4 @@ Todas do OpenGameArt, com a licença conferida na página de cada uma em 31/12/2
 | `rock_1.ogg` | Plomo | LushoGames | CC0 | https://opengameart.org/content/plomo |
 | `rock_2.ogg` | Fast Cheerful punk rock lo-fi | annandistance | CC0 | https://opengameart.org/content/fast-cheerful-punk-rock-lo-fi |
 | `rock_3.ogg` | Super Wreck Roadway | Umplix | CC0 | https://opengameart.org/content/super-wreck-roadway |
+| `mdk_1.ogg` | Música do grupo 1 | Danilo (feita por ele no Mureka para o grupo) | do Danilo, usada com a permissão dele | enviada por ele em 01/01/2027 |
