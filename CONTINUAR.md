@@ -3,8 +3,7 @@
 Escrito em 31/12/2026. Leia antes `CLAUDE.md`, `docs/ETAPAS.md` e `docs/PLANO.md`.
 
 ## Branch
-**`claude/mundo-novo-ensaio`** tem tudo: a `claude/mundo-novo` e, por cima dela, as frentes de trânsito, água e interiores. Trabalhe nela.
-- `claude/mundo-novo` é a última versão antes da junção. Nela a parte `carros` do robô está quebrada (chamada antiga de `_abrir_cidade`); o conserto está no ensaio.
+**`claude/mundo-novo`** tem tudo desde 31/12/2026 à noite: o ensaio (trânsito, água, interiores e o polimento) foi juntado nela. Trabalhe nela.
 - `main` não muda sem o Danilo mandar. Sem pull request.
 
 ## Como abrir e testar
@@ -39,10 +38,9 @@ Não remova nem afrouxe conferência sem o Danilo aprovar.
 ## Próximo passo
 1. Olhar as falhas instáveis da tabela.
 2. Tirar fotos da versão junta e olhar. As que existem são de cada frente separada.
-3. Juntar em `claude/mundo-novo`.
-4. Atualizar `docs/ETAPAS.md`, `docs/PLANO.md`, `CLAUDE.md` (partes `agua` e `interiores`) e o diário com a rodada D.
-5. Resto do acabamento: postes, vitrines, luz da noite, orla.
-6. Etapa 5, a história de terror. Depois a etapa 6 e, por último, o multiplayer.
+3. Atualizar `docs/ETAPAS.md`, `docs/PLANO.md`, `CLAUDE.md` (partes `agua` e `interiores`) e o diário com a rodada D.
+4. Resto do acabamento: postes, vitrines, luz da noite, orla.
+5. Etapa 5, a história de terror. Depois a etapa 6 e, por último, o multiplayer.
 
 ## Esperando o Danilo
 Nada disto trava o trabalho: jogar e medir a fluidez no PC (F3), aprovar as falas, os preços das armas e os nomes das cidades. Vozes só com autorização de cada pessoa, porque custam dinheiro.

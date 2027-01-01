@@ -72,26 +72,27 @@ Trazer as nove que faltam. Tipos de passo novos: buscar passageiro, derrubar ins
 - [x] Cena de começo e de fim em cada uma
 - [x] O Danilo jogou e aprovou (31/12/2026)
 
-## 4. Mundo novo (é a próxima)
+## 4. Mundo novo (feita, falta o Danilo jogar)
 O plano completo, com a divisão entre agentes, está em `docs/PLANO.md`; as imagens aprovadas, em `docs/conceito/`.
 - [x] Rodada A: a base. Região em dados, mundo que carrega andando, âncoras com nome, robô em partes
 - [ ] Medir a fluidez no PC do Danilo (F3 mostra os números) e combinar a meta
 - [x] Rodada B: colégio por dentro e por fora, carros novos, mapa e radar (feita em 31/12/2026, falta o Danilo jogar)
 - [ ] O Danilo jogar o colégio e aprovar
   - Jogou em 31/12/2026: está mais avançado, mas sem acabamento, com coisa muito quadrada e coisa muito redonda. Espera que melhore ao longo do desenvolvimento.
-- [ ] Rodada de acabamento: primeira leva feita (texturas, quinas, árvores, capim, calçada, janelas); faltam postes, morros, água, vitrines e noite
-- [ ] Rodada C
+- [x] Rodada de acabamento: texturas, quinas, árvores, capim, calçada, janelas, postes, água, vitrines e luz da noite (conferido em fotos, 31/12/2026)
+- [x] Rodada C
   - [x] Região grande jogável, com quebrada e centro; é o mundo que abre no F5
   - [x] Armas, loja, munição e o inspetor que toma arma de fogo no portão
   - [x] As doze missões, as cenas, os poderes e o colégio funcionam na região
-  - [ ] Trânsito e gente nas ruas curvas: já rodam, mas o robô ainda reprova semáforo, curva e engarrafamento
-- [ ] Rodada D: orla, vila, serra, Cidade Nova, interiores e as missões nos lugares novos
+  - [x] Trânsito e gente nas ruas curvas: o robô passa (31/12/2026)
+- [x] Rodada D: orla, vila, serra, Cidade Nova, nado, barcos, trem, interiores, rádio e as missões nos lugares novos (31/12/2026)
+- [x] Polimento depois de jogar: meio-fio que não se subia, inspetor invisível que barrava, ponto de ônibus repetido (31/12/2026)
 
-## 5. História de terror
+## 5. História de terror (é a próxima)
 Hospital velho, estação e cemitério por dentro, uma pista em cada, alucinações e o final no palanque. A porta do hospital é trancada: Danilo hackeia, Negueba arromba, Dias entra voando. O Souza começa sumido e só é liberado no palanque.
 
 ## 6. Mais San Andreas
-O que a etapa 4 já trouxer sai daqui. Rádio nos carros com músicas livres, oficina que pinta o carro e zera o procurado (R$ 50), padaria que enche a vida da turma (R$ 20), outras lojas, mais interiores, rampas e saltos.
+Já vieram com a etapa 4: rádio nos carros com músicas livres, oficina que pinta o carro e zera o procurado, padaria que enche a vida da turma e mais interiores. Faltam outras lojas, rampas e saltos.
 
 ## 7. Multiplayer
 Um jogador hospeda e os outros entram. O código já separa comando de personagem para isso.
