@@ -607,12 +607,13 @@ func _radio() -> void:
 		await get_tree().process_frame
 	_confere(r.estacao in Radio.dados.ordem and a.get_meta("radio") == r.estacao and r._som.playing and r.volume > 0.3, "entrar no carro liga o rádio dele", "%s, volume %.2f" % [r.estacao, r.volume])
 	var viu := {}
-	for k in 5:
+	var todas: int = Radio.dados.ordem.size() + 1  # as estações e o silêncio
+	for k in todas:
 		viu[r.estacao] = true
 		Radio.proxima()
 		for q in 3:
 			await get_tree().process_frame
-	_confere(viu.size() == 5 and viu.has(""), "a tecla passa por todas as estações e pelo silêncio", viu.keys())
+	_confere(viu.size() == todas and viu.has(""), "a tecla passa por todas as estações e pelo silêncio", viu.keys())
 	Radio.proxima()
 	if r.estacao == "":
 		Radio.proxima()
