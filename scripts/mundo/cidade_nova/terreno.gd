@@ -191,6 +191,8 @@ func plantas(perto: Obra, longe: Obra, k: Vector2i) -> void:
 		var e := d[i + 5]
 		var x := Transform3D(Basis(Vector3.UP, d[i + 4]).scaled(Vector3.ONE * e), p)
 		var qual := int(absf(p.x) * 7.0 + absf(p.z) * 3.0)
+		if tipo in ["arvore", "palmeira", "coqueiro", "bananeira", "moita"] and cid.sem_mato(p.x, p.z):
+			continue  # a pista de pouso e o heliponto ficam limpos
 		match tipo:
 			"arvore", "arvore_rua":
 				var cor: Color = VERDES[qual % VERDES.size()]

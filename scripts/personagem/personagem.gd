@@ -71,6 +71,7 @@ var embalo_giro := 0.0
 var remoto := false          ## é o boneco de quem joga noutro computador: a Rede move, ele só se anima
 var remoto_vel := 0.0        ## velocidade que a Rede mandou, para o passo da animação
 var _bracada := 0.0
+var mochila: Mochila = null  ## a mochila a jato, se pegou uma
 
 const DEGRAU := 0.32   ## o meio-fio tem 15 cm; um degrau de escada, uns 20
 
@@ -167,6 +168,18 @@ func _physics_process(dt: float) -> void:
 	if is_instance_valid(levado_por):
 		_de_carona(dt)
 		return
+	if mochila:
+		if comando.jato:
+			comando.jato = false
+			mochila.alternar()
+		elif comando.pular and _fora > 0.2 and not nadando and acao == "" and mochila.ligar():
+			comando.pular = false  # pular no ar liga o jato
+		if mochila.ligada:
+			if nadando:
+				_sair_da_agua()
+			_jato(dt)
+			return
+	comando.jato = false
 	if efeitos.tem("voando"):
 		_voar(dt)
 		return
@@ -434,6 +447,32 @@ func _voar(dt: float) -> void:
 	_anim.no_ar = 1.0
 	_anim.batendo_asas = true
 	_anim.inclina = _anim.inclina.lerp(Vector2(plano.length() * 0.07, 0), 1.0 - exp(-dt * 5.0))
+	_anim.atualizar(dt, 0.0)
+
+func pegar_mochila() -> void:
+	if mochila:
+		return
+	mochila = Mochila.new()
+	mochila.dono = self
+	add_child(mochila)
+
+func _jato(dt: float) -> void:
+	## Mochila a jato: paira sozinho, subir sobe, subir negativo desce e a alavanca anda para onde a câmera olha.
+	_largar_acao()
+	var querer := Vector3(comando.mover.x, 0, -comando.mover.y).limit_length(1.0).rotated(Vector3.UP, comando.olhar)
+	var plano := Vector3(velocity.x, 0, velocity.z).move_toward(querer * mochila.anda, 10.0 * dt)
+	var quer_y := comando.subir * (mochila.sobe if comando.subir > 0.0 else mochila.desce)
+	velocity = Vector3(plano.x, move_toward(velocity.y, quer_y, 16.0 * dt), plano.z)
+	move_and_slide()
+	if querer.length() > 0.1:
+		rotation.y = lerp_angle(rotation.y, atan2(-querer.x, -querer.z), 1.0 - exp(-dt * 6.0))
+	mochila.voar(dt, comando.subir)
+	if is_on_floor() and comando.subir <= 0.05:
+		mochila.pousou(dt)
+	_fora = 0.2
+	barulho = 14.0
+	_anim.no_ar = 1.0
+	_anim.inclina = _anim.inclina.lerp(Vector2(plano.length() * 0.025, 0), 1.0 - exp(-dt * 5.0))
 	_anim.atualizar(dt, 0.0)
 
 func _de_carona(dt: float) -> void:

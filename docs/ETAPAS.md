@@ -92,7 +92,7 @@ O plano completo, com a divisão entre agentes, está em `docs/PLANO.md`; as ima
 Hospital velho, estação e cemitério por dentro, uma pista em cada, alucinações e o final no palanque. A porta do hospital é trancada: Danilo hackeia, Negueba arromba, Dias entra voando. O Souza começa sumido e só é liberado no palanque. Quatro missões em ordem, com cenas de começo e fim; o robô joga tudo na parte `terror`. Falas são rascunho.
 
 ## 6. Mais San Andreas (feita)
-Já vieram com a etapa 4: rádio nos carros com músicas livres, oficina que pinta o carro e zera o procurado, padaria que enche a vida da turma e mais interiores. Rampas de salto com prêmio vieram em 31/12 (quatro na região, parte `saltos` do robô). Faltam outras lojas.
+Já vieram com a etapa 4: rádio nos carros com músicas livres, oficina que pinta o carro e zera o procurado, padaria que enche a vida da turma e mais interiores. Rampas de salto com prêmio vieram em 31/12 (quatro na região, parte `saltos` do robô). Em 01/01/2027 vieram helicóptero (heliponto do hospital), teco-teco (pista do aeroclube) e mochila a jato (escondida no alto do morro), parte `voo` do robô; falta o Danilo pilotar. Faltam outras lojas.
 
 ## 7. Multiplayer (começou em 01/01/2027)
 Um jogador hospeda e os outros entram pelo IP, no mapa, aba de ajustes (ou `-- hospedar` e `-- entrar IP`). Primeira leva feita: cada um manda o próprio boneco 20 vezes por segundo (`scripts/nucleo/rede.gd`); os outros veem o boneco andando, com o nome em cima, e o carro que ele pegou andando; a hora do dia é a de quem hospeda. Parte `rede` do robô abre um segundo jogo e confere.

@@ -114,6 +114,8 @@ func _unhandled_input(e: InputEvent) -> void:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED  # este clique só prende o mouse
 	elif _tecla_de_arma(e):
 		get_viewport().set_input_as_handled()
+	elif e.is_action_pressed("jato") and not alvo.carro:
+		alvo.comando.jato = true
 	elif e.is_action_pressed("nitro") and alvo.carro:
 		alvo.comando.nitro = true
 	elif e.is_action_pressed("golpear"):
@@ -143,8 +145,10 @@ func _physics_process(dt: float) -> void:
 		return
 	c.mover = Vector2(Input.get_axis("esquerda", "direita"), Input.get_axis("tras", "frente"))
 	var pedal := Input.get_action_strength("acelerar") - Input.get_action_strength("re")
-	if alvo.carro and absf(pedal) > 0.05:  # no controle, o carro anda pelos gatilhos
+	var voa := alvo.carro is Aeronave
+	if alvo.carro and not voa and absf(pedal) > 0.05:  # no controle, o carro anda pelos gatilhos
 		c.mover.y = clampf(pedal, -1.0, 1.0)
+	c.subir = Input.get_axis("descer", "subir")  # voando: Espaço e gatilho direito sobem, Ctrl e gatilho esquerdo descem
 	var olho := Vector2(Input.get_axis("olhar_esquerda", "olhar_direita"), Input.get_axis("olhar_cima", "olhar_baixo"))
 	if roda or roda_radio:
 		if olho.length() > 0.3:
@@ -170,7 +174,7 @@ func _physics_process(dt: float) -> void:
 	_coice -= volta
 	_incl -= volta
 	_sem_mouse += dt
-	if alvo.carro and _sem_mouse > 1.2 and alvo.carro.plano().length() > 1.0:
+	if alvo.carro and _sem_mouse > 1.2 and (alvo.carro.plano().length() > 1.0 or voa):  # o helicóptero gira parado
 		# olha entre o bico e o caminho: na derrapagem dá para ver o carro de lado e a rua à frente
 		var quer := alvo.carro.rotation.y - alvo.carro.deriva() * 0.6
 		_vira += (angle_difference(_giro, quer) * 16.0 - _vira * 8.0) * dt  # mola sem balanço
