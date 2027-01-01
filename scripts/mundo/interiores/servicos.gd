@@ -136,7 +136,7 @@ func _linha(i: int) -> void:
 	n.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	h.add_child(n)
 	if not o.has("cor"):
-		h.add_child(Estilo.rotulo(Estilo.dinheiro(preco(o)) if preco(o) > 0 else "no máximo", 15, Estilo.CLARO, true))
+		h.add_child(Estilo.rotulo(Estilo.dinheiro(preco(o)) if preco(o) > 0 else "grátis" if o.faz == "visual" else "no máximo", 15, Estilo.CLARO, true))
 	for q in h.get_children() + [h]:
 		q.mouse_filter = Control.MOUSE_FILTER_IGNORE
 
@@ -171,7 +171,7 @@ func escolher(i: int) -> void:
 	_grana.text = Estilo.dinheiro(Partida.dinheiro)
 	_nome.text = o.nome
 	_jeito.text = o.jeito
-	_compra.text = "Pagar  %s" % Estilo.dinheiro(int(o.preco))
+	_compra.text = "Pagar  %s" % Estilo.dinheiro(int(o.preco)) if int(o.preco) > 0 or o.get("faz", "") != "visual" else "Tirar"
 	_compra.add_theme_color_override("font_color", Estilo.CLARO if Partida.dinheiro >= int(o.preco) else Color(1.0, 0.62, 0.52))
 	if o.has("cor"):
 		_amostra.add_theme_stylebox_override("panel", Estilo.caixa(Color(o.cor), 10, 0, Color(1, 1, 1, 0.25)))
@@ -203,6 +203,7 @@ static func _efeito(o: Dictionary) -> String:
 		"ficha": return "A inspetoria acha que você é outra pessoa."
 		"hora": return "Já são %02dh." % int(Rotina.hora)
 		"treino": return "Nível %d de 3 para a turma toda." % Partida.treino[o.tipo]
+		"visual": return "Ficou no jeito. O espelho está ali." if o.get("peca", "") != "tirar" else "De volta ao de sempre."
 	return ""
 
 static func preco(o: Dictionary) -> int:
@@ -272,6 +273,8 @@ func vender(p: Personagem, o: Dictionary) -> String:
 				Partida.treino[o.tipo] += 1
 				Partida._guardar()
 			return erro
+		"visual":
+			return _visual(p, o)
 		"hora":
 			if Partida.missao != "":
 				return "No meio da missão? Termina primeiro."
@@ -281,3 +284,32 @@ func vender(p: Personagem, o: Dictionary) -> String:
 				Rotina.passar(jogo.ceu.hora)
 			return erro
 	return "Isso acabou."
+
+# ---------- Boné e Cia ----------
+
+func _visual(p: Personagem, o: Dictionary) -> String:
+	## Veste quem está jogando. A peça fica em Partida.visual e volta toda vez que o boneco nasce.
+	var veste: Dictionary = Partida.visual.get(p.id, {})
+	if o.peca == "tirar":
+		if veste.is_empty():
+			return "Você já está do jeito de sempre."
+		var erro := cobrar(int(o.preco))
+		if erro == "":
+			Partida.visual.erase(p.id)
+			Partida._guardar()
+			Roupas.aplicar(p)
+		return erro
+	var peca := {}
+	for k in ["peca", "estilo", "cor", "cor2"]:
+		if o.has(k):
+			peca[k] = o[k]
+	var lugar: String = Roupas.LUGAR[o.peca]
+	if veste.get(lugar, {}) == peca:
+		return "Já está com esse. Olha no espelho."
+	var erro := cobrar(int(o.preco))
+	if erro == "":
+		veste[lugar] = peca
+		Partida.visual[p.id] = veste
+		Partida._guardar()
+		Roupas.aplicar(p)
+	return erro

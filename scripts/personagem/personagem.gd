@@ -103,6 +103,7 @@ func vestir(novo: String) -> void:
 	_visual.rotation.y = PI  # o modelo olha para +Z e o Godot anda para -Z
 	add_child(_visual)
 	_anim = Animador.new(_visual)
+	Roupas.aplicar(self)  # boné, óculos e o resto que ele comprou na Boné e Cia
 
 func _subir_degrau(rumo: Vector3) -> void:
 	## Meio-fio e degrau baixo: a cápsula sozinha não sobe nem 15 cm. Se cabe por cima da parede
