@@ -105,7 +105,7 @@ func _horario() -> void:
 		var v: Dictionary = g.get("visual", {})
 		if not v.is_empty():
 			idades[v.idade] = idades.get(v.idade, 0) + 1
-	_confere(idades.get("crianca", 0) >= 1 and idades.get("idoso", 0) >= 1 and idades.get("adulto", 0) + idades.get("jovem", 0) > idades.get("crianca", 0), "de dia tem criança, idoso, jovem e adulto", idades)
+	_confere(idades.get("idoso", 0) >= 1 and idades.get("adulto", 0) + idades.get("jovem", 0) > idades.get("crianca", 0) + idades.get("idoso", 0), "de manhã tem idoso, e jovem e adulto são a maioria", idades)
 	# saída da aula no portão do colégio
 	var c := jogo.cidade
 	jogo.ceu.hora = 12.2
@@ -125,9 +125,15 @@ func _comportamentos() -> void:
 	jogo.ceu.hora = 17.5
 	_por(c.pontos["praca_nova"] if c.pontos.has("praca_nova") else c.pontos["praca"])
 	var viu := {}
+	var idades := {}
 	for k in 30:
 		await _espera(0.5)
 		for g in ge.lista:
+			var idade: String = g.get("visual", {}).get("idade", "")
+			if not g.has("escola") and idade != "":
+				if not idades.has(idade):
+					idades[idade] = {}
+				idades[idade][g.no] = true
 			if g.anim.celular > 0.5 and g.fixo.is_empty():
 				viu.celular = true
 			if g.has("par"):
@@ -136,8 +142,9 @@ func _comportamentos() -> void:
 				viu.sentado = true
 			if g.anim.andar == "anda_formal" and g.fixo.is_empty():
 				viu.formal = true
-		if viu.size() == 4:
+		if viu.size() == 4 and idades.get("crianca", {}).size() > 0 and k > 10:
 			break
+	_confere(idades.get("crianca", {}).size() >= 1 and idades.get("idoso", {}).size() >= 1, "no fim da tarde tem criança e idoso na rua", idades.keys().map(func(i): return "%s %d" % [i, idades[i].size()]))
 	_confere(viu.has("sentado") and viu.size() >= 3 and ge.duplas > 0, "na rua movimentada tem quem senta, anda junto, olha o celular e anda de outro jeito", "%s, %d duplas saíram" % [viu.keys(), ge.duplas])
 	var l := ge.na_calcada(jogo.jogador.global_position + Vector3(3, 0, 0))
 	# idoso anda com passo formal, mais devagar; a dupla anda lado a lado
