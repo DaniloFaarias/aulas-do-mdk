@@ -87,10 +87,10 @@ func _tecla_de_arma(e: InputEvent) -> bool:
 		if roda and roda_mira.length() > 20.0:
 			c.sacar = Armas.na_roda(Partida.bolsa(alvo), roda_mira)
 		roda = false
-	elif e is InputEventMouseButton and e.is_action_pressed("atirar") and not _na_mao().is_empty():
+	elif not e is InputEventKey and e.is_action_pressed("atirar") and not _na_mao().is_empty():
 		_gatilho = true
 		c.atirar = true
-	elif e is InputEventMouseButton and e.is_action_pressed("mirar") and _na_mao().get("uso", "pancada") != "pancada":
+	elif not e is InputEventKey and e.is_action_pressed("mirar") and _na_mao().get("uso", "pancada") != "pancada":
 		pass  # quem segura o botão é lido em _physics_process
 	else:
 		return false
@@ -142,6 +142,17 @@ func _physics_process(dt: float) -> void:
 		roda = false
 		return
 	c.mover = Vector2(Input.get_axis("esquerda", "direita"), Input.get_axis("tras", "frente"))
+	var pedal := Input.get_action_strength("acelerar") - Input.get_action_strength("re")
+	if alvo.carro and absf(pedal) > 0.05:  # no controle, o carro anda pelos gatilhos
+		c.mover.y = clampf(pedal, -1.0, 1.0)
+	var olho := Vector2(Input.get_axis("olhar_esquerda", "olhar_direita"), Input.get_axis("olhar_cima", "olhar_baixo"))
+	if roda or roda_radio:
+		if olho.length() > 0.3:
+			roda_mira = olho.normalized() * 90.0
+	elif olho.length() > 0.0:  # a alavanca direita gira a câmera
+		_giro -= olho.x * 2.7 * dt * Ajustes.sensibilidade
+		_incl = clampf(_incl - olho.y * 1.9 * dt * Ajustes.sensibilidade, -1.1, 0.75)
+		_sem_mouse = 0.0
 	c.correr = Input.is_action_pressed("correr")
 	c.agachar = Input.is_action_pressed("agachar")
 	c.freio_mao = Input.is_action_pressed("freio_mao")

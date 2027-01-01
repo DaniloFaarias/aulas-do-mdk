@@ -26,9 +26,7 @@ jobs:
         run: bash ferramentas/windows.sh
       - name: Confere o que o jogo lê cru
         run: |
-          for f in assets/predios/altura.bin assets/predios/planta.bin dados/cidade_nova.json; do
-            grep -aqF "$f" exportado/windows/AulasDoMDK.pck || { echo "falta no pacote: $f"; exit 1; }
-          done
+          python3 ferramentas/confere_pacote.py exportado/windows/AulasDoMDK.pck
       - name: Publica em Releases
         env:
           GH_TOKEN: ${{ github.token }}

@@ -272,8 +272,12 @@ func _recarregar() -> void:
 		mostrar(4)
 
 static func ip_da_casa() -> String:
-	## O endereço deste computador na rede de casa, o que a turma digita para entrar.
-	for a in IP.get_local_addresses():
+	## O endereço que a turma digita para entrar. O do Radmin VPN (26.x.x.x) vem primeiro: é o que a turma usa.
+	var l := IP.get_local_addresses()
+	for a in l:
+		if a.begins_with("26."):
+			return a
+	for a in l:
 		if a.begins_with("192.168.") or a.begins_with("10.") or a.begins_with("172."):
 			return a
 	return "127.0.0.1"
@@ -330,7 +334,7 @@ func _turma_online() -> void:
 		mostrar(4))
 	h.add_child(entrar)
 	var d := _linha(Callable(), 30.0)
-	_coluna(d, Estilo.rotulo("Na mesma rede de casa: quem hospeda passa o IP %s. Pela internet, o roteador de quem hospeda precisa abrir a porta %d (UDP)." % [ip_da_casa(), Rede.PORTA], 13, Estilo.CINZA))
+	_coluna(d, Estilo.rotulo("Pelo Radmin VPN: todos na mesma sala, e quem hospeda passa o IP %s. Se o Windows perguntar, deixe o jogo usar a rede (porta %d)." % [ip_da_casa(), Rede.PORTA], 13, Estilo.CINZA))
 
 static func _valor(campo: String) -> Variant:
 	match campo:

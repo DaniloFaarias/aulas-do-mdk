@@ -274,7 +274,7 @@ func abrir_mapa(sim: bool) -> void:
 func _unhandled_input(e: InputEvent) -> void:
 	if Partida.cena != "":
 		return
-	if e.is_action_pressed("mapa") or (mapa_aberto and e.is_action_pressed("soltar_mouse")):
+	if e.is_action_pressed("mapa") or (mapa_aberto and (e.is_action_pressed("soltar_mouse") or e is InputEventJoypadButton and e.is_action_pressed("voltar"))):
 		abrir_mapa(not mapa_aberto)
 		get_viewport().set_input_as_handled()
 	elif mapa_aberto and _mapa.tecla(e):

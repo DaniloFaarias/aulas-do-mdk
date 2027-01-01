@@ -22,7 +22,8 @@ Aulas do MDK
 Abra AulasDoMDK.exe. Deixe o .pck na mesma pasta.
 Para jogar com a turma: M abre o mapa, aba Ajustes, "Jogar com a turma".
 Quem hospeda aperta Hospedar e passa o IP. Os outros digitam o IP e apertam Entrar.
-Na primeira vez, o Windows pergunta se deixa o jogo usar a rede: deixe.
+Pela internet: todos entram na mesma sala do Radmin VPN e usam o IP do Radmin (26.x.x.x) de quem hospeda.
+Na primeira vez, o Windows pergunta se deixa o jogo usar a rede: deixe (marque redes privadas e públicas).
 T
 ( cd exportado && rm -f AulasDoMDK-windows.zip && python3 -m zipfile -c AulasDoMDK-windows.zip windows )
 ls -la exportado/AulasDoMDK-windows.zip

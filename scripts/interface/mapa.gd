@@ -163,6 +163,14 @@ func _nova_risca() -> StyleBoxFlat:
 	return s
 
 func tecla(e: InputEvent) -> bool:
+	if e is InputEventJoypadButton and e.pressed:  # no controle, LB e RB trocam de aba
+		if e.is_action("aba_anterior"):
+			trocar_aba(aba - 1)
+			return true
+		if e.is_action("aba_proxima"):
+			trocar_aba(aba + 1)
+			return true
+		return false
 	if e is InputEventKey and e.pressed and not e.echo:
 		match e.physical_keycode:
 			KEY_Q: trocar_aba(aba - 1)

@@ -44,9 +44,7 @@ jobs:
       - name: Confere o que o jogo lê cru
         run: |
           test -s exportado/web/coi.js
-          for f in assets/predios/altura.bin assets/predios/planta.bin assets/predios/planta.json assets/predios/letreiros.json dados/cidade_nova.json; do
-            grep -aqF "$f" exportado/web/*.pck || { echo "falta no pacote: $f"; exit 1; }
-          done
+          python3 ferramentas/confere_pacote.py exportado/web/*.pck
       # O pacote do jogo passa de 100 MB, o limite de arquivo do git; por isso vai como artefato direto para o Pages.
       # Em Settings > Pages, a origem tem de estar em "GitHub Actions".
       - uses: actions/upload-pages-artifact@v3

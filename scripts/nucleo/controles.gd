@@ -14,6 +14,23 @@ const TECLAS := {
 	"nitro": [KEY_SHIFT],  # só dirigindo; a pé o Shift continua sendo correr
 }
 
+## Controle de videogame, no jeito do Xbox (no de PlayStation: A = X, B = bola, X = quadrado, Y = triângulo).
+const BOTOES := {
+	"pular": [JOY_BUTTON_A], "freio_mao": [JOY_BUTTON_A], "pular_cena": [JOY_BUTTON_A],
+	"esquivar": [JOY_BUTTON_B], "golpear": [JOY_BUTTON_X], "atirar": [JOY_BUTTON_X], "usar": [JOY_BUTTON_Y],
+	"correr": [JOY_BUTTON_RIGHT_SHOULDER], "nitro": [JOY_BUTTON_RIGHT_SHOULDER], "arma_roda": [JOY_BUTTON_LEFT_SHOULDER],
+	"agachar": [JOY_BUTTON_LEFT_STICK], "buzina": [JOY_BUTTON_RIGHT_STICK], "recarregar": [JOY_BUTTON_RIGHT_STICK],
+	"poder_1": [JOY_BUTTON_DPAD_UP], "poder_2": [JOY_BUTTON_DPAD_LEFT], "poder_3": [JOY_BUTTON_DPAD_RIGHT], "lanterna": [JOY_BUTTON_DPAD_DOWN],
+	"mapa": [JOY_BUTTON_START], "turma": [JOY_BUTTON_BACK],
+	"aba_anterior": [JOY_BUTTON_LEFT_SHOULDER], "aba_proxima": [JOY_BUTTON_RIGHT_SHOULDER], "voltar": [JOY_BUTTON_B],
+}
+## Alavancas e gatilhos: ação -> [eixo, lado]. O gatilho direito acelera e atira, o esquerdo freia e mira.
+const EIXOS := {
+	"esquerda": [JOY_AXIS_LEFT_X, -1.0], "direita": [JOY_AXIS_LEFT_X, 1.0], "frente": [JOY_AXIS_LEFT_Y, -1.0], "tras": [JOY_AXIS_LEFT_Y, 1.0],
+	"olhar_esquerda": [JOY_AXIS_RIGHT_X, -1.0], "olhar_direita": [JOY_AXIS_RIGHT_X, 1.0], "olhar_cima": [JOY_AXIS_RIGHT_Y, -1.0], "olhar_baixo": [JOY_AXIS_RIGHT_Y, 1.0],
+	"acelerar": [JOY_AXIS_TRIGGER_RIGHT, 1.0], "atirar": [JOY_AXIS_TRIGGER_RIGHT, 1.0], "re": [JOY_AXIS_TRIGGER_LEFT, 1.0], "mirar": [JOY_AXIS_TRIGGER_LEFT, 1.0],
+}
+
 const MOUSE := {"golpear": MOUSE_BUTTON_LEFT, "esquivar": MOUSE_BUTTON_RIGHT,
 	"atirar": MOUSE_BUTTON_LEFT, "mirar": MOUSE_BUTTON_RIGHT, "arma_proxima": MOUSE_BUTTON_WHEEL_DOWN, "arma_anterior": MOUSE_BUTTON_WHEEL_UP}
 
@@ -33,3 +50,22 @@ func _enter_tree() -> void:
 		var e := InputEventMouseButton.new()
 		e.button_index = MOUSE[acao]
 		InputMap.action_add_event(acao, e)
+	for acao in BOTOES:
+		if not InputMap.has_action(acao):
+			InputMap.add_action(acao, 0.2)
+		for b in BOTOES[acao]:
+			var e := InputEventJoypadButton.new()
+			e.button_index = b
+			e.device = -1  # qualquer controle
+			InputMap.action_add_event(acao, e)
+	for acao in EIXOS:
+		if not InputMap.has_action(acao):
+			InputMap.add_action(acao, 0.2)
+		var e := InputEventJoypadMotion.new()
+		e.axis = EIXOS[acao][0]
+		e.axis_value = EIXOS[acao][1]
+		e.device = -1
+		InputMap.action_add_event(acao, e)
+
+static func com_controle() -> bool:
+	return not Input.get_connected_joypads().is_empty()
