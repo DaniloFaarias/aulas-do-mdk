@@ -40,5 +40,20 @@
   "itens": [
    {"nome": "Nitro", "preco": 60, "faz": "nitro", "cargas": 3, "maximo": 9, "segundos": 3.0, "empurrao": 13.0, "vmax": 1.4, "jeito": "Três garrafinhas azuis. Dirigindo, aperte Shift: três segundos de empurrão em qualquer carro."},
    {"nome": "Pneu reforçado", "preco": 220, "faz": "peca", "peca": "pneu", "aderencia": 1.3, "derrapa": 0.7, "pouso": 1.9, "jeito": "Borracha de caminhão de lixo. Escorrega menos na curva e aguenta pouso torto de rampa."},
-   {"nome": "Suspensão esportiva", "preco": 160, "faz": "peca", "peca": "suspensao", "mola": 0.55, "de_lado": 1.35, "jeito": "Mola cortada com serrote. Balança menos e é mais difícil virar de lado numa batida."}]}
+   {"nome": "Suspensão esportiva", "preco": 160, "faz": "peca", "peca": "suspensao", "mola": 0.55, "de_lado": 1.35, "jeito": "Mola cortada com serrote. Balança menos e é mais difícil virar de lado numa batida."}]},
+ "bone": {"_leia": "faz visual: veste uma peça feita por código (scripts/personagem/roupas.gd) em quem está jogando e guarda em Partida.visual. peca: bone (estilo reto, curvo ou tras), oculos (escuro ou espelho), corrente, colete ou jaqueta; tirar tira tudo. cor e cor2 em #hex.",
+  "titulo": "Boné e Cia", "fala": "Boné, óculos e corrente. Provador é ali, espelho é de graça, fiado é que não.",
+  "itens": [
+   {"nome": "Boné aba reta preto", "preco": 40, "faz": "visual", "peca": "bone", "estilo": "reto", "cor": "#1c1d22", "cor2": "#e9e4d6", "jeito": "Aba reta com o adesivo ainda colado, que é para todo mundo ver que é novo."},
+   {"nome": "Boné aba reta vermelho", "preco": 40, "faz": "visual", "peca": "bone", "estilo": "reto", "cor": "#b3271f", "cor2": "#1c1d22", "jeito": "Vermelho de longe. A inspetoria também vê de longe, mas tudo bem."},
+   {"nome": "Boné aba curva azul", "preco": 30, "faz": "visual", "peca": "bone", "estilo": "curvo", "cor": "#2c4f9c", "cor2": "#e9e4d6", "jeito": "Aba dobrada na mão, do jeito certo. Combina com tudo e com nada."},
+   {"nome": "Boné de tiozão bege", "preco": 20, "faz": "visual", "peca": "bone", "estilo": "curvo", "cor": "#c7b186", "cor2": "#6b5838", "jeito": "O do churrasco de domingo. Vem com cheiro de carvão de brinde."},
+   {"nome": "Boné pra trás branco", "preco": 35, "faz": "visual", "peca": "bone", "estilo": "tras", "cor": "#e7e5de", "cor2": "#2a2b30", "jeito": "Virado para trás, porque o sol nunca vem de trás. Nunca."},
+   {"nome": "Boné pra trás verde", "preco": 35, "faz": "visual", "peca": "bone", "estilo": "tras", "cor": "#2f7a3f", "cor2": "#e3c43d", "jeito": "Verde e amarelo, para a Copa ou para o churrasco da Copa."},
+   {"nome": "Óculos escuros", "preco": 45, "faz": "visual", "peca": "oculos", "estilo": "escuro", "cor": "#141416", "cor2": "#1a262b", "jeito": "Escuro até de noite. Principalmente de noite."},
+   {"nome": "Óculos espelhado", "preco": 60, "faz": "visual", "peca": "oculos", "estilo": "espelho", "cor": "#c9c9c6", "cor2": "#5fb0d6", "jeito": "Quem olha vê a si mesmo. Quem usa não vê degrau."},
+   {"nome": "Corrente dourada", "preco": 55, "faz": "visual", "peca": "corrente", "estilo": "grossa", "cor": "#d8a832", "cor2": "#e9d27a", "jeito": "Banhada a ouro de verdade, segundo o rapaz. Com pingente de cebola."},
+   {"nome": "Colete jeans", "preco": 50, "faz": "visual", "peca": "colete", "estilo": "jeans", "cor": "#3c5c8a", "cor2": "#d9c38f", "jeito": "Colete aberto por cima da camisa. Bolso que não cabe nada."},
+   {"nome": "Jaqueta aberta preta", "preco": 60, "faz": "visual", "peca": "jaqueta", "estilo": "aberta", "cor": "#1e1f23", "cor2": "#b5382d", "jeito": "Jaqueta de manga curta com gola e listra vermelha. Calor é detalhe."},
+   {"nome": "Tirar tudo", "preco": 0, "faz": "visual", "peca": "tirar", "jeito": "Volta para o jeito de sempre. O rapaz guarda tudo numa sacola que some."}]}
 }

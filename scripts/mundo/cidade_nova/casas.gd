@@ -164,6 +164,8 @@ func _rampa(x: Dictionary) -> void:
 func _casa_oca(x: Dictionary, nome: String) -> void:
 	## Os lugares que tomaram o lote de uma casa: padaria, boteco e a casa da turma.
 	var cor: Color = {"padaria": Color(0.72, 0.62, 0.46), "boteco": Color(0.42, 0.52, 0.46), "casa": Color(0.58, 0.64, 0.62)}.get(nome, Color(0.7, 0.6, 0.5))
+	if x.has("cor"):  # loja nova escolhe a cor da fachada e do toldo nos dados
+		cor = Color(x.cor)
 	var z := d / 2
 	_sapata(Vector2(w, d), 0.0)
 	_chao_da_frente(0.0)
@@ -196,7 +198,7 @@ func _casa_oca(x: Dictionary, nome: String) -> void:
 		o.placa("p_mdk", Vector3(-1.0, h - 1.1, fr + 0.02), Vector3.BACK, 1.5)
 	else:
 		_letreiro(x.letreiro, 0.0 if nome == "padaria" else -0.4, x.alto + x.piso + 0.12, z + 0.02, 4.4)
-		_toldo(0.0, z + 0.02, 2.95, w - 0.3, Color(0.74, 0.30, 0.16) if nome == "padaria" else Color(0.16, 0.42, 0.28), 1.25)
+		_toldo(0.0, z + 0.02, 2.95, w - 0.3, Color(x.toldo) if x.has("toldo") else Color(0.74, 0.30, 0.16) if nome == "padaria" else Color(0.16, 0.42, 0.28), 1.25)
 		_guarda_corpo(h, z, -z, cor)
 		_coisas_da_laje(h, w, d, 0.0)
 		if nome == "boteco":
