@@ -45,7 +45,7 @@
   {"id": "prancha", "nome": "Prancha", "recarga": 18, "dura": 14, "fala": "Dá pra surfar aqui, é bão.", "som": "poder"}
  ],
  "souza": [
-  {"id": "loucura", "nome": "Loucura", "recarga": 20, "dura": 8, "raio": 100, "fala": "Regra nova: ninguém sabe onde está.", "som": "sumir"},
+  {"id": "loucura", "nome": "Loucura", "recarga": 20, "dura": 8, "raio": 100, "pisca": [7.0, 5.5, 4.0], "pisca_cada": 2.4, "pisca_de_novo": 0.7, "fala": "Regra nova: ninguém sabe onde está. Q de novo: pisca.", "som": "sumir"},
   {"id": "espantar", "nome": "Espantar", "recarga": 12, "dura": 9, "raio": 13, "tonto": 0.7, "empurra": 6, "fala": "SIX SEVEN!!!", "som": "trovao"},
   {"id": "fome", "nome": "Aura de fome", "recarga": 22, "dura": 15, "raio": 14, "cura": 20, "cura_cada": 15, "fala": "Pior q eu tô com fome.", "som": "gelo"}
  ]

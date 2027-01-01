@@ -58,6 +58,9 @@ func _ready() -> void:
 	f.set_anchors_preset(Control.PRESET_FULL_RECT)
 	f.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(f)
+	var louco := LoucuraTela.new()  # os 67, a pichação e os decretos da Loucura do Souza
+	louco.jogo = jogo
+	add_child(louco)
 	_hud.theme = Estilo.tema()
 	_mapa.theme = _hud.theme
 	_mapa.tela = self

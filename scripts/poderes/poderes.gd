@@ -59,6 +59,12 @@ func usar(p: Personagem, qual: int) -> bool:
 	if p.controla:
 		_avisar(p, "Largue o controle primeiro: E.")
 		return false
+	if durando(p, qual) > 0.0 and _gente[p.id].has_method(d.id + "_de_novo"):
+		# a mesma tecla, com o poder ainda no corpo, faz a segunda parte dele (a piscada da Loucura)
+		var e: String = _gente[p.id].call(d.id + "_de_novo", p, d)
+		if e != "":
+			_avisar(p, e)
+		return e == ""
 	if falta(p, qual) > 0.0:
 		_avisar(p, "%s volta em %d s." % [d.nome, ceili(falta(p, qual))])
 		return false
