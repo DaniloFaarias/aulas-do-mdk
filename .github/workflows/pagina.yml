@@ -1,8 +1,14 @@
-# Só roda quando alguém manda, na aba Actions: o Danilo decidiu fechar o repositório e largar a página (31/12/2026).
+# Só roda quando alguém manda, na aba Actions. Em 01/01/2027 o Danilo pediu para testar a página de novo, com o repositório público.
 # O robô joga e, se passar, a versão web vai para a branch gh-pages, que o GitHub Pages mostra.
+# O robô inteiro leva mais que o limite da máquina do GitHub; por padrão roda só as partes rápidas, e o inteiro roda na nossa máquina.
 name: Página do jogo
 on:
   workflow_dispatch:
+    inputs:
+      robo_inteiro:
+        description: "Rodar o robô inteiro antes de publicar (demora mais de uma hora)"
+        type: boolean
+        default: false
 permissions:
   contents: write
 concurrency:
@@ -11,13 +17,18 @@ concurrency:
 jobs:
   publicar:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
       - name: Baixa o Godot e importa o projeto
         run: bash ferramentas/nuvem.sh
       - name: O robô joga
-        run: godot --headless --path . --fixed-fps 60 res://testes/robo.tscn
+        run: |
+          if [ "${{ inputs.robo_inteiro }}" = "true" ]; then
+            godot --headless --path . --fixed-fps 60 res://testes/robo.tscn
+          else
+            godot --headless --path . --fixed-fps 60 res://testes/robo.tscn -- pista nova mapa hud
+          fi
       - uses: actions/cache@v4
         with:
           path: ~/.local/share/godot/export_templates
