@@ -56,8 +56,8 @@ O Danilo voltou a trabalhar na sessão do Claude Code na nuvem. Tudo abaixo est�
 - Continuam instáveis os da tabela acima.
 
 ### Fila do Danilo, nesta ordem
-1. **Atualização automática:** ao abrir, o jogo confere o último release no GitHub e baixa só o `.pck` novo, mantendo o `.exe`, para quem já baixou continuar com o mesmo arquivo.
-2. **Bugs:** o carro sai voando pelo mapa quando se usa diálogo ou arma dentro do carro; multiplayer na mesma rede de casa sem Radmin não conectou (ver firewall do Windows, porta 7777 UDP, IP mostrado).
+1. ~~Atualização automática~~: feita em 01/01 à noite. Falta ver a primeira troca num Windows de verdade.
+2. ~~Bugs~~: tiro lançando o carro e IP da rede de casa, corrigidos. Com diálogo o carro não voou em nenhum teste: perguntar ao Danilo em qual missão. Falta testar a rede de casa em dois computadores.
 3. **Mundo igual no multiplayer:** hoje cada um vê seu próprio trânsito, gente e polícia; o Danilo quer quem hospeda como dono do estado.
 4. **Controle igual ao GTA 5**, cobrindo tudo, e o HUD trocando as teclas pelos botões do controle quando ele é usado.
 5. **Códigos como no San Andreas**, digitados no jogo; um deles libera o Souza (modo livre). O Souza hoje volta na missão do palanque.

@@ -235,6 +235,9 @@ func _em_cena(sim: bool) -> void:
 		_txt[nome].visible = sim
 	for c in _pilhas + [_radar, _armas, _txt.bairro]:
 		c.visible = not sim
+	if sim:  # os poderes só voltam quando alguém pedir de novo
+		_ve_poderes = 0.0
+		_poderes.visible = false
 
 func _cinema(dt: float) -> void:
 	_clarao = maxf(0.0, _clarao - dt * 1.6)
