@@ -36,11 +36,10 @@ Ainda instáveis:
 Não remova nem afrouxe conferência sem o Danilo aprovar.
 
 ## Próximo passo
-1. Olhar as falhas instáveis da tabela.
-2. Tirar fotos da versão junta e olhar. As que existem são de cada frente separada.
-3. Atualizar `docs/ETAPAS.md`, `docs/PLANO.md`, `CLAUDE.md` (partes `agua` e `interiores`) e o diário com a rodada D.
-4. Resto do acabamento: postes, vitrines, luz da noite, orla.
-5. Etapa 5, a história de terror. Depois a etapa 6 e, por último, o multiplayer.
+1. Etapa 5, a história de terror: uma pista no hospital velho, na estação velha e na cripta; alucinações; a porta trancada do hospital (Danilo hackeia, Negueba arromba, Dias entra voando); o Souza sumido até o palanque; o final no palanque.
+2. Olhar as falhas instáveis da tabela.
+3. Etapa 6: outras lojas, rampas e saltos. Por último, o multiplayer.
+4. Vozes só no fim, a pedido do Danilo, e com autorização de cada pessoa.
 
 ## Esperando o Danilo
 Nada disto trava o trabalho: jogar e medir a fluidez no PC (F3), aprovar as falas, os preços das armas e os nomes das cidades. Vozes só com autorização de cada pessoa, porque custam dinheiro.
