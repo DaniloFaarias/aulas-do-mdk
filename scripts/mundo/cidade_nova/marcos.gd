@@ -157,7 +157,11 @@ func _mercado() -> void:
 		o.colide(Vector3(1.5, 0.8, 0.9), Vector3(x, 0.4, d / 2 + 0.9))
 
 func _adega() -> void:
-	_loja("adega", "ADEGA", 14.0, 12.0)
+	## O prédio da adega virou a Academia do Bairro; a reserva continua com o nome velho.
+	_abre("adega", 14.0, 12.0, 7.0)
+	l.nome = "ACADEMIA"
+	l.oca = "academia"
+	_centro()
 
 func _lan() -> void:
 	_loja("lan", "LAN HOUSE", 14.0, 12.0)

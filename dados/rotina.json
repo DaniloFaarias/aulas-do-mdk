@@ -24,7 +24,7 @@
   "lanche": [[10, 22]],
   "hotel": [[0, 24]],
   "fliperama": [[12, 22]],
-  "colegio": [[6.5, 18]]
+  "colegio": [[6.5, 18]], "academia": [[6, 22]]
  },
  "colegio": {"entra": [6.4, 7.6], "sai": [[12.0, 12.7], [17.0, 17.8]], "longe": 420, "parte": 0.5},
  "cachorro": 0.09,

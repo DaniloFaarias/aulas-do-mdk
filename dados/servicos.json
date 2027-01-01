@@ -1,5 +1,5 @@
 {
- "_leia": "O que cada balcão vende. itens: nome, preco em reais, jeito (a conversa) e o que faz, com os números. faz é uma função de scripts/mundo/interiores/servicos.gd: curar (vida; turma = todo mundo), folego (segundos sem cansar), arma (id em dados/armas.json), ficha (tira estrelas de procurado), hora (passa o tempo). Missão com relógio não corre com o painel aberto.",
+ "_leia": "O que cada balcão vende. itens: nome, preco em reais, jeito (a conversa) e o que faz, com os números. faz é uma função de scripts/mundo/interiores/servicos.gd: curar (vida; turma = todo mundo), folego (segundos sem cansar), arma (id em dados/armas.json), ficha (tira estrelas de procurado), hora (passa o tempo), treino (tipo corrida ou forca: um nível a mais para a turma toda, até 3; o preço é o do primeiro nível e dobra a cada um). Missão com relógio não corre com o painel aberto.",
  "oficina": {"titulo": "Oficina do Fusca", "preco": 50, "fala": "Troca a cor, desamassa e some com a fama. R$ 50, sem nota.",
   "cores": [["Vermelho laje", "#a8231c"], ["Laranja cone", "#d86a1c"], ["Amarelo ovo", "#e0b02c"], ["Verde mata", "#2f6b3a"], ["Azul piscina", "#2f8fb0"], ["Azul noite", "#1f3560"], ["Roxo cebola", "#6d3a78"], ["Rosa chiclete", "#d2718f"], ["Branco geladeira", "#e6e4dc"], ["Prata panela", "#8f959a"], ["Marrom café", "#5a3a26"], ["Preto fosco", "#1b1d20"]]},
  "padaria": {"titulo": "Padaria Pão da Laje", "fala": "Saiu fornada agora. A de cebola acabou, o moço de roxo levou tudo.",
@@ -30,5 +30,9 @@
   "itens": [
    {"nome": "Curativo completo", "preco": 30, "faz": "curar", "vida": 100, "jeito": "Vida cheia para um. Vem com adesivo de cebola."},
    {"nome": "Soro na veia", "preco": 10, "faz": "curar", "vida": 40, "jeito": "Quarenta de vida e uma bronca."}]},
- "fliperama": {"titulo": "Cebola na Tábua", "preco": 2, "fala": "Corte a cebola quando a faca passar no verde. Três erros e a cebola ganha.", "respeito": [[8, 1], [16, 2], [30, 4]], "por_dia": 6}
+ "fliperama": {"titulo": "Cebola na Tábua", "preco": 2, "fala": "Corte a cebola quando a faca passar no verde. Três erros e a cebola ganha.", "respeito": [[8, 1], [16, 2], [30, 4]], "por_dia": 6},
+ "academia": {"titulo": "Academia do Bairro", "fala": "Primeira semana é de graça. Esta é a segunda.",
+  "itens": [
+   {"nome": "Treino de corrida", "preco": 80, "faz": "treino", "tipo": "corrida", "jeito": "Esteira até enjoar. A turma toda corre mais tempo sem cansar."},
+   {"nome": "Treino de força", "preco": 100, "faz": "treino", "tipo": "forca", "jeito": "Supino com anilha enferrujada. A turma toda aguenta mais pancada."}]}
 }

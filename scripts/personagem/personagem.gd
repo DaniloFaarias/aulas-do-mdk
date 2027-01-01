@@ -180,7 +180,7 @@ func _physics_process(dt: float) -> void:
 	if efeitos.tem("controlando") or efeitos.tem("na_roda"):
 		querer = Vector3.ZERO
 	var correndo := comando.correr and not _cansado and not comando.agachar and not mirando and querer.length() > 0.1
-	folego = clampf(folego + (-16.0 if correndo and not efeitos.tem("folego") else 11.0) * dt, 0.0, 100.0)
+	folego = clampf(folego + (-16.0 * _treino_corrida() if correndo and not efeitos.tem("folego") else 11.0) * dt, 0.0, 100.0)
 	if folego <= 0.0:
 		_cansado = true
 	elif folego > 25.0:
@@ -558,9 +558,15 @@ func apontar_lanterna(inclinacao: float) -> void:
 func levar_dano(q: float) -> void:
 	if vida <= 0.0 or em_cena or efeitos.tem("protegido"):
 		return
+	if id in Jogo.TURMA:  # a academia: cada nível de força tira 12% da pancada
+		q *= 1.0 - 0.12 * Partida.treino.forca
 	vida = maxf(0.0, vida - q)
 	if vida <= 0.0:
 		caiu.emit()
+
+func _treino_corrida() -> float:
+	## A academia: cada nível de corrida gasta 15% menos fôlego. Só a turma treina.
+	return 1.0 - 0.15 * Partida.treino.corrida if id in Jogo.TURMA else 1.0
 
 func _seguir() -> void:
 	## A turma anda ao lado, sem tapar a câmera.

@@ -132,11 +132,11 @@ func _linha(i: int) -> void:
 		c.custom_minimum_size = Vector2(34, 18)
 		c.add_theme_stylebox_override("panel", Estilo.caixa(Color(o.cor), 5, 0, Color(1, 1, 1, 0.35)))
 		h.add_child(c)
-	var n := Estilo.rotulo(o.nome, 16)
+	var n := Estilo.rotulo(o.nome + (" (%d de 3)" % Partida.treino[o.tipo] if o.faz == "treino" else ""), 16)
 	n.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	h.add_child(n)
 	if not o.has("cor"):
-		h.add_child(Estilo.rotulo(Estilo.dinheiro(int(o.preco)), 15, Estilo.CLARO, true))
+		h.add_child(Estilo.rotulo(Estilo.dinheiro(preco(o)) if preco(o) > 0 else "no máximo", 15, Estilo.CLARO, true))
 	for q in h.get_children() + [h]:
 		q.mouse_filter = Control.MOUSE_FILTER_IGNORE
 
@@ -202,7 +202,15 @@ static func _efeito(o: Dictionary) -> String:
 		"arma": return "Está no bolso. Roda do mouse troca."
 		"ficha": return "A inspetoria acha que você é outra pessoa."
 		"hora": return "Já são %02dh." % int(Rotina.hora)
+		"treino": return "Nível %d de 3 para a turma toda." % Partida.treino[o.tipo]
 	return ""
+
+static func preco(o: Dictionary) -> int:
+	## Treino dobra de preço a cada nível; no terceiro acabou. O resto tem preço fixo.
+	if o.get("faz", "") == "treino":
+		var n: int = Partida.treino[o.tipo]
+		return 0 if n >= 3 else int(o.preco) * (1 << n)
+	return int(o.preco)
 
 # ---------- o que se paga ----------
 
@@ -255,6 +263,14 @@ func vender(p: Personagem, o: Dictionary) -> String:
 			var erro := cobrar(int(o.preco))
 			if erro == "":
 				Partida.procurado = maxf(0.0, ceilf(Partida.procurado) - float(o.estrelas))
+			return erro
+		"treino":
+			if Partida.treino[o.tipo] >= 3:
+				return "Esse treino já está no máximo. Mais que isso, só atleta."
+			var erro := cobrar(preco(o))
+			if erro == "":
+				Partida.treino[o.tipo] += 1
+				Partida._guardar()
 			return erro
 		"hora":
 			if Partida.missao != "":

@@ -13,6 +13,7 @@
    "vaos": [[-6.0, 6.4, 0.4, 2.8, "vidro"], [0, 3.2, 0, 2.7, "porta"], [6.0, 6.4, 0.4, 2.8, "vidro"]]},
   "fliperama": {"nome": "Fliperama", "reserva": "fliperama", "tam": [26, 18], "recuo": 7.5, "alto": 4.0, "hora": "fliperama",
    "vaos": [[-8.0, 5.6, 0.5, 2.8, "vidro"], [0, 2.8, 0, 2.7, "porta"], [8.0, 5.6, 0.5, 2.8, "vidro"]]},
+  "academia": {"nome": "Academia do Bairro", "reserva": "adega", "tam": [14, 12], "recuo": 7, "alto": 3.4, "hora": "academia", "mapa": "loja", "vaos": [[-4.0, 4.2, 0.7, 2.7, "vidro"], [0, 1.9, 0, 2.5, "porta"], [4.0, 4.2, 0.7, 2.7, "vidro"]]},
   "lan": {"nome": "Lan house do Danilo", "reserva": "lan", "tam": [14, 12], "recuo": 7, "alto": 3.2, "hora": "fliperama",
    "vaos": [[-4.0, 4.2, 0.7, 2.7, "vidro"], [0, 1.9, 0, 2.5, "porta"], [4.0, 4.2, 0.7, 2.7, "vidro"]]},
   "hospital": {"nome": "Hospital Santa Aurora", "reserva": "hospital", "tam": [46, 15], "recuo": 15, "alto": 3.3,

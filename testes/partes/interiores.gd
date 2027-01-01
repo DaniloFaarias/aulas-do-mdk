@@ -196,7 +196,8 @@ func _balcoes() -> void:
 	Partida.missao = ""
 	Partida.procurado = 0.0
 	var ruins := []
-	for nome in ["padaria", "boteco", "mercado", "atacadao", "lan", "hospital"]:
+	for nome in ["padaria", "boteco", "mercado", "atacadao", "lan", "hospital", "academia"]:
+		Partida.treino = {"corrida": 0, "forca": 0}
 		if not await _abrir_balcao(nome):
 			ruins.append(nome + " não abriu")
 			continue
@@ -222,7 +223,7 @@ func _balcoes() -> void:
 			Partida.bolsa(p).itens.clear()
 			it.servicos.escolher(i)
 			it.servicos.comprar()
-			var fez: bool = {"curar": p.vida == minf(100.0, 10.0 + float(o.get("vida", 0))), "folego": p.efeitos.tem("folego"), "arma": Partida.bolsa(p).itens.has(o.get("arma", "")), "ficha": Partida.procurado == 1.0, "hora": absf(jogo.ceu.hora - 15.0) < 0.05}[o.faz]
+			var fez: bool = {"curar": p.vida == minf(100.0, 10.0 + float(o.get("vida", 0))), "folego": p.efeitos.tem("folego"), "arma": Partida.bolsa(p).itens.has(o.get("arma", "")), "ficha": Partida.procurado == 1.0, "hora": absf(jogo.ceu.hora - 15.0) < 0.05, "treino": Partida.treino.get(o.get("tipo", ""), 0) == 1}[o.faz]
 			if not fez or Partida.dinheiro != tinha - int(o.preco):
 				ruins.append("%s: %s não fez efeito ou cobrou errado" % [nome, o.nome])
 		await _tecla(KEY_ESCAPE)

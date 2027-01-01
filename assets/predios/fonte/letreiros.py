@@ -135,6 +135,9 @@ picho('p_cebola2', 'CEBOLA', 's', (226, 90, 150, 255), (80, 16, 70, 255), 420, 1
 picho('p_mdk3', 'M.D.K', 'y', (30, 30, 34, 255), (30, 30, 34, 255), 340, 130, 0.0)
 picho('p_67c', '67', 'm', (30, 30, 90, 255), (30, 30, 90, 255), 160, 130, 0.0)
 picho('p_souza', 'SOUZA VOLTA', 'y', (140, 20, 24, 255), (140, 20, 24, 255), 420, 110, 0.0)
+# lojas da etapa 6: no fim da folha, para não mexer no lugar das outras
+for t, f, l, k in [('ACADEMIA', 'verm', 'branco', 'a'), ('BONÉ E CIA', 'preto', 'amar', 'b'), ('AUTOPEÇAS', 'azul', 'amar', 'a')]:
+    placa(t, t, f, l, k, borda=l)
 folha.save(SAI + '/letreiros.png', optimize=True)
 json.dump(onde, open(SAI + '/letreiros.json', 'w', encoding='utf-8'), ensure_ascii=False)
 print(len(onde), 'peças, até', cy + linha)
