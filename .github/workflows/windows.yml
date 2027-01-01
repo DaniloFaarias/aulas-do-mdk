@@ -1,0 +1,42 @@
+# Jogo para Windows, para a turma baixar e jogar junto (o multiplayer não roda no navegador).
+# Roda quando alguém manda, na aba Actions. O zip vai para a versão "windows-ultima", na página Releases do repositório.
+name: Jogo para Windows
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: windows
+  cancel-in-progress: true
+jobs:
+  exportar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: Baixa o Godot e importa o projeto
+        run: bash ferramentas/nuvem.sh
+      - name: O robô joga as partes rápidas
+        run: godot --headless --path . --fixed-fps 60 res://testes/robo.tscn -- pista nova rede
+      - uses: actions/cache@v4
+        with:
+          path: ~/.local/share/godot/export_templates
+          key: modelos-windows-4.8
+      - name: Exporta para Windows
+        run: bash ferramentas/windows.sh
+      - name: Confere o que o jogo lê cru
+        run: |
+          for f in assets/predios/altura.bin assets/predios/planta.bin dados/cidade_nova.json; do
+            grep -aqF "$f" exportado/windows/AulasDoMDK.pck || { echo "falta no pacote: $f"; exit 1; }
+          done
+      - name: Publica em Releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          N="Versão de $(TZ=America/Sao_Paulo date '+%d/%m %H:%M') ($(git log -1 --format=%h))"
+          if gh release view windows-ultima >/dev/null 2>&1; then
+            gh release upload windows-ultima exportado/AulasDoMDK-windows.zip --clobber
+            gh release edit windows-ultima --title "Aulas do MDK para Windows" --notes "$N"
+          else
+            gh release create windows-ultima exportado/AulasDoMDK-windows.zip --prerelease --target "$GITHUB_SHA" --title "Aulas do MDK para Windows" --notes "$N"
+          fi
