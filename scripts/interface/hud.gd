@@ -1,6 +1,6 @@
 class_name HudBarras
 extends Control
-## As três barras do canto, em cima do radar: vida (coração, rosa), fôlego (raio, verde-água) e procurado (olho, roxo).
+## As três barras do canto, entre a hora e o dinheiro: vida (coração, rosa), fôlego (raio, verde-água) e procurado (olho, roxo).
 ## Cada uma é um ícone num círculo escuro e uma barra fina e comprida. O procurado só aparece com polícia
 ## atrás, e tem cinco marquinhas, uma por estrela. Os poderes, em tela.gd, usam as mesmas peças daqui.
 
@@ -11,13 +11,14 @@ const RAIO := 15.0        ## do círculo do ícone
 const MIUDO := 10.0       ## o mesmo círculo, nas três barras do canto
 const ALTO := 7.0         ## da barra
 const LINHA := 23.0       ## de uma barra para a outra
+const LARG := 190.0
 const FUNDO := Color(0.03, 0.035, 0.045, 0.62)
 
 var tela: Tela
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	custom_minimum_size = Vector2(Radar.RAIO * 2, LINHA * 3)
+	custom_minimum_size = Vector2(LARG, LINHA * 3)
 
 func linhas() -> Array:
 	## [nome, ícone, cor, de 0 a 1, marquinhas, visível]. O robô lê daqui o que a tela desenha.

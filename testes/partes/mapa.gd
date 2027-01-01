@@ -409,6 +409,7 @@ func _textos() -> void:
 		t.falar("Regra nova: chegar no Atacadão em 67 segundos. Quem não chegar, votou contra. A cidade é de vocês. M abre o mapa, E entra nos carros, Espaço pula, clique soca.")
 		t._bairro = ""
 		Partida.procurado = 5.0
+		t._ve_poderes = 9.0  # a pior hora é com os poderes à mostra
 		await _quadros(4)
 		var dica: bool = t._dica.visible and t._txt.tecla.text == "E"
 		Partida.missao = "procedimento"

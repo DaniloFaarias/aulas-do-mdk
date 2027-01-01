@@ -1,5 +1,5 @@
 extends ParteRobo
-## O HUD do canto: barras de vida, fôlego e procurado em cima do radar, e os poderes, que só aparecem quando se pede.
+## O HUD do canto de cima, à esquerda: arma, hora, vida, fôlego, procurado e dinheiro; e os poderes, que só aparecem quando se pede.
 ## Confere que as barras acompanham os valores, que o procurado some sem polícia e que nada tapa o radar,
 ## a legenda ou o painel do rádio.
 
@@ -18,7 +18,13 @@ func jogar() -> void:
 	await _espera(0.3)
 	_confere(h is HudBarras and h.is_visible_in_tree(), "as barras do canto existem e aparecem")
 	var rb := h.get_global_rect()
-	_confere(rb.end.x < get_viewport().get_visible_rect().size.x / 3.0 and rb.end.y <= t._radar.get_global_rect().position.y and absf(rb.position.x - t._radar.get_global_rect().position.x) < 2.0, "as barras ficam na esquerda, em cima do radar", rb)
+	var tr := get_viewport().get_visible_rect().size
+	_confere(t._estado.is_ancestor_of(h) and rb.end.x < tr.x / 3.0 and rb.end.y < tr.y / 4.0, "as barras ficam em cima, na esquerda", rb)
+	var partes := [t._txt.hora, h, t._txt.grana]
+	_confere(partes.all(func(c): return t._estado.is_ancestor_of(c) and c.global_position.x > t._armas.caixa.get_global_rect().end.x) and t._armas.caixa.is_visible_in_tree(), "símbolo da arma e, do lado, hora, barras e dinheiro", t._estado.get_global_rect())
+	Partida.dinheiro = 350
+	await _quadros(2)
+	_confere(t._txt.grana.text == "R$ 00000350", "o dinheiro aparece no canto", t._txt.grana.text)
 
 	# a largura pintada segue a vida e o fôlego
 	var larg := h.trilho(0).size.x * h.get_global_transform_with_canvas().get_scale().x
@@ -69,9 +75,10 @@ func jogar() -> void:
 	for tam in [Vector2i(1280, 720), Vector2i(1920, 1080)]:
 		get_window().size = tam
 		get_window().content_scale_size = base
+		t._ve_poderes = 9.0  # mede com os poderes à mostra
 		await _quadros(4)
 		var tela := get_viewport().get_visible_rect()
-		for canto: Rect2 in [h.get_global_rect(), t._estado.get_global_rect().merge(t._poderes.get_global_rect())]:
+		for canto: Rect2 in [t._estado.get_global_rect(), t._poderes.get_global_rect()]:
 			_canto(canto, tela, painel, tam)
 	get_window().size = janela
 	get_window().content_scale_size = base
@@ -82,11 +89,12 @@ func jogar() -> void:
 
 	# os poderes: escondidos, aparecem segurando Alt ou o gatilho esquerdo e ao usar um; no carro, não
 	Partida.procurado = 0.0
+	t._ve_poderes = 0.0
 	await _quadros(120)
 	_confere(not t._poderes.visible, "os poderes ficam escondidos")
 	Input.action_press("ver_poderes")
 	await _quadros(3)
-	_confere(t._poderes.is_visible_in_tree() and t._poderes.size.y >= Poderes.lista(p.id).size() * Tela.PODER and t._poderes.get_global_rect().position.y >= t._estado.get_global_rect().end.y, "segurando a tecla, os poderes aparecem debaixo da hora", t._poderes.get_global_rect())
+	_confere(t._poderes.is_visible_in_tree() and t._poderes.size.y >= Poderes.lista(p.id).size() * Tela.PODER and not t._poderes.get_global_rect().intersects(t._estado.get_global_rect()), "segurando a tecla, os poderes aparecem na direita", t._poderes.get_global_rect())
 	Input.action_release("ver_poderes")
 	await _quadros(120)
 	_confere(not t._poderes.visible, "soltou, somem de novo")
@@ -109,6 +117,11 @@ func jogar() -> void:
 		Input.action_press("ver_poderes")
 		p.vida = 18.0
 		await _foto("hud_poder_recarregando", 0.6)
+		jogo.armas.dar(p, "pistola")
+		jogo.armas.escolher(p, "pistola")
+		p.vida = 80.0
+		await _quadros(5)
+		await _foto("hud_pistola", 0.6)
 		Input.action_release("ver_poderes")
 		jogo.poderes._recarga.erase(p)
 	p.vida = 100.0

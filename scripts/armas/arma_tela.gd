@@ -4,9 +4,10 @@ extends Control
 ## E, no mundo, o arco do que se vai arremessar.
 
 const PONTOS := 26
+const LADO := 84.0              ## do quadrado do símbolo da arma
 
 var tela: Tela
-var caixa := Control.new()      ## vai na pilha da direita, debaixo dos poderes
+var caixa := Control.new()      ## o símbolo da arma, no canto de cima à esquerda
 var _arco: MultiMeshInstance3D
 var _queda: MeshInstance3D
 
@@ -37,8 +38,7 @@ func _process(_dt: float) -> void:
 		return
 	var p := tela.jogo.jogador
 	var id := na_mao()
-	caixa.visible = id != "" and Partida.cena == ""
-	caixa.custom_minimum_size.y = 74.0 if caixa.visible else 0.0
+	caixa.custom_minimum_size = Vector2(LADO, LADO + 20.0)
 	caixa.queue_redraw()
 	queue_redraw()
 	var d: Dictionary = Armas.tabela.get(id, {})
@@ -77,27 +77,34 @@ func _traca(p: Personagem, d: Dictionary) -> void:
 	_queda.global_transform = Transform3D(Basis(Quaternion(Vector3.UP, normal)) if normal.dot(Vector3.UP) > -0.99 else Basis(), fim + normal * 0.03)
 
 func _desenha_caixa() -> void:
+	## O símbolo do que está na mão (o punho, sem arma) e, embaixo, pente e reserva.
 	var id := na_mao()
+	var r := Rect2(0, 0, LADO, LADO)
+	caixa.draw_style_box(Estilo.caixa(Color(0.03, 0.035, 0.045, 0.62), 12, 0), r)
 	if id == "":
+		_punho(caixa, r.get_center())
 		return
 	var p := tela.jogo.jogador
 	var d: Dictionary = Armas.tabela[id]
 	var i: Dictionary = Partida.bolsa(p).itens[id]
 	var e := tela.jogo.armas._estado(p)
-	var larg := caixa.size.x
-	caixa.draw_style_box(Estilo.caixa(), Rect2(0, 0, larg, 74))
-	caixa.draw_string(Estilo.letra, Vector2(12, 20), d.nome, HORIZONTAL_ALIGNMENT_LEFT, larg - 20, 14, Estilo.CLARO)
-	_figura(caixa, id, Rect2(12, 28, 78, 38))
+	_figura(caixa, id, r.grow(-6.0))
 	if e.recarga > 0.0:
-		caixa.draw_string(Estilo.letra, Vector2(100, 47), "recarregando", HORIZONTAL_ALIGNMENT_LEFT, larg - 106, 13, Estilo.AMARELO)
-		caixa.draw_rect(Rect2(100, 54, larg - 112, 3), Color(1, 1, 1, 0.12))
-		caixa.draw_rect(Rect2(100, 54, (larg - 112) * (1.0 - e.recarga / d.recarga), 3), Estilo.AMARELO)
-	elif Armas.tem_municao(d):
+		caixa.draw_rect(Rect2(8, LADO - 8, LADO - 16, 3), Color(1, 1, 1, 0.2))
+		caixa.draw_rect(Rect2(8, LADO - 8, (LADO - 16) * (1.0 - e.recarga / d.recarga), 3), Estilo.AMARELO)
+	if Armas.tem_municao(d):
 		var agora := int(i.pente) if int(d.pente) > 0 else int(i.reserva)
-		var cor := Estilo.VERMELHO if agora == 0 else Estilo.AMARELO
-		caixa.draw_string(Estilo.forte, Vector2(100, 55), str(agora), HORIZONTAL_ALIGNMENT_LEFT, 60, 22, cor)
-		var x := 105.0 + Estilo.forte.get_string_size(str(agora), HORIZONTAL_ALIGNMENT_LEFT, -1, 22).x
-		caixa.draw_string(Estilo.letra, Vector2(x, 54), "/ %d" % i.reserva if int(d.pente) > 0 else d.municao, HORIZONTAL_ALIGNMENT_LEFT, larg - x - 6, 13, Estilo.CINZA)
+		var t := "%d-%d" % [agora, i.reserva] if int(d.pente) > 0 else str(agora)
+		Estilo.escrever(caixa, Vector2(LADO / 2, LADO + 11), t, 15, Estilo.VERMELHO if agora == 0 else Estilo.CLARO, 6)
+
+func _punho(c: Control, o: Vector2) -> void:
+	## Mãos vazias: um punho fechado de frente, quatro dedos e o polegar por cima.
+	var pele := Estilo.caixa(Color8(238, 190, 146), 6, 0, Estilo.ESCURO)
+	c.draw_style_box(pele, Rect2(o + Vector2(-14, 8), Vector2(30, 24)))
+	c.draw_style_box(pele, Rect2(o + Vector2(-25, -18), Vector2(50, 36)))
+	for k in 4:
+		c.draw_style_box(pele, Rect2(o + Vector2(-26 + k * 13, -24), Vector2(14, 28)))
+	c.draw_style_box(pele, Rect2(o + Vector2(-27, 1), Vector2(35, 14)))
 
 func _figura(c: Control, id: String, r: Rect2) -> void:
 	var f := ArmaModelo.icone(id)

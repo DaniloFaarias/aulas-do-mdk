@@ -11,7 +11,7 @@ const LEGENDA := [["Objetivo e rota", "o", Estilo.ROXO, "!"], ["Missão da turma
 	["Heliponto e pista", "q", Color8(92, 170, 214), "H"]]
 const LUGAR := {"loja": 2, "oficina": 3, "hospital": 4, "lazer": 5, "estacao": 6, "terror": 7, "armas": 11}  ## tipo do lugar -> linha da legenda
 
-const LEVE := Color(0.078, 0.09, 0.106, 0.0)   ## o canto direito não tem painel: cada peça traz o seu fundo escuro
+const LEVE := Color(0.078, 0.09, 0.106, 0.0)   ## o canto não tem painel: cada peça traz o seu fundo escuro
 const TEMPO_PODERES := 1.5                    ## quanto os poderes ficam depois de soltar a tecla ou usar um
 const PODER := 36.0                          ## altura de uma linha de poder
 
@@ -30,8 +30,8 @@ var _barras := HudBarras.new()    ## vida, fôlego e procurado, em hud.gd
 var _poderes := Control.new()
 var _roda := Control.new()
 var _armas := ArmaTela.new()
-var _missao := PanelContainer.new()   ## em cima, à esquerda
-var _estado := PanelContainer.new()   ## em cima, à direita
+var _missao := PanelContainer.new()   ## em cima, à esquerda, debaixo do _estado
+var _estado := PanelContainer.new()   ## em cima, à esquerda: arma, hora, barras e dinheiro
 var _titulo := PanelContainer.new()
 var _fala := PanelContainer.new()
 var _dica := PanelContainer.new()
@@ -141,10 +141,29 @@ func _pilha(ancora: int, lado: int, desvio: Rect2) -> VBoxContainer:
 	return v
 
 func _montar_hud() -> void:
-	# em cima, à esquerda: o que fazer
-	var v := _pilha(Control.PRESET_TOP_LEFT, Control.GROW_DIRECTION_END, Rect2(20, 18, 20, 18))
-	v.add_child(_missao)
+	# em cima, à esquerda, no jeito dos jogos de 2004: o símbolo da arma e, do lado, hora, barras e dinheiro.
+	# Debaixo, o que fazer na missão.
+	var v := _pilha(Control.PRESET_TOP_LEFT, Control.GROW_DIRECTION_END, Rect2(20, 16, 20, 16))
+	_estado.add_theme_stylebox_override("panel", Estilo.caixa(LEVE, 12, 0))
+	_estado.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	v.add_child(_estado)
+	var h := HBoxContainer.new()
+	h.add_theme_constant_override("separation", 12)
+	_estado.add_child(h)
+	_armas.tela = self
+	_hud.add_child(_armas)
+	_armas.caixa.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	h.add_child(_armas.caixa)
 	var m := VBoxContainer.new()
+	m.add_theme_constant_override("separation", 1)
+	h.add_child(m)
+	_texto(m, "hora", 22, Estilo.CLARO, true, 7)
+	_barras.tela = self
+	m.add_child(_barras)
+	_texto(m, "grana", 22, Color8(140, 226, 150), true, 7)
+	_texto(m, "nitro", 14, Color(0.45, 0.75, 1.0), true, 5)  # cargas de nitro, só dentro do carro
+	v.add_child(_missao)
+	m = VBoxContainer.new()
 	m.add_theme_constant_override("separation", 3)
 	_missao.add_child(m)
 	_texto(m, "missao", 12, Estilo.CINZA)
@@ -154,28 +173,14 @@ func _montar_hud() -> void:
 	_texto(m, "tempo", 22, Estilo.AMARELO, true)
 	_texto(v, "versao", 12, Estilo.CLARO, false, 5)
 	_txt.versao.text = versao()
-	# em cima, à direita: hora e dinheiro, a arma e, quando se pede, os poderes
+	# em cima, à direita: os poderes, só quando se pede
 	v = _pilha(Control.PRESET_TOP_RIGHT, Control.GROW_DIRECTION_BEGIN, Rect2(-20, 18, -20, 18))
-	v.add_child(_estado)
-	_estado.custom_minimum_size.x = 272
-	_estado.add_theme_stylebox_override("panel", Estilo.caixa(LEVE, 12, 10))
-	m = VBoxContainer.new()
-	m.add_theme_constant_override("separation", 4)
-	_estado.add_child(m)
-	var h := HBoxContainer.new()
-	m.add_child(h)
-	_texto(h, "hora", 19, Estilo.CLARO, true, 5).size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_texto(h, "grana", 19, Color8(140, 226, 150), true, 5)
-	_texto(m, "nitro", 16, Color(0.45, 0.75, 1.0), true)  # cargas de nitro, só dentro do carro
-	_txt.nitro.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_poderes.custom_minimum_size.x = 272
 	_poderes.draw.connect(_desenha_poderes)
 	jogo.poderes.usou.connect(func(p, _d):  # usou: mostra um instante a recarga começando
 		if p == jogo.jogador:
 			_ve_poderes = TEMPO_PODERES)
 	v.add_child(_poderes)
-	_armas.tela = self
-	_hud.add_child(_armas)
-	v.add_child(_armas.caixa)
 	# em cima, no meio: título e a roda de break. Fica acima da cabeça de quem joga.
 	v = _pilha(Control.PRESET_CENTER_TOP, Control.GROW_DIRECTION_BOTH, Rect2(-225, 22, 225, 22))
 	_titulo.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
@@ -207,11 +212,7 @@ func _montar_hud() -> void:
 	h.add_child(_tecla)
 	_texto(_tecla, "tecla", 16, Estilo.ESCURO, true).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_texto(h, "dica", 16)
-	# nos cantos de baixo: o radar com as barras de vida, fôlego e procurado em cima, e o nome do bairro
-	v = _pilha(Control.PRESET_BOTTOM_LEFT, Control.GROW_DIRECTION_END, Rect2(28, -38 - Radar.RAIO * 2, 28, -38 - Radar.RAIO * 2))
-	v.grow_vertical = Control.GROW_DIRECTION_BEGIN
-	_barras.tela = self
-	v.add_child(_barras)
+	# nos cantos de baixo: radar e nome do bairro
 	_radar.tela = self
 	_hud.add_child(_radar)
 	_radar.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
@@ -315,7 +316,7 @@ func _process(dt: float) -> void:
 	_poderes.visible = _ve_poderes > 0.0 and not jogo.jogador.carro  # no carro o LT é o freio, e não se usa poder
 	_poderes.modulate.a = clampf(_ve_poderes * 4.0, 0.0, 1.0)
 	_txt.hora.text = jogo.ceu.relogio()
-	_txt.grana.text = Estilo.dinheiro(Partida.dinheiro)
+	_txt.grana.text = "R$ %08d" % Partida.dinheiro
 	var car: Carro = jogo.jogador.carro
 	_txt.nitro.visible = car != null and (Partida.nitro > 0 or car.nitro_t > 0.0)
 	if _txt.nitro.visible:

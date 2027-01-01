@@ -567,8 +567,9 @@ func _quanto_acelera(c: Carro, e: Dictionary, dt: float) -> float:
 				e.no_sinal = v < 1.0 and (par < 3.0 or por_sinal)
 	elif na_rua and e.vez and falta > 0.0 and trama.grau(trama.ate[e.s]) > 2:
 		var par: float = trama.pare(e.s, L) - e.d
-		if par > v * v / 11.0 + 0.5 and not cid.ruas.aberto(trama.sent[e.s]):
-			e.vez = false  # fechou e ainda dá para parar
+		# fechou e ainda dá para parar; ou estava parado na linha, com a vez na mão, atrás de alguém
+		if (par > v * v / 11.0 + 0.5 or v < 1.5 and par > -0.3) and not cid.ruas.aberto(trama.sent[e.s]):
+			e.vez = false
 	elif not na_rua and trama.grau(trama.ate[e.vira.para]) > 2:  # a próxima rua pode ser curta e já estar fechada
 		var p2: int = e.vira.para
 		var par: float = e.vira.comp - e.u + trama.pare(p2, L) - trama.entrada(p2)
@@ -638,7 +639,8 @@ func _tem_vez(e: Dictionary, par: float, v: float) -> bool:
 	## Sinal verde, ninguém cruzando na frente e lugar para sair do outro lado.
 	var n := trama.ate[e.s]
 	if not cid.ruas.aberto(trama.sent[e.s]):
-		return v > 3.0 and par < v * v / (2.2 * minf(9.0, e.c.dados.freio))  # fechou em cima, e nem no freio todo parava
+		# fechou em cima, e nem no freio todo parava; fechado há mais tempo, freia do mesmo jeito
+		return v > 3.0 and par < v * v / (2.2 * minf(9.0, e.c.dados.freio)) and trama.fechou_agora(e.s, 1.6)
 	for o in _virando.get(n, []):
 		var s2: int = o.s if o.vira.is_empty() else o.vira.de
 		var p2: int = o.prox if o.vira.is_empty() else o.vira.para

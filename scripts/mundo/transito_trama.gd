@@ -278,6 +278,15 @@ func fechado_por(s: int, seg: float) -> bool:
 	ruas.t = b
 	return not abre
 
+func fechou_agora(s: int, seg: float) -> bool:
+	## O sinal deste sentido, que está fechado, ainda estava aberto há esse tempo?
+	cid._t -= seg
+	ruas.t -= seg
+	var r: bool = ruas.aberto(sent[s])
+	cid._t += seg
+	ruas.t += seg
+	return r
+
 # ---------- caminhos ----------
 
 func custos(t: int, d: float) -> PackedFloat32Array:
