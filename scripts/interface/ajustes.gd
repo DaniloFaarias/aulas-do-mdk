@@ -6,8 +6,9 @@ static var arquivo := "user://ajustes.json"
 static var volume := 1.0
 static var sensibilidade := 1.0     ## multiplica o giro da câmera pelo mouse
 static var tela_cheia := false
-static var escala := 1.0           ## resolução do 3D; a interface é sempre inteira
-static var sombra := 2              ## 0 sem, 1 média, 2 alta
+static var leve := OS.has_feature("web")  ## no navegador: metade dos carros e da gente, sem capim, vista mais curta
+static var escala := 0.6 if leve else 1.0  ## resolução do 3D; a interface é sempre inteira
+static var sombra := 0 if leve else 2      ## 0 sem, 1 média, 2 alta
 
 static func carregar() -> void:
 	var d = JSON.parse_string(FileAccess.get_file_as_string(arquivo)) if FileAccess.file_exists(arquivo) else null

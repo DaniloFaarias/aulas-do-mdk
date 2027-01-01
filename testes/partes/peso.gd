@@ -8,6 +8,14 @@ func _init() -> void:
 	ordem = 70
 
 func jogar() -> void:
+	# no navegador o jogo roda leve: metade do trânsito e da gente, sem sombra, resolução menor
+	var era := Ajustes.leve
+	Ajustes.leve = false
+	var cheio := Rotina.quantos("transito", 18.0, "rua", "Centro")
+	Ajustes.leve = true
+	var leve := Rotina.quantos("transito", 18.0, "rua", "Centro")
+	Ajustes.leve = era
+	_confere(cheio > 0 and leve <= ceili(cheio * 0.5), "no navegador, metade do trânsito", "%d contra %d" % [leve, cheio])
 	var c := jogo.cidade
 	jogo.ceu.hora = 12.0
 	_por(c.pontos["praca"])

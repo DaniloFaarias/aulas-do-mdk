@@ -227,6 +227,8 @@ func plantas(perto: Obra, longe: Obra, k: Vector2i) -> void:
 
 func capim(pai: Node3D, area: Rect2, depois: Array) -> void:
 	## Tufos de capim em volta de quem anda, só onde o chão é mato. Em canteiros de 30 m.
+	if Ajustes.leve:  # no navegador o capim pesa mais do que enfeita
+		return
 	var r := RandomNumberGenerator.new()
 	r.seed = int(area.position.x) * 31 + int(area.position.y)
 	var e := _mascara.get_width() / reg.tamanho.x

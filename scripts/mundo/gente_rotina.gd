@@ -45,4 +45,4 @@ static func curva(pontos: Array, h: float) -> float:
 static func quantos(quem: String, h: float, via: String, bairro: String) -> int:
 	## Quantos carros ("transito") ou pedestres ("gente") cabem em volta de um jogador agora.
 	var d: Dictionary = dados()[quem]
-	return roundi(d.pico * curva(d.hora, h) * d.via.get(via, 1.0) * d.bairro.get(bairro, 1.0))
+	return roundi(d.pico * curva(d.hora, h) * d.via.get(via, 1.0) * d.bairro.get(bairro, 1.0) * (0.5 if Ajustes.leve else 1.0))
