@@ -35,6 +35,37 @@ Ainda instáveis:
 
 Não remova nem afrouxe conferência sem o Danilo aprovar.
 
+## Passagem para a nuvem (01/01/2027, 20h)
+O Danilo voltou a trabalhar na sessão do Claude Code na nuvem. Tudo abaixo está na branch **`claude/mundo-novo`** (a `main` e a `claude/mundo-novo-ensaio` ficaram no commit `3d6670e`, antes da junção dos ajudantes).
+
+### Feito em 01/01 (ver `docs/diario/2027-01-01.md`)
+- Multiplayer, primeira leva (`scripts/nucleo/rede.gd`, parte `rede`): hospedar/entrar pelo IP no mapa, aba Ajustes; bonecos e carros remotos; missão de todos; soco e tiro entre computadores; a turma usa Radmin VPN (o IP 26.x aparece na tela).
+- Jogos salvos como no GTA (4 espaços, parte `salvos`).
+- Controle de videogame (parte `controle`), mapeamento próprio.
+- Zip para Windows: workflow `.github/workflows/windows.yml` publica em Releases, tag `windows-ultima`. O pacote leva os arquivos crus (`ferramentas/confere_pacote.py` confere).
+- Página web com modo leve e linhas de execução (parada, a pedido do Danilo).
+- Juntados nesta branch, sem o robô inteiro rodado depois da junção:
+  - `claude/ajuste-voo`: helicóptero, teco-teco e mochila a jato (parte `voo`, passou no ajudante).
+  - `claude/ajuste-sons`: buzina de verdade, passos por chão, soco, porta, ronco, ambiente (parte `sons`, passou no ajudante).
+  - `claude/ajuste-frota`: dez carros novos em `assets/carros/fonte/novos.py` (parte `frota`). **Pela metade:** o ajudante parou no limite de uso; conferir com o robô.
+  - `claude/ajuste-gente`: gente da rua variada (`scripts/mundo/gente_visual.gd`, parte `gente_variada`). **Pela metade:** o robô dela estava sendo ajustado quando o ajudante parou.
+
+### Testes
+- Rode primeiro: `NP=4 bash ferramentas/robo.sh "$PWD" /tmp/robo pista nova voo sons frota gente_variada controle salvos carros mapa`, e depois as sete de `transito`, `peso`, `rua` e `quebrada` (a gente variada pode pesar).
+- `rede` falha às vezes sob carga (o segundo jogo anda reto e bate na parede; ver diário). Não rode duas `rede` ao mesmo tempo (porta 7777).
+- Continuam instáveis os da tabela acima.
+
+### Fila do Danilo, nesta ordem
+1. **Atualização automática:** ao abrir, o jogo confere o último release no GitHub e baixa só o `.pck` novo, mantendo o `.exe`, para quem já baixou continuar com o mesmo arquivo.
+2. **Bugs:** o carro sai voando pelo mapa quando se usa diálogo ou arma dentro do carro; multiplayer na mesma rede de casa sem Radmin não conectou (ver firewall do Windows, porta 7777 UDP, IP mostrado).
+3. **Mundo igual no multiplayer:** hoje cada um vê seu próprio trânsito, gente e polícia; o Danilo quer quem hospeda como dono do estado.
+4. **Controle igual ao GTA 5**, cobrindo tudo, e o HUD trocando as teclas pelos botões do controle quando ele é usado.
+5. **Códigos como no San Andreas**, digitados no jogo; um deles libera o Souza (modo livre). O Souza hoje volta na missão do palanque.
+6. **Jocar**, o carro secreto do Jojo: esportivo blindado preto fosco, rodas grandes de terreno, para-choque de impulsão com ganchos cobre, luzes laranja; espinhos nas rodas, canhão no teto que solta band-aid gigante e trava o carro atingido, turbo curto com tanque de oxigênio hospitalar, garagem atrás do hospital liberada por código. Nada do Batman (nome, morcego, desenho).
+7. **Fliperama com minijogos originais** no estilo retrô, com a turma (sem emulador nem jogo de outras empresas).
+8. **Vozes pelo ElevenLabs:** vozes prontas, sem clonar a voz de ninguém, cuidando para não soar artificial; passar a contagem de caracteres antes de gerar. Nunca pôr a chave da API no chat nem no repositório.
+- Nos avisos, não mandar o link do zip toda vez: só dizer que o release novo foi publicado.
+
 ## Próximo passo
 1. Etapa 6 está pronta (rampas, academia, Boné e Cia, autopeças com nitro, acabamento de letreiros e janelas, roda de rádio, carro no meio-fio). Falta o Danilo jogar e dizer o que acha. Depois, o multiplayer.
 2. Olhar as falhas instáveis da tabela.
