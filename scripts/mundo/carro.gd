@@ -7,6 +7,7 @@ extends CharacterBody3D
 ##   mola = quantos graus o casco inclina para cada m/s² de tranco.
 
 const GRAVIDADE := 22.0
+const DEGRAU := 0.3         ## quina mais alta que a roda ainda sobe: meio-fio e calçada alta
 const SOBRA := 1.3        ## quanto o volante todo pede a mais do que o pneu aguenta
 const SOBRA_MAO := 1.7
 const RE := 7.0           ## velocidade máxima de ré
@@ -266,6 +267,7 @@ func _andar(dt: float) -> void:
 		_queda -= GRAVIDADE * dt
 		velocity = ideal + Vector3(0, _queda, 0)
 	move_and_slide()
+	var degrau := estava and is_on_wall() and absf(velocidade) > 0.4 and motorista in Partida.jogadores and _subir_degrau()  # o trânsito fica na pista
 	if is_on_floor():
 		if estava:  # degrau: o casco fica para trás e a mola traz de volta
 			_mola.y -= clampf(global_position.y - de.y - _queda * dt, -0.08, 0.08)
@@ -287,7 +289,7 @@ func _andar(dt: float) -> void:
 	if _sobre:  # teto de carro não é chão: escorrega para o lado mais perto e cai
 		var lado := _sobre.global_basis.x
 		_mudar_plano(plano() + lado * (1.0 if (global_position - _sobre.global_position).dot(lado) >= 0.0 else -1.0) * 9.0 * dt)
-	if not _bater(ideal) and not _sobre:
+	if not degrau and not _bater(ideal) and not _sobre:
 		var andou := (global_position - de) / dt
 		andou.y = 0.0
 		if ideal.length() > 0.5 and andou.dot(ideal.normalized()) < ideal.length() * 0.5:
@@ -455,6 +457,31 @@ func de_pe() -> void:
 	_ar = 0.0
 	_torto = 0.0
 	ligado = motorista != null or do_transito
+
+func _subir_degrau() -> bool:
+	## Meio-fio e calçada alta: a roda bate numa quina baixa e o carro passa por cima, subindo ou descendo,
+	## em vez de parar como numa parede. Só quinas até DEGRAU; muro continua sendo muro.
+	var quer := global_basis * Vector3(lateral, 0, -velocidade)
+	quer.y = 0.0
+	if quer.length() < 0.3 or get_wall_normal().dot(quer.normalized()) > -0.3:
+		return false
+	var t := global_transform
+	var cima := Vector3(0, DEGRAU, 0)
+	if test_move(t, cima):
+		return false
+	t.origin += cima
+	var frente := quer.normalized() * maxf(quer.length() * get_physics_process_delta_time(), 0.22)
+	if test_move(t, frente):
+		return false
+	t.origin += frente
+	var bate := KinematicCollision3D.new()
+	if not test_move(t, Vector3(0, -DEGRAU - 0.08, 0), bate) or bate.get_normal().y < 0.45:
+		return false
+	t.origin += bate.get_travel()
+	_mola.y -= clampf(t.origin.y - global_position.y, -0.12, 0.12)  # o casco sente o tranco, a mola devolve
+	global_position = t.origin
+	reset_physics_interpolation()
+	return true
 
 func _acompanhar_chao(dt: float) -> void:
 	## Quatro raios, um por roda: o carro se deita na rampa e cada roda procura o seu chão.
