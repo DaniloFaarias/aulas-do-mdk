@@ -78,6 +78,18 @@ func jogar() -> void:
 	OS.kill(pid)
 	_confere(await _sumiu(20.0), "o carro sai junto com quem saiu", "%d carros" % jogo.rede.carros.size())
 	_confere(jogo.rede.carros.is_empty(), "nenhum carro dele fica para trás")
+	# soco aqui acerta quem está no outro computador, e a vida dele volta no pacote
+	pid = _cliente("parado")
+	b = await _boneco(150.0)
+	await _espera(2.0)
+	var vida := b.vida if b else 0.0
+	if b:
+		b.levar_golpe(Vector3.FORWARD, true, jogo.jogador)
+		b.levar_golpe(Vector3.FORWARD, true, jogo.jogador)
+		await _espera(1.5)
+	_confere(b != null and b.vida < vida - 20.0 and b.vida > 0.0, "o soco aqui tira vida dele lá", "%.0f para %.0f" % [vida, b.vida if b else 0.0])
+	OS.kill(pid)
+	await _sumiu(20.0)
 	# a missão é de todos: o outro começa e avança, e aqui começa e avança junto
 	pid = _cliente("missao")
 	b = await _boneco(150.0)

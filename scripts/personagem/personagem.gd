@@ -6,6 +6,7 @@ signal caiu
 signal acertou(forte: bool)
 signal pousou(queda: float)
 signal agiu(nome: String)   ## pular, soco, esquiva, recuo ou subir
+signal apanhou_remoto(dano: float, empurrao: Vector3, forte: bool)  ## só no boneco remoto: a Rede manda para o dono
 
 const ANDAR := 2.0
 const CORRER := 6.2
@@ -133,7 +134,10 @@ func _physics_process(dt: float) -> void:
 		return
 	if remoto and not carro:
 		velocity = Vector3.ZERO
-		_animar(dt, remoto_vel)
+		if vida <= 0.0:
+			_anim.atualizar(dt, 0.0, Animador.CAIDO)
+		else:
+			_animar(dt, remoto_vel)
 		return
 	efeitos.passar(dt)
 	if carro:
@@ -533,6 +537,9 @@ func _acertar() -> void:
 func levar_golpe(d: Vector3, forte: bool, _quem: Node3D) -> void:
 	if intocavel() or carro:
 		return
+	if remoto:  # quem apanha de verdade está no outro computador
+		apanhou_remoto.emit(16.0 if forte else 8.0, d * (5.0 if forte else 2.5), forte)
+		return
 	levar_dano(16.0 if forte else 8.0)
 	_balancar(d * (5.0 if forte else 2.5))
 
@@ -564,6 +571,9 @@ func apontar_lanterna(inclinacao: float) -> void:
 
 func levar_dano(q: float) -> void:
 	if vida <= 0.0 or em_cena or efeitos.tem("protegido"):
+		return
+	if remoto:
+		apanhou_remoto.emit(q, Vector3.ZERO, false)
 		return
 	if id in Jogo.TURMA:  # a academia: cada nível de força tira 12% da pancada
 		q *= 1.0 - 0.12 * Partida.treino.forca

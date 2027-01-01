@@ -33,7 +33,7 @@ static func ler_linha() -> void:
 		modo = "entrar"
 		if i + 1 < a.size() and a[i + 1].count(".") == 3:
 			ip = a[i + 1]
-	for t in ["andar", "dirigir", "missao"]:
+	for t in ["andar", "dirigir", "missao", "parado"]:
 		if ("rede_" + t) in a:
 			teste = t
 
@@ -141,6 +141,15 @@ func _fim(id: String, ok: bool) -> void:
 	Partida.terminar(ok)
 	_de_fora = false
 
+@rpc("any_peer", "reliable")
+func _apanhou(q: float, v: Vector3, forte: bool) -> void:
+	## Alguém noutro computador acertou o meu personagem: soco, tiro ou poder.
+	var j := jogo.jogador
+	if v != Vector3.ZERO:
+		j.levar_golpe(v / (5.0 if forte else 2.5), forte, null)
+	else:
+		j.levar_dano(q)
+
 func _nome(peer: int) -> String:
 	var b = bonecos.get(peer)
 	return Partida.personagens.get(b.id, {}).get("nome", b.id) if b else "Alguém"
@@ -184,7 +193,7 @@ func _physics_process(dt: float) -> void:
 func _pacote() -> Dictionary:
 	var j := jogo.jogador
 	var d := {"id": j.id, "p": j.global_position, "r": j.rotation.y, "v": Vector2(j.get_real_velocity().x, j.get_real_velocity().z).length(),
-		"a": j.acao, "k": clampf(j._t / j._dura, 0.0, 1.0), "m": j.comando.mover}
+		"a": j.acao, "k": clampf(j._t / j._dura, 0.0, 1.0), "m": j.comando.mover, "h": j.vida}
 	if j.carro:
 		var c := j.carro
 		d["c"] = {"chave": c.get_instance_id(), "tipo": c.tipo, "cor": c.cor, "t": c.global_transform, "vel": c.velocidade,
@@ -211,6 +220,7 @@ func _estado(d: Dictionary) -> void:
 		nome.no_depth_test = true
 		nome.name = "Nome"
 		b.add_child(nome)
+		b.apanhou_remoto.connect(func(q, v, forte): _apanhou.rpc_id(peer, q, v, forte))
 		bonecos[peer] = b
 		mudou.emit("%s entrou na partida." % nome.text)
 	var b: Personagem = bonecos[peer]
@@ -229,6 +239,7 @@ func _seguir(peer: int, dt: float) -> void:
 	var b: Personagem = bonecos[peer]
 	var k := 1.0 - exp(-dt * 14.0)
 	b.comando.mover = d.get("m", Vector2.ZERO)
+	b.vida = float(d.get("h", 100.0))
 	if d.has("c"):
 		var c := _carro(peer, d.c)
 		var t: Transform3D = d.c.t
@@ -282,6 +293,8 @@ func _jogar_sozinho() -> void:
 	if teste == "":
 		return
 	var j := jogo.jogador
+	if teste == "parado":
+		return
 	if teste == "missao":
 		if ligada() and _sozinho == 0 and _t > 5.0:
 			_sozinho = 1
