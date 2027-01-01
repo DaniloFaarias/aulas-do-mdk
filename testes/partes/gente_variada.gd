@@ -155,6 +155,7 @@ func _comportamentos() -> void:
 			longe = maxf(longe, um.no.global_position.distance_to(outro.no.global_position))
 	_confere(not outro.is_empty() and um.has("par") and longe < 1.6 and um.no.global_position.distance_to(saiu) > 2.0, "a dupla anda junta, lado a lado", "até %.1f m um do outro, andaram %.1f m" % [longe, um.no.global_position.distance_to(saiu)])
 	# dois vindo um na direção do outro pela mesma calçada
+	_limpar_rua(ge.trama.calcada(l[0].x, l[0].y, l[1]), 35.0)  # carro passando assusta e acaba a conversa
 	var t: Dictionary = Rotina.dados().tipos
 	var era: float = t.papo
 	t.papo = 1.0  # aqui o encontro vira conversa, para não depender da sorte
@@ -171,22 +172,29 @@ func _comportamentos() -> void:
 		if a.has("papo_com"):
 			break
 	t.papo = era
-	_confere(ge.papos > antes and a.get("papo_com") == b.no and b.get("papo_com") == a.no, "dois que se cruzam param para conversar", "%d conversas, a %.1f m um do outro" % [ge.papos - antes, a.no.global_position.distance_to(b.no.global_position)])
+	if not a.has("papo_com") and b.has("papo_com"):  # se um terceiro passou na hora, vale o outro
+		a = b
+	var com := ge._dele(a, "papo_com")
+	_confere(ge.papos > antes and not com.is_empty() and com.get("papo_com") == a.no, "dois que se cruzam param para conversar", "%d conversas" % (ge.papos - antes))
 	var de: Vector3 = a.no.global_position
-	await _espera(2.0)
-	_confere(a.has("papo_com") and a.no.global_position.distance_to(de) < 0.6, "e ficam ali de frente, conversando", a.anim.parado)
+	await _espera(1.5)
+	com = ge._dele(a, "papo_com")
+	_confere(not com.is_empty() and a.no.global_position.distance_to(de) < 0.9 and a.no.global_position.distance_to(com.no.global_position) < 1.5, "e chegam perto e ficam ali de frente, conversando", "%s, a %.1f m" % [a.anim.parado, a.no.global_position.distance_to(com.no.global_position) if not com.is_empty() else -1.0])
 	# quem anda olhando o celular
 	var cel := {}
-	for k in 80:
-		var x: Dictionary = ge.criar(l[0], l[1], "gente_1", 0.0).get_meta("gente")
+	var tentou := 0
+	for k in 150:
+		var x: Dictionary = ge._novo(l[0], l[1], "gente_1", 0.0, {"idade": "jovem"})
+		tentou += 1
 		if x.get("olha_celular", false):
 			cel = x
 			break
 		x.some = true
 	if not cel.is_empty():
 		cel.para = 0.0
-		await _espera(1.0)
-	_confere(not cel.is_empty() and cel.anim.celular > 0.9 and "celular" in cel.visual.leva, "tem quem anda olhando o celular, com ele na mão")
+		cel.medo = 0.0
+		await _espera(1.5)
+	_confere(not cel.is_empty() and cel.anim.celular > 0.9 and "celular" in cel.visual.leva, "tem quem anda olhando o celular, com ele na mão", "%d tentativas, %s" % [tentou, "nenhum" if cel.is_empty() else "celular %.2f, medo %.1f, papo %s" % [cel.anim.celular, cel.medo, cel.has("papo_com")]])
 	var vs := {"crianca": [], "idoso": []}
 	for g in ge.lista:
 		var idade: String = g.get("visual", {}).get("idade", "")

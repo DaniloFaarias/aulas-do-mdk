@@ -362,7 +362,7 @@ static func vestir(n: Node3D, v: Dictionary) -> void:
 		var nome := String(m.name)
 		var chave := _chave(nome, v)
 		if not _feitas.has(chave):
-			if _feitas.size() > 900:  # quem está na rua segura as suas; o resto se refaz se voltar
+			if _feitas.size() > 500:  # quem está na rua segura as suas; o resto se refaz se voltar
 				_feitas.clear()
 			_feitas[chave] = _rosto_malha(v.rosto) if nome == "rosto" else _fazer(nome, forma, v)
 			montadas += 1

@@ -302,11 +302,12 @@ func _novo(q: Vector2i, s: float, modelo: String, medo: float, pede := {}) -> Di
 	return p
 
 func _idade(em: Vector3) -> String:
-	## Criança e idoso conforme a hora (dados/rotina.json, "tipos"); perto do colégio, mais criança.
+	## Criança e idoso conforme a hora (dados/rotina.json, "tipos"); perto do colégio, na entrada e na saída, mais criança.
 	var h := Rotina.hora
 	var t: Dictionary = Rotina.dados().get("tipos", {})
 	var c := GenteVisual.chance("crianca", h)
-	if cid.pontos.has("portao_colegio") and (cid.pontos["portao_colegio"] as Vector3).distance_to(em) < t.get("perto_colegio", 0.0):
+	var aula: Dictionary = Rotina.dados().colegio
+	if cid.pontos.has("portao_colegio") and (cid.pontos["portao_colegio"] as Vector3).distance_to(em) < t.get("perto_colegio", 0.0) and Rotina.dentro([aula.entra] + aula.sai, h):
 		c *= t.get("colegio_mais", 1.0)
 	var x := randf()
 	if x < c:
@@ -661,8 +662,9 @@ func _encontros() -> void:
 			break
 
 func _livre(p: Dictionary) -> bool:
+	## Quem pode parar para conversar: andando à toa, sem pressa e sem estar de olho no celular.
 	return p.perto and p.fixo.is_empty() and p.vai.is_empty() and p.cruza.is_empty() and p.medo <= 0.0 and not p.has("escola") \
-		and not p.has("papo_com") and not p.get("conversou", false) and p.get("caido", 0.0) <= 0.0 and p.get("feitico", "") == "" and is_instance_valid(p.no)
+		and not p.has("papo_com") and not p.get("conversou", false) and not p.get("olha_celular", false) and p.get("caido", 0.0) <= 0.0 and p.get("feitico", "") == "" and is_instance_valid(p.no)
 
 func _conversar(p: Dictionary, dt: float) -> bool:
 	## Fica de frente para o outro, um passo de distância, até a conversa acabar.
