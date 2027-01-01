@@ -12,6 +12,7 @@ const LUGAR := {"loja": 2, "oficina": 3, "hospital": 4, "lazer": 5, "estacao": 6
 
 var jogo: Jogo
 var filme := ShaderMaterial.new()
+var delirio := 0.0            ## segundos de alucinação da história; a passos.gd quem liga
 var mapa_aberto := false
 var ponto := Vector3.INF     ## marcado no mapa
 var malha: MultiMesh         ## a cidade desenhada, a mesma no mapa e no radar
@@ -282,6 +283,7 @@ func _process(dt: float) -> void:
 		return
 	_fala_t -= dt
 	_grande_t -= dt
+	delirio = maxf(0.0, delirio - dt)
 	_versao_t -= dt
 	_bairro_t -= dt
 	_txt.versao.visible = _versao_t > 0.0
@@ -312,7 +314,7 @@ func _process(dt: float) -> void:
 		_txt.tempo.text = "%d s" % ceili(Partida.tempo)
 	filme.set_shader_parameter("medo", jogo.medo)
 	filme.set_shader_parameter("terror", jogo.ceu.terror)
-	filme.set_shader_parameter("loucura", jogo.poderes.loucura)
+	filme.set_shader_parameter("loucura", maxf(jogo.poderes.loucura, clampf(delirio, 0.0, 1.0)))
 	for c in [_barras, _poderes, _roda]:
 		c.queue_redraw()
 
@@ -409,6 +411,8 @@ func marcas() -> Array:
 		ids.sort_custom(func(a, b): return jogo.cidade.pontos[Partida.missoes[a].inicio].distance_squared_to(o) < jogo.cidade.pontos[Partida.missoes[b].inicio].distance_squared_to(o))
 		var na_borda := 0  # só as quatro mais perto ficam presas na borda do radar; o mapa mostra todas
 		for id in ids:
+			if not Jogo.aberta(id):  # a história vem em ordem: a próxima só aparece quando a anterior acaba
+				continue
 			var m: Dictionary = Partida.missoes[id]
 			var nova: bool = not id in Partida.feitas
 			na_borda += int(nova)

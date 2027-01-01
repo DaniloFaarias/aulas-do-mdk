@@ -88,10 +88,10 @@ O plano completo, com a divisão entre agentes, está em `docs/PLANO.md`; as ima
 - [x] Rodada D: orla, vila, serra, Cidade Nova, nado, barcos, trem, interiores, rádio e as missões nos lugares novos (31/12/2026)
 - [x] Polimento depois de jogar: meio-fio que não se subia, inspetor invisível que barrava, ponto de ônibus repetido (31/12/2026)
 
-## 5. História de terror (é a próxima)
-Hospital velho, estação e cemitério por dentro, uma pista em cada, alucinações e o final no palanque. A porta do hospital é trancada: Danilo hackeia, Negueba arromba, Dias entra voando. O Souza começa sumido e só é liberado no palanque.
+## 5. História de terror (feita)
+Hospital velho, estação e cemitério por dentro, uma pista em cada, alucinações e o final no palanque. A porta do hospital é trancada: Danilo hackeia, Negueba arromba, Dias entra voando. O Souza começa sumido e só é liberado no palanque. Quatro missões em ordem, com cenas de começo e fim; o robô joga tudo na parte `terror`. Falas são rascunho.
 
-## 6. Mais San Andreas
+## 6. Mais San Andreas (é a próxima)
 Já vieram com a etapa 4: rádio nos carros com músicas livres, oficina que pinta o carro e zera o procurado, padaria que enche a vida da turma e mais interiores. Faltam outras lojas, rampas e saltos.
 
 ## 7. Multiplayer

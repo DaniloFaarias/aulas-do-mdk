@@ -53,15 +53,15 @@ func mostrar(aba: int) -> void:
 
 # ---------- peças ----------
 
-func _linha(ao_clicar := Callable(), alto := 40.0) -> HBoxContainer:
+func _linha(ao_clicar := Callable(), alto := 40.0, margem := 6) -> HBoxContainer:
 	## Uma faixa arredondada; clicável, se tiver o que fazer.
 	var p := PanelContainer.new()
 	p.custom_minimum_size.y = alto
-	var normal := Estilo.caixa(Color(1, 1, 1, 0.07), 8, 6)
+	var normal := Estilo.caixa(Color(1, 1, 1, 0.07), 8, margem)
 	p.add_theme_stylebox_override("panel", normal)
 	if ao_clicar.is_valid():
 		p.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-		p.mouse_entered.connect(func(): p.add_theme_stylebox_override("panel", Estilo.caixa(Color(1, 1, 1, 0.16), 8, 6)))
+		p.mouse_entered.connect(func(): p.add_theme_stylebox_override("panel", Estilo.caixa(Color(1, 1, 1, 0.16), 8, margem)))
 		p.mouse_exited.connect(func(): p.add_theme_stylebox_override("panel", normal))
 		p.gui_input.connect(func(e):
 			if e is InputEventMouseButton and e.button_index == MOUSE_BUTTON_LEFT and not e.pressed and Rect2(Vector2.ZERO, p.size).has_point(e.position):
@@ -122,16 +122,19 @@ static func estado(id: String) -> String:
 		return "Em andamento"
 	if id in Partida.feitas:
 		return "Feita"
+	if not Jogo.aberta(id):
+		return "Depois de " + Partida.missoes[Partida.missoes[id].depois].titulo
 	return "Só de noite" if Partida.missoes[id].get("so_a_noite", false) else "Nova"
 
 func _missoes() -> void:
 	var cid := mapa.tela.jogo.cidade
-	var topo := _linha(Callable(), 30.0)
+	_lista.add_theme_constant_override("separation", 3)  # dezessete missões cabem numa tela só
+	var topo := _linha(Callable(), 26.0)
 	_coluna(topo, Estilo.rotulo("%d de %d feitas. Clique numa missão para marcar a rota até ela." % [Partida.feitas.size(), Partida.missoes.size()], 13, Estilo.CINZA))
 	for id in Partida.missoes:
 		var m: Dictionary = Partida.missoes[id]
 		var e := estado(id)
-		var h := _linha(marcar_missao.bind(id), 39.0)
+		var h := _linha(marcar_missao.bind(id), 26.0, 2)
 		h.get_parent().get_parent().name = "missao_" + id
 		var feita := e == "Feita"
 		_sinal(h, {"forma": "o", "raio": 10.0, "cor": Estilo.CINZA if feita else (Estilo.ROXO if e == "Em andamento" else Estilo.AMARELO), "letra": Tela.letra_da_missao(m)})
@@ -160,11 +163,11 @@ func _turma() -> void:
 		var h := _linha(_trocar.bind(id), 52.0)
 		h.get_parent().get_parent().name = "turma_" + id
 		_sinal(h, {"forma": "q", "raio": 11.0, "cor": Estilo.AMARELO if eu else Estilo.CLARO, "letra": str((k + 1) % 10)})
-		_texto(h, d.nome, d.papel + (", é você agora" if eu else ""), d.jeito)
+		_texto(h, d.nome, d.papel + (", é você agora" if eu else ""), d.jeito if Jogo.liberado(id) else "Sumiu. A última mensagem dele veio do colégio.")
 
 func _trocar(id: String) -> void:
 	var j := mapa.tela.jogo
-	if j.jogador.vida > 0.0 and j.jogador.id != id:
+	if j.jogador.vida > 0.0 and j.jogador.id != id and Jogo.liberado(id):
 		j.trocar(id)
 		mostrar(2)
 

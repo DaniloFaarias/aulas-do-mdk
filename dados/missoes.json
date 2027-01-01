@@ -155,5 +155,63 @@
    {"tipo": "chegar", "alvo": "lago_rua", "texto": "Agora, foto no lago.", "pede": "turma", "falta": "Precisa de quatro no mesmo carro. Chame a turma com G e entre num carro de quatro lugares.", "foto": true, "fala": "Ninguém saiu bem na foto."},
    {"tipo": "chegar", "alvo": "portao_colegio", "texto": "Deixe todo mundo no colégio.", "pede": "turma", "falta": "Precisa de quatro no mesmo carro. Chame a turma com G e entre num carro de quatro lugares."}
   ]
+ },
+ "hospital_velho": {
+  "titulo": "O prontuário 67",
+  "dono": "danilo",
+  "recompensa": 600,
+  "inicio": "hospital_velho_frente",
+  "so_a_noite": true,
+  "depois": "primeira_noite",
+  "historia": true,
+  "convite": "No caderno do Souza tem um endereço riscado: o hospital velho da Vila da Cebola.",
+  "passos": [
+   {"tipo": "usar", "alvo": "pista_hospital_2", "verbo": "ler a ficha", "texto": "Entre no hospital velho e ache a ficha do Souza no térreo. A porta é trancada: o Danilo hackeia, o Negueba arromba ou o Dias entra voando pela janela de cima.", "fala": "Internado: Souza. Leito 67. Data de entrada: amanhã."},
+   {"tipo": "usar", "alvo": "pista_hospital", "verbo": "ouvir o gravador", "texto": "Tem um gravador ligado no andar de cima.", "fala": "É a voz do Souza: \"Regra um: ninguém sai da estação depois que o último trem passa.\""},
+   {"tipo": "chegar", "alvo": "hospital_velho_frente", "texto": "Saia do hospital antes que o inspetor ache você.", "fala": "A estação velha. É lá que a pista continua."}
+  ]
+ },
+ "estacao_velha": {
+  "titulo": "O último trem",
+  "dono": "kevin",
+  "recompensa": 600,
+  "inicio": "estacao_velha_frente",
+  "so_a_noite": true,
+  "depois": "hospital_velho",
+  "historia": true,
+  "convite": "O gravador falava da estação velha. Ninguém pega trem lá há vinte anos.",
+  "passos": [
+   {"tipo": "usar", "alvo": "pista_estacao_2", "verbo": "pegar o bilhete", "texto": "Procure no saguão da estação velha.", "fala": "Um bilhete só de ida, carimbado 67. Atrás, a letra do Souza: \"desce\"."},
+   {"tipo": "usar", "alvo": "pista_estacao", "verbo": "abrir a mochila", "texto": "Desça pelo alçapão e siga o túnel até a plataforma lá de baixo.", "fala": "A mochila do Souza. Dentro, uma chave com uma cruz gravada."},
+   {"tipo": "chegar", "alvo": "estacao_velha_frente", "texto": "Volte para a rua.", "fala": "Uma cruz na chave. O cemitério."}
+  ]
+ },
+ "cripta": {
+  "titulo": "Debaixo do cemitério",
+  "dono": "alizum",
+  "recompensa": 700,
+  "inicio": "cripta_frente",
+  "so_a_noite": true,
+  "depois": "estacao_velha",
+  "historia": true,
+  "convite": "A chave da mochila abre a capela do cemitério. O Alizum não gostou nada disso.",
+  "passos": [
+   {"tipo": "usar", "alvo": "pista_cemiterio", "verbo": "ler a parede", "texto": "Entre na capela, desça pelo alçapão e vá até o fundo da cripta.", "fala": "A parede toda riscada. Sessenta e sete regras. A última diz: \"o presidente fala no palanque\"."},
+   {"tipo": "chegar", "alvo": "cripta_frente", "texto": "Saia da cripta.", "fala": "O palanque da praça. É lá que ele está."}
+  ]
+ },
+ "palanque": {
+  "titulo": "Sessenta e sete",
+  "dono": "jojo",
+  "recompensa": 1000,
+  "inicio": "palanque_frente",
+  "so_a_noite": true,
+  "depois": "cripta",
+  "historia": true,
+  "convite": "O Souza está no palanque, no microfone, falando regra atrás de regra. Vamos trazer ele de volta.",
+  "passos": [
+   {"tipo": "derrubar", "alvo": "inspetores", "quantos": 3, "texto": "Os inspetores cercam o palanque. Derrube três, do jeito que der.", "fala": "Caminho livre até o palanque."},
+   {"tipo": "usar", "alvo": "microfone", "verbo": "desligar o microfone", "texto": "Suba no palanque e desligue o microfone.", "fala": "O som parou. O Souza piscou, como quem acorda."}
+  ]
  }
 }

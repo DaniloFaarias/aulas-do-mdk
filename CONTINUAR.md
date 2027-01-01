@@ -36,10 +36,11 @@ Ainda instáveis:
 Não remova nem afrouxe conferência sem o Danilo aprovar.
 
 ## Próximo passo
-1. Etapa 5, a história de terror: uma pista no hospital velho, na estação velha e na cripta; alucinações; a porta trancada do hospital (Danilo hackeia, Negueba arromba, Dias entra voando); o Souza sumido até o palanque; o final no palanque.
+1. Etapa 6: outras lojas, rampas e saltos. Por último, o multiplayer.
 2. Olhar as falhas instáveis da tabela.
-3. Etapa 6: outras lojas, rampas e saltos. Por último, o multiplayer.
-4. Vozes só no fim, a pedido do Danilo, e com autorização de cada pessoa.
+3. Vozes só no fim, a pedido do Danilo, e com autorização de cada pessoa.
+
+A etapa 5 (história de terror) ficou pronta em 31/12: quatro missões em ordem (hospital velho, estação velha, cripta, palanque), alucinação nos lugares do terror e o Souza preso até o palanque. Veja o diário do dia.
 
 ## Esperando o Danilo
-Nada disto trava o trabalho: jogar e medir a fluidez no PC (F3), aprovar as falas, os preços das armas e os nomes das cidades. Vozes só com autorização de cada pessoa, porque custam dinheiro.
+Nada disto trava o trabalho: jogar e medir a fluidez no PC (F3), aprovar as falas (inclusive as da história de terror), os preços das armas e os nomes das cidades. Vozes só com autorização de cada pessoa, porque custam dinheiro.

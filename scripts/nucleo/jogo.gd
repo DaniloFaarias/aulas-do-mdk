@@ -97,6 +97,11 @@ func _ready() -> void:
 	var medidor := Medidor.new()
 	medidor.cidade = cidade
 	add_child(medidor)
+	for id in Partida.missoes.keys():  # a cidade velha dos testes não tem os lugares do terror: a história fica de fora
+		if not cidade.pontos.has(Partida.missoes[id].inicio):
+			Partida.missoes.erase(id)
+			Partida.cenas.erase(id + "_inicio")
+			Partida.cenas.erase(id + "_fim")
 	for id in Partida.missoes:
 		_marcas[id] = _marcador(cidade.pontos[Partida.missoes[id].inicio], Color(0.96, 0.84, 0.36))
 	_marcas["alvo"] = _marcador(Vector3.ZERO, Estilo.ROXO)
@@ -146,7 +151,10 @@ func _unhandled_input(e: InputEvent) -> void:
 	elif e is InputEventKey and e.pressed and not e.echo and jogador.vida > 0.0:
 		var k := int(e.physical_keycode) - KEY_0
 		if k >= 0 and k <= 9:
-			trocar(TURMA[(k + 9) % 10])
+			if liberado(TURMA[(k + 9) % 10]):
+				trocar(TURMA[(k + 9) % 10])
+			else:
+				tela.falar("O Souza sumiu. Ninguém sabe dele desde aquela noite no colégio.", 4.0)
 
 func trocar(id: String) -> void:
 	for a in turma:
@@ -163,7 +171,7 @@ func chamar_turma() -> void:
 			a.queue_free()
 		turma.clear()
 		return
-	var livres := TURMA.filter(func(i): return i != jogador.id)
+	var livres := TURMA.filter(func(i): return i != jogador.id and liberado(i))
 	livres.shuffle()
 	for k in 3:
 		var a := Personagem.new()
@@ -186,9 +194,18 @@ func missao_aqui() -> String:
 	if Partida.missao != "":
 		return ""
 	for id in Partida.missoes:
-		if _perto(cidade.pontos[Partida.missoes[id].inicio], 2.6 if not jogador.carro else 4.0):
+		if aberta(id) and _perto(cidade.pontos[Partida.missoes[id].inicio], 2.6 if not jogador.carro else 4.0):
 			return id
 	return ""
+
+static func aberta(id: String) -> bool:
+	## A história vem em ordem: uma missão com "depois" só aparece quando a outra já foi feita.
+	var antes: String = Partida.missoes[id].get("depois", "")
+	return antes == "" or antes in Partida.feitas
+
+static func liberado(id: String) -> bool:
+	## O Souza começa sumido e só volta para a turma depois do palanque.
+	return id != "souza" or "palanque" in Partida.feitas
 
 func dica() -> String:
 	if tela.mapa_aberto:
@@ -329,7 +346,7 @@ func _physics_process(dt: float) -> void:
 	if tela.ponto != Vector3.INF and _perto(tela.ponto, 7.0):
 		tela.ponto = Vector3.INF
 	for id in Partida.missoes:
-		_marcas[id].visible = Partida.missao == ""
+		_marcas[id].visible = Partida.missao == "" and aberta(id)
 	var a := alvo_atual()
 	_marcas["alvo"].visible = a != Vector3.INF
 	if a != Vector3.INF:

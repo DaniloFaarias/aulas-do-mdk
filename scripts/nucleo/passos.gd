@@ -16,6 +16,10 @@ var _espera := 0.0
 var _seta_antes := 0
 var _olhou := Vector2.ZERO       ## quanto já virou para cada lado
 var _giro := INF
+var _delirio := 12.0             ## segundos até a próxima alucinação, nas missões da história
+var vulto: Node3D = null         ## o inspetor que aparece e some: só visto, não tem corpo
+var _vulto_t := 0.0
+var alucinou := 0                ## para o robô
 
 func _ready() -> void:
 	Partida.objetivo_mudou.connect(func(_x): _preparar())
@@ -55,6 +59,7 @@ func _preparar() -> void:
 
 func _guardar() -> void:
 	_soltar_passageiro()
+	_sumir_vulto()
 	for i in _bichos:
 		if is_instance_valid(i):
 			jogo.gente.inspetores.erase(i)
@@ -274,6 +279,7 @@ func pode(p: Dictionary) -> bool:
 
 func atualizar(dt: float) -> void:
 	_t += dt
+	_alucinar(dt)
 	var p := Partida.passo_atual()
 	for g in _gente:
 		g[1].atualizar(dt, 0.0)
@@ -318,3 +324,44 @@ func atualizar(dt: float) -> void:
 					_giro = o
 				var d := angle_difference(_giro, o)
 				_olhou = Vector2(maxf(_olhou.x, d), maxf(_olhou.y, -d))
+
+# ---------- alucinação ----------
+
+func _alucinar(dt: float) -> void:
+	## Nas missões da história, lá dentro dos lugares do terror, a cabeça prega peça: a tela entorta,
+	## o coração dispara e um inspetor aparece na frente e some. Ele não tem corpo nem ataca.
+	if vulto:
+		_vulto_t -= dt
+		if _vulto_t <= 0.0:
+			_sumir_vulto()
+	var m := Partida.missao
+	if m == "" or not Partida.missoes[m].get("historia", false) or Partida.cena != "" or not jogo.interiores.dentro(jogo.jogador.global_position):
+		return
+	_delirio -= dt
+	if _delirio > 0.0:
+		return
+	_delirio = randf_range(18.0, 32.0)
+	alucinou += 1
+	jogo.tela.delirio = 1.6
+	jogo.sons.tocar("coracao", 0.55, 0.85)
+	var p := jogo.jogador
+	var cam := get_viewport().get_camera_3d()
+	var frente := (-cam.global_basis.z * Vector3(1, 0, 1)).normalized() if cam else -p.global_basis.z
+	var olho := p.global_position + Vector3(0, 1.5, 0)
+	var ate := olho + frente * 7.0
+	var h := get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(olho, ate, 1))
+	if h:
+		ate = h.position - frente * 0.8
+	if olho.distance_to(ate) < 2.5:  # parede colada na cara: não cabe
+		return
+	vulto = (load("res://assets/bonecos/inspetor.glb") as PackedScene).instantiate()
+	vulto.scale = Vector3.ONE * 0.74
+	add_child(vulto)
+	vulto.global_position = Vector3(ate.x, p.global_position.y, ate.z)
+	vulto.rotation.y = atan2(p.global_position.x - ate.x, p.global_position.z - ate.z)
+	_vulto_t = 1.3
+
+func _sumir_vulto() -> void:
+	if is_instance_valid(vulto):
+		vulto.queue_free()
+	vulto = null

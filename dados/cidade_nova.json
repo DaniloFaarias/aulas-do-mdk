@@ -24,7 +24,7 @@
  },
  "pisos": {"loja_armas": "calcada", "praca": "pedra", "mercado": "calcada", "adega": "calcada", "lan": "calcada", "fliperama": "calcada", "hospital": "calcada", "dormitorio": "calcada", "estacao": "calcada", "quadra": "calcada", "posto": "cimento", "oficina": "cimento", "atacadao": "asfalto"},
  "canal": [[150, 200], [150, 240], [150, 268], [149, 310], [146, 355], [150, 400], [150, 450], [146, 500], [141, 560], [138, 608]],
- "ancoras": {
+ "ancoras": {"palanque_frente": [300.0, 173.5], "hospital_velho_frente": [814.0, -581.2], "estacao_velha_frente": [531.0, -295.4], "cripta_frente": [434.7, -464.6], "microfone": [300.0, 170.2], 
   "adega": [330.6, 294.0],
   "atacadao": [1305.4, 105.9],
   "beco": [28.6, 142.6],

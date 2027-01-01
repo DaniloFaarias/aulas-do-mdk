@@ -311,7 +311,7 @@ func _abas() -> void:
 	m.trocar_aba(1)
 	await _quadros(4)
 	var linhas := m._pagina.find_children("missao_*", "PanelContainer", true, false)
-	_confere(linhas.size() == Partida.missoes.size() and linhas.all(func(l): return m._pagina.get_global_rect().encloses(l.get_global_rect())), "as treze missões cabem na aba", linhas.size())
+	_confere(linhas.size() == Partida.missoes.size() and linhas.all(func(l): return m._pagina.get_global_rect().encloses(l.get_global_rect())), "todas as missões cabem na aba", linhas.size())
 	var linha: Control = linhas.filter(func(l): return l.name == "missao_plantao")[0]
 	await _clicar(linha.get_global_rect().get_center())
 	var onde: Vector3 = jogo.cidade.pontos[Partida.missoes["plantao"].inicio]
