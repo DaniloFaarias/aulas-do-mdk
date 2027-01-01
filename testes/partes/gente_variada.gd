@@ -174,6 +174,7 @@ func _comportamentos() -> void:
 		x[0].para = 0.0
 		x[0].v = 1.2
 		x[0].beira = 0.3
+		x[0].olha_celular = false  # quem olha o celular não para para conversar
 	for k in 80:
 		await _espera(0.1)
 		if a.has("papo_com"):
@@ -186,7 +187,7 @@ func _comportamentos() -> void:
 	var de: Vector3 = a.no.global_position
 	await _espera(1.5)
 	com = ge._dele(a, "papo_com")
-	_confere(not com.is_empty() and a.no.global_position.distance_to(de) < 0.9 and a.no.global_position.distance_to(com.no.global_position) < 1.5, "e chegam perto e ficam ali de frente, conversando", "%s, a %.1f m" % [a.anim.parado, a.no.global_position.distance_to(com.no.global_position) if not com.is_empty() else -1.0])
+	_confere(not com.is_empty() and a.no.global_position.distance_to(de) < 0.9 and a.no.global_position.distance_to(com.no.global_position) < 1.5, "e chegam perto e ficam ali de frente, conversando", "%s, a %.1f m, %s %s" % [a.anim.parado, a.no.global_position.distance_to(com.no.global_position) if not com.is_empty() else -1.0, a.get("por", ""), a.has("papo_com")])
 	# quem anda olhando o celular
 	var cel := {}
 	var tentou := 0
@@ -226,8 +227,9 @@ func _esbarrao() -> void:
 	var antes := jogo.gente.reclamaram
 	var de: Vector3 = g.no.global_position
 	_limpar_rua(de, 15.0)
-	var rumo: Vector3 = -g.no.global_basis.z
-	_por(de + Vector3(rumo.x, 0, rumo.z).normalized() * 0.35 - Vector3(0, 0.15, 0))
+	var rumo: Vector3 = g.no.global_basis.z  # o boneco olha para +z
+	g.para = 1.5
+	_por(de + Vector3(rumo.x, 0, rumo.z).normalized() * 0.4 - Vector3(0, 0.15, 0))
 	await _espera(0.8)
 	_confere(jogo.gente.reclamaram > antes and g.get("esbarrou_t", 0.0) > 0.0 and g.has("olha_para") or g.anim.parado == "nao" or g.anim.parado == "bracos", "esbarrou: o pedestre para, olha e reclama", "reclamou %d, parado '%s'" % [jogo.gente.reclamaram - antes, g.anim.parado])
 	_confere(g.no.has_node("fala"), "aparece o que ele disse")

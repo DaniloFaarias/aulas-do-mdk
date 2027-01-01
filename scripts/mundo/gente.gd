@@ -482,6 +482,8 @@ func _andar(p: Dictionary, dt: float) -> void:
 	if p.has("papo_com"):
 		if p.medo <= 0.0 and _conversar(p, dt):
 			return
+		if p.medo > 0.0:
+			p.por = "meu medo %.1f" % p.medo
 		_fim_do_papo(p)
 	p.para -= dt
 	if p.para < -14.0 and p.vai.is_empty() and p.cruza.is_empty() and not p.has("escola") and not p.has("par") and randf() < dt * 0.15:
@@ -671,6 +673,7 @@ func _conversar(p: Dictionary, dt: float) -> bool:
 	var o := _dele(p, "papo_com")
 	p.papo -= dt
 	if p.papo <= 0.0 or o.is_empty() or o.get("papo_com") != p.no or o.medo > 0.0:
+		p.por = "tempo %.1f vazio %s outro %s medo %.1f" % [p.papo, o.is_empty(), o.get("papo_com") != p.no if not o.is_empty() else false, o.get("medo", 0.0)]
 		return false
 	var d: Vector3 = o.no.global_position - p.no.global_position
 	d.y = 0.0
