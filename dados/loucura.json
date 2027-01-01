@@ -1,0 +1,23 @@
+{
+ "_leia": "O que aparece na tela durante a Loucura do Souza: o presidente de mentira e o caderno das 67 regras. Os números do poder (duração, piscadas) estão em dados/poderes.json. Piada de ditador inventado, sem símbolo de nenhum regime de verdade.",
+ "seis_sete": {"quantos": 14, "menor": 34, "maior": 150, "cores": ["#f4be48", "#ba5ce8", "#60b06c", "#f6f3e8", "#e24a3a"]},
+ "pichacao": {"texto": "NOFAP", "depois": 2.2, "dura": 3.4, "cor": "#e0ff4a"},
+ "faixa": {"texto": "O PRESIDENTE", "cores": ["#2f9e44", "#f4d03f", "#2f9e44"], "cebola": "#7b2fa8"},
+ "carimbo": "APROVADO",
+ "cada_decreto": 1.6,
+ "decretos": [
+  "DECRETO Nº 67: de madrugada, ninguém sai.",
+  "DECRETO Nº 12: é proibido chegar no horário.",
+  "DECRETO Nº 41: todo inspetor tem de bater continência pra Cebola.",
+  "DECRETO Nº 3: o recreio agora dura sessenta e sete segundos.",
+  "DECRETO Nº 58: quem rir no palanque vira ministro.",
+  "DECRETO Nº 22: fica oficializado que a fome é de todos.",
+  "DECRETO Nº 9: segunda-feira foi cancelada por tempo indeterminado.",
+  "DECRETO Nº 67-B: regra é regra, e quem manda sou eu.",
+  "DECRETO Nº 30: a praça agora se chama Praça do Presidente.",
+  "DECRETO Nº 44: todo mundo ouve o discurso inteiro, de pé.",
+  "DECRETO Nº 15: a merenda passa a ser só cebola.",
+  "DECRETO Nº 61: ninguém sabe onde está. Nem eu."
+ ],
+ "eco": ["Regra nova...", "...regra nova...", "SEIS SETE", "...sessenta e sete...", "Povo do MDK!", "...é regra."]
+}
