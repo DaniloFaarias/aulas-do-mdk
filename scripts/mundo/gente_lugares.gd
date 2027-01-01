@@ -235,7 +235,7 @@ func _povoar(l: Dictionary, js: Array) -> void:
 				_em_pe(l, 0.0, 0.5, -l.fora, "conversa")
 
 func _alguem(l: Dictionary, ao_lado: float, para_fora: float, olha: Vector3, senta: bool, jeito: String) -> Dictionary:
-	var p := gente._novo(l.q, l.s, "gente_%d" % randi_range(1, 12), 0.0)
+	var p := gente._novo(l.q, l.s, "gente_%d" % randi_range(1, 12), 0.0, {"idade": ["jovem", "adulto", "adulto", "idoso"].pick_random()} if l.tipo == "bar" else {})
 	var desce := trama.calcada(l.q.x, l.q.y, l.s + 1.0) - trama.calcada(l.q.x, l.q.y, l.s - 1.0)
 	var y := desce.y / 2.0 * ao_lado * signf(desce.dot(l.junto))
 	p.fixo = {"em": l.em + l.junto * ao_lado + l.fora * para_fora + Vector3(0, y, 0), "giro": atan2(olha.x, olha.z), "senta": senta}

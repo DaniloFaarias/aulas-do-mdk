@@ -177,7 +177,7 @@ func _forma(n: Node3D, tam: Vector3, p: Vector3) -> CollisionShape3D:
 
 func _boneco(n: Node3D, p: Vector3, giro: float, sentado: bool) -> void:
 	## Gente parada, com uma pose só. Some na madrugada.
-	var g: Node3D = (load("res://assets/bonecos/gente_%d.glb" % (1 + (_gente.size() * 5) % 12)) as PackedScene).instantiate()
+	var g := GenteVisual.montar(GenteVisual.sortear(4100 + _gente.size() * 31, {"idade": ["jovem", "adulto", "adulto", "idoso"][_gente.size() % 4]}))
 	g.position = p
 	g.rotation.y = PI + giro
 	n.add_child(g)

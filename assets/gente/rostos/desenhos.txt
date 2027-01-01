@@ -1,0 +1,18 @@
+# número do desenho -> marcas (m homem, f mulher, c criança, i idoso, n qualquer um); lido por gente_visual.gd
+0 m
+1 m
+2 m
+3 m
+4 m
+5 f
+6 f
+7 f
+8 f
+9 n
+10 n
+11 c
+12 c
+13 c
+14 i
+15 i
+16 i

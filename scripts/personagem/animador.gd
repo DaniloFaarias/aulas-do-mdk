@@ -47,6 +47,8 @@ var mira := 0.0              ## de 0 a 1, quanto está apontando
 var sobe := 0.0              ## para cima ou para baixo, em radianos
 var nado := 0.0              ## de 0 a 1: em pé boiando ou deitado nadando
 var recarga := 0.0           ## de 0 a 1 enquanto troca o pente
+var passada := 1.0           ## tamanho do passo: criança dá passo curto, gente alta dá passo longo
+var celular := 0.0           ## de 0 a 1: olhando o celular, com a mão direita na frente e a cabeça baixa
 var _centro := QUADRIL   ## altura do quadril deste boneco; o inspetor é mais alto
 var _pernas := [Vector3.ZERO, Vector3.ZERO]
 var _q: Array[Quaternion] = []       ## pose pedida
@@ -118,7 +120,7 @@ func atualizar(dt: float, vel: float, estado := DE_PE, agachado := 0.0) -> void:
 	tempo += dt
 	magia = maxf(0.0, magia - dt * 1.6)
 	_caindo = _caindo + dt if estado == CAIDO else 0.0
-	var ciclo := lerpf(PASSO[andar], PASSO.corre, clampf((vel - 2.0) / 1.6, 0.0, 1.0))
+	var ciclo := lerpf(PASSO[andar] * passada, PASSO.corre, clampf((vel - 2.0) / 1.6, 0.0, 1.0))
 	ciclo = lerpf(ciclo, PASSO.dispara, clampf((vel - 4.4) / 1.6, 0.0, 1.0))
 	fase = fposmod(fase + dt * vel / (BRACADA if estado == NADANDO else lerpf(ciclo, PASSO.agacha_anda, agachado)), 1.0)
 	if not suave:
@@ -199,6 +201,10 @@ func _em_pe(vel: float, agachado: float) -> void:
 		_clipe("no_ar", tempo / _clipes.no_ar.dura, no_ar)
 	if amassa > 0.0:
 		_clipe("pousa", 0.10 + (1.0 - amassa) * 0.35, minf(1.0, amassa * 1.6))
+	if celular > 0.0 and acao == "" and vel < 2.0:
+		_poe(3, Vector3(-0.42, 0.0, -0.18), celular)
+		_poe(5, Vector3(-1.45, 0.0, 0.0), celular)
+		_poe(1, Vector3(0.38, 0.0, 0.0), celular * 0.8)
 	_agir(vel)
 	_soma(0, Vector3(inclina.x, 0, inclina.y))
 	_abrir()
