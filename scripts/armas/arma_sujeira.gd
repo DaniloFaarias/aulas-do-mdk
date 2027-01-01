@@ -121,7 +121,7 @@ static func estourar(a: Armas, p: Vector3, d: Dictionary, dono: Personagem) -> v
 		var v := c.global_position - p
 		v.y = 0.0
 		if v.length() < float(d.raio):
-			c.empurrar(v.normalized() * 900.0 / float(c.dados.peso), p)
+			c.empurrar(v.normalized() * 3000.0 / (float(c.dados.peso) * Carro.QUILOS), p)
 
 func _physics_process(dt: float) -> void:
 	_t += dt

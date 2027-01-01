@@ -12,6 +12,7 @@ const LEGENDA := [["Objetivo e rota", "o", Estilo.ROXO, "!"], ["Missão da turma
 const LUGAR := {"loja": 2, "oficina": 3, "hospital": 4, "lazer": 5, "estacao": 6, "terror": 7, "armas": 11}  ## tipo do lugar -> linha da legenda
 
 const LEVE := Color(0.078, 0.09, 0.106, 0.0)   ## o canto direito não tem painel: cada peça traz o seu fundo escuro
+const TEMPO_PODERES := 1.5                    ## quanto os poderes ficam depois de soltar a tecla ou usar um
 const PODER := 36.0                          ## altura de uma linha de poder
 
 var jogo: Jogo
@@ -35,6 +36,7 @@ var _titulo := PanelContainer.new()
 var _fala := PanelContainer.new()
 var _dica := PanelContainer.new()
 var _tecla := PanelContainer.new()
+var _ve_poderes := 0.0                ## segundos que os poderes ainda ficam na tela
 var _pilhas: Array[VBoxContainer] = []
 var _clarao := 0.0
 var _fala_t := 0.0
@@ -152,7 +154,7 @@ func _montar_hud() -> void:
 	_texto(m, "tempo", 22, Estilo.AMARELO, true)
 	_texto(v, "versao", 12, Estilo.CLARO, false, 5)
 	_txt.versao.text = versao()
-	# em cima, à direita: hora e dinheiro, as barras de vida, fôlego e procurado, e os poderes
+	# em cima, à direita: hora e dinheiro, a arma e, quando se pede, os poderes
 	v = _pilha(Control.PRESET_TOP_RIGHT, Control.GROW_DIRECTION_BEGIN, Rect2(-20, 18, -20, 18))
 	v.add_child(_estado)
 	_estado.custom_minimum_size.x = 272
@@ -164,11 +166,12 @@ func _montar_hud() -> void:
 	m.add_child(h)
 	_texto(h, "hora", 19, Estilo.CLARO, true, 5).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_texto(h, "grana", 19, Color8(140, 226, 150), true, 5)
-	_barras.tela = self
-	m.add_child(_barras)
 	_texto(m, "nitro", 16, Color(0.45, 0.75, 1.0), true)  # cargas de nitro, só dentro do carro
 	_txt.nitro.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	_poderes.draw.connect(_desenha_poderes)
+	jogo.poderes.usou.connect(func(p, _d):  # usou: mostra um instante a recarga começando
+		if p == jogo.jogador:
+			_ve_poderes = TEMPO_PODERES)
 	v.add_child(_poderes)
 	_armas.tela = self
 	_hud.add_child(_armas)
@@ -204,7 +207,11 @@ func _montar_hud() -> void:
 	h.add_child(_tecla)
 	_texto(_tecla, "tecla", 16, Estilo.ESCURO, true).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_texto(h, "dica", 16)
-	# nos cantos de baixo: radar e nome do bairro
+	# nos cantos de baixo: o radar com as barras de vida, fôlego e procurado em cima, e o nome do bairro
+	v = _pilha(Control.PRESET_BOTTOM_LEFT, Control.GROW_DIRECTION_END, Rect2(28, -38 - Radar.RAIO * 2, 28, -38 - Radar.RAIO * 2))
+	v.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	_barras.tela = self
+	v.add_child(_barras)
 	_radar.tela = self
 	_hud.add_child(_radar)
 	_radar.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
@@ -225,7 +232,7 @@ func _em_cena(sim: bool) -> void:
 	## Na cutscene só ficam as faixas e a legenda; o resto volta de onde parou.
 	for nome in ["legenda", "pular"]:
 		_txt[nome].visible = sim
-	for c in _pilhas + [_radar, _poderes, _armas, _txt.bairro]:
+	for c in _pilhas + [_radar, _armas, _txt.bairro]:
 		c.visible = not sim
 
 func _cinema(dt: float) -> void:
@@ -304,6 +311,9 @@ func _process(dt: float) -> void:
 		_bairro_t = 4.0
 		_txt.bairro.text = b
 	_txt.bairro.modulate.a = clampf(_bairro_t, 0.0, 1.0)
+	_ve_poderes = TEMPO_PODERES if Input.is_action_pressed("ver_poderes") else maxf(0.0, _ve_poderes - dt)
+	_poderes.visible = _ve_poderes > 0.0 and not jogo.jogador.carro  # no carro o LT é o freio, e não se usa poder
+	_poderes.modulate.a = clampf(_ve_poderes * 4.0, 0.0, 1.0)
 	_txt.hora.text = jogo.ceu.relogio()
 	_txt.grana.text = Estilo.dinheiro(Partida.dinheiro)
 	var car: Carro = jogo.jogador.carro

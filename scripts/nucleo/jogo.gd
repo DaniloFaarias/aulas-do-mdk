@@ -140,7 +140,7 @@ func _ready() -> void:
 			inspetor.reset_physics_interpolation())
 	Partida.missao_acabou.connect(func(_id, ok): sons.tocar("ponto" if ok else "golpe", 0.5, 0.7 if ok else 0.6))
 	tela.grande("AULAS DO MDK", 5.0)
-	tela.falar("A cidade é de vocês. M abre o mapa, E entra nos carros, Espaço pula, clique soca, botão direito esquiva. Q, R e V são os poderes. A loja de armas é o A no mapa.", 9.0)
+	tela.falar("A cidade é de vocês. M abre o mapa, E entra nos carros, Espaço pula, clique soca, botão direito esquiva. Q, R e V são os poderes (segure Alt, ou LT no controle, para ver quais). A loja de armas é o A no mapa.", 9.0)
 	if Abertura.aviso != "":  # a atualização não deu certo: conta uma vez
 		tela.falar(Abertura.aviso, 9.0)
 		Abertura.aviso = ""

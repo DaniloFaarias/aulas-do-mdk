@@ -1,5 +1,5 @@
 extends ParteRobo
-## O HUD do canto: barras de vida, fôlego e procurado, com os poderes no mesmo estilo.
+## O HUD do canto: barras de vida, fôlego e procurado em cima do radar, e os poderes, que só aparecem quando se pede.
 ## Confere que as barras acompanham os valores, que o procurado some sem polícia e que nada tapa o radar,
 ## a legenda ou o painel do rádio.
 
@@ -16,12 +16,14 @@ func jogar() -> void:
 	jogo.inspetor.dormir()
 	Partida.missao = ""
 	await _espera(0.3)
-	_confere(h is HudBarras and h.is_visible_in_tree() and t._estado.is_ancestor_of(h), "as barras do canto existem e aparecem")
+	_confere(h is HudBarras and h.is_visible_in_tree(), "as barras do canto existem e aparecem")
+	var rb := h.get_global_rect()
+	_confere(rb.end.x < get_viewport().get_visible_rect().size.x / 3.0 and rb.end.y <= t._radar.get_global_rect().position.y and absf(rb.position.x - t._radar.get_global_rect().position.x) < 2.0, "as barras ficam na esquerda, em cima do radar", rb)
 
 	# a largura pintada segue a vida e o fôlego
 	var larg := h.trilho(0).size.x * h.get_global_transform_with_canvas().get_scale().x
 	var medidas := []
-	var certo := larg > 150.0
+	var certo := larg > 110.0
 	for v: float in [100.0, 50.0, 10.0]:
 		p.vida = v
 		p.folego = 100.0 - v * 0.5
@@ -69,18 +71,8 @@ func jogar() -> void:
 		get_window().content_scale_size = base
 		await _quadros(4)
 		var tela := get_viewport().get_visible_rect()
-		var canto := t._estado.get_global_rect().merge(t._poderes.get_global_rect())
-		var ruim := []
-		if painel.get_global_rect().get_area() < 1000.0 or t._txt.legenda.get_global_rect().get_area() < 1000.0:
-			ruim.append("rádio ou legenda sem tamanho para medir")
-		if not tela.encloses(canto):
-			ruim.append("sai da tela %s" % canto)
-		for o in [["radar", t._radar], ["legenda", t._txt.legenda], ["rádio", painel], ["missão", t._missao]]:
-			if canto.intersects(o[1].get_global_rect()):
-				ruim.append("%s %s" % [o[0], o[1].get_global_rect()])
-		if t._estado.get_global_rect().intersects(t._poderes.get_global_rect()):
-			ruim.append("poderes em cima das barras")
-		_confere(ruim.is_empty(), "o canto das barras não tapa radar, legenda nem rádio em %dx%d" % [tam.x, tam.y], "%s, rádio %s, %s" % [canto, painel.get_global_rect(), ruim])
+		for canto: Rect2 in [h.get_global_rect(), t._estado.get_global_rect().merge(t._poderes.get_global_rect())]:
+			_canto(canto, tela, painel, tam)
 	get_window().size = janela
 	get_window().content_scale_size = base
 	painel.visible = estava
@@ -88,10 +80,21 @@ func jogar() -> void:
 	t._txt.legenda.visible = false
 	t._txt.legenda.text = ""
 
-	# os poderes no mesmo desenho: quem recarrega mostra quanto falta
+	# os poderes: escondidos, aparecem segurando Alt ou o gatilho esquerdo e ao usar um; no carro, não
 	Partida.procurado = 0.0
+	await _quadros(120)
+	_confere(not t._poderes.visible, "os poderes ficam escondidos")
+	Input.action_press("ver_poderes")
 	await _quadros(3)
-	_confere(t._poderes.is_visible_in_tree() and t._poderes.size.y >= Poderes.lista(p.id).size() * Tela.PODER and t._poderes.get_global_rect().position.y >= t._estado.get_global_rect().end.y, "os poderes ficam debaixo das barras", t._poderes.get_global_rect())
+	_confere(t._poderes.is_visible_in_tree() and t._poderes.size.y >= Poderes.lista(p.id).size() * Tela.PODER and t._poderes.get_global_rect().position.y >= t._estado.get_global_rect().end.y, "segurando a tecla, os poderes aparecem debaixo da hora", t._poderes.get_global_rect())
+	Input.action_release("ver_poderes")
+	await _quadros(120)
+	_confere(not t._poderes.visible, "soltou, somem de novo")
+	jogo.poderes.usou.emit(p, {})
+	await _quadros(3)
+	_confere(t._poderes.visible, "usar um poder mostra a recarga")
+	var teclas := InputMap.action_get_events("ver_poderes")
+	_confere(teclas.any(func(e): return e is InputEventKey and e.physical_keycode == KEY_ALT) and teclas.any(func(e): return e is InputEventJoypadMotion and e.axis == JOY_AXIS_TRIGGER_LEFT), "Alt no teclado e LT no controle")
 
 	if fotos:
 		p.vida = 100.0
@@ -103,11 +106,25 @@ func jogar() -> void:
 		Partida.procurado = 3.0
 		await _foto("hud_3_estrelas", 0.6)
 		jogo.poderes._recarga[p] = {"%s/1" % p.id: 9.0}
+		Input.action_press("ver_poderes")
 		p.vida = 18.0
 		await _foto("hud_poder_recarregando", 0.6)
+		Input.action_release("ver_poderes")
 		jogo.poderes._recarga.erase(p)
 	p.vida = 100.0
 	Partida.procurado = 0.0
+
+func _canto(canto: Rect2, tela: Rect2, painel: Control, tam: Vector2i) -> void:
+	var t := jogo.tela
+	var ruim := []
+	if painel.get_global_rect().get_area() < 1000.0 or t._txt.legenda.get_global_rect().get_area() < 1000.0:
+		ruim.append("rádio ou legenda sem tamanho para medir")
+	if not tela.encloses(canto):
+		ruim.append("sai da tela %s" % canto)
+	for o in [["radar", t._radar], ["legenda", t._txt.legenda], ["rádio", painel], ["missão", t._missao]]:
+		if canto.intersects(o[1].get_global_rect()):
+			ruim.append("%s %s" % [o[0], o[1].get_global_rect()])
+	_confere(ruim.is_empty(), "o canto das barras não tapa radar, legenda nem rádio em %dx%d" % [tam.x, tam.y], "%s, rádio %s, %s" % [canto, painel.get_global_rect(), ruim])
 
 func _quadros(n: int) -> void:
 	for i in n:

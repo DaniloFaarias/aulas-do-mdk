@@ -1,6 +1,6 @@
 class_name HudBarras
 extends Control
-## As três barras do canto: vida (coração, rosa), fôlego (raio, verde-água) e procurado (olho, roxo).
+## As três barras do canto, em cima do radar: vida (coração, rosa), fôlego (raio, verde-água) e procurado (olho, roxo).
 ## Cada uma é um ícone num círculo escuro e uma barra fina e comprida. O procurado só aparece com polícia
 ## atrás, e tem cinco marquinhas, uma por estrela. Os poderes, em tela.gd, usam as mesmas peças daqui.
 
@@ -8,15 +8,16 @@ const ROSA := Color8(246, 164, 196)
 const AGUA := Color8(112, 230, 206)
 const LILAS := Color8(160, 130, 252)
 const RAIO := 15.0        ## do círculo do ícone
-const ALTO := 11.0        ## da barra
-const LINHA := 36.0       ## de uma barra para a outra
+const MIUDO := 10.0       ## o mesmo círculo, nas três barras do canto
+const ALTO := 7.0         ## da barra
+const LINHA := 23.0       ## de uma barra para a outra
 const FUNDO := Color(0.03, 0.035, 0.045, 0.62)
 
 var tela: Tela
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	custom_minimum_size = Vector2(250, LINHA * 3)
+	custom_minimum_size = Vector2(Radar.RAIO * 2, LINHA * 3)
 
 func linhas() -> Array:
 	## [nome, ícone, cor, de 0 a 1, marquinhas, visível]. O robô lê daqui o que a tela desenha.
@@ -28,7 +29,7 @@ func linhas() -> Array:
 
 func trilho(i: int) -> Rect2:
 	## Onde fica a barra da linha i (contando só as visíveis), em coordenadas do controle.
-	var x := RAIO * 2.0 + 10.0
+	var x := MIUDO * 2.0 + 8.0
 	return Rect2(x, i * LINHA + LINHA / 2.0 - ALTO / 2.0, size.x - x - 2.0, ALTO)
 
 func cheio(nome: String) -> float:
@@ -67,7 +68,7 @@ func _draw() -> void:
 			cor = cor.lightened(0.25 + 0.15 * sin(t * 6.0))
 		if l[0] == "procurado" and not tela.jogo.transito.viaturas.is_empty():
 			cor = cor.lerp(Estilo.AZUL if int(t * 4.0) % 2 else Estilo.VERMELHO, 0.35)  # a sirene passa pela barra
-		circulo(self, Vector2(RAIO, r.get_center().y), l[1], l[2])
+		circulo(self, Vector2(MIUDO, r.get_center().y), l[1], l[2], MIUDO)
 		barra(self, r, k, cor, l[4])
 		if l[0] == "vida" and p.efeitos.tem("protegido"):
 			_protecao(r, k)

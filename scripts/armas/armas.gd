@@ -410,7 +410,7 @@ func _na_lataria(c: Carro, onde: Vector3, dir: Vector3, d: Dictionary) -> void:
 	efeitos.faisca(onde, -dir)
 	if forca <= 0.0:
 		return
-	c.empurrar(Vector3(dir.x, 0, dir.z) * forca * 400.0 / float(c.dados.peso), onde)
+	c.empurrar(Vector3(dir.x, 0, dir.z) * forca * 400.0 / (float(c.dados.peso) * Carro.QUILOS), onde)
 	c._estragar(dir * forca * 1.5, onde)
 	_som_em(onde, "batida", 0.25, 1.8)
 	if d.uso == "tiro":

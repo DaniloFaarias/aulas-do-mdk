@@ -33,7 +33,8 @@ No navegador, agache com o C, porque Ctrl+W fecha a aba. Para exportar na mão: 
 | E | entrar e sair do carro, começar missão, usar |
 | M | mapa (clique marca um ponto) |
 | G | chamar ou dispensar a turma |
-| Q, R, V | poderes de quem você está jogando; a recarga aparece à direita |
+| Q, R, V | poderes de quem você está jogando |
+| Alt (segurar) ou LT no controle | mostra os poderes e a recarga |
 | 1 a 0 | trocar de personagem |
 | F, H | lanterna, buzina |
 | T | esperar até a noite ou até de manhã |

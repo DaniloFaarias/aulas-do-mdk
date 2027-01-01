@@ -9,6 +9,7 @@ const TECLAS := {
 	"pular_cena": [KEY_SPACE, KEY_ENTER],
 	"lanterna": [KEY_F], "mapa": [KEY_M, KEY_TAB], "turma": [KEY_G], "buzina": [KEY_H],
 	"poder_1": [KEY_Q], "poder_2": [KEY_R], "poder_3": [KEY_V],
+	"ver_poderes": [KEY_ALT],  # segurando, os poderes aparecem na tela
 	"dormir": [KEY_T], "soltar_mouse": [KEY_ESCAPE], "recomecar": [KEY_F5], "fluidez": [KEY_F3],
 	"recarregar": [KEY_N], "arma_guardar": [KEY_Z], "arma_roda": [KEY_B],
 	"nitro": [KEY_SHIFT],  # só dirigindo; a pé o Shift continua sendo correr
@@ -30,7 +31,7 @@ const BOTOES := {
 const EIXOS := {
 	"esquerda": [JOY_AXIS_LEFT_X, -1.0], "direita": [JOY_AXIS_LEFT_X, 1.0], "frente": [JOY_AXIS_LEFT_Y, -1.0], "tras": [JOY_AXIS_LEFT_Y, 1.0],
 	"olhar_esquerda": [JOY_AXIS_RIGHT_X, -1.0], "olhar_direita": [JOY_AXIS_RIGHT_X, 1.0], "olhar_cima": [JOY_AXIS_RIGHT_Y, -1.0], "olhar_baixo": [JOY_AXIS_RIGHT_Y, 1.0],
-	"acelerar": [JOY_AXIS_TRIGGER_RIGHT, 1.0], "atirar": [JOY_AXIS_TRIGGER_RIGHT, 1.0], "re": [JOY_AXIS_TRIGGER_LEFT, 1.0], "mirar": [JOY_AXIS_TRIGGER_LEFT, 1.0],
+	"acelerar": [JOY_AXIS_TRIGGER_RIGHT, 1.0], "atirar": [JOY_AXIS_TRIGGER_RIGHT, 1.0], "re": [JOY_AXIS_TRIGGER_LEFT, 1.0], "mirar": [JOY_AXIS_TRIGGER_LEFT, 1.0], "ver_poderes": [JOY_AXIS_TRIGGER_LEFT, 1.0],
 	"subir": [JOY_AXIS_TRIGGER_RIGHT, 1.0], "descer": [JOY_AXIS_TRIGGER_LEFT, 1.0],  # voando: gatilho direito sobe, esquerdo desce
 }
 

@@ -15,6 +15,8 @@ const RE := 7.0           ## velocidade máxima de ré
 const DE_LADO := 12.0     ## tranco de lado, em m/s, que vira o carro numa batida com outro
 const QUEDA_DE_LADO := 130.0  ## escorregão de lado x velocidade da queda, na hora de pousar
 const RAMPA := 15.0       ## saindo a esta velocidade de uma rampa que só levanta um lado, ele gira
+const QUILOS := 1000.0    ## "peso" nos dados é relativo: 1,0 é um hatch de uma tonelada
+const TRANCO_MAIOR := 30.0  ## nenhum empurrão muda mais que isto, em m/s: o carro roda e capota, mas não sai voando pelo mapa
 const FUMACA := 45.0      ## soma dos trancos que faz o motor fumar
 
 static var tipos: Dictionary = {}
@@ -337,6 +339,7 @@ func _bater(ideal: Vector3) -> bool:
 
 func empurrar(v: Vector3, onde := Vector3.INF) -> void:
 	## Muda a velocidade de uma vez. Fora do centro, também faz rodar.
+	v = v.limit_length(TRANCO_MAIOR)
 	_mudar_plano(plano() + v)
 	tranco = maxf(tranco, v.length())
 	if onde != Vector3.INF:

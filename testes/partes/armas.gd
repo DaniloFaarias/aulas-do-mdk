@@ -401,6 +401,26 @@ func _no_carro() -> void:
 	var vmax: float = c.dados.vmax
 	await _usa(3, c.global_position + Vector3(0, 0.75, 0))
 	_confere(c.estrago > 0.0 and c._mossas > 0, "tiro amassa a lataria", c.estrago)
+	# o peso dos dados é relativo: tratado como quilos, um tiro jogava o carro a 640 m/s
+	var q := jogo.transito.criar("hatch", _palco_em + Vector3(0, 0.1, -16), PI / 2)
+	await _espera(0.5)
+	var trancos := {}
+	for arma in Armas.tabela:
+		if Armas.tabela[arma].has("lataria"):
+			q.velocidade = 0.0
+			q.lateral = 0.0
+			jogo.armas._na_lataria(q, q.global_position + Vector3(0, 0.8, 0), Vector3.FORWARD, Armas.tabela[arma])
+			trancos[arma] = snappedf(q.plano().length(), 0.01)
+	q.velocidade = 0.0
+	q.lateral = 0.0
+	ArmaSujeira.estourar(jogo.armas, q.global_position + Vector3(2, 0, 0), Armas.tabela.bombinha, p)
+	trancos["bombinha"] = snappedf(q.plano().length(), 0.01)
+	_confere(trancos.size() >= 5 and trancos.values().max() < 5.0 and trancos.values().min() > 0.2, "tiro e bombinha dão um tranco no carro, sem jogar longe", trancos)
+	q.velocidade = 0.0
+	q.lateral = 0.0
+	q.empurrar(Vector3(900, 0, 0))
+	_confere(q.plano().length() <= Carro.TRANCO_MAIOR + 0.1, "nenhum empurrão lança o carro pelo mapa", q.plano().length())
+	q.queue_free()
 	await _usa(1, c._rodas[0].global_position + Vector3(0, 0, 0.1))
 	await _espera(0.2)
 	jogo.armas.furar(c, 1)
