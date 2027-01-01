@@ -16,6 +16,7 @@ var planta: Dictionary           ## assets/predios/planta.json
 var dados: PackedFloat32Array    ## planta.bin: pontos, triângulos e o lugar de cada coisa
 var dados_json: Dictionary       ## dados/cidade_nova.json
 var reservas := {}               ## nome -> [x, z, giro em graus, frente, fundo]
+var portas: Array[Vector3] = []  ## a calçada em frente às portas dos lugares em que se entra
 var interiores := {}             ## lugares em que se entra: nome -> dados/interiores.json, mais w, d, piso e onde
 var formas: Array = []           ## para o mapa: [PackedVector2Array, Color, tipo]
 var _lotes := {}                 ## ladrilho -> lotes
@@ -140,6 +141,9 @@ func _interiores() -> void:
 		for n in x.get("ancoras", {}):
 			var a: Array = x.ancoras[n]
 			pontos[n] = x.onde * Vector3(a[0], a[1], a[2])
+		for v in x.get("vaos", []):  # a calçada na frente de cada porta fica livre de banco e caçamba
+			if v[4] in ["porta", "enrolar"]:
+				portas.append(x.onde * Vector3(v[0], 0, x.d / 2 + 1.5))
 
 func _reservado(l: Dictionary) -> bool:
 	## Reserva nova vale na hora, mesmo antes de rodar planta.py de novo.

@@ -209,6 +209,8 @@ func plantas(perto: Obra, longe: Obra, k: Vector2i) -> void:
 				var t := 0.85 + 0.05 * (qual % 7)
 				perto.solta(tipo, x, Color(t, t, t))
 			"banco", "cacamba", "blocos":
+				if cid.portas.any(func(q): return Vector2(q.x - p.x, q.z - p.z).length() < 3.0):
+					continue  # ninguém entra numa loja pulando banco
 				if tipo == "cacamba" and qual % 2:
 					tipo = "cacamba_aberta"
 				perto.solta("carga_" + tipo, x)
