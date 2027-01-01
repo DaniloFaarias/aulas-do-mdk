@@ -17,7 +17,7 @@ func montar(qual: int, pontos: Array[Vector3], giro: float, jeito: String) -> vo
 	rota = pontos
 	position = rota[0]
 	rotation.y = giro
-	_modelo = (load("res://assets/bonecos/gente_%d.glb" % qual) as PackedScene).instantiate()
+	_modelo = GenteVisual.montar(GenteVisual.sortear(qual * 7907 + int(absf(rota[0].x * 13.0 + rota[0].z * 7.0)), {"aluno": true}))  # de uniforme, cada um de um jeito
 	add_child(_modelo)
 	_anim = Animador.new(_modelo)
 	sentado = jeito == "senta"

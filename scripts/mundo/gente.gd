@@ -24,6 +24,13 @@ var _correndo: Array = []   ## carros que podem pegar alguém: [posição, frent
 var _enche := 2
 var _onde := {}
 var _casas := {}            ## célula de 40 m -> lotes, para sair pela porta
+var _a_pe: Array = []       ## quem joga e está a pé: pedestre reclama quando esbarra
+var papos := 0              ## para o robô: quantas duplas pararam para conversar
+var reclamaram := 0         ## e quantos reclamaram de esbarrão ou de carro passando perto
+var olharam := 0
+var duplas := 0             ## e quantas saíram andando juntas
+const FALAS := ["Ei!", "Opa!", "Ô!", "Licença!", "Olha aí!"]
+const GRITOS := ["Devagar!", "Ô, maluco!", "Tá doido?", "Ei!"]
 
 func _ready() -> void:
 	var p := get_parent()
@@ -56,11 +63,13 @@ func atualizar(dt: float) -> void:
 	_quadro += 1
 	var js := olhos()
 	_ver_carros(js)
+	_a_pe = Partida.jogadores.filter(func(j): return is_instance_valid(j) and j is Personagem and not j.carro and j.is_inside_tree())
 	for i in range(lista.size() - 1, -1, -1):
 		var p: Dictionary = lista[i]
 		if not is_instance_valid(p.no) or p.get("some", false):
 			if is_instance_valid(p.no):
 				p.no.queue_free()
+			_soltar(p)
 			lista.remove_at(i)
 			continue
 		# de longe, um em cada três quadros: ninguém percebe
@@ -73,6 +82,7 @@ func atualizar(dt: float) -> void:
 		_conta = 0.2
 		_povoar(js)
 		_madrugada(js)
+		_encontros()
 	custo = lerpf(custo, Time.get_ticks_usec() - t0, 0.05)
 
 func _ver_carros(js: Array) -> void:
@@ -191,6 +201,8 @@ func _nascer(o: Vector3) -> bool:
 		_escola(x, o)
 		if randf() < Rotina.dados().cachorro and not x.has("escola"):
 			lugares.cachorro(x)
+		elif porta == Vector3.INF and not x.has("escola") and randf() < Rotina.dados().get("tipos", {}).get("dupla", 0.0):
+			_junto(x)
 		return true
 	return false
 
@@ -230,8 +242,12 @@ func _para_dentro(q: Vector2i, s: float) -> Vector3:
 	return trama.rumo(q.x * 2, s).cross(Vector3.UP) * q.y
 
 func _crianca(x: Dictionary) -> void:
-	x.no.scale = Vector3.ONE * randf_range(0.76, 0.84)
-	lugares.mochila(x.no)
+	## Aluno do colégio: criança de uniforme e mochila.
+	var v := GenteVisual.sortear(randi(), {"escola": true, "evitar": _vizinhos(x.no.global_position, 10.0)})
+	GenteVisual.vestir(x.no, v)
+	x.visual = v
+	x.anim.passada = 0.72
+	x.foge = 4.6
 
 func _saida(js: Array) -> void:
 	## Bateu o sinal: saem pelo portão, um atrás do outro, além de quem já está na rua.
@@ -259,17 +275,123 @@ func criar(q: Vector2i, s: float, modelo: String, medo: float) -> Node3D:
 		s = l[1]
 	return _novo(q, s, modelo, medo).no
 
-func _novo(q: Vector2i, s: float, modelo: String, medo: float) -> Dictionary:
-	var n: Node3D = (load("res://assets/bonecos/%s.glb" % modelo) as PackedScene).instantiate()
+func _novo(q: Vector2i, s: float, modelo: String, medo: float, pede := {}) -> Dictionary:
+	## modelo "gente_N" é alguém da rua, com o visual sorteado aqui (GenteVisual); outro nome é o boneco daquele arquivo.
+	var em := _calcada(q, s)
+	var n: Node3D
+	var visual := {}
+	if modelo.begins_with("gente_"):
+		pede = pede.duplicate()
+		if not pede.has("idade") and not pede.has("escola"):
+			pede.idade = _idade(em)
+		pede.evitar = _vizinhos(em, 10.0)
+		visual = GenteVisual.sortear(randi(), pede)
+		n = GenteVisual.montar(visual)
+	else:
+		n = (load("res://assets/bonecos/%s.glb" % modelo) as PackedScene).instantiate()
 	n.add_to_group("pedestres")
 	add_child(n)
 	var p := {"no": n, "anim": Animador.new(n), "q": q, "s": s, "sent": 1.0 if randf() < 0.5 else -1.0, "v": randf_range(1.1, 1.7), "medo": medo, "fora": Vector3.ZERO, "para": 0.0,
-		"beira": 0.0, "vai": [], "fixo": {}, "cruza": {}, "quer": -1, "no_fez": -1, "voltas": 0, "perto": true}
+		"beira": 0.0, "vai": [], "fixo": {}, "cruza": {}, "quer": -1, "no_fez": -1, "voltas": 0, "perto": true, "visual": visual, "foge": 5.2}
 	lista.append(p)
+	n.set_meta("gente", p)
 	p.anim.parado = ["parado", "parado", "telefone", "telefone", "bracos", "conversa"].pick_random()
-	n.global_position = _calcada(q, s)
+	_jeito(p)
+	n.global_position = em
 	n.reset_physics_interpolation()
 	return p
+
+func _idade(em: Vector3) -> String:
+	## Criança e idoso conforme a hora (dados/rotina.json, "tipos"); perto do colégio, mais criança.
+	var h := Rotina.hora
+	var t: Dictionary = Rotina.dados().get("tipos", {})
+	var c := GenteVisual.chance("crianca", h)
+	if cid.pontos.has("portao_colegio") and (cid.pontos["portao_colegio"] as Vector3).distance_to(em) < t.get("perto_colegio", 0.0):
+		c *= t.get("colegio_mais", 1.0)
+	var x := randf()
+	if x < c:
+		return "crianca"
+	if x < c + GenteVisual.chance("idoso", h):
+		return "idoso"
+	return ""
+
+func _vizinhos(em: Vector3, r: float) -> Array:
+	## O visual de quem está perto, para o novo não sair com a mesma roupa.
+	var l := []
+	for p in lista:
+		if not p.get("visual", {}).is_empty() and is_instance_valid(p.no) and p.no.global_position.distance_squared_to(em) < r * r:
+			l.append(p.visual)
+	return l
+
+func _jeito(p: Dictionary) -> void:
+	## Cada um anda de um jeito: criança ligeira de passo curto, idoso devagar, quem trabalha mais duro.
+	var v: Dictionary = p.visual
+	if v.is_empty():
+		return
+	match v.idade:
+		"crianca":
+			p.v = randf_range(1.3, 1.9)
+			p.anim.passada = 0.72
+			p.foge = 4.6
+		"idoso":
+			p.v = randf_range(0.6, 0.95)
+			p.anim.passada = 0.78
+			p.anim.andar = "anda_formal"
+			p.foge = 2.6
+		"jovem":
+			p.v = randf_range(1.2, 1.8)
+			p.anim.passada = randf_range(0.95, 1.12)
+			p.foge = 5.6
+		_:
+			p.v = randf_range(1.0, 1.6)
+			p.anim.passada = randf_range(0.9, 1.08) * v.altura
+	if v.get("trabalho", false) or v.cima == "social":
+		p.anim.andar = "anda_formal"
+	if "celular" in v.leva:
+		p.olha_celular = randf() < 0.65   # anda olhando a tela, mais devagar
+		if p.olha_celular:
+			p.v *= 0.8
+			p.anim.parado = "parado"
+		else:
+			p.anim.parado = "telefone"
+	elif v.idade == "idoso":
+		p.anim.parado = ["parado", "bracos"].pick_random()
+	elif v.idade == "crianca":
+		p.anim.parado = ["parado", "conversa"].pick_random()
+
+func _junto(x: Dictionary) -> void:
+	## Sai andando com alguém do lado, no mesmo passo, e os dois escolhem juntos para onde ir.
+	var l := Vector2(-0.15, 0.85) if cid is CidadeNova else Vector2(-0.65, 0.15)
+	x.beira = randf_range(l.x, l.y - 0.6)
+	var y := _novo(x.q, x.s, "gente_%d" % randi_range(1, 12), 0.0, {"idade": x.visual.idade} if randf() < 0.6 and not x.visual.is_empty() else {})
+	y.sent = x.sent
+	y.beira = x.beira + 0.6
+	var v: float = minf(x.v, y.v)
+	x.v = v
+	y.v = v
+	x.olha_celular = false
+	y.olha_celular = false
+	x.anim.celular = 0.0
+	y.anim.celular = 0.0
+	duplas += 1
+	x.par = y.no  # o nó, não o dicionário: dicionário que aponta para outro que aponta de volta não se compara
+	y.par = x.no
+	y.no.global_position = x.no.global_position
+	y.no.reset_physics_interpolation()
+
+func _dele(p: Dictionary, k: String) -> Dictionary:
+	## O outro da dupla ou da conversa. Guarda-se o nó dele, e o nó sabe de quem é.
+	var n = p.get(k)
+	return n.get_meta("gente", {}) if n is Node and is_instance_valid(n) else {}
+
+func _soltar(p: Dictionary) -> void:
+	## Desfaz par e conversa dos dois lados.
+	for k in ["par", "papo_com"]:
+		if p.has(k):
+			var o := _dele(p, k)
+			if not o.is_empty() and o.get(k) == p.no:
+				o.erase(k)
+			p.erase(k)
 
 func expulsar(c: Carro) -> void:
 	## O motorista sai correndo quando o carro é tomado.
@@ -348,15 +470,22 @@ func _andar(p: Dictionary, dt: float) -> void:
 		else:
 			return
 	p.medo = maxf(0.0, p.medo - dt)
+	if p.perto:
+		_esbarrou(p, dt)
+	p.anim.celular = move_toward(p.anim.celular, 1.0 if p.get("olha_celular", false) and p.medo <= 0.0 and not p.has("papo_com") else 0.0, dt * 3.0)
 	if not p.fixo.is_empty():
 		if p.medo <= 0.0 and not _pular(p, dt):
 			_ficar(p, dt)
 			return
 		_largar_lugar(p)
+	if p.has("papo_com"):
+		if p.medo <= 0.0 and _conversar(p, dt):
+			return
+		_fim_do_papo(p)
 	p.para -= dt
-	if p.para < -14.0 and p.vai.is_empty() and p.cruza.is_empty() and not p.has("escola") and randf() < dt * 0.15:
+	if p.para < -14.0 and p.vai.is_empty() and p.cruza.is_empty() and not p.has("escola") and not p.has("par") and randf() < dt * 0.15:
 		p.para = randf_range(2.0, 5.0)
-	var v: float = 5.2 if p.medo > 0.0 else (0.0 if p.para > 0.0 else p.v)
+	var v: float = p.get("foge", 5.2) if p.medo > 0.0 else (0.0 if p.para > 0.0 else p.v)
 	var antes := no.global_position - Vector3(0, p.get("sobe", 0.0), 0)
 	var alvo: Vector3
 	var olha := Vector3.ZERO
@@ -394,6 +523,12 @@ func _andar(p: Dictionary, dt: float) -> void:
 	dir.y = 0.0
 	if dir.length() < 0.004:
 		dir = olha
+		if p.has("olha_para") and p.para > 0.0:  # parou para olhar alguém ou um carro
+			dir = p.olha_para - no.global_position
+			dir.y = 0.0
+	if p.para <= 0.0 and p.has("olha_para"):
+		p.erase("olha_para")
+		p.anim.parado = p.get("parado_era", p.anim.parado)
 	if dir != Vector3.ZERO:
 		no.rotation.y = lerp_angle(no.rotation.y, atan2(dir.x, dir.z), 1.0 - exp(-dt * 9.0))
 	if p.has("cao"):
@@ -424,7 +559,145 @@ func _pular(p: Dictionary, dt: float) -> bool:
 			if c[4] and not p.get("contou", false):
 				p.contou = true
 				Partida.aprontou(0.34)
+		elif p.perto and absf(c[3]) > 9.0 and q.length_squared() < 42.0 and p.medo <= 0.0 and p.get("olhou_t", 0.0) < _tempo():
+			_olhar_carro(p, c[0], absf(c[3]), q.length(), c[4] != null)
 	return pulou
+
+func _tempo() -> float:
+	return Time.get_ticks_msec() / 1000.0
+
+func _olhar_carro(p: Dictionary, onde: Vector3, vel: float, longe: float, jogador: bool) -> void:
+	## Carro passou raspando: para, vira para ver e, se foi um jogador rápido demais, reclama.
+	p.olhou_t = _tempo() + 6.0
+	olharam += 1
+	if not p.fixo.is_empty():
+		return
+	_parar_e_olhar(p, onde, randf_range(0.9, 1.6))
+	if jogador and vel > 13.0 and longe < 4.5 and randf() < 0.6:
+		p.anim.parado = "nao"
+		_fala(p, GRITOS.pick_random())
+
+func _parar_e_olhar(p: Dictionary, onde: Vector3, t: float) -> void:
+	if not p.has("olha_para"):
+		p.parado_era = p.anim.parado
+	p.para = maxf(p.para, t)
+	p.olha_para = onde
+
+func _fala(p: Dictionary, texto: String) -> void:
+	## Balãozinho curto em cima da cabeça.
+	reclamaram += 1
+	if p.no.has_node("fala"):
+		return
+	var l := Label3D.new()
+	l.name = "fala"
+	l.text = texto
+	l.font_size = 40
+	l.pixel_size = 0.004
+	l.outline_size = 10
+	l.modulate = Color(1.0, 0.95, 0.8)
+	l.outline_modulate = Color(0.02, 0.03, 0.04)
+	l.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	l.position.y = 2.2
+	l.visibility_range_end = 30.0
+	l.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
+	p.no.add_child(l)
+	var tw := l.create_tween()
+	tw.tween_property(l, "position:y", 2.5, 1.3)
+	tw.tween_callback(l.queue_free)
+
+func _esbarrou(p: Dictionary, dt: float) -> void:
+	## Jogador a pé encostou: dá um passo para trás, olha feio e reclama. Correndo, o empurrão é maior.
+	if p.get("caido", 0.0) > 0.0 or p.get("feitico", "") != "":
+		return
+	var em: Vector3 = p.no.global_position
+	for j: Personagem in _a_pe:
+		var d: Vector3 = em - j.global_position
+		d.y = 0.0
+		if d.length_squared() > 0.62 * 0.62 or absf(em.y - j.global_position.y) > 1.2:
+			continue
+		var fora := d.normalized() if d.length() > 0.01 else -j.global_basis.z
+		var forte := Vector2(j.velocity.x, j.velocity.z).length() > 4.0
+		if p.fixo.is_empty():
+			p.fora += fora * dt * (9.0 if forte else 4.0)
+		if p.get("esbarrou_t", 0.0) > _tempo():
+			return
+		p.esbarrou_t = _tempo() + 4.0
+		if p.fixo.is_empty():
+			_parar_e_olhar(p, j.global_position, randf_range(1.4, 2.2))
+			p.anim.parado = "nao" if p.visual.get("idade", "") != "crianca" else "bracos"
+		if forte and p.visual.get("idade", "") == "crianca":
+			p.medo = 2.0
+		_fala(p, FALAS.pick_random())
+		return
+
+# ---------- conversa na calçada ----------
+
+func _encontros() -> void:
+	## Dois que se cruzam na calçada de vez em quando param para conversar um pouco.
+	var chance: float = Rotina.dados().get("tipos", {}).get("papo", 0.0)
+	var livres := lista.filter(_livre)
+	for i in livres.size():
+		var a: Dictionary = livres[i]
+		if a.has("papo_com"):
+			continue
+		for j in range(i + 1, livres.size()):
+			var b: Dictionary = livres[j]
+			if b.has("papo_com") or a.get("par") == b.no:
+				continue
+			var d: Vector3 = b.no.global_position - a.no.global_position
+			if d.length_squared() > 2.6 * 2.6 or absf(d.y) > 0.5:
+				continue
+			a.conversou = true
+			b.conversou = true  # cada um só tenta uma vez
+			if randf() > chance:
+				continue
+			var t := randf_range(5.0, 12.0)
+			for x in [[a, b], [b, a]]:
+				x[0].papo_com = x[1].no
+				x[0].papo = t
+				x[0].parado_papo = x[0].anim.parado
+				x[0].anim.parado = "conversa" if randf() < 0.7 else "bracos"
+			papos += 1
+			break
+
+func _livre(p: Dictionary) -> bool:
+	return p.perto and p.fixo.is_empty() and p.vai.is_empty() and p.cruza.is_empty() and p.medo <= 0.0 and not p.has("escola") \
+		and not p.has("papo_com") and not p.get("conversou", false) and p.get("caido", 0.0) <= 0.0 and p.get("feitico", "") == "" and is_instance_valid(p.no)
+
+func _conversar(p: Dictionary, dt: float) -> bool:
+	## Fica de frente para o outro, um passo de distância, até a conversa acabar.
+	var o := _dele(p, "papo_com")
+	p.papo -= dt
+	if p.papo <= 0.0 or o.is_empty() or o.get("papo_com") != p.no or o.medo > 0.0:
+		return false
+	var d: Vector3 = o.no.global_position - p.no.global_position
+	d.y = 0.0
+	var anda := 0.0
+	if d.length() < 0.85:
+		p.fora -= d.normalized() * dt * 0.8
+		p.no.global_position -= d.normalized() * dt * 0.8
+	elif d.length() > 1.2:  # chega mais perto antes de começar
+		anda = 0.9
+		p.fora += d.normalized() * dt * anda
+		p.no.global_position += d.normalized() * dt * anda
+	if d.length() > 0.01:
+		p.no.rotation.y = lerp_angle(p.no.rotation.y, atan2(d.x, d.z), 1.0 - exp(-dt * 5.0))
+	if randf() < dt * 0.2:  # ora fala, ora escuta de braço cruzado
+		p.anim.parado = "bracos" if p.anim.parado == "conversa" else "conversa"
+	p.anim.atualizar(dt, anda)
+	return true
+
+func _fim_do_papo(p: Dictionary) -> void:
+	p.anim.parado = p.get("parado_papo", p.anim.parado)
+	p.erase("papo")
+	_soltar_papo(p)
+
+func _soltar_papo(p: Dictionary) -> void:
+	if p.has("papo_com"):
+		var o := _dele(p, "papo_com")
+		if not o.is_empty() and o.get("papo_com") == p.no:
+			o.papo = minf(o.get("papo", 0.0), 0.0)
+		p.erase("papo_com")
 
 func _ficar(p: Dictionary, dt: float) -> void:
 	## Quem está num lugar: espera ônibus, conversa, senta, vende.
@@ -502,6 +775,18 @@ func _seguir_calcada(p: Dictionary, anda: float) -> void:
 func _para_onde(p: Dictionary, sai: int, lado: int) -> int:
 	## A rua que quer pegar no cruzamento. Quem não atravessa segue pela mesma calçada.
 	var n := trama.de[sai]
+	var par := _dele(p, "par")
+	if p.has("par"):
+		if par.is_empty() or par.no.global_position.distance_to(p.no.global_position) > 6.0:
+			_soltar(p)  # se perderam um do outro: cada um segue sozinho
+		elif par.get("decidiu", [-1, -1])[0] == n:
+			return par.decidiu[1]
+	var r := _escolher_rua(p, sai, lado, n)
+	if p.has("par"):
+		p.decidiu = [n, r]
+	return r
+
+func _escolher_rua(p: Dictionary, sai: int, lado: int, n: int) -> int:
 	var l := []
 	for x in cid.ruas.saem[n]:
 		if trama.tem_calcada(x[0]) and x[0] != sai >> 1:

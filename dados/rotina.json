@@ -27,6 +27,10 @@
   "colegio": [[6.5, 18]], "academia": [[6, 22]]
  },
  "colegio": {"entra": [6.4, 7.6], "sai": [[12.0, 12.7], [17.0, 17.8]], "longe": 420, "parte": 0.5},
+ "tipos": {"_leia": "Quem anda na rua a cada hora: fração de crianças e de idosos ([hora, fração], com reta entre os pontos); o resto é jovem e adulto. Perto do colégio (perto_colegio, em metros) a fração de crianças vezes colegio_mais. dupla: quem sai andando junto com alguém; papo: de dois que se cruzam, a chance de pararem para conversar.",
+  "crianca": [[0, 0.0], [5.5, 0.0], [6, 0.03], [7, 0.16], [11.5, 0.12], [12.5, 0.2], [17, 0.18], [19, 0.06], [20.5, 0.01], [23, 0.0]],
+  "idoso": [[0, 0.02], [6, 0.18], [9, 0.22], [12, 0.14], [16, 0.16], [19, 0.08], [21, 0.03]],
+  "perto_colegio": 320, "colegio_mais": 2.2, "dupla": 0.16, "papo": 0.22},
  "cachorro": 0.09,
  "de_casa": 0.4,
  "lugares": {
