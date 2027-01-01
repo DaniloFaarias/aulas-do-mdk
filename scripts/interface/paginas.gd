@@ -271,16 +271,16 @@ func _recarregar() -> void:
 	else:
 		mostrar(4)
 
-static func ip_da_casa() -> String:
-	## O endereço que a turma digita para entrar. O do Radmin VPN (26.x.x.x) vem primeiro: é o que a turma usa.
-	var l := IP.get_local_addresses()
-	for a in l:
-		if a.begins_with("26."):
-			return a
-	for a in l:
-		if a.begins_with("192.168.") or a.begins_with("10.") or a.begins_with("172."):
-			return a
-	return "127.0.0.1"
+static func ips() -> String:
+	## Os endereços que a turma digita para entrar. Quem está na mesma casa não precisa do Radmin, e quem não o tem
+	## não chega no 26.x.x.x; por isso aparecem os dois.
+	var e := RedeCasa.enderecos()
+	var l := []
+	if not e.casa.is_empty():
+		l.append("na mesma casa, %s" % " ou ".join(e.casa.slice(0, 2)))
+	if not e.radmin.is_empty():
+		l.append("pelo Radmin, %s" % e.radmin[0])
+	return "; ".join(l) if not l.is_empty() else "este computador está sem rede"
 
 func _turma_online() -> void:
 	## Hospedar ou entrar na partida de alguém. Veja Rede.
@@ -290,7 +290,7 @@ func _turma_online() -> void:
 	var h := _linha(Callable(), 52.0)
 	var ligada := jogo.rede != null and Rede.modo != ""
 	if ligada:
-		var quem := "Você hospeda. A turma entra pelo IP %s." % ip_da_casa() if Rede.modo == "hospedar" else "Você está na partida de %s." % Rede.ip
+		var quem := "Você hospeda. IP para a turma: %s." % ips() if Rede.modo == "hospedar" else "Você está na partida de %s." % Rede.ip
 		_coluna(h, Estilo.rotulo("%s Em campo: %d." % [quem, jogo.rede.bonecos.size() + 1], 15))
 		var sair := Button.new()
 		sair.name = "rede_sair"
@@ -333,8 +333,35 @@ func _turma_online() -> void:
 		jogo.abrir_rede()
 		mostrar(4))
 	h.add_child(entrar)
-	var d := _linha(Callable(), 30.0)
-	_coluna(d, Estilo.rotulo("Pelo Radmin VPN: todos na mesma sala, e quem hospeda passa o IP %s. Se o Windows perguntar, deixe o jogo usar a rede (porta %d)." % [ip_da_casa(), Rede.PORTA], 13, Estilo.CINZA))
+	# quem hospeda na mesma rede aparece sozinho, sem digitar IP
+	var acha := _linha(Callable(), 40.0)
+	var casa := RedeCasa.new()
+	casa.name = "rede_casa"
+	acha.add_child(casa)
+	var mostra := func():
+		for c in acha.get_children():
+			if c is Control:
+				acha.remove_child(c)
+				c.queue_free()
+		if casa.partidas.is_empty():
+			_coluna(acha, Estilo.rotulo("Procurando partidas nesta rede...", 14, Estilo.CINZA))
+		for ip in casa.partidas:
+			var b := Button.new()
+			b.name = "rede_achou"
+			b.text = "Entrar na partida de %s (%d em campo)" % [casa.partidas[ip].nome, casa.partidas[ip].em_campo]
+			b.focus_mode = Control.FOCUS_NONE
+			b.pressed.connect(func():
+				Rede.ip = ip
+				Rede.modo = "entrar"
+				jogo.abrir_rede()
+				mostrar(4))
+			acha.add_child(b)
+	casa.mudou.connect(mostra)
+	mostra.call()
+	var d := _linha(Callable(), 48.0)
+	var aviso := Estilo.rotulo("Seu IP: %s. Longe um do outro: todos na mesma sala do Radmin VPN. Não conecta? Em quem hospeda: Firewall do Windows, Permitir um aplicativo, marque AulasDoMDK em privada e pública (porta %d UDP)." % [ips(), Rede.PORTA], 13, Estilo.CINZA)
+	aviso.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_coluna(d, aviso)
 
 static func _valor(campo: String) -> Variant:
 	match campo:

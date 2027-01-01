@@ -36,10 +36,12 @@ func jogar() -> void:
 	await _espera(0.2)
 	var bot: Button = tela._mapa._pagina.find_child("rede_hospedar", true, false)
 	_confere(bot != null and tela._mapa._pagina.find_child("rede_ip", true, false) != null, "os ajustes têm Hospedar e o campo do IP")
+	_enderecos()
 	bot.pressed.emit()
 	await _espera(0.2)
 	_confere(tela._mapa._pagina.find_child("rede_sair", true, false) != null, "depois de hospedar aparece Sair da partida")
 	tela.abrir_mapa(false)
+	await _procurar()
 	jogo.rede.multiplayer.peer_connected.connect(func(id):  # quem fecha o jogo some logo, sem esperar 30 s
 		(jogo.rede.multiplayer.multiplayer_peer as ENetMultiplayerPeer).get_peer(id).set_timeout(500, 1500, 3000))
 	await _espera(1.0)
@@ -109,5 +111,37 @@ func jogar() -> void:
 		Partida.fechar_cena()
 	Partida.terminar(false)
 	jogo.rede._limpar()
+	jogo.rede.queue_free()
+	jogo.rede = null
+	await _ninguem()
+
+func _enderecos() -> void:
+	var e := RedeCasa.separar(["127.0.0.1", "fe80::1", "169.254.3.4", "172.20.0.1", "26.10.20.30", "192.168.56.1", "192.168.0.15", "172.217.1.1"])
+	_confere(e.casa == ["192.168.0.15", "172.20.0.1"] and e.radmin == ["26.10.20.30"], "o IP da casa aparece mesmo com o Radmin ligado", e)
+	_confere(RedeCasa.para_todos("192.168.0.15") == "192.168.0.255" and RedeCasa.para_todos("26.1.2.3") == "26.255.255.255", "a pergunta vai para a rede toda")
+
+func _procurar() -> void:
+	## Quem abre o menu na mesma rede vê a partida sem digitar nada.
+	var c := RedeCasa.new()
+	add_child(c)
+	var t := 0.0
+	while c.partidas.is_empty() and t < 60.0:
+		await _espera(0.5)
+		OS.delay_msec(5)  # o robô corre mais que a rede
+		t += 0.5
+	_confere(not c.partidas.is_empty() and c.partidas.values()[0].nome == Partida.personagens[jogo.jogador.id].nome, "a partida aparece sozinha para quem está na mesma rede", c.partidas)
+	c.queue_free()
+
+func _ninguem() -> void:
+	## IP errado: avisa e volta a dar para tentar de novo.
+	Rede.ip = "127.0.0.1"
+	Rede.modo = "entrar"
+	jogo.abrir_rede()
+	var t := 0.0
+	while Rede.modo != "" and t < 4000.0:
+		await _espera(0.5)
+		OS.delay_msec(5)
+		t += 0.5
+	_confere(Rede.modo == "", "quem não acha a partida pode tentar outra vez")
 	jogo.rede.queue_free()
 	jogo.rede = null

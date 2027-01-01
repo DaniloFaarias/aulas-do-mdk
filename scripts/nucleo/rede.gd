@@ -45,10 +45,15 @@ func _ready() -> void:
 	var peer := ENetMultiplayerPeer.new()
 	var erro := peer.create_server(PORTA, 8) if modo == "hospedar" else peer.create_client(ip, PORTA)
 	if erro != OK:
-		mudou.emit("Não deu para %s (erro %d)." % ["abrir a partida" if modo == "hospedar" else "entrar", erro])
+		mudou.emit("Já há uma partida aberta neste computador." if erro == ERR_CANT_CREATE and modo == "hospedar" else "Não deu para %s (erro %d)." % ["abrir a partida" if modo == "hospedar" else "entrar", erro])
 		modo = ""
 		return
 	multiplayer.multiplayer_peer = peer
+	if modo == "hospedar":  # responde a quem procura partida na mesma rede
+		var casa := RedeCasa.new()
+		casa.hospeda = true
+		casa.quem = func(): return {"nome": Partida.personagens.get(jogo.jogador.id, {}).get("nome", "Alguém"), "em_campo": bonecos.size() + 1}
+		add_child(casa)
 	multiplayer.peer_connected.connect(_chegou)
 	multiplayer.peer_disconnected.connect(_saiu)
 	multiplayer.connected_to_server.connect(func(): mudou.emit("Entrou na partida."))
@@ -57,7 +62,9 @@ func _ready() -> void:
 	Partida.avancou.connect(func(tipo, alvo, de): _contar(Partida.missao, "avanco", [tipo, alvo, de]))
 	Partida.pegou_item.connect(_contar.bind("item"))
 	Partida.missao_acabou.connect(func(id, ok): _contar(id, "fim", [ok]))
-	multiplayer.connection_failed.connect(func(): mudou.emit("Não achou a partida nesse IP."))
+	multiplayer.connection_failed.connect(func():
+		mudou.emit("Não achou a partida em %s. Confira o IP e, no computador de quem hospeda, se o Firewall do Windows deixa o jogo usar a rede." % ip)
+		_limpar())
 	multiplayer.server_disconnected.connect(func(): mudou.emit("A partida acabou."); _limpar())
 	mudou.emit("Partida aberta. A turma entra pelo seu IP." if modo == "hospedar" else "Procurando a partida em %s..." % ip)
 
