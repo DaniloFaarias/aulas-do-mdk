@@ -11,7 +11,9 @@ signal cena_acabou(id: String)
 signal avancou(tipo: String, alvo: String, de: int)  ## a missão passou do passo "de"; a Rede conta para a turma
 signal pegou_item(onde: Vector3)
 
-const ARQUIVO := "user://progresso.json"
+const ARQUIVO := "user://progresso.json"   ## o de antes dos jogos salvos; vira o jogo 1
+const VAGAS := 4                           ## quantos jogos salvos cabem, como no GTA
+const QUAL_VAGA := "user://vaga.txt"       ## qual jogo salvo estava em uso
 
 var personagens: Dictionary = {}
 var missoes: Dictionary = {}
@@ -44,8 +46,17 @@ var hora := -1.0             ## a hora em que dormiram; -1 = começa na de sempr
 var _calmo := 0.0
 var salvar := true
 var arquivo := ARQUIVO       ## o robô usa outro, para não mexer no de quem joga
+var prefixo := "user://jogo_"  ## jogo salvo n mora em prefixo + n + ".json"; o robô troca
+var vaga := 1                ## o jogo salvo em uso: o progresso vai para ele sozinho
+var quem := ""               ## com quem estava jogando quando salvou
+var onde := Vector3.INF      ## onde estava; INF = começa na casa da turma
 
 func _ready() -> void:
+	if FileAccess.file_exists(ARQUIVO) and not FileAccess.file_exists(caminho(1)):  # o progresso de antes vira o jogo 1
+		DirAccess.copy_absolute(ARQUIVO, caminho(1))
+	if FileAccess.file_exists(QUAL_VAGA):
+		vaga = clampi(int(FileAccess.get_file_as_string(QUAL_VAGA)), 1, VAGAS)
+	arquivo = caminho(vaga)
 	personagens = _ler("res://dados/personagens.json")
 	missoes = _ler("res://dados/missoes.json")
 	cenas = _ler("res://dados/cutscenes.json")
@@ -76,6 +87,8 @@ func zerar() -> void:
 	pecas = {"pneu": false, "suspensao": false}
 	visual = {}
 	hora = -1.0
+	quem = ""
+	onde = Vector3.INF
 	if salvar and FileAccess.file_exists(arquivo):
 		var d = JSON.parse_string(FileAccess.get_file_as_string(arquivo))
 		if d is Dictionary:
@@ -106,12 +119,75 @@ func zerar() -> void:
 					if vi[k] is Dictionary:
 						visual[k] = vi[k]
 			hora = float(d.get("hora", -1.0))
+			quem = str(d.get("quem", ""))
+			var o = d.get("onde", [])
+			if o is Array and o.size() == 3:
+				onde = Vector3(float(o[0]), float(o[1]), float(o[2]))
 
 func _guardar() -> void:
 	if salvar:
+		var d := {"dinheiro": dinheiro, "respeito": respeito, "feitas": feitas, "bolsas": jogadores.map(bolsa),
+			"radio": radio, "garagem": garagem, "abertas": abertas, "saltos": saltos, "treino": treino, "nitro": nitro, "pecas": pecas, "visual": visual, "hora": hora,
+			"data": Time.get_datetime_string_from_system(false, true)}
+		if not jogadores.is_empty() and is_instance_valid(jogadores[0]):
+			var j = jogadores[0]
+			d["quem"] = j.id
+			if not j.carro and j.is_on_floor() and missao == "":  # no meio de missão ou de carro, volta para casa
+				d["onde"] = [j.global_position.x, j.global_position.y, j.global_position.z]
 		var f := FileAccess.open(arquivo, FileAccess.WRITE)
-		f.store_string(JSON.stringify({"dinheiro": dinheiro, "respeito": respeito, "feitas": feitas, "bolsas": jogadores.map(bolsa),
-			"radio": radio, "garagem": garagem, "abertas": abertas, "saltos": saltos, "treino": treino, "nitro": nitro, "pecas": pecas, "visual": visual, "hora": hora}))
+		f.store_string(JSON.stringify(d))
+
+# ---------- jogos salvos, como no GTA ----------
+
+func caminho(n: int) -> String:
+	return prefixo + str(n) + ".json"
+
+func resumo(n: int) -> Dictionary:
+	## O que a tela de jogos salvos mostra de um jogo: vazio, ou missões feitas, dinheiro, quem e quando.
+	if not FileAccess.file_exists(caminho(n)):
+		return {}
+	var d = JSON.parse_string(FileAccess.get_file_as_string(caminho(n)))
+	if not d is Dictionary:
+		return {}
+	var f = d.get("feitas", [])
+	return {"feitas": f.size() if f is Array else 0, "total": missoes.size(), "dinheiro": int(d.get("dinheiro", 0)),
+		"quem": str(d.get("quem", "")), "data": str(d.get("data", ""))}
+
+func salvar_em(n: int) -> void:
+	## Grava o jogo de agora no jogo salvo n, que passa a ser o que está em uso.
+	var era := salvar
+	salvar = true
+	arquivo = caminho(n)
+	_guardar()
+	salvar = era
+	_usar(n)
+
+func carregar(n: int) -> void:
+	## Passa a usar o jogo salvo n. Quem chama recarrega a cena; vazio começa do zero.
+	_usar(n)
+	zerar()
+	if resumo(n).is_empty():
+		dinheiro = 0
+		respeito = 0
+		feitas = []
+
+func recomecar() -> void:
+	## Apaga o jogo salvo em uso e começa a história de novo nele.
+	DirAccess.remove_absolute(arquivo)
+	zerar()
+	dinheiro = 0
+	respeito = 0
+	feitas = []
+
+func apagar(n: int) -> void:
+	DirAccess.remove_absolute(caminho(n))
+
+func _usar(n: int) -> void:
+	vaga = n
+	arquivo = caminho(n)
+	if salvar and prefixo == "user://jogo_":
+		var f := FileAccess.open(QUAL_VAGA, FileAccess.WRITE)
+		f.store_string(str(n))
 
 func bolsa(p: Node) -> Dictionary:
 	## As armas de cada um. A do jogador vem do arquivo; a dos outros nasce vazia.

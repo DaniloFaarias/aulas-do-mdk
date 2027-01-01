@@ -193,6 +193,7 @@ func _poderes() -> void:
 # ---------- ajustes ----------
 
 func _ajustes() -> void:
+	_salvos()
 	_deslizador("Volume", "volume", 0.0, 1.0)
 	_deslizador("Sensibilidade do mouse", "sensibilidade", 0.2, 3.0)
 	_escolha("Tela cheia", "tela_cheia", [["Não", false], ["Sim", true]])
@@ -201,6 +202,74 @@ func _ajustes() -> void:
 	var h := _linha(Callable(), 30.0)
 	_coluna(h, Estilo.rotulo("Se o jogo estiver lento, baixe a resolução e a sombra. F3 mostra os quadros por segundo.", 13, Estilo.CINZA))
 	_turma_online()
+
+var _certeza := ""   ## botão perigoso que já levou o primeiro clique: o segundo confirma
+
+func _botao(nome: String, texto: String, larg: float, ao: Callable) -> Button:
+	var b := Button.new()
+	b.name = nome
+	b.text = texto
+	b.focus_mode = Control.FOCUS_NONE
+	b.custom_minimum_size.x = larg
+	b.pressed.connect(ao)
+	return b
+
+func _salvos() -> void:
+	## Jogos salvos, como no GTA: cada um guarda a sua história. O que está em uso se salva sozinho.
+	var t := _linha(Callable(), 34.0)
+	_coluna(t, Estilo.rotulo("Jogos salvos", 17, Estilo.CLARO, true))
+	for n in range(1, Partida.VAGAS + 1):
+		var r := Partida.resumo(n)
+		var h := _linha(Callable(), 48.0)
+		h.name = "salvo_%d" % n
+		var em_uso := n == Partida.vaga
+		var texto := "Jogo %d: vazio" % n
+		if not r.is_empty():
+			var nome: String = Partida.personagens.get(r.quem, {}).get("nome", "")
+			texto = "Jogo %d: %d de %d missões, R$ %d%s%s" % [n, r.feitas, r.total, r.dinheiro, (", " + nome) if nome != "" else "", ("   " + _data(r.data)) if r.data != "" else ""]
+		_coluna(h, Estilo.rotulo(texto + ("   (em uso)" if em_uso else ""), 15, Estilo.AMARELO if em_uso else Estilo.CLARO, em_uso))
+		h.add_child(_botao("salvar_%d" % n, "Salvar aqui" if _certeza != "salvar_%d" % n else "Por cima?", 118, _salvar.bind(n, r.is_empty() or em_uso)))
+		if not em_uso:
+			h.add_child(_botao("carregar_%d" % n, "Carregar" if not r.is_empty() else "Começar", 100, _carregar.bind(n)))
+	var z := _linha(Callable(), 44.0)
+	_coluna(z, Estilo.rotulo("Recomeçar a história no jogo %d apaga o que foi feito nele." % Partida.vaga, 14, Estilo.CINZA))
+	z.add_child(_botao("recomecar", "Recomeçar" if _certeza != "recomecar" else "Tem certeza?", 130, func():
+		if _certeza != "recomecar":
+			_certeza = "recomecar"
+			mostrar(4)
+			return
+		_certeza = ""
+		Partida.recomecar()
+		_recarregar()))
+
+static func _data(iso: String) -> String:
+	## "2027-01-01T12:30:05" vira "01/01 12:30".
+	if iso.length() < 16:
+		return iso
+	return "%s/%s %s" % [iso.substr(8, 2), iso.substr(5, 2), iso.substr(11, 5)]
+
+func _salvar(n: int, livre: bool) -> void:
+	if not livre and _certeza != "salvar_%d" % n:  # por cima de outra história: pede o segundo clique
+		_certeza = "salvar_%d" % n
+		mostrar(4)
+		return
+	_certeza = ""
+	Partida.salvar_em(n)
+	mapa.tela.falar("Jogo salvo no espaço %d." % n, 3.0)
+	mostrar(4)
+
+func _carregar(n: int) -> void:
+	_certeza = ""
+	Partida.carregar(n)
+	_recarregar()
+
+func _recarregar() -> void:
+	## O jogo abre de novo com a história escolhida. No robô não: ele confere sem trocar de cena.
+	if mapa.tela.jogo.get_parent() == get_tree().root:
+		get_tree().paused = false
+		get_tree().reload_current_scene()
+	else:
+		mostrar(4)
 
 static func ip_da_casa() -> String:
 	## O endereço deste computador na rede de casa, o que a turma digita para entrar.

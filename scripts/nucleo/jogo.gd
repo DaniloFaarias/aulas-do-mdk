@@ -44,8 +44,13 @@ func _ready() -> void:
 		ceu.hora = Partida.hora
 	add_child(ceu)
 	jogador = Personagem.new()
+	if Partida.quem in TURMA and liberado(Partida.quem):  # o jogo salvo lembra com quem estava
+		jogador.id = Partida.quem
 	add_child(jogador)
 	jogador.global_position = cidade.nasce + Vector3(0, 0.1, 1.5)
+	if Partida.onde != Vector3.INF and cidade is CidadeNova:  # e onde estava
+		cidade.pedacos.garantir(Partida.onde, 60.0)
+		jogador.global_position = Partida.onde + Vector3(0, 0.2, 0)
 	jogador.reset_physics_interpolation()
 	jogador.caiu.connect(_caiu)
 	jogador.acertou.connect(func(forte): sons.tocar("batida", 0.45 if forte else 0.28, 1.3 if forte else 1.7))

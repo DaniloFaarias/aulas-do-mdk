@@ -376,8 +376,20 @@ func _batidas() -> Array:
 			rola = rola.get_parent()
 		if not rola and not tudo.encloses(a):
 			r.append("'%s' sai da tela" % l[i].text)
+		if rola:  # dentro da rolagem só conta o pedaço que aparece; o resto está escondido pelo corte
+			a = a.intersection((rola as Control).get_global_rect())
+			if not a.has_area():
+				continue
 		for k in i:
-			if a.grow(-1.0).intersects(l[k].get_global_rect().grow(-1.0)):
+			var b: Rect2 = l[k].get_global_rect()
+			var rola_k: Node = l[k].get_parent()
+			while rola_k and not rola_k is ScrollContainer:
+				rola_k = rola_k.get_parent()
+			if rola_k:
+				b = b.intersection((rola_k as Control).get_global_rect())
+			if b.size.x <= 2.0 or b.size.y <= 2.0 or a.size.x <= 2.0 or a.size.y <= 2.0:
+				continue
+			if a.grow(-1.0).intersects(b.grow(-1.0)):
 				r.append("'%s' com '%s'" % [l[i].text, l[k].text])
 	return r
 
