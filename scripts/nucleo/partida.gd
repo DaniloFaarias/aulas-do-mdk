@@ -35,6 +35,8 @@ var garagem := {}            ## o carro guardado na casa da turma: {tipo, cor}; 
 var abertas: Array = []      ## portas trancadas que alguém já abriu
 var saltos: Array = []       ## saltos da cidade que já pagaram o prêmio
 var treino := {"corrida": 0, "forca": 0}  ## níveis da academia, de 0 a 3, para a turma toda
+var nitro := 0               ## cargas de nitro da autopeças; valem em qualquer carro que a turma dirigir
+var pecas := {"pneu": false, "suspensao": false}  ## peças da autopeças, também para qualquer carro da turma
 var hora := -1.0             ## a hora em que dormiram; -1 = começa na de sempre
 var _calmo := 0.0
 var salvar := true
@@ -67,6 +69,8 @@ func zerar() -> void:
 	abertas = []
 	saltos = []
 	treino = {"corrida": 0, "forca": 0}
+	nitro = 0
+	pecas = {"pneu": false, "suspensao": false}
 	hora = -1.0
 	if salvar and FileAccess.file_exists(arquivo):
 		var d = JSON.parse_string(FileAccess.get_file_as_string(arquivo))
@@ -87,13 +91,18 @@ func zerar() -> void:
 			if tr is Dictionary:
 				for k in treino:
 					treino[k] = clampi(int(tr.get(k, 0)), 0, 3)
+			nitro = maxi(0, int(d.get("nitro", 0)))
+			var pc = d.get("pecas", {})
+			if pc is Dictionary:
+				for k in pecas:
+					pecas[k] = bool(pc.get(k, false))
 			hora = float(d.get("hora", -1.0))
 
 func _guardar() -> void:
 	if salvar:
 		var f := FileAccess.open(arquivo, FileAccess.WRITE)
 		f.store_string(JSON.stringify({"dinheiro": dinheiro, "respeito": respeito, "feitas": feitas, "bolsas": jogadores.map(bolsa),
-			"radio": radio, "garagem": garagem, "abertas": abertas, "saltos": saltos, "treino": treino, "hora": hora}))
+			"radio": radio, "garagem": garagem, "abertas": abertas, "saltos": saltos, "treino": treino, "nitro": nitro, "pecas": pecas, "hora": hora}))
 
 func bolsa(p: Node) -> Dictionary:
 	## As armas de cada um. A do jogador vem do arquivo; a dos outros nasce vazia.

@@ -1,5 +1,5 @@
 {
- "_leia": "O que cada balcão vende. itens: nome, preco em reais, jeito (a conversa) e o que faz, com os números. faz é uma função de scripts/mundo/interiores/servicos.gd: curar (vida; turma = todo mundo), folego (segundos sem cansar), arma (id em dados/armas.json), ficha (tira estrelas de procurado), hora (passa o tempo), treino (tipo corrida ou forca: um nível a mais para a turma toda, até 3; o preço é o do primeiro nível e dobra a cada um). Missão com relógio não corre com o painel aberto.",
+ "_leia": "O que cada balcão vende. itens: nome, preco em reais, jeito (a conversa) e o que faz, com os números. faz é uma função de scripts/mundo/interiores/servicos.gd: curar (vida; turma = todo mundo), folego (segundos sem cansar), arma (id em dados/armas.json), ficha (tira estrelas de procurado), hora (passa o tempo), treino (tipo corrida ou forca: um nível a mais para a turma toda, até 3; o preço é o do primeiro nível e dobra a cada um), nitro (cargas para o carro, até o máximo), peca (pneu ou suspensao, compra uma vez; os números estão no item). Missão com relógio não corre com o painel aberto.",
  "oficina": {"titulo": "Oficina do Fusca", "preco": 50, "fala": "Troca a cor, desamassa e some com a fama. R$ 50, sem nota.",
   "cores": [["Vermelho laje", "#a8231c"], ["Laranja cone", "#d86a1c"], ["Amarelo ovo", "#e0b02c"], ["Verde mata", "#2f6b3a"], ["Azul piscina", "#2f8fb0"], ["Azul noite", "#1f3560"], ["Roxo cebola", "#6d3a78"], ["Rosa chiclete", "#d2718f"], ["Branco geladeira", "#e6e4dc"], ["Prata panela", "#8f959a"], ["Marrom café", "#5a3a26"], ["Preto fosco", "#1b1d20"]]},
  "padaria": {"titulo": "Padaria Pão da Laje", "fala": "Saiu fornada agora. A de cebola acabou, o moço de roxo levou tudo.",
@@ -34,5 +34,11 @@
  "academia": {"titulo": "Academia do Bairro", "fala": "Primeira semana é de graça. Esta é a segunda.",
   "itens": [
    {"nome": "Treino de corrida", "preco": 80, "faz": "treino", "tipo": "corrida", "jeito": "Esteira até enjoar. A turma toda corre mais tempo sem cansar."},
-   {"nome": "Treino de força", "preco": 100, "faz": "treino", "tipo": "forca", "jeito": "Supino com anilha enferrujada. A turma toda aguenta mais pancada."}]}
+   {"nome": "Treino de força", "preco": 100, "faz": "treino", "tipo": "forca", "jeito": "Supino com anilha enferrujada. A turma toda aguenta mais pancada."}]},
+ "autopecas": {"titulo": "Autopeças Laje Turbo", "fala": "Peça original, quase. Garantia até a esquina.",
+  "_leia": "nitro: cargas por compra, maximo guardado, segundos de empurrão por carga, empurrao em m/s² a mais, vmax = quanto a velocidade máxima cresce. peca pneu: aderencia multiplica a do carro (escorrega menos), derrapa multiplica o ângulo da derrapagem, pouso multiplica o tombo de lado que o pouso aguenta. peca suspensao: mola multiplica o balanço do casco, de_lado multiplica a pancada de lado que capota. Tudo vale para qualquer carro que a turma dirigir.",
+  "itens": [
+   {"nome": "Nitro", "preco": 60, "faz": "nitro", "cargas": 3, "maximo": 9, "segundos": 3.0, "empurrao": 13.0, "vmax": 1.4, "jeito": "Três garrafinhas azuis. Dirigindo, aperte Shift: três segundos de empurrão em qualquer carro."},
+   {"nome": "Pneu reforçado", "preco": 220, "faz": "peca", "peca": "pneu", "aderencia": 1.3, "derrapa": 0.7, "pouso": 1.9, "jeito": "Borracha de caminhão de lixo. Escorrega menos na curva e aguenta pouso torto de rampa."},
+   {"nome": "Suspensão esportiva", "preco": 160, "faz": "peca", "peca": "suspensao", "mola": 0.55, "de_lado": 1.35, "jeito": "Mola cortada com serrote. Balança menos e é mais difícil virar de lado numa batida."}]}
 }

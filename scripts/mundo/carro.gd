@@ -48,6 +48,9 @@ var _sobre: Carro                ## outro carro que está debaixo deste
 var _queda := 0.0                ## velocidade vertical no ar
 var _mola := Vector3.ZERO        ## x = bico para cima, y = altura, z = inclinação para a esquerda
 var _mola_v := Vector3.ZERO
+var nitro_t := 0.0               ## segundos de nitro que ainda faltam
+var nitro_novo := false          ## acabou de soltar uma carga; quem toca o som apaga
+var _chama: Node3D               ## o fogo azul do escapamento, só enquanto tem nitro
 
 static func carregar() -> void:
 	if tipos.is_empty():
@@ -149,6 +152,7 @@ func _mudar_plano(v: Vector3) -> void:
 
 func _physics_process(dt: float) -> void:
 	_aparencia()
+	_nitro(dt)
 	if capotado:
 		if tombo.ocupado():
 			tombo.passo(dt)
@@ -203,7 +207,7 @@ func _aparencia() -> void:
 func _motor(c: Comando, dt: float) -> void:
 	var acelera := c.mover.y if ligado else 0.0
 	var a: float = dados.acel
-	var vm: float = dados.vmax
+	var vm: float = dados.vmax * (float(peca_da_loja("nitro").vmax) if nitro_t > 0.0 else 1.0)
 	var mao := c.freio_mao and ligado
 	if acelera > 0.0:
 		if velocidade < 0.0:
@@ -221,6 +225,8 @@ func _motor(c: Comando, dt: float) -> void:
 		velocidade = move_toward(velocidade, 0.0, dados.freio * 0.45 * dt)
 	if not ligado:
 		velocidade = move_toward(velocidade, 0.0, dt * 6.0)
+	if nitro_t > 0.0 and ligado and velocidade > -0.5:  # o nitro empurra até com o pé fora do acelerador
+		velocidade = minf(vm, velocidade + float(peca_da_loja("nitro").empurrao) * dt)
 	if velocidade > vm or velocidade < -RE:  # passou do limite numa batida ou rodada: volta aos poucos
 		velocidade = move_toward(velocidade, clampf(velocidade, -RE, vm), dt * 10.0)
 
@@ -234,12 +240,13 @@ func _pneus(mao: bool, vira: float, pedal: float, dt: float) -> float:
 	## Volante e aderência. O pneu segura até um limite; o que o volante pede além disso solta a traseira.
 	## Devolve a aceleração lateral que o pneu deu, positiva para a direita.
 	var v := maxf(3.0, Vector2(velocidade, lateral).length())
-	var pega: float = dados.aderencia * (0.5 if mao else 1.0 - 0.1 * pedal)
-	var teto: float = dados.aderencia * (SOBRA_MAO if mao else SOBRA)
+	var ad := aderencia()
+	var pega: float = ad * (0.5 if mao else 1.0 - 0.1 * pedal)
+	var teto: float = ad * (SOBRA_MAO if mao else SOBRA)
 	var quer: float = velocidade / (dados.eixo * 2.0) * tan(_volante) * (1.5 if mao else 1.0)
 	quer = clampf(quer, -teto / v, teto / v)
 	# quanto mais de lado, mais o bico volta para o caminho: o equilíbrio é o ângulo pedido nos dados
-	var volta: float = (teto - pega) / (deg_to_rad(dados.derrapa_mao if mao else dados.derrapa) * v)
+	var volta: float = (teto - pega) / (deg_to_rad((dados.derrapa_mao if mao else dados.derrapa) * peca("pneu", "derrapa")) * v)
 	volta = lerpf(maxf(volta, 2.5), volta, vira)  # soltou o volante, endireita sozinho
 	_giro = lerpf(_giro, quer - volta * deriva(), 1.0 - exp(-dt * dados.resposta))
 	_girar(_giro * dt)
@@ -264,7 +271,7 @@ func _andar(dt: float) -> void:
 			_mola.y -= clampf(global_position.y - de.y - _queda * dt, -0.08, 0.08)
 		else:
 			_mola_v.y += maxf(_queda, -9.0) * 0.2
-			if absf(lateral) > 5.0 and absf(lateral * _queda) > QUEDA_DE_LADO:
+			if absf(lateral) > 5.0 and absf(lateral * _queda) > limite_pouso():
 				capotar(_para_o_lado(plano()))
 				return
 		_ar = 0.0
@@ -406,7 +413,7 @@ func _fumaca() -> CPUParticles3D:
 
 func _batida_de_lado(v: Vector3) -> void:
 	var l := Basis(Vector3.UP, rotation.y).inverse() * v
-	if absf(l.x) > DE_LADO and absf(l.x) > absf(l.z):
+	if absf(l.x) > DE_LADO * peca("suspensao", "de_lado") and absf(l.x) > absf(l.z):
 		capotar(_para_o_lado(v))
 
 func _para_o_lado(v: Vector3) -> Vector3:
@@ -491,7 +498,7 @@ func _acompanhar_chao(dt: float) -> void:
 
 func _balancar(forca: Vector2, dt: float) -> void:
 	## Molas do casco: freou, mergulha; acelerou, empina; na curva, cai para fora (a moto deita para dentro).
-	var k: float = deg_to_rad(dados.mola)
+	var k: float = deg_to_rad(dados.mola * peca("suspensao", "mola"))
 	var alvo := Vector3(clampf(forca.y, -15.0, 15.0) * k, 0, clampf(forca.x, -15.0, 15.0) * k)
 	if dados.has("moto"):
 		alvo.z = -atan(forca.x / 18.0)
@@ -501,3 +508,104 @@ func _balancar(forca: Vector2, dt: float) -> void:
 	_mola = _mola.clamp(Vector3(-0.16, -0.13, -lim), Vector3(0.16, 0.10, lim))
 	_casco.position.y = _mola.y
 	_casco.rotation = Vector3(_mola.x, 0, _mola.z)
+
+# ---------- autopeças: nitro e peças ----------
+# Decisão: o que se compra na autopeças é da turma, não de um carro. Vale em qualquer carro que um
+# jogador dirigir (o roubado na rua também); o trânsito e a inspetoria nunca têm.
+
+static var _loja := {}           ## item de dados/servicos.json por "nitro", "pneu" e "suspensao"
+
+static func peca_da_loja(nome: String) -> Dictionary:
+	if _loja.is_empty():
+		for o in Servicos.carregar().autopecas.itens:
+			_loja[o.get("peca", o.faz)] = o
+	return _loja[nome]
+
+func do_jogador() -> bool:
+	return motorista != null and Partida.jogadores.has(motorista)
+
+func peca(nome: String, campo: String) -> float:
+	## O número que a peça muda; 1 sem ela ou com outra pessoa dirigindo.
+	if not do_jogador() or not Partida.pecas.get(nome, false):
+		return 1.0
+	return float(peca_da_loja(nome).get(campo, 1.0))
+
+func aderencia() -> float:
+	return float(dados.aderencia) * peca("pneu", "aderencia")
+
+func limite_pouso() -> float:
+	## Escorregão de lado x velocidade da queda que o pouso aguenta sem capotar.
+	return QUEDA_DE_LADO * peca("pneu", "pouso")
+
+func usar_nitro() -> bool:
+	## Solta uma carga, se tem e se ninguém já está queimando uma.
+	if nitro_t > 0.0 or not do_jogador() or not ligado or capotado or Partida.nitro <= 0:
+		return false
+	Partida.nitro -= 1
+	Partida._guardar()
+	nitro_t = float(peca_da_loja("nitro").segundos)
+	nitro_novo = true
+	return true
+
+func _nitro(dt: float) -> void:
+	var c := ultimo_comando()
+	if c.nitro:
+		c.nitro = false
+		usar_nitro()
+	if capotado or not ligado:
+		nitro_t = 0.0
+	nitro_t = maxf(0.0, nitro_t - dt)
+	if nitro_t > 0.0 and not _chama:
+		_chama = _fogo()
+		_casco.add_child(_chama)
+	if _chama:
+		_chama.visible = nitro_t > 0.0
+		if _chama.visible:  # tremendo, e mais curto quando a carga acaba
+			var k := clampf(nitro_t / 0.4, 0.3, 1.0) * randf_range(0.8, 1.15)
+			for f in _chama.get_children():
+				if f is MeshInstance3D:
+					f.scale = Vector3(1.0, k, 1.0)
+			(_chama.get_node("luz") as OmniLight3D).light_energy = 2.2 * k
+
+func _fogo() -> Node3D:
+	## Duas chamas azuis saindo do escapamento, com brilho que acende o chão atrás.
+	var n := Node3D.new()
+	n.name = "chama"
+	var moto := dados.has("moto")
+	var atras: float = dados.get("meio", 0.0) + dados.L / 2.0 + 0.05
+	var y: float = dados.roda * (0.9 if moto else 0.75)
+	var lados := [0.0] if moto else [-dados.W * 0.28, dados.W * 0.28]
+	for x: float in lados:
+		for camada in 2:  # fora azul, miolo quase branco
+			var m := MeshInstance3D.new()
+			var cone := CylinderMesh.new()
+			cone.top_radius = 0.0
+			cone.bottom_radius = 0.09 if camada == 0 else 0.05
+			cone.height = 0.75 if camada == 0 else 0.45
+			cone.radial_segments = 10
+			cone.rings = 1
+			cone.cap_top = false
+			var mat := StandardMaterial3D.new()
+			mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+			mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+			mat.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+			mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+			mat.albedo_color = Color(0.25, 0.55, 1.0, 0.85) if camada == 0 else Color(0.85, 0.95, 1.0, 0.95)
+			cone.material = mat
+			m.mesh = cone
+			m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			# o cone nasce em pé; deita para trás (+z), com a boca no cano
+			var b := Basis(Vector3.RIGHT, PI / 2)
+			m.transform = Transform3D(b, Vector3(x, y, atras))
+			m.mesh = cone
+			# o pivô do cone é o meio: empurra meio comprimento para fora
+			m.position += Vector3(0, 0, cone.height / 2.0)
+			n.add_child(m)
+	var l := OmniLight3D.new()
+	l.name = "luz"
+	l.position = Vector3(0, y, atras + 0.5)
+	l.light_color = Color(0.35, 0.6, 1.0)
+	l.light_energy = 2.2
+	l.omni_range = 4.5
+	n.add_child(l)
+	return n

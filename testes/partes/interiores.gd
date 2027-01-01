@@ -3,7 +3,7 @@ extends ParteRobo
 ## hospital velho, joga no fliperama e troca o rádio. Só roda na região: "-- nova interiores".
 ## Com "-- fotos nova interiores", só as fotos; "1de6" tira a primeira sexta parte.
 
-const LOJAS := {"padaria": "padaria", "boteco": "bar", "mercado": "mercado", "atacadao": "mercado", "fliperama": "fliperama", "lan": "fliperama", "oficina": "oficina"}
+const LOJAS := {"padaria": "padaria", "boteco": "bar", "mercado": "mercado", "atacadao": "mercado", "fliperama": "fliperama", "lan": "fliperama", "oficina": "oficina", "autopecas": "loja"}
 
 var c: CidadeNova
 var it: Interiores
@@ -196,8 +196,10 @@ func _balcoes() -> void:
 	Partida.missao = ""
 	Partida.procurado = 0.0
 	var ruins := []
-	for nome in ["padaria", "boteco", "mercado", "atacadao", "lan", "hospital", "academia"]:
+	for nome in ["padaria", "boteco", "mercado", "atacadao", "lan", "hospital", "academia", "autopecas"]:
 		Partida.treino = {"corrida": 0, "forca": 0}
+		Partida.nitro = 0
+		Partida.pecas = {"pneu": false, "suspensao": false}
 		if not await _abrir_balcao(nome):
 			ruins.append(nome + " não abriu")
 			continue
@@ -223,7 +225,7 @@ func _balcoes() -> void:
 			Partida.bolsa(p).itens.clear()
 			it.servicos.escolher(i)
 			it.servicos.comprar()
-			var fez: bool = {"curar": p.vida == minf(100.0, 10.0 + float(o.get("vida", 0))), "folego": p.efeitos.tem("folego"), "arma": Partida.bolsa(p).itens.has(o.get("arma", "")), "ficha": Partida.procurado == 1.0, "hora": absf(jogo.ceu.hora - 15.0) < 0.05, "treino": Partida.treino.get(o.get("tipo", ""), 0) == 1}[o.faz]
+			var fez: bool = {"curar": p.vida == minf(100.0, 10.0 + float(o.get("vida", 0))), "folego": p.efeitos.tem("folego"), "arma": Partida.bolsa(p).itens.has(o.get("arma", "")), "ficha": Partida.procurado == 1.0, "hora": absf(jogo.ceu.hora - 15.0) < 0.05, "treino": Partida.treino.get(o.get("tipo", ""), 0) == 1, "nitro": Partida.nitro == int(o.get("cargas", 0)), "peca": Partida.pecas.get(o.get("peca", ""), false) == true}[o.faz]
 			if not fez or Partida.dinheiro != tinha - int(o.preco):
 				ruins.append("%s: %s não fez efeito ou cobrou errado" % [nome, o.nome])
 		await _tecla(KEY_ESCAPE)

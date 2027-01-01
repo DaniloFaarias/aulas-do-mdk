@@ -11,6 +11,7 @@ const TECLAS := {
 	"poder_1": [KEY_Q], "poder_2": [KEY_R], "poder_3": [KEY_V],
 	"dormir": [KEY_T], "soltar_mouse": [KEY_ESCAPE], "recomecar": [KEY_F5], "fluidez": [KEY_F3],
 	"recarregar": [KEY_N], "arma_guardar": [KEY_Z], "arma_roda": [KEY_B],
+	"nitro": [KEY_SHIFT],  # só dirigindo; a pé o Shift continua sendo correr
 }
 
 const MOUSE := {"golpear": MOUSE_BUTTON_LEFT, "esquivar": MOUSE_BUTTON_RIGHT,
