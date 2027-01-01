@@ -4,7 +4,7 @@ Escrito em 31/12/2026. Leia antes `CLAUDE.md`, `docs/ETAPAS.md` e `docs/PLANO.md
 
 ## Branch
 **`claude/mundo-novo`** tem tudo desde 31/12/2026 à noite: o ensaio (trânsito, água, interiores e o polimento) foi juntado nela. Trabalhe nela.
-- `main` não muda sem o Danilo mandar. Sem pull request.
+- `main` não muda sem o Danilo mandar. Sem pull request. Em 01/01/2027 ele mandou: a `main` passou a ser a versão do mundo novo (igual a `claude/mundo-novo`), para a página do jogo publicar a partir dela.
 
 ## Como abrir e testar
 - Nuvem: `bash ferramentas/nuvem.sh` baixa o Godot 4.8 e importa o projeto. No PC: abrir no Godot 4.8 e apertar F5.
