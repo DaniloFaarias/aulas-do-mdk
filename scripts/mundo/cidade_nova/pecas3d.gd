@@ -40,20 +40,28 @@ static func faz_sombra(nome: String) -> bool:
 # ---------- fachada: origem na parede, +z para fora ----------
 
 static func _quadro(o: Obra, l: float, h: float, mat: String, folhas: int) -> void:
-	## Batente saliente, vidro no fundo, travessa e peitoril.
+	## Batente saliente (o vidro fica 10 cm para dentro), folha de correr com caixilho próprio, vidro no fundo
+	## (shaders/janela.gdshader) e peitoril com pingadeira. A cor da peça tinge o caixilho.
 	var e := 0.09
 	for s: float in [-1.0, 1.0]:
-		o.caixa("tinta", Vector3(e, h + e * 2, 0.10), Vector3(s * (l + e) / 2, 0, 0.03), BRANCO, 0.0, 13)
-		o.caixa("tinta", Vector3(l, e, 0.10), Vector3(0, s * (h + e) / 2, 0.03), BRANCO, 0.0, 49)
-	o.face(mat, Vector3(-l / 2, -h / 2, 0.012), Vector3(l, 0, 0), Vector3(0, h, 0), VIDRO if mat == "vidro" else Color.WHITE)
-	if mat == "acesa":
-		var g: Obra.Grupo = o._grupo("acesa")
-		var k := g.u.size() - 4
-		for q in 4:
-			g.u[k + q] = [Vector2(0, 1), Vector2(0, 0), Vector2(1, 0), Vector2(1, 1)][q]
-	for k in range(1, folhas):
-		o.caixa("tinta", Vector3(0.05, h, 0.05), Vector3(-l / 2 + l * k / folhas, 0, 0.03), BRANCO, 0.0, 13)
-	o.caixa("cimento", Vector3(l + 0.32, 0.07, 0.20), Vector3(0, -h / 2 - 0.12, 0.09), CONCRETO)
+		o.caixa("tinta", Vector3(e, h + e * 2, 0.12), Vector3(s * (l + e) / 2, 0, 0.04), BRANCO, 0.0, 13)
+		o.caixa("tinta", Vector3(l, e, 0.12), Vector3(0, s * (h + e) / 2, 0.04), BRANCO, 0.0, 49)
+	var vm := "jluz" if mat == "acesa" else "jvidro"
+	o.face(vm, Vector3(-l / 2, -h / 2, 0.0), Vector3(l, 0, 0), Vector3(0, h, 0), Color.WHITE)
+	var g: Obra.Grupo = o._grupo(vm)
+	var k := g.u.size() - 4
+	for q in 4:
+		g.u[k + q] = [Vector2(0, 1), Vector2(0, 0), Vector2(1, 0), Vector2(1, 1)][q]
+	var lf := l / folhas
+	for f in folhas:  # caixilho de cada folha, uma na frente da outra
+		var x := -l / 2 + lf * (f + 0.5)
+		var z := 0.035 if f % 2 == 0 else 0.065
+		for s: float in [-1.0, 1.0]:
+			o.caixa("tinta", Vector3(0.035, h, 0.03), Vector3(x + s * (lf / 2 - 0.018), 0, z), BRANCO.darkened(0.08), 0.0, 13)
+			o.caixa("tinta", Vector3(lf, 0.035, 0.03), Vector3(x, s * (h / 2 - 0.018), z), BRANCO.darkened(0.08), 0.0, 17 if s > 0 else 33)
+		o.caixa("ferro", Vector3(0.02, 0.08, 0.015), Vector3(x + (lf / 2 - 0.06) * (1 if f % 2 == 0 else -1), 0, z + 0.02), FERRO, 0.0, 1)  # puxador
+	o.caixa("cimento", Vector3(l + 0.32, 0.07, 0.22), Vector3(0, -h / 2 - 0.12, 0.10), CONCRETO)
+	o.caixa("cimento", Vector3(l + 0.32, 0.03, 0.02), Vector3(0, -h / 2 - 0.165, 0.2), CONCRETO.darkened(0.2), 0.0, 1)  # pingadeira
 
 static func _janela(o: Obra) -> void:
 	_quadro(o, 1.25, 1.15, "vidro", 2)

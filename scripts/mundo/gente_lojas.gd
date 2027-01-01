@@ -39,7 +39,7 @@ class Fachada extends Casas:
 			_soltos.append(["balcao", -w * 0.12, z, w * 0.60 + 0.2, 2.5])
 			_anota(LOJAS_VILA[(l.n * 5) % LOJAS_VILA.size()])
 
-	func _letreiro(nome: String, _x: float, _y: float, _z: float, _larg: float) -> void:
+	func _letreiro(nome: String, _x: float, _y: float, _z: float, _larg: float, _topo := 0.0) -> void:
 		if not _soltos.is_empty():
 			_anota(nome)
 

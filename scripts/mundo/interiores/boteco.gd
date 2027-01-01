@@ -2,7 +2,7 @@ extends Lugar
 ## Boteco do Jojo: azulejo até a metade, balcão de fórmica, mesa de sinuca, geladeira e santo nenhum.
 
 func montar() -> void:
-	passos.append_array([_casca, _balcao, _sinuca, _salao, _luz])
+	passos.append_array([_casca, _balcao, _sinuca, _salao, _luz, _detalhes])
 
 func _casca() -> void:
 	var o := obra(0)
@@ -135,3 +135,25 @@ func _luz() -> void:
 	lampada(o, 0, Vector3(2.6, alto - 0.1, 1.7), 1.0, 6.0, "globo", false, Color(1.0, 0.80, 0.50))
 	lampada(o, 0, Vector3(1.0, alto - 0.1, -3.4), 1.0, 6.0, "tubo", true, Color(0.92, 1.0, 0.88))
 	o.terminar(self, 50.0)
+
+func _detalhes() -> void:
+	## Cartaz do torneio, aviso de menor, oferta de pinga, engradado, ventilador e o chão de boteco.
+	var o := obra(0)
+	o.placa("c_torneio", Vector3(-w + 0.02, 1.8, 0.9), Vector3.RIGHT, 0.5)
+	o.placa("c_menor", Vector3(-2.6, 2.3, -d + 0.03), Vector3.BACK, 0.6)
+	o.placa("o_pinga", Vector3(w - 0.02, 1.8, 2.5), Vector3.LEFT, 0.42)
+	o.placa("o_cerveja", Vector3(w - 0.02, 1.75, 3.1), Vector3.LEFT, 0.42)
+	o.placa("fiado", Vector3(2.6, 2.3, -d + 0.03), Vector3.BACK, 0.5)
+	o.placa("c_vote", Vector3(-w + 0.02, 1.75, -0.2), Vector3.RIGHT, 0.45)
+	o.extintor(Vector3(w, 0, -0.2), Vector3.LEFT)
+	o.manchas([Vector3(-1.5, 0, 2.2), Vector3(0.4, 0, -1.2), Vector3(1.8, 0, -1.4), Vector3(2.5, 0, 1.6), Vector3(-0.2, 0, 3.4), Vector3(2.9, 0, 3.6), Vector3(-2.6, 0, -0.6), Vector3(1.0, 0, 0.6)], acaso, 0.6, 1.5)
+	o.recorte("mancha1", Vector3(-0.8, alto - 0.004, -1.5), Vector3.DOWN, 1.8, 0.0, Vector3.FORWARD, Color(0.8, 0.72, 0.55))
+	o.peca("ceiling_fan", Vector3(1.0, alto, 1.0), 0.0, 1.0)
+	for k in 4:  # engradado de cerveja empilhado no canto
+		o.peca("plastic_crate_02", Vector3(-w + 0.45, k * 0.29, d - 0.9 + (k % 2) * 0.04), 0.05 * k, 1.0, k == 0)
+	o.peca("plastic_crate_02", Vector3(-w + 0.45, 0, d - 1.5), 0.2, 1.0, true)
+	o.peca("trashbag", Vector3(w - 0.4, 0, d - 0.6), 0.5, 1.0)
+	var preto := o.cor(Color(0.06, 0.06, 0.06), 0.6)
+	o.fio(Vector3(w - 0.05, alto - 0.05, -1.5), Vector3(1.0, alto - 0.1, 1.0), 0.2, preto)  # a gambiarra da TV e do ventilador
+	o.fio(Vector3(w - 0.05, alto - 0.05, -1.5), Vector3(w - 0.05, 2.2, -1.5), 0.02, preto)
+	o.terminar(self, 40.0)

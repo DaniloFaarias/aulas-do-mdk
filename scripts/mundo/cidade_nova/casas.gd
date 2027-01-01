@@ -16,6 +16,8 @@ const LAJE := Color(0.50, 0.48, 0.45)
 const TELHA_LONGE := Color(0.52, 0.29, 0.19)
 const LOJAS_VILA := ["BOTECO DO JOJO", "MERCEARIA", "SALÃO DA CREUZA", "BAR DO NEGUEBA", "BICICLETARIA", "BORRACHARIA", "AÇAÍ DO MORRO", "BARBEARIA 67", "DEPÓSITO DE GÁS", "MERCADINHO", "PASTEL E CALDO", "FRUTARIA", "CONSERTA-SE TV"]
 const LOJAS_CENTRO := ["MERCADO", "LOTÉRICA", "FARMÁCIA", "FITAS E DISCOS", "PADARIA", "PASTELARIA", "CÓPIAS", "CHAVEIRO", "BAZAR", "AÇOUGUE", "ADEGA", "SAPATARIA", "ÓTICA AURORA", "MODAS MANDRAKE", "LANCHES", "RELOJOARIA", "MÓVEIS", "BANCO MANDRAKE", "HOTEL AURORA", "PAPELARIA", "LIVRARIA"]
+const CAIXILHO := [Color.WHITE, Color.WHITE, Color(0.96, 0.94, 0.88), Color(1.02, 1.04, 1.08), Color(0.62, 0.47, 0.36), Color(0.95, 0.95, 0.95), Color(0.58, 0.70, 0.62), Color(0.40, 0.40, 0.42), Color(1.02, 1.04, 1.08)]  ## branco, alumínio, madeira, verde e ferro escuro
+const CARTAZ := ["c_baile", "c_ouro", "c_cachorro", "c_curso", "c_frete", "c_vote", "c_circo", "c_desentope", "c_aluga", "c_lambe", "c_lambe2", "c_torneio"]
 const PICHO := ["p_mdk", "p_cebola", "p_67", "p_mdk2", "p_67b", "p_vila", "p_cebola2", "p_mdk3", "p_67c", "p_souza"]
 
 var cid: CidadeNova
@@ -82,7 +84,8 @@ func _janela(p: Vector3, n: Vector3, larga := false, grade := false) -> void:
 	var acesa := s.randf() < 0.32
 	var g := atan2(n.x, n.z)
 	var e := Vector3(s.randf_range(0.92, 1.08), s.randf_range(0.95, 1.1), 1)
-	o.peca(("janelao_aceso" if larga else "janela_acesa") if acesa else ("janelao" if larga else "janela"), p, g, e)
+	var cx: Color = CAIXILHO[(int(l.n) * 7 + int(p.y)) % CAIXILHO.size()]  # a casa toda com o mesmo caixilho, quase sempre
+	o.peca(("janelao_aceso" if larga else "janela_acesa") if acesa else ("janelao" if larga else "janela"), p, g, e, cx)
 	if grade:
 		o.peca("grade", p, g, e)
 	_janela_longe(p, n, 1.9 if larga else 1.25, 1.5 if larga else 1.15, acesa)
@@ -247,11 +250,69 @@ func _toldo(x: float, z: float, y: float, larg: float, cor: Color, sai := 1.35) 
 		o.face("tinta", Vector3(a, y - 0.66, z + sai), Vector3(lk, 0, 0), Vector3(0, 0.24, 0), c)
 	f.quad("longe", Vector3(x - larg / 2, y - 0.5, z + sai), Vector3(x - larg / 2, y, z), Vector3(x + larg / 2, y, z), Vector3(x + larg / 2, y - 0.5, z + sai), cor.lightened(0.2))
 
-func _letreiro(nome: String, x: float, y: float, z: float, larg: float) -> void:
-	var alto: float = larg / Obra.letreiros[nome][4]
-	o.caixa("ferro", Vector3(larg + 0.1, alto + 0.1, 0.12), Vector3(x, y, z + 0.06), Color(0.25, 0.25, 0.26), 0.0, 61)
-	o.placa(nome, Vector3(x, y, z + 0.125), Vector3.BACK, larg)
-	f.face("longe", Vector3(x - larg / 2, y - alto / 2, z + 0.12), Vector3(larg, 0, 0), Vector3(0, alto, 0), Color(0.70, 0.42, 0.26))
+func _letreiro(nome: String, x: float, y: float, z: float, larg: float, topo := 0.0) -> void:
+	## Cada jeito de placa tem o seu suporte (o sexto campo da folha diz qual): caixa de luz funda com
+	## conduíte, neon solto da parede em espaçadores, lona amarrada pelos ilhós, acrílico de moldura fina,
+	## chapa em duas barras e letra pintada direto na parede. topo > 0: a placa fica pendurada abaixo dele.
+	var r: float = Obra.letreiros[nome][4]
+	var q := RandomNumberGenerator.new()  # sorteio à parte: GenteLojas refaz a fachada sem passar por aqui
+	q.seed = hash(nome) + int(l.n) * 31
+	larg = minf(larg * q.randf_range(0.86, 1.0), 0.86 * r)  # nunca mais alta que 86 cm
+	var alto: float = larg / r
+	if topo > 0.0:
+		y = topo - alto / 2 - q.randf_range(0.0, 0.1)
+	else:
+		y += q.randf_range(-0.05, 0.05)
+	var c := Vector3(x, y, z)
+	var aluminio := Color(0.58, 0.58, 0.56)
+	var escuro := Color(0.12, 0.12, 0.13)
+	var hx := larg / 2
+	var hy := alto / 2
+	match Obra.jeito(nome):
+		"pintada":
+			o.placa(nome, c + Vector3(0, 0, 0.012), Vector3.BACK, larg)
+		"lona":
+			o.placa(nome, c + Vector3(0, 0, 0.05), Vector3.BACK, larg)
+			for sx: float in [-1.0, 1.0]:
+				for sy: float in [-1.0, 1.0]:  # corda do ilhós até o gancho na parede
+					var p := c + Vector3(sx * (hx - 0.05), sy * (hy - 0.05), 0.05)
+					o.vara("ferro", p, p + Vector3(sx * 0.16, sy * 0.05, -0.05), 0.012, Color(0.78, 0.74, 0.62))
+		"caixa":
+			o.caixa("ferro", Vector3(larg + 0.04, alto + 0.04, 0.24), c + Vector3(0, 0, 0.12), aluminio, 0.0, 61)
+			o.placa(nome, c + Vector3(0, 0, 0.245), Vector3.BACK, larg)
+			var p := c + Vector3(hx - 0.2, -hy, 0.08)  # conduíte da luz descendo pela parede
+			o.vara("ferro", p, p + Vector3(0, -0.35, -0.05), 0.035, Color(0.7, 0.7, 0.68))
+			o.vara("ferro", p + Vector3(0, -0.35, -0.05), p + Vector3(0.55, -0.35, -0.05), 0.035, Color(0.7, 0.7, 0.68))
+		"neon":
+			o.caixa("ferro", Vector3(larg, alto, 0.03), c + Vector3(0, 0, 0.11), escuro, 0.0, 63)
+			for sx: float in [-1.0, 1.0]:
+				for sy: float in [-1.0, 1.0]:  # espaçador
+					o.caixa("ferro", Vector3(0.04, 0.04, 0.1), c + Vector3(sx * (hx - 0.12), sy * (hy - 0.1), 0.05), aluminio)
+			o.placa(nome, c + Vector3(0, 0, 0.127), Vector3.BACK, larg)
+			o.caixa("tinta", Vector3(0.26, 0.18, 0.12), c + Vector3(hx + 0.25, hy - 0.1, 0.06), Color(0.42, 0.44, 0.42))  # transformador
+			o.vara("ferro", c + Vector3(hx - 0.05, hy - 0.2, 0.1), c + Vector3(hx + 0.13, hy - 0.12, 0.08), 0.015, escuro)
+		"acrilico":
+			o.caixa("ferro", Vector3(larg + 0.05, alto + 0.05, 0.05), c + Vector3(0, 0, 0.025), aluminio, 0.0, 61)
+			o.placa(nome, c + Vector3(0, 0, 0.053), Vector3.BACK, larg)
+		"chapa":
+			for sx: float in [-0.33, 0.33]:  # as duas barras chumbadas
+				o.caixa("ferro", Vector3(0.05, alto + 0.3, 0.05), c + Vector3(sx * larg, 0, 0.03), Color(0.30, 0.22, 0.18))
+			o.caixa("ferro", Vector3(larg, alto, 0.02), c + Vector3(0, 0, 0.065), escuro, 0.0, 63)
+			o.placa(nome, c + Vector3(0, 0, 0.078), Vector3.BACK, larg)
+		_:
+			o.caixa("ferro", Vector3(larg + 0.1, alto + 0.1, 0.12), c + Vector3(0, 0, 0.06), Color(0.25, 0.25, 0.26), 0.0, 61)
+			o.placa(nome, c + Vector3(0, 0, 0.125), Vector3.BACK, larg)
+	f.face("longe", Vector3(x - hx, y - hy, z + 0.12), Vector3(larg, 0, 0), Vector3(0, alto, 0), Color(0.70, 0.42, 0.26))
+
+func _cartaz(x: float, y: float, z: float, n: Vector3, larg := 0.0) -> void:
+	## Papel colado na parede: cartaz de poste ou lambe-lambe já rasgado.
+	var nome: String = _um(CARTAZ)
+	var r: float = Obra.letreiros[nome][4]
+	var a := larg if larg > 0.0 else (s.randf_range(1.1, 1.6) if nome.begins_with("c_lambe") else s.randf_range(0.42, 0.58))
+	o.placa(nome, Vector3(x, y, z) + n * 0.012, n, a, Color(0.86, 0.84, 0.80))
+	if s.randf() < 0.35 and not nome.begins_with("c_lambe"):  # outro do lado, colado torto por cima
+		var u := Vector3.UP.cross(n)
+		o.placa(_um(CARTAZ), Vector3(x, y + s.randf_range(-0.1, 0.1), z) + n * 0.016 + u * a * 0.8, n, a * s.randf_range(0.9, 1.1), Color(0.80, 0.78, 0.74))
 
 func _picho(x: float, y: float, z: float, n: Vector3, larg: float) -> void:
 	var nome: String = _um(PICHO)
@@ -274,7 +335,10 @@ func _muro(a: Vector3, b: Vector3, alto: float, mat: String, cor: Color, picho :
 	f.caixa("longe", Vector3(comp, alto, 0.16), m + Vector3(0, alto / 2, 0), TIJOLO_LONGE if mat == "tijolo" else cor, g, 31)
 	if picho:
 		var n := Vector3(sin(g), 0, cos(g))
-		_picho(m.x + n.x * 0.08, alto * 0.5, m.z + n.z * 0.08, n, minf(comp * 0.8, 3.6))
+		if s.randf() < 0.3 and alto > 1.6:
+			_cartaz(m.x + n.x * 0.08, alto * 0.55, m.z + n.z * 0.08, n)
+		else:
+			_picho(m.x + n.x * 0.08, alto * 0.5, m.z + n.z * 0.08, n, minf(comp * 0.8, 3.6))
 
 func _coisas_da_laje(h: float, lw: float, ld: float, z: float, cheia := true) -> void:
 	## Caixa d'água, antena, varal e ferro de espera: laje nunca está pronta.
@@ -365,6 +429,8 @@ func _quebrada() -> void:
 		_picho(w / 2, 1.3, z, Vector3.RIGHT, minf(ld * 0.5, 3.0))
 	elif (l.vao_e > 2.0 or l.rua_e) and s.randf() < 0.4:
 		_picho(-w / 2, 1.3, z, Vector3.LEFT, minf(ld * 0.5, 3.0))
+	elif (l.vao_d > 1.0 or l.rua_d) and s.randf() < 0.3:
+		_cartaz(w / 2, s.randf_range(1.4, 1.8), z + s.randf_range(-ld * 0.3, ld * 0.3), Vector3.RIGHT)
 
 func _chao_da_frente(patio: float) -> void:
 	## O recuo entre a casa e a calçada é cimentado, no nível dela.
@@ -416,7 +482,9 @@ func _loja_da_vila(z: float, pinta: Color) -> void:
 	else:
 		_enrolar(-w * 0.22, z, w * 0.40, alto, Color(0.60, 0.62, 0.62))
 		_vitrine(w * 0.24, z, w * 0.34, pinta)
-	_letreiro(nome, 0.0, 2.98, z, minf(w * 0.72, 4.6))
+	_letreiro(nome, 0.0, 0.0, z, minf(w * 0.72, 4.6), 3.2)
+	if s.randf() < 0.45:
+		_cartaz(-w * 0.43, s.randf_range(1.3, 1.7), z, Vector3.BACK)
 	if s.randf() < 0.55 and w > 6.0:
 		_toldo(0.0, z, 2.62, w * 0.9, _um([Color(0.70, 0.18, 0.14), Color(0.14, 0.38, 0.55), Color(0.16, 0.44, 0.28), Color(0.82, 0.52, 0.12)]), 1.2)
 

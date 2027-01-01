@@ -299,3 +299,9 @@ func _mapa() -> void:
 func _sinais_da_rua() -> void:
 	ruas.t = _t
 	vias.sinais()
+
+func atualizar(dt: float, olho: Vector3, noite: float, medo: float) -> void:
+	super(dt, olho, noite, medo)
+	var k := 0.0 if apagao > 0.0 else noite  # no apagão do Danilo o letreiro apaga junto
+	Obra.noite(k)
+	Janelas.noite(k)

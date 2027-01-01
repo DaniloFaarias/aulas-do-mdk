@@ -80,15 +80,51 @@ static func vidro() -> StandardMaterial3D:
 		_mat["vidro"] = LojaArmas.vidraca()
 	return _mat["vidro"]
 
-func placa(nome: String, centro: Vector3, n: Vector3, larg: float, c := Color.WHITE) -> void:
-	## Letreiro ou pichação da folha da cidade.
-	var chave := "placa|%s" % breu
+func folha(luz := false) -> ShaderMaterial:
+	## A folha de letreiros da cidade, com a claridade de dentro. luz: a cópia que brilha sempre (placa de
+	## saída, freezer); nela, o que vai com alfa 0 na cor acende.
+	var chave := "placa|%s|%s" % [breu, luz]
 	if not _mat.has(chave):
-		var m: StandardMaterial3D = Obra.mats.placa.duplicate()
-		_penumbra_em(m, breu)
+		var m: ShaderMaterial = Obra.mats.placa.duplicate()
+		m.set_shader_parameter("claro", 0.07 if breu else 0.72)
+		m.set_shader_parameter("noite", 1.0 if luz else 0.0)
 		_mat[chave] = m
+	return _mat[chave]
+
+func placa(nome: String, centro: Vector3, n: Vector3, larg: float, c := Color.WHITE) -> void:
+	## Letreiro, cartaz ou pichação da folha da cidade.
 	var r: Array = Obra.letreiros[nome]
-	imagem(_mat[chave], centro, n, larg, larg / r[4], Rect2(r[0], r[1], r[2], r[3]), c)
+	imagem(folha(), centro, n, larg, larg / r[4], Rect2(r[0], r[1], r[2], r[3]), c)
+
+func recorte(nome: String, centro: Vector3, n: Vector3, larg: float, alt := 0.0, cima := Vector3.UP, c := Color.WHITE, parte := Rect2(0, 0, 1, 1), luz := false) -> void:
+	## Um pedaço (parte, de 0 a 1) de uma peça da folha, esticado no tamanho pedido: fita de preço,
+	## mancha no chão (cima de lado), placa que brilha.
+	var r: Array = Obra.letreiros[nome]
+	if alt == 0.0:
+		alt = larg / (r[4] * parte.size.x / parte.size.y)
+	var uv := Rect2(r[0] + r[2] * parte.position.x, r[1] + r[3] * parte.position.y, r[2] * parte.size.x, r[3] * parte.size.y)
+	if luz:
+		c.a = 0.0
+	imagem(folha(luz), centro, n, larg, alt, uv, c, cima)
+
+func extintor(p: Vector3, n: Vector3) -> void:
+	## Extintor vermelho no suporte, com a mangueira, a placa em cima e o quadrado pintado no chão.
+	## p = pé da parede, n = para dentro do cômodo.
+	var e := p + n * 0.16
+	var g := atan2(n.x, n.z)
+	caixa(Vector3(0.24, 0.14, 0.05), p + n * 0.06 + Vector3(0, 1.1, 0), cor(Color(0.2, 0.2, 0.2), 0.5), false, g)
+	torno([[0.0, 0.62], [0.085, 0.64], [0.09, 0.7], [0.09, 1.12], [0.07, 1.17], [0.025, 1.2], [0.0, 1.2]], e, cor(Color(0.72, 0.08, 0.06), 0.35), 12)
+	caixa(Vector3(0.06, 0.08, 0.05), e + Vector3(0, 1.24, 0), cor(Color(0.1, 0.1, 0.1), 0.4), false, g)
+	tubo(e + Vector3(0, 1.22, 0) + n.cross(Vector3.UP) * 0.03, e + Vector3(0, 0.8, 0) + n.cross(Vector3.UP) * 0.1 + n * 0.04, 0.012, cor(Color(0.08, 0.08, 0.08), 0.5), 5)
+	placa("extintor", p + n * 0.02 + Vector3(0, 1.75, 0), n, 0.5)
+	face(p + n * 0.45 + Vector3(0, 0.004, 0), Vector3.UP, 0.7, 0.7, cor(Color(0.78, 0.12, 0.08), 0.7))
+
+func manchas(lugares: Array, acaso: RandomNumberGenerator, de := 0.7, ate := 1.6) -> void:
+	## Sujeira no piso: cada ponto ganha uma mancha da folha, virada de um jeito.
+	for i in lugares.size():
+		var q: Vector3 = lugares[i] + Vector3(acaso.randf_range(-0.3, 0.3), 0.004 + i * 0.0004, acaso.randf_range(-0.3, 0.3))
+		var g := acaso.randf() * TAU
+		recorte("mancha%d" % (i % 4), q, Vector3.UP, acaso.randf_range(de, ate), 0.0, Vector3(cos(g), 0, sin(g)))
 
 # ---------- peça pronta ----------
 
@@ -207,7 +243,8 @@ func gondola(p: Vector3, comp: float, giro: float, acaso: RandomNumberGenerator,
 			var z := meio + lado * (0.235 if dupla else 0.24)
 			if a > 0:
 				caixa(Vector3(comp - 0.04, 0.025, 0.40), Vector3(0, y, z), aco, false)
-			face(Vector3(0, y + 0.012, z + lado * 0.206), Vector3(0, 0, lado), comp - 0.06, 0.05, cor(Color(0.93, 0.86, 0.32)))
+			var k0 := acaso.randf() * 0.5  # fita de preço: cada prateleira um trecho da folha
+			recorte("etiquetas" if acaso.randf() < 0.5 else "etiquetas2", Vector3(0, y + 0.012, z + lado * 0.207), Vector3(0, 0, lado), comp - 0.06, 0.05, Vector3.UP, Color.WHITE, Rect2(k0, 0, 0.5, 1))
 			var x := -comp / 2 + 0.06
 			while x < comp / 2 - 0.2:  # cada produto ocupa um trecho
 				var c: Color = cores[acaso.randi() % cores.size()]

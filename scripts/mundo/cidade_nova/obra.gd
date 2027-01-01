@@ -61,16 +61,30 @@ static func preparar(cid: Cidade) -> void:
 	mats.vidro.metallic_specular = 0.8
 	mats.longe = _liso(1.0)
 	mats.longe.metallic_specular = 0.0
-	var placa := _liso(0.8)
-	placa.albedo_texture = load("res://assets/predios/letreiros.png")
-	placa.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
-	placa.alpha_scissor_threshold = 0.4
-	placa.cull_mode = BaseMaterial3D.CULL_DISABLED
-	placa.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
+	var placa := ShaderMaterial.new()  # a folha de letreiros; acende à noite o que tem luz (shaders/letreiro.gdshader)
+	placa.shader = load("res://shaders/letreiro.gdshader")
+	placa.set_shader_parameter("tex", load("res://assets/predios/letreiros.png"))
 	mats.placa = placa
+	Janelas.preparar()
+	mats.jvidro = Janelas.vidro
+	mats.jluz = Janelas.acesa
 	mats.acesa = cid._janela_acesa
 	mats.bulbo = cid._bulbo
 	letreiros = JSON.parse_string(FileAccess.get_file_as_string("res://assets/predios/letreiros.json"))
+
+static func noite(k: float) -> void:
+	## A cidade chama a cada quadro: caixa de luz e neon acendem.
+	if mats.has("placa"):
+		mats.placa.set_shader_parameter("noite", k)
+
+static func acende(nome: String) -> bool:
+	## O letreiro tem luz dentro? (o sexto campo da folha diz o jeito dele)
+	var r: Array = letreiros.get(nome, [])
+	return r.size() > 5 and r[5] in ["caixa", "neon"]
+
+static func jeito(nome: String) -> String:
+	var r: Array = letreiros.get(nome, [])
+	return r[5] if r.size() > 5 else ""
 
 static func _liso(aspero: float) -> StandardMaterial3D:
 	var m := StandardMaterial3D.new()
@@ -138,7 +152,8 @@ func quad(mat: String, a: Vector3, b: Vector3, c: Vector3, d: Vector3, cor := Co
 		var p := t * q
 		g.v.append(p)
 		g.n.append(n)
-		cor.a = clampf((p.y - pe) * 0.25, 0.0, 1.0) if absf(n.y) < 0.5 and mat != "placa" else 1.0
+		if mat != "placa":  # na placa o alfa é quanto ela acende
+			cor.a = clampf((p.y - pe) * 0.25, 0.0, 1.0) if absf(n.y) < 0.5 else 1.0
 		g.c.append(cor)
 		if u.is_empty():
 			g.u.append(Vector2(q.x, q.z) if n.y > 0.7 else Vector2((q - a).dot(eixo), -(q - a).dot(cima)))
@@ -243,6 +258,7 @@ func placa(nome: String, meio: Vector3, n: Vector3, larg: float, cor := Color.WH
 	var r: Array = letreiros[nome]
 	if alto == 0.0:
 		alto = larg / r[4]
+	cor.a = 0.0 if acende(nome) else 1.0
 	var x := Vector3.UP.cross(n).normalized() * larg / 2
 	var y := Vector3(0, alto / 2, 0)
 	quad("placa", meio - x - y, meio - x + y, meio + x + y, meio + x - y, cor, [Vector2(r[0], r[1] + r[3]), Vector2(r[0], r[1]), Vector2(r[0] + r[2], r[1]), Vector2(r[0] + r[2], r[1] + r[3])])

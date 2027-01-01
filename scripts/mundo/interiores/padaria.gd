@@ -2,7 +2,7 @@ extends Lugar
 ## Padaria Pão da Laje: vitrine de pão, estufa de salgado, máquina de café e três mesinhas.
 
 func montar() -> void:
-	passos.append_array([_casca, _balcoes, _paes, _mesas, _luz])
+	passos.append_array([_casca, _balcoes, _paes, _mesas, _luz, _detalhes])
 
 func _casca() -> void:
 	var o := obra(0)
@@ -124,3 +124,24 @@ func _luz() -> void:
 	lampada(o, 0, Vector3(-1.4, alto, -1.4), 1.25, 6.0, "globo", false, Color(1.0, 0.82, 0.56))
 	lampada(o, 0, Vector3(0.6, alto, -3.9), 0.9, 5.0, "tubo", false, Color(1.0, 0.88, 0.68))
 	o.terminar(self, 50.0)
+
+func _detalhes() -> void:
+	## Cartaz de oferta, extintor, ventilador de teto, fio aparente, caixa de pão e a sujeira do dia.
+	var o := obra(0)
+	o.placa("o_pao", Vector3(-w + 0.02, 1.75, 2.6), Vector3.RIGHT, 0.5)
+	o.placa("o_sonho", Vector3(-w + 0.02, 1.7, 3.3), Vector3.RIGHT, 0.46)
+	o.placa("c_cafe", Vector3(w - 0.02, 1.75, 2.0), Vector3.LEFT, 0.5)
+	o.placa("fumar", Vector3(w - 0.02, 2.35, -1.6), Vector3.LEFT, 0.42)
+	o.extintor(Vector3(-w, 0, -1.2), Vector3.RIGHT)
+	o.manchas([Vector3(0.8, 0, d - 0.8), Vector3(1.4, 0, -0.6), Vector3(-1.0, 0, -0.7), Vector3(-3.0, 0, 2.4), Vector3(3.0, 0, 2.0), Vector3(0.2, 0, 1.2)], acaso, 0.6, 1.3)
+	o.recorte("mancha2", Vector3(-2.6, alto - 0.004, 1.0), Vector3.DOWN, 1.4, 0.0, Vector3.FORWARD, Color(0.95, 0.9, 0.75))
+	o.peca("ceiling_fan", Vector3(0.2, alto, 1.6), 0.4, 1.0)
+	var fio := o.cor(Color(0.92, 0.92, 0.9), 0.5)  # conduíte branco de sobrepor, do interruptor ao forro
+	o.caixa(Vector3(0.1, 0.12, 0.04), Vector3(w - 0.02, 1.3, d - 0.9), fio, false)
+	o.tubo(Vector3(w - 0.03, 1.36, d - 0.9), Vector3(w - 0.03, alto - 0.04, d - 0.9), 0.012, fio, 5)
+	o.tubo(Vector3(w - 0.03, alto - 0.04, d - 0.9), Vector3(2.0, alto - 0.04, d - 0.9), 0.012, fio, 5)
+	o.peca("plastic_crate_02", Vector3(3.6, 0, -d + 1.3), 0.3, 1.0, true)
+	o.peca("plastic_crate_02", Vector3(3.62, 0.29, -d + 1.32), 0.5, 1.0)
+	o.peca("cardboard_box_01", Vector3(-4.2, 0, -d + 1.2), 0.4, 0.8, true)
+	o.peca("metal_trash_can", Vector3(w - 0.35, 0, d - 0.5), 0.0, 0.8, true)
+	o.terminar(self, 40.0)
