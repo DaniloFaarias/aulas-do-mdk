@@ -78,6 +78,24 @@ func jogar() -> void:
 	OS.kill(pid)
 	_confere(await _sumiu(20.0), "o carro sai junto com quem saiu", "%d carros" % jogo.rede.carros.size())
 	_confere(jogo.rede.carros.is_empty(), "nenhum carro dele fica para trás")
+	# a missão é de todos: o outro começa e avança, e aqui começa e avança junto
+	pid = _cliente("missao")
+	b = await _boneco(150.0)
+	var t2 := 0.0
+	while t2 < 20.0 and Partida.missao == "":
+		await _espera(0.5)
+		t2 += 0.5
+	var qual := Partida.missao
+	_confere(qual != "", "a missão que o outro começa começa aqui também")
+	t2 = 0.0
+	while t2 < 15.0 and Partida.passo == 0 and Partida.missao == qual:
+		await _espera(0.5)
+		t2 += 0.5
+	_confere(Partida.passo == 1 or (Partida.missao == "" and qual in Partida.feitas), "o passo que ele cumpre avança aqui", "passo %d" % Partida.passo)
+	OS.kill(pid)
+	if Partida.cena != "":
+		Partida.fechar_cena()
+	Partida.terminar(false)
 	jogo.rede._limpar()
 	jogo.rede.queue_free()
 	jogo.rede = null

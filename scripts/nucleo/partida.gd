@@ -8,6 +8,8 @@ signal missao_comecou(id: String)
 signal missao_acabou(id: String, cumpriu: bool)
 signal cena_comecou(id: String)
 signal cena_acabou(id: String)
+signal avancou(tipo: String, alvo: String, de: int)  ## a missão passou do passo "de"; a Rede conta para a turma
+signal pegou_item(onde: Vector3)
 
 const ARQUIVO := "user://progresso.json"
 
@@ -165,6 +167,7 @@ func aconteceu(tipo: String, alvo: String) -> bool:
 	if p.has("fala"):
 		falou.emit(p.fala)
 	passo += 1
+	avancou.emit(tipo, alvo, passo - 1)
 	if passo >= missoes[missao].passos.size():
 		terminar(true)
 	else:
@@ -177,6 +180,7 @@ func contar(quantos: int) -> bool:
 	return conta >= quantos
 
 func pegou(i: int) -> void:
+	pegou_item.emit(itens[i])
 	itens.remove_at(i)
 	if itens.is_empty():
 		aconteceu("coletar", passo_atual().alvo)

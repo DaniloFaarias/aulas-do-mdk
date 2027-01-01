@@ -21,6 +21,8 @@ var carros := {}                ## "peer:chave" -> Carro remoto
 var _alvo := {}                 ## peer -> último pacote
 var _envio := 0.0
 var _t := 0.0
+var _sozinho := 0               ## o que o robô já fez no teste "missao"
+var _de_fora := false           ## aplicando o que veio de outro computador: não manda de volta
 
 static func ler_linha() -> void:
 	var a := OS.get_cmdline_user_args()
@@ -31,7 +33,7 @@ static func ler_linha() -> void:
 		modo = "entrar"
 		if i + 1 < a.size() and a[i + 1].count(".") == 3:
 			ip = a[i + 1]
-	for t in ["andar", "dirigir"]:
+	for t in ["andar", "dirigir", "missao"]:
 		if ("rede_" + t) in a:
 			teste = t
 
@@ -50,6 +52,11 @@ func _ready() -> void:
 	multiplayer.peer_connected.connect(_chegou)
 	multiplayer.peer_disconnected.connect(_saiu)
 	multiplayer.connected_to_server.connect(func(): mudou.emit("Entrou na partida."))
+	# a missão é de todos: quem começa, avança, pega item ou termina conta para os outros
+	Partida.missao_comecou.connect(_contar.bind("missao"))
+	Partida.avancou.connect(func(tipo, alvo, de): _contar(Partida.missao, "avanco", [tipo, alvo, de]))
+	Partida.pegou_item.connect(_contar.bind("item"))
+	Partida.missao_acabou.connect(func(id, ok): _contar(id, "fim", [ok]))
 	multiplayer.connection_failed.connect(func(): mudou.emit("Não achou a partida nesse IP."))
 	multiplayer.server_disconnected.connect(func(): mudou.emit("A partida acabou."); _limpar())
 	mudou.emit("Partida aberta. A turma entra pelo seu IP." if modo == "hospedar" else "Procurando a partida em %s..." % ip)
@@ -59,7 +66,7 @@ func ligada() -> bool:
 
 func _chegou(peer: int) -> void:
 	if multiplayer.is_server():
-		_bem_vindo.rpc_id(peer, jogo.ceu.hora, _ocupados())
+		_bem_vindo.rpc_id(peer, jogo.ceu.hora, _ocupados(), Partida.missao, Partida.passo)
 
 func _ocupados() -> Array:
 	var o := [jogo.jogador.id]
@@ -68,14 +75,75 @@ func _ocupados() -> Array:
 	return o
 
 @rpc("authority", "reliable")
-func _bem_vindo(hora: float, ocupados: Array) -> void:
-	## Quem hospeda manda a hora e quem já está em campo; quem entra pega um da turma que ninguém usa.
+func _bem_vindo(hora: float, ocupados: Array, missao: String, passo: int) -> void:
+	## Quem hospeda manda a hora, a missão em andamento e quem já está em campo; quem entra pega um da turma que ninguém usa.
 	jogo.ceu.hora = hora
+	if missao != "" and Partida.missoes.has(missao) and Partida.missao == "":
+		_de_fora = true
+		Partida.comecar(missao, _boneco_de(1))
+		Partida.fechar_cena()  # quem chega no meio não vê a abertura
+		var n := 0
+		while Partida.missao == missao and Partida.passo < passo and n < 50:
+			n += 1
+			var p := Partida.passo_atual()
+			Partida.aconteceu(p.tipo, p.alvo)
+		_de_fora = false
 	if jogo.jogador.id in ocupados:
 		for i in Jogo.TURMA:
 			if not i in ocupados and Jogo.liberado(i):
 				jogo.trocar(i)
 				break
+
+func _contar(valor, tipo: String, mais := []) -> void:
+	## O que aconteceu na missão aqui vai para a turma. O que veio de fora não volta.
+	if _de_fora or not ligada():
+		return
+	match tipo:
+		"missao": _missao.rpc(valor)
+		"item": _item.rpc(valor)
+		"avanco": _avanco.rpc(valor, mais[0], mais[1], mais[2])
+		"fim": _fim.rpc(valor, mais[0])
+
+func _boneco_de(peer: int) -> Node:
+	return bonecos.get(peer)
+
+@rpc("any_peer", "reliable")
+func _missao(id: String) -> void:
+	if Partida.missao != "" or not Partida.missoes.has(id):
+		return
+	_de_fora = true
+	Partida.comecar(id, _boneco_de(multiplayer.get_remote_sender_id()))
+	_de_fora = false
+	mudou.emit("%s começou: %s." % [_nome(multiplayer.get_remote_sender_id()), Partida.missoes[id].titulo])
+
+@rpc("any_peer", "reliable")
+func _avanco(id: String, tipo: String, alvo: String, de: int) -> void:
+	if Partida.missao != id or Partida.passo != de:
+		return
+	_de_fora = true
+	Partida.aconteceu(tipo, alvo)
+	_de_fora = false
+
+@rpc("any_peer", "reliable")
+func _item(onde: Vector3) -> void:
+	for i in Partida.itens.size():
+		if Partida.itens[i].distance_to(onde) < 0.6:
+			_de_fora = true
+			Partida.pegou(i)
+			_de_fora = false
+			return
+
+@rpc("any_peer", "reliable")
+func _fim(id: String, ok: bool) -> void:
+	if Partida.missao != id:
+		return
+	_de_fora = true
+	Partida.terminar(ok)
+	_de_fora = false
+
+func _nome(peer: int) -> String:
+	var b = bonecos.get(peer)
+	return Partida.personagens.get(b.id, {}).get("nome", b.id) if b else "Alguém"
 
 func _saiu(peer: int) -> void:
 	if bonecos.has(peer):
@@ -214,6 +282,18 @@ func _jogar_sozinho() -> void:
 	if teste == "":
 		return
 	var j := jogo.jogador
+	if teste == "missao":
+		if ligada() and _sozinho == 0 and _t > 5.0:
+			_sozinho = 1
+			for id in Partida.missoes:
+				if Jogo.aberta(id):
+					Partida.comecar(id, j)
+					break
+		elif _sozinho == 1 and _t > 9.0 and Partida.missao != "":
+			_sozinho = 2
+			var p := Partida.passo_atual()
+			Partida.aconteceu(p.tipo, p.alvo)
+		return
 	if teste == "dirigir" and not j.carro and _t > 2.0:
 		var c := jogo.transito.mais_perto(j.global_position, 60.0)
 		if c:

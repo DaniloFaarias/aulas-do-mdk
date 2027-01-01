@@ -96,4 +96,4 @@ Já vieram com a etapa 4: rádio nos carros com músicas livres, oficina que pin
 
 ## 7. Multiplayer (começou em 01/01/2027)
 Um jogador hospeda e os outros entram pelo IP, no mapa, aba de ajustes (ou `-- hospedar` e `-- entrar IP`). Primeira leva feita: cada um manda o próprio boneco 20 vezes por segundo (`scripts/nucleo/rede.gd`); os outros veem o boneco andando, com o nome em cima, e o carro que ele pegou andando; a hora do dia é a de quem hospeda. Parte `rede` do robô abre um segundo jogo e confere.
-Falta: dinheiro, missões e estrelas iguais para todos; golpe, tiro e poder acertando quem está noutro computador; passageiro no carro de outro; trânsito e gente da rua iguais.
+A missão é de todos (começo, passo, item e fim); dinheiro e estrelas são de cada um. Falta: golpe, tiro e poder acertando quem está noutro computador; passageiro no carro de outro; trânsito e gente da rua iguais.
