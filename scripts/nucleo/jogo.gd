@@ -141,6 +141,9 @@ func _ready() -> void:
 	Partida.missao_acabou.connect(func(_id, ok): sons.tocar("ponto" if ok else "golpe", 0.5, 0.7 if ok else 0.6))
 	tela.grande("AULAS DO MDK", 5.0)
 	tela.falar("A cidade é de vocês. M abre o mapa, E entra nos carros, Espaço pula, clique soca, botão direito esquiva. Q, R e V são os poderes. A loja de armas é o A no mapa.", 9.0)
+	if Abertura.aviso != "":  # a atualização não deu certo: conta uma vez
+		tela.falar(Abertura.aviso, 9.0)
+		Abertura.aviso = ""
 
 func _marcador(p: Vector3, cor: Color) -> MeshInstance3D:
 	var m := MeshInstance3D.new()

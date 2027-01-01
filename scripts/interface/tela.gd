@@ -109,11 +109,12 @@ func _ready() -> void:
 	Partida.missao_acabou.connect(func(id, ok): grande("MISSÃO CUMPRIDA!\n%s" % Estilo.dinheiro(Partida.missoes[id].recompensa) if ok else "MISSÃO FALHOU", 5.0))
 
 static func versao() -> String:
-	## Dia e hora em que a página foi publicada; no PC fica vazio.
+	## Dia e hora em que a página ou o zip foi publicado; no editor fica vazio.
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("versao="):
 			return "Versão de " + a.trim_prefix("versao=")
-	return ""
+	var f := Atualizador.ficha_daqui()
+	return "Versão de " + f.texto if not f.is_empty() else ""
 
 func _texto(pai: Node, nome: String, tam: int, cor := Estilo.CLARO, negrito := false, contorno := 0) -> Label:
 	var l := Estilo.rotulo("", tam, cor, negrito, contorno)

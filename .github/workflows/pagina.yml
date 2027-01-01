@@ -45,6 +45,7 @@ jobs:
         run: |
           test -s exportado/web/coi.js
           python3 ferramentas/confere_pacote.py exportado/web/*.pck
+          bash ferramentas/abre_pacote.sh exportado/web/*.pck
       # O pacote do jogo passa de 100 MB, o limite de arquivo do git; por isso vai como artefato direto para o Pages.
       # Em Settings > Pages, a origem tem de estar em "GitHub Actions".
       - uses: actions/upload-pages-artifact@v3

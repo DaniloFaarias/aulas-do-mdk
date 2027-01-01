@@ -4,7 +4,7 @@ config_version=5
 config/name="Aulas do MDK"
 config/description="Mundo aberto de terror com a turma do MDK"
 config/version="0.1.0"
-run/main_scene="res://cenas/jogo.tscn"
+run/main_scene="res://cenas/abertura.tscn"
 config/features=PackedStringArray("4.8", "GL Compatibility")
 boot_splash/bg_color=Color(0.02, 0.03, 0.03, 1)
 

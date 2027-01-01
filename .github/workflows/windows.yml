@@ -1,5 +1,6 @@
 # Jogo para Windows, para a turma baixar e jogar junto (o multiplayer não roda no navegador).
-# Roda quando alguém manda, na aba Actions. O zip vai para a versão "windows-ultima", na página Releases do repositório.
+# Roda quando alguém manda, na aba Actions. O zip vai para a versão "windows-ultima", na página Releases do repositório,
+# com o .pck e a versao.json soltos, que o jogo de quem já baixou usa para se atualizar sozinho.
 name: Jogo para Windows
 on:
   workflow_dispatch:
@@ -27,14 +28,17 @@ jobs:
       - name: Confere o que o jogo lê cru
         run: |
           python3 ferramentas/confere_pacote.py exportado/windows/AulasDoMDK.pck
+          bash ferramentas/abre_pacote.sh exportado/windows/AulasDoMDK.pck
       - name: Publica em Releases
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           N="Versão de $(TZ=America/Sao_Paulo date '+%d/%m %H:%M') ($(git log -1 --format=%h))"
           if gh release view windows-ultima >/dev/null 2>&1; then
-            gh release upload windows-ultima exportado/AulasDoMDK-windows.zip --clobber
+            # A ficha vai por último: quem abre o jogo no meio do envio ainda vê a versão de antes.
+            gh release upload windows-ultima exportado/AulasDoMDK-windows.zip exportado/windows/AulasDoMDK.pck --clobber
+            gh release upload windows-ultima exportado/versao.json --clobber
             gh release edit windows-ultima --title "Aulas do MDK para Windows" --notes "$N"
           else
-            gh release create windows-ultima exportado/AulasDoMDK-windows.zip --prerelease --target "$GITHUB_SHA" --title "Aulas do MDK para Windows" --notes "$N"
+            gh release create windows-ultima exportado/AulasDoMDK-windows.zip exportado/windows/AulasDoMDK.pck exportado/versao.json --prerelease --target "$GITHUB_SHA" --title "Aulas do MDK para Windows" --notes "$N"
           fi

@@ -1,6 +1,7 @@
 .godot/
 testes/fotos/
 exportado/
+dados/versao.json
 *.tmp
 .DS_Store
 .env
