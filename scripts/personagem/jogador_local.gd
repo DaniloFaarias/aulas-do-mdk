@@ -25,7 +25,7 @@ func _ready() -> void:
 	_bola.radius = 0.2
 	camera.fov = 68.0
 	camera.near = 0.08
-	camera.far = 450.0 if Ajustes.leve else 900.0  # no navegador, a neblina esconde o resto
+	camera.far = 380.0 if Ajustes.leve else 900.0  # no navegador, a neblina esconde o resto
 	add_child(camera)
 	camera.make_current()
 	if get_parent() is Jogo:  # o mar, os barcos e o trem vêm com a cidade nova

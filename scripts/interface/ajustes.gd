@@ -7,7 +7,7 @@ static var volume := 1.0
 static var sensibilidade := 1.0     ## multiplica o giro da câmera pelo mouse
 static var tela_cheia := false
 static var leve := OS.has_feature("web") or OS.get_environment("MDK_LEVE") == "1"  ## no navegador: metade dos carros e da gente, sem capim, vista mais curta
-static var escala := 0.6 if leve else 1.0  ## resolução do 3D; a interface é sempre inteira
+static var escala := 0.5 if leve else 1.0  ## resolução do 3D; a interface é sempre inteira
 static var sombra := 0 if leve else 2      ## 0 sem, 1 média, 2 alta
 
 static func carregar() -> void:

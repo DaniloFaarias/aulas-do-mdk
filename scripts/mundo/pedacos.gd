@@ -78,7 +78,7 @@ func _terminar_aos_poucos() -> void:
 	for p in _tudo.values():
 		while not p.falta.is_empty():
 			(p.falta.pop_back() as Callable).call()
-			if Time.get_ticks_usec() - de > POR_QUADRO:
+			if Time.get_ticks_usec() - de > (POR_QUADRO * 0.5 if Ajustes.leve else POR_QUADRO):
 				return
 
 func inteiro(nome: String) -> bool:

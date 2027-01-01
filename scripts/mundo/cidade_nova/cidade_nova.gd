@@ -76,8 +76,8 @@ func _ready() -> void:
 	marcos.planejar()
 	terreno.agua()
 	terreno.fundo()
-	pedacos.carrega = dados_json.pedacos.carrega
-	pedacos.solta = dados_json.pedacos.solta
+	pedacos.carrega = dados_json.pedacos.carrega * (0.6 if Ajustes.leve else 1.0)  # no navegador, monta menos em volta
+	pedacos.solta = dados_json.pedacos.solta * (0.65 if Ajustes.leve else 1.0)
 	pedacos.agora = dados_json.pedacos.agora
 	add_child(pedacos)
 	var r := regiao.limites()

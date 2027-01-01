@@ -37,12 +37,13 @@ jobs:
       - uses: actions/cache@v4
         with:
           path: ~/.local/share/godot/export_templates
-          key: modelos-web-4.8
+          key: modelos-web-4.8-linhas
       - name: Exporta para a web
         run: bash ferramentas/web.sh
       # Arquivos que o jogo lê crus (sem importar) só entram no pacote pelo include_filter. Sem eles, o chão some.
       - name: Confere o que o jogo lê cru
         run: |
+          test -s exportado/web/coi.js
           for f in assets/predios/altura.bin assets/predios/planta.bin assets/predios/planta.json assets/predios/letreiros.json dados/cidade_nova.json; do
             grep -aqF "$f" exportado/web/*.pck || { echo "falta no pacote: $f"; exit 1; }
           done
