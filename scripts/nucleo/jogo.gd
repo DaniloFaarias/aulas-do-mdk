@@ -25,6 +25,7 @@ var interiores: Interiores      ## lojas, casa da turma e lugares do terror, por
 var saltos: Saltos              ## as rampas da cidade; só na região
 var radio: Radio                ## o rádio dos carros
 var passos: Passos              ## o que a missão põe na rua
+var rede: Rede                  ## jogar com a turma noutros computadores; existe só quando há partida
 var medo := 0.0
 var _passo := 0.0
 var _rotacao := 0.6    ## tom do motor do jogador, suavizado
@@ -99,6 +100,9 @@ func _ready() -> void:
 	tela = Tela.new()
 	tela.jogo = self
 	add_child(tela)
+	Rede.ler_linha()
+	if Rede.modo != "":
+		abrir_rede()
 	var medidor := Medidor.new()
 	medidor.cidade = cidade
 	add_child(medidor)
@@ -160,6 +164,16 @@ func _unhandled_input(e: InputEvent) -> void:
 				trocar(TURMA[(k + 9) % 10])
 			else:
 				tela.falar("O Souza sumiu. Ninguém sabe dele desde aquela noite no colégio.", 4.0)
+
+func abrir_rede() -> void:
+	## Hospeda ou entra conforme Rede.modo e Rede.ip. Chamada de novo, fecha a anterior.
+	if rede:
+		rede._limpar()
+		rede.queue_free()
+	rede = Rede.new()
+	rede.jogo = self
+	rede.mudou.connect(func(t): tela.falar(t, 4.0))
+	add_child(rede)
 
 func trocar(id: String) -> void:
 	for a in turma:

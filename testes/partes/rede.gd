@@ -1,0 +1,83 @@
+extends ParteRobo
+## Multiplayer: este robô hospeda e abre um segundo jogo, sem janela, que entra pelo 127.0.0.1.
+## O segundo anda sozinho e depois dirige; aqui se confere o boneco dele chegando, com outro da turma,
+## andando, dentro de um carro que anda, e sumindo quando ele fecha.
+
+func _init() -> void:
+	ordem = 96
+
+func _cliente(teste: String) -> int:
+	var args := ["--headless", "--path", ProjectSettings.globalize_path("res://"), "--fixed-fps", "60", "res://cenas/jogo.tscn", "--", "entrar", "127.0.0.1", "rede_" + teste]
+	return OS.create_process(OS.get_executable_path(), args)
+
+func _boneco(limite: float) -> Personagem:
+	var t := 0.0
+	while t < limite:
+		if not jogo.rede.bonecos.is_empty():
+			return jogo.rede.bonecos.values()[0]
+		await _espera(0.5)
+		t += 0.5
+	return null
+
+func _sumiu(limite: float) -> bool:
+	var t := 0.0
+	while t < limite:
+		if jogo.rede.bonecos.is_empty():
+			return true
+		await _espera(0.5)
+		t += 0.5
+	return false
+
+func jogar() -> void:
+	# pelo menu, como o Danilo faria: mapa, aba de ajustes, Hospedar
+	var tela := jogo.tela
+	tela.abrir_mapa(true)
+	tela._mapa.trocar_aba(4)
+	await _espera(0.2)
+	var bot: Button = tela._mapa._pagina.find_child("rede_hospedar", true, false)
+	_confere(bot != null and tela._mapa._pagina.find_child("rede_ip", true, false) != null, "os ajustes têm Hospedar e o campo do IP")
+	bot.pressed.emit()
+	await _espera(0.2)
+	_confere(tela._mapa._pagina.find_child("rede_sair", true, false) != null, "depois de hospedar aparece Sair da partida")
+	tela.abrir_mapa(false)
+	jogo.rede.multiplayer.peer_connected.connect(func(id):  # quem fecha o jogo some logo, sem esperar 30 s
+		(jogo.rede.multiplayer.multiplayer_peer as ENetMultiplayerPeer).get_peer(id).set_timeout(500, 1500, 3000))
+	await _espera(1.0)
+	_confere(jogo.rede.multiplayer.is_server(), "a partida abre na porta %d" % Rede.PORTA)
+	var pid := _cliente("andar")
+	var b: Personagem = await _boneco(150.0)
+	_confere(b != null, "quem entra aparece como boneco")
+	if b == null:
+		OS.kill(pid)
+		return
+	await _espera(3.0)
+	_confere(b.id != jogo.jogador.id, "quem entra pega outro da turma", "%s e %s" % [b.id, jogo.jogador.id])
+	_confere(b.has_node("Nome") and (b.get_node("Nome") as Label3D).text != "", "o nome aparece em cima dele")
+	var de := b.global_position
+	await _espera(3.0)
+	var andou := Vector2(b.global_position.x - de.x, b.global_position.z - de.z).length()
+	_confere(andou > 3.0, "o boneco anda como o outro jogador", "%.1f m" % andou)
+	_confere(b.remoto_vel > 1.0, "ele mexe as pernas", "%.1f m/s" % b.remoto_vel)
+	OS.kill(pid)
+	_confere(await _sumiu(20.0), "quem fecha o jogo sai da partida")
+	pid = _cliente("dirigir")
+	b = await _boneco(150.0)
+	var no_carro := false
+	var t := 0.0
+	while b and t < 20.0 and not b.carro:
+		await _espera(0.5)
+		t += 0.5
+	no_carro = b != null and b.carro != null
+	_confere(no_carro, "o boneco aparece dentro do carro que o outro pegou")
+	if no_carro:
+		var c := b.carro
+		var p := c.global_position
+		await _espera(3.0)
+		_confere(c.remoto and c.global_position.distance_to(p) > 5.0, "o carro dele anda aqui também", "%.1f m" % c.global_position.distance_to(p))
+		_confere(jogo.transito.mais_perto(c.global_position, 5.0) != c, "ninguém daqui entra no carro dele")
+	OS.kill(pid)
+	_confere(await _sumiu(20.0), "o carro sai junto com quem saiu", "%d carros" % jogo.rede.carros.size())
+	_confere(jogo.rede.carros.is_empty(), "nenhum carro dele fica para trás")
+	jogo.rede._limpar()
+	jogo.rede.queue_free()
+	jogo.rede = null

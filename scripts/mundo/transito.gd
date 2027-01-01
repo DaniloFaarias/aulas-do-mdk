@@ -90,7 +90,7 @@ func mais_perto(p: Vector3, d: float) -> Carro:
 	var melhor: Carro = null
 	for c: Carro in get_tree().get_nodes_in_group("carros"):
 		var q: float = Vector2(c.global_position.x - p.x, c.global_position.z - p.z).length() - c.dados.L * 0.25
-		if q < d and not c.motorista:
+		if q < d and not c.motorista and not c.remoto:  # o carro de quem joga noutro computador não é daqui
 			d = q
 			melhor = c
 	return melhor

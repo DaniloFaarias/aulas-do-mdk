@@ -200,6 +200,68 @@ func _ajustes() -> void:
 	_escolha("Sombra do sol", "sombra", [["Sem", 0], ["Média", 1], ["Alta", 2]])
 	var h := _linha(Callable(), 30.0)
 	_coluna(h, Estilo.rotulo("Se o jogo estiver lento, baixe a resolução e a sombra. F3 mostra os quadros por segundo.", 13, Estilo.CINZA))
+	_turma_online()
+
+static func ip_da_casa() -> String:
+	## O endereço deste computador na rede de casa, o que a turma digita para entrar.
+	for a in IP.get_local_addresses():
+		if a.begins_with("192.168.") or a.begins_with("10.") or a.begins_with("172."):
+			return a
+	return "127.0.0.1"
+
+func _turma_online() -> void:
+	## Hospedar ou entrar na partida de alguém. Veja Rede.
+	var jogo: Jogo = mapa.tela.jogo
+	var t := _linha(Callable(), 34.0)
+	_coluna(t, Estilo.rotulo("Jogar com a turma", 17, Estilo.CLARO, true))
+	var h := _linha(Callable(), 52.0)
+	var ligada := jogo.rede != null and Rede.modo != ""
+	if ligada:
+		var quem := "Você hospeda. A turma entra pelo IP %s." % ip_da_casa() if Rede.modo == "hospedar" else "Você está na partida de %s." % Rede.ip
+		_coluna(h, Estilo.rotulo("%s Em campo: %d." % [quem, jogo.rede.bonecos.size() + 1], 15))
+		var sair := Button.new()
+		sair.name = "rede_sair"
+		sair.text = "Sair da partida"
+		sair.focus_mode = Control.FOCUS_NONE
+		sair.pressed.connect(func():
+			jogo.rede._limpar()
+			jogo.rede.queue_free()
+			jogo.rede = null
+			mostrar(4))
+		h.add_child(sair)
+		return
+	var hospedar := Button.new()
+	hospedar.name = "rede_hospedar"
+	hospedar.text = "Hospedar"
+	hospedar.focus_mode = Control.FOCUS_NONE
+	hospedar.custom_minimum_size.x = 120
+	hospedar.pressed.connect(func():
+		Rede.modo = "hospedar"
+		jogo.abrir_rede()
+		mostrar(4))
+	h.add_child(hospedar)
+	var campo := LineEdit.new()
+	campo.name = "rede_ip"
+	campo.placeholder_text = "IP de quem hospeda"
+	campo.text = "" if Rede.ip == "127.0.0.1" else Rede.ip
+	campo.custom_minimum_size.x = 220
+	h.add_child(campo)
+	var entrar := Button.new()
+	entrar.name = "rede_entrar"
+	entrar.text = "Entrar"
+	entrar.focus_mode = Control.FOCUS_NONE
+	entrar.custom_minimum_size.x = 100
+	entrar.pressed.connect(func():
+		if campo.text.strip_edges().count(".") != 3:
+			campo.placeholder_text = "Digite o IP, tipo 192.168.0.10"
+			return
+		Rede.ip = campo.text.strip_edges()
+		Rede.modo = "entrar"
+		jogo.abrir_rede()
+		mostrar(4))
+	h.add_child(entrar)
+	var d := _linha(Callable(), 30.0)
+	_coluna(d, Estilo.rotulo("Na mesma rede de casa: quem hospeda passa o IP %s. Pela internet, o roteador de quem hospeda precisa abrir a porta %d (UDP)." % [ip_da_casa(), Rede.PORTA], 13, Estilo.CINZA))
 
 static func _valor(campo: String) -> Variant:
 	match campo:

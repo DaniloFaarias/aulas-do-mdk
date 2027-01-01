@@ -67,6 +67,8 @@ var submerso := false        ## de cabeça dentro da água: gasta fôlego
 var molhado := 0.0           ## segundos que ele ainda pinga
 var embalo := Vector3.ZERO   ## velocidade do trem que o leva; quem escreve é o Trem
 var embalo_giro := 0.0
+var remoto := false          ## é o boneco de quem joga noutro computador: a Rede move, ele só se anima
+var remoto_vel := 0.0        ## velocidade que a Rede mandou, para o passo da animação
 var _bracada := 0.0
 
 const DEGRAU := 0.32   ## o meio-fio tem 15 cm; um degrau de escada, uns 20
@@ -128,6 +130,10 @@ func _physics_process(dt: float) -> void:
 	if em_cena:
 		barulho = 0.0
 		velocity = Vector3.ZERO  # congelado: nem carro nem gente empurra
+		return
+	if remoto and not carro:
+		velocity = Vector3.ZERO
+		_animar(dt, remoto_vel)
 		return
 	efeitos.passar(dt)
 	if carro:

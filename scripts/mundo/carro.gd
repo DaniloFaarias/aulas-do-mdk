@@ -51,6 +51,7 @@ var _mola := Vector3.ZERO        ## x = bico para cima, y = altura, z = inclina�
 var _mola_v := Vector3.ZERO
 var nitro_t := 0.0               ## segundos de nitro que ainda faltam
 var nitro_novo := false          ## acabou de soltar uma carga; quem toca o som apaga
+var remoto := false              ## dirigido noutro computador: a Rede põe onde ele está, aqui só gira roda e acende luz
 var _chama: Node3D               ## o fogo azul do escapamento, só enquanto tem nitro
 
 static func carregar() -> void:
@@ -154,6 +155,10 @@ func _mudar_plano(v: Vector3) -> void:
 func _physics_process(dt: float) -> void:
 	_aparencia()
 	_nitro(dt)
+	if remoto:
+		_volante = lerpf(_volante, -ultimo_comando().mover.x * 0.4, 1.0 - exp(-dt * 7.0))
+		_girar_rodas(ultimo_comando(), dt)
+		return
 	if capotado:
 		if tombo.ocupado():
 			tombo.passo(dt)
