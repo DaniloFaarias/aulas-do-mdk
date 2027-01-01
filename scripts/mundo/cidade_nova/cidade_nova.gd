@@ -21,6 +21,8 @@ var interiores := {}             ## lugares em que se entra: nome -> dados/inter
 var formas: Array = []           ## para o mapa: [PackedVector2Array, Color, tipo]
 var _lotes := {}                 ## ladrilho -> lotes
 var _celas := {}                 ## Vector2i de 20 m -> [lote, ...], para saber o que está ocupado
+var _sem_mato: Array[PackedVector2Array] = []  ## pista de pouso e heliponto: capim não nasce ali
+var _sem_mato_caixa: Array[Rect2] = []
 
 func _um_ponto_so() -> void:
 	## A planta às vezes põe dois pontos de ônibus colados (no atacadão, a 8 m). O segundo vai para
@@ -70,6 +72,12 @@ func _ready() -> void:
 			_celas[c] = []
 		_celas[c].append(l)
 	_mapa()
+	for a in Voo.areas():
+		_sem_mato.append(a)
+		var caixa := Rect2(a[0], Vector2.ZERO)
+		for q in a:
+			caixa = caixa.expand(q)
+		_sem_mato_caixa.append(caixa)
 	terreno.planejar()
 	vias.planejar()
 	casas.planejar()
@@ -209,7 +217,14 @@ func ocupado(x: float, z: float) -> bool:
 			var q: Vector3 = d.onde.affine_inverse() * Vector3(x, 0, z)
 			if absf(q.x) < d.w / 2 + 0.2 and absf(q.z) < d.d / 2 + 0.6:
 				return true
-	return piso_em(x, z) != INF
+	return sem_mato(x, z) or piso_em(x, z) != INF
+
+func sem_mato(x: float, z: float) -> bool:
+	## Pista de pouso e heliponto (dados/aeronaves.json): nem capim, nem árvore, nem moita.
+	for i in _sem_mato.size():
+		if _sem_mato_caixa[i].has_point(Vector2(x, z)) and Geometry2D.is_point_in_polygon(Vector2(x, z), _sem_mato[i]):
+			return true
+	return false
 
 func piso_em(x: float, z: float) -> float:
 	## Altura do largo de um marco, ou INF.

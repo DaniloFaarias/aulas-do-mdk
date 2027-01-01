@@ -12,6 +12,8 @@ const TECLAS := {
 	"dormir": [KEY_T], "soltar_mouse": [KEY_ESCAPE], "recomecar": [KEY_F5], "fluidez": [KEY_F3],
 	"recarregar": [KEY_N], "arma_guardar": [KEY_Z], "arma_roda": [KEY_B],
 	"nitro": [KEY_SHIFT],  # só dirigindo; a pé o Shift continua sendo correr
+	# voando (helicóptero, avião e mochila a jato): Espaço sobe ou acelera, Ctrl, C ou Shift desce ou freia
+	"subir": [KEY_SPACE], "descer": [KEY_CTRL, KEY_C, KEY_SHIFT], "jato": [KEY_K],
 }
 
 ## Controle de videogame, no jeito do Xbox (no de PlayStation: A = X, B = bola, X = quadrado, Y = triângulo).
@@ -29,6 +31,7 @@ const EIXOS := {
 	"esquerda": [JOY_AXIS_LEFT_X, -1.0], "direita": [JOY_AXIS_LEFT_X, 1.0], "frente": [JOY_AXIS_LEFT_Y, -1.0], "tras": [JOY_AXIS_LEFT_Y, 1.0],
 	"olhar_esquerda": [JOY_AXIS_RIGHT_X, -1.0], "olhar_direita": [JOY_AXIS_RIGHT_X, 1.0], "olhar_cima": [JOY_AXIS_RIGHT_Y, -1.0], "olhar_baixo": [JOY_AXIS_RIGHT_Y, 1.0],
 	"acelerar": [JOY_AXIS_TRIGGER_RIGHT, 1.0], "atirar": [JOY_AXIS_TRIGGER_RIGHT, 1.0], "re": [JOY_AXIS_TRIGGER_LEFT, 1.0], "mirar": [JOY_AXIS_TRIGGER_LEFT, 1.0],
+	"subir": [JOY_AXIS_TRIGGER_RIGHT, 1.0], "descer": [JOY_AXIS_TRIGGER_LEFT, 1.0],  # voando: gatilho direito sobe, esquerdo desce
 }
 
 const MOUSE := {"golpear": MOUSE_BUTTON_LEFT, "esquivar": MOUSE_BUTTON_RIGHT,

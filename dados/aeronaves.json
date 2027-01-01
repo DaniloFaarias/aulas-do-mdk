@@ -1,0 +1,37 @@
+{
+ "_leia": [
+  "Helicóptero, avião pequeno e mochila a jato. Física de jogo de 2004: nada de aerodinâmica de verdade.",
+  "Metros, segundos e m/s. Ângulos em graus. O pé do veículo (esqui ou roda) fica em y = 0.",
+  "heli: sobe e desce = m/s no máximo; acel = m/s² para a frente com o bico todo para baixo; vmax = m/s; gira = graus/s; inclina = graus do casco; teto = metros acima do chão.",
+  "aviao: acel = m/s² do motor cheio; vmax = m/s; decola = m/s que a asa começa a segurar; arfa = graus/s do nariz; rola = graus/s da asa; rola_max = graus; curva = quanto a asa deitada vira o avião.",
+  "pouso_duro = m/s de queda que quebra no pouso; batida = m/s contra parede que quebra; liga e desliga = quanto o rotor ou a hélice ganha e perde por segundo, de 0 a 1.",
+  "caixas = [largura, altura, comprimento, x, y, z] das formas que colidem; bancos = [x, y, z] do piloto e de quem vai junto.",
+  "lugares: onde cada um fica estacionado, em [x, z] e virado para rumo (graus, 0 = norte, 90 = oeste). heliponto e pista desenham o chão.",
+  "mochila: onde se pega; combustivel = segundos voando com o jato cheio; recarga = por segundo, no chão."
+ ],
+ "tipos": {
+  "helicoptero": {
+   "tipo": "heli", "nome": "Helicóptero", "L": 11.0, "W": 2.4, "teto": 3.3, "meio": 0.0, "vagas": 4, "peso": 1900, "tom": 0.9,
+   "sobe": 9.0, "desce": 7.5, "acel": 11.0, "vmax": 38.0, "gira": 85.0, "inclina": 16.0, "teto_voo": 260.0,
+   "pouso_duro": 12.0, "batida": 15.0, "liga": 0.45, "desliga": 0.18, "helice": 26.0,
+   "caixas": [[2.2, 2.45, 4.6, 0, 1.3, -0.4], [0.6, 0.7, 5.6, 0, 1.65, 4.3]],
+   "bancos": [[-0.42, 0.62, -1.25], [0.42, 0.62, -1.25], [-0.42, 0.62, -0.1], [0.42, 0.62, -0.1]],
+   "cores": ["#c8402f", "#2f5f9e", "#e0b12a", "#f1f1ee"]
+  },
+  "aviao": {
+   "tipo": "aviao", "nome": "Teco-teco", "L": 8.2, "W": 10.6, "teto": 2.9, "meio": 0.0, "vagas": 2, "peso": 800, "tom": 1.1,
+   "acel": 8.5, "vmax": 62.0, "decola": 25.0, "freio": 6.0, "arfa": 55.0, "rola": 120.0, "rola_max": 65.0, "curva": 0.85,
+   "pouso_duro": 9.0, "batida": 13.0, "liga": 0.6, "desliga": 0.3, "helice": 38.0,
+   "caixas": [[1.3, 1.9, 7.8, 0, 1.05, 0.2], [10.6, 0.22, 1.6, 0, 2.05, -0.7]],
+   "bancos": [[0.0, 0.72, -0.95], [0.0, 0.72, 0.05]],
+   "cores": ["#f1f1ee", "#e0b12a", "#c8402f"]
+  }
+ },
+ "heliponto": {"nome": "Heliponto do Hospital", "em": [398.0, 464.0], "raio": 8.5},
+ "pista": {"nome": "Pista do Aeroclube", "de": [1375.0, -209.0], "ate": [1085.0, -131.0], "largura": 22.0},
+ "lugares": [
+  {"tipo": "helicoptero", "em": [398.0, 464.0], "rumo": 20, "cor": 0},
+  {"tipo": "aviao", "em": [1355.0, -203.6], "rumo": 105, "cor": 1}
+ ],
+ "mochila": {"nome": "Mochila a jato", "em": [35.0, -70.0], "combustivel": 14.0, "recarga": 0.25, "sobe": 7.0, "desce": 6.0, "anda": 11.0}
+}

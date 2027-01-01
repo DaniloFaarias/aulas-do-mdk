@@ -23,6 +23,7 @@ var poderes: Poderes
 var armas: Armas
 var interiores: Interiores      ## lojas, casa da turma e lugares do terror, por dentro
 var saltos: Saltos              ## as rampas da cidade; só na região
+var voo: Voo                    ## helicóptero, avião e mochila a jato; só na região
 var radio: Radio                ## o rádio dos carros
 var passos: Passos              ## o que a missão põe na rua
 var rede: Rede                  ## jogar com a turma noutros computadores; existe só quando há partida
@@ -96,6 +97,9 @@ func _ready() -> void:
 		saltos = Saltos.new()
 		saltos.jogo = self
 		add_child(saltos)
+		voo = Voo.new()
+		voo.jogo = self
+		add_child(voo)
 	radio = Radio.new()
 	radio.jogo = self
 	add_child(radio)
@@ -285,6 +289,9 @@ func usar() -> void:
 			Partida.comecar(m, jogador)
 			return
 	if jogador.carro:
+		if jogador.carro is Aeronave and not jogador.carro.pode_sair(jogador):
+			tela.falar("Pouse antes de sair.", 2.5)
+			return
 		if jogador.carro.plano().length() < 4.0:
 			for a in turma:
 				if a.carro:
@@ -391,9 +398,10 @@ func _clima(dt: float) -> void:
 	var c := jogador.carro
 	sons.rua(transito._ia.keys(), transito.viaturas, get_viewport().get_camera_3d().global_position, dt, c != null)
 	var moto := c != null and c.dados.has("moto")
+	var voa := c is Aeronave  # o rotor e a hélice têm barulho próprio, em aeronave.gd
 	_forca = lerpf(_forca, 0.13 + 0.13 * maxf(0.0, jogador.comando.mover.y) if c else 0.0, 1.0 - exp(-dt * 6.0))
-	sons.volume("motor", 0.0 if moto else _forca)
-	sons.volume("motor_moto", _forca if moto else 0.0)
+	sons.volume("motor", 0.0 if moto or voa else _forca)
+	sons.volume("motor_moto", _forca if moto and not voa else 0.0)
 	_pneu = lerpf(_pneu, c.canta() if c else 0.0, 1.0 - exp(-dt * 12.0))
 	sons.volume("pneu", _pneu * 0.55)
 	if c:

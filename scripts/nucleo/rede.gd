@@ -278,7 +278,7 @@ func _seguir(peer: int, dt: float) -> void:
 func _carro(peer: int, c: Dictionary) -> Carro:
 	var k := "%d:%d" % [peer, int(c.chave)]
 	if not carros.has(k):
-		var n := Carro.new()
+		var n: Carro = Aeronave.new() if Aeronave.de_voo(str(c.tipo)) else Carro.new()  # helicóptero e avião têm física e malha próprias
 		n.tipo = str(c.tipo)
 		n.cor = c.cor
 		n.remoto = true
