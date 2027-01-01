@@ -127,7 +127,8 @@
    0.6,
    0.66,
    -1.722
-  ]
+  ],
+  "tom_buzina": 1.12
  },
  "perua": {
   "nome": "Perua",
@@ -297,7 +298,8 @@
    0.853,
    0.768,
    -4.716
-  ]
+  ],
+  "buzina": "grave"
  },
  "viatura": {
   "nome": "Inspetoria",
@@ -578,7 +580,8 @@
    0.766,
    0.781,
    -2.254
-  ]
+  ],
+  "buzina": "grave"
  },
  "sucata": {
   "nome": "Sucata",

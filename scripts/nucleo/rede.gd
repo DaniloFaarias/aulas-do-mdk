@@ -197,7 +197,7 @@ func _pacote() -> Dictionary:
 	if j.carro:
 		var c := j.carro
 		d["c"] = {"chave": c.get_instance_id(), "tipo": c.tipo, "cor": c.cor, "t": c.global_transform, "vel": c.velocidade,
-			"luz": not c._farois.is_empty() and c._farois[0].visible, "guia": c.motorista == j}
+			"luz": not c._farois.is_empty() and c._farois[0].visible, "guia": c.motorista == j, "b": j.comando.buzina}
 	return d
 
 @rpc("any_peer", "unreliable_ordered")
@@ -251,6 +251,8 @@ func _seguir(peer: int, dt: float) -> void:
 		c.velocidade = d.c.vel
 		if c.ligado != true:
 			c.ligado = true
+		if d.c.get("b", false):  # o outro está buzinando: toca daqui também, do carro dele
+			jogo.sons.buzinar(c, true)
 		if bool(d.c.luz) != (not c._farois.is_empty() and c._farois[0].visible):
 			c.acender(bool(d.c.luz))
 		if b.carro != c:

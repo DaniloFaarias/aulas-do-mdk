@@ -48,7 +48,15 @@ func buzina(c: Carro, e: Dictionary) -> void:
 		return
 	e.buzinou = agora + randi_range(120, 330)
 	buzinas += 1
-	_som("buzina", c.global_position, 0.7, {"onibus": 0.62, "bau": 0.68, "moto": 1.45, "besouro": 1.2}.get(c.tipo, randf_range(0.92, 1.08)))
+	var sons := (transito.get_parent() as Jogo).sons if transito.get_parent() is Jogo else null
+	if sons and Transito.longe_de(c.global_position, transito.olhos()) < Sons.BUZINA_LONGE:
+		# um toque, às vezes dois ("bi-bi"); a buzina certa e o volume vêm de Sons.buzinar
+		var dois := randf() < 0.35
+		sons.buzinar(c, false, 0.16 if dois else randf_range(0.3, 0.7))
+		if dois:
+			get_tree().create_timer(0.28).timeout.connect(func():
+				if is_instance_valid(c):
+					sons.buzinar(c, false, 0.22))
 
 func freada(c: Carro) -> void:
 	if Engine.get_physics_frames() < int(c.get_meta("freou", 0)):
@@ -59,6 +67,7 @@ func freada(c: Carro) -> void:
 
 func bateu(c: Carro) -> void:
 	_som("batida", c.global_position, 0.6, randf_range(0.85, 1.1))
+	_som("lataria", c.global_position, 0.35, randf_range(0.85, 1.1))
 	if _alertas.has(c):
 		return
 	if not _luz:

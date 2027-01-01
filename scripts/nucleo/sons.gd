@@ -18,6 +18,19 @@ const YELP_PERTO := 30.0       ## a viatura mais perto que isto, andando, troca 
 var _sirene: Array[AudioStreamPlayer3D] = []  ## wail, yelp e whoop
 var _yelp := 0.0               ## 0 é wail, 1 é yelp; vai de um para o outro aos poucos
 var _viatura: Carro = null     ## de quem é a sirene que toca agora
+## Buzina: toca enquanto se segura (Comando.buzina) e vem do carro, no espaço 3D, para todos ouvirem.
+## Carro, moto (mais fina) e ônibus ou caminhão (grave) têm cada um a sua; ver SonsFeitos.tons_buzina.
+const MOTOR_RMS := 0.217       ## força média do motor.ogg (medida com ffmpeg): é a régua da buzina
+const BUZINA_DB := -14.0       ## perto, a buzina fica na força do motor do próprio carro acelerando
+const BUZINA_PERTO := 6.0      ## até aqui no máximo (a câmera fica uns 5 m atrás do carro)
+const BUZINA_LONGE := 120.0
+const BUZINA_ATAQUE := 0.012   ## segundos até o cheio
+const BUZINA_SOLTA := 0.07     ## segundos até sumir depois de soltar
+const BUZINAS_JUNTAS := 6
+var _buzinas := {}             ## Carro -> {"t": AudioStreamPlayer3D, "visto", "ate", "g"}
+var _lacos_buzina := {}        ## "buzina", "buzina_moto", "buzina_grave" -> o laço que o carro toca
+var _agora := 0.0
+var _ouvinte := Vector3.ZERO
 
 func _ready() -> void:
 	for nome in LACOS + ["passo", "luz", "golpe", "batida", "buzina", "ponto", "poder", "sumir", "gelo", "trovao", "asas", "batidao", "vento_giro", "respingo", "bracada", "bolhas", "apito", "sino", "nitro", "sirene_whoop"] + ARMAS:
@@ -31,6 +44,17 @@ func _ready() -> void:
 		_tocadores[nome] = t
 		if nome in LACOS and not nome.begins_with("sirene") and nome != "trem":
 			t.play()
+	for nome in SonsFeitos.NOMES:  # os feitos em SonsFeitos (buzina e passo já estão acima)
+		if not _tocadores.has(nome):
+			var t := AudioStreamPlayer.new()
+			t.stream = _fazer(nome)
+			t.volume_db = -80.0
+			add_child(t)
+			_tocadores[nome] = t
+	for nome in ["cidade", "grilos", "motor_ronco"]:
+		_tocadores[nome].play()
+	for nome in ["buzina", "buzina_moto", "buzina_grave"]:
+		_lacos_buzina[nome] = em_wav(SonsFeitos.laco_buzina(nome), true)
 	for i in MOTORES:
 		var t := AudioStreamPlayer3D.new()
 		t.stream = _tocadores["motor"].stream
@@ -61,10 +85,12 @@ static func giro_do_motor(c: Carro) -> float:
 	var v := absf(c.velocidade)
 	var qual := minf(floorf(v / marcha), 3.0)
 	var dentro := clampf(v / marcha - qual, 0.0, 1.0)
-	return c.dados.tom * (0.6 + v / c.dados.vmax * 0.5 + dentro * (0.75 - qual * 0.1))
+	# subida contida: o motor.ogg esticado demais vira zumbido fino
+	return c.dados.tom * (0.62 + v / c.dados.vmax * 0.4 + dentro * (0.55 - qual * 0.07))
 
 func rua(carros: Array, viaturas: Array[Carro], ouvinte: Vector3, dt: float, no_carro := false) -> void:
 	## Motores dos carros mais perto e a sirene da viatura mais perto, vindo do lugar certo.
+	_ouvinte = ouvinte
 	var d := func(c: Carro) -> float: return c.global_position.distance_squared_to(ouvinte)
 	var perto := carros.filter(func(c: Carro) -> bool: return d.call(c) < 2000.0)
 	perto.sort_custom(func(a: Carro, b: Carro) -> bool: return d.call(a) < d.call(b))
@@ -167,6 +193,8 @@ static func amostras_sirene(nome: String, dur: float) -> PackedFloat32Array:
 	return s
 
 func _fazer(nome: String) -> AudioStreamWAV:
+	if nome in SonsFeitos.NOMES:
+		return em_wav(SonsFeitos.amostras(nome), nome in SonsFeitos.LACOS)
 	var dur: float = {"vento": 4.0, "coracao": 1.0, "motor": 0.5, "motor_moto": 0.5, "pneu": 0.5, "sirene": 3.6, "sirene_yelp": 1.12, "sirene_whoop": 0.8, "chiado": 1.5, "passo": 0.14, "luz": 0.9, "golpe": 0.5, "batida": 0.4, "buzina": 0.5, "ponto": 0.25, "poder": 0.6, "sumir": 0.6, "gelo": 0.7, "trovao": 0.8, "asas": 1.0, "batidao": 1.6, "vento_giro": 0.6, "mar": 9.0, "trem": 1.2, "respingo": 0.7, "bracada": 0.55, "bolhas": 0.8, "apito": 2.4, "sino": 0.55, "nitro": 1.6}[nome]
 	var n := int(HZ * dur)
 	var dados := PackedByteArray()
@@ -191,7 +219,6 @@ func _fazer(nome: String) -> AudioStreamWAV:
 			"passo": s = g * 3.0 * exp(-t * 34.0)
 			"luz": s = (0.4 * sin(TAU * 120.0 * t) + 0.2 * r) * exp(-t * 4.0)
 			"batida": s = (r * 0.8 + g * 3.0) * exp(-t * 12.0)
-			"buzina": s = 0.25 * (signf(sin(TAU * 392.0 * t)) + signf(sin(TAU * 494.0 * t))) * minf(1.0, (dur - t) * 20.0)
 			"ponto": s = 0.5 * sin(TAU * (660.0 if t < 0.1 else 990.0) * t) * exp(-t * 9.0)
 			"poder": s = 0.3 * sin(TAU * (300.0 + 500.0 * k) * t) * sin(PI * k) + 0.15 * sin(TAU * (600.0 + 1000.0 * k) * t) * sin(PI * k)
 			"sumir": s = 0.35 * sin(TAU * (700.0 - 500.0 * k) * t) * (1.0 - k) + g * 1.5 * sin(PI * k)
@@ -221,3 +248,75 @@ func _fazer(nome: String) -> AudioStreamWAV:
 		w.loop_mode = AudioStreamWAV.LOOP_FORWARD
 		w.loop_end = n
 	return w
+
+static func em_wav(s: PackedFloat32Array, laco := false) -> AudioStreamWAV:
+	var dados := PackedByteArray()
+	dados.resize(s.size() * 2)
+	for i in s.size():
+		dados.encode_s16(i * 2, int(clampf(s[i], -1.0, 1.0) * 30000))
+	var w := AudioStreamWAV.new()
+	w.format = AudioStreamWAV.FORMAT_16_BITS
+	w.mix_rate = HZ
+	w.data = dados
+	if laco:
+		w.loop_mode = AudioStreamWAV.LOOP_FORWARD
+		w.loop_end = s.size()
+	return w
+
+# ---------- buzina ----------
+
+static func buzina_de(d: Dictionary) -> String:
+	## Qual buzina o carro tem: "buzina" nos dados manda ("carro", "moto" ou "grave"); sem isso, moto
+	## tem a fina e carro pesado a grave.
+	var b: String = d.get("buzina", "moto" if d.has("moto") else ("grave" if float(d.get("peso", 1.0)) >= 2.5 else "carro"))
+	return "buzina" if b == "carro" else "buzina_" + b
+
+static func ganho_buzina(d: float) -> float:
+	## Volume da buzina (0 a 1) a d metros: cheio até BUZINA_PERTO, metade a cada dobro da distância.
+	return db_to_linear(BUZINA_DB) * BUZINA_PERTO / maxf(d, BUZINA_PERTO) * clampf((BUZINA_LONGE - d) / 25.0, 0.0, 1.0)
+
+func buzinar(c: Carro, segura: bool, por := 0.0) -> void:
+	## Chamada a cada quadro enquanto se segura (segura = true), ou uma vez com "por" segundos, para o
+	## trânsito dar um toque. Parou de chamar ou soltou: a buzina some em BUZINA_SOLTA.
+	if not is_instance_valid(c) or (not segura and por <= 0.0 and not _buzinas.has(c)):
+		return
+	if not _buzinas.has(c):
+		if _buzinas.size() >= BUZINAS_JUNTAS:
+			return
+		var t := AudioStreamPlayer3D.new()
+		t.stream = _lacos_buzina[buzina_de(c.dados)]
+		t.attenuation_model = AudioStreamPlayer3D.ATTENUATION_DISABLED  # a distância é por ganho_buzina
+		t.max_distance = BUZINA_LONGE
+		t.volume_db = -80.0
+		# cada carro com a sua afinação, um tiquinho diferente do vizinho
+		t.pitch_scale = float(c.dados.get("tom_buzina", 1.0)) * (0.96 + 0.08 * fposmod(c.get_instance_id() * 0.618, 1.0))
+		add_child(t)
+		_buzinas[c] = {"t": t, "visto": -1.0, "ate": 0.0, "g": 0.0, "tom": t.pitch_scale}
+	var b: Dictionary = _buzinas[c]
+	if segura:
+		b.visto = _agora
+	b.ate = maxf(b.ate, _agora + por)
+
+func buzinando(c: Carro) -> bool:
+	return _buzinas.has(c) and (_buzinas[c].t as AudioStreamPlayer3D).playing and _buzinas[c].g > 0.0
+
+func _process(dt: float) -> void:
+	_agora += dt
+	var cam := get_viewport().get_camera_3d() if is_inside_tree() else null
+	var ouvinte := cam.global_position if cam else _ouvinte
+	for c in _buzinas.keys():
+		var b: Dictionary = _buzinas[c]
+		var t: AudioStreamPlayer3D = b.t
+		var quer: bool = is_instance_valid(c) and (_agora - float(b.visto) < 0.1 or _agora < float(b.ate))
+		b.g = move_toward(b.g, 1.0 if quer else 0.0, dt / (BUZINA_ATAQUE if quer else BUZINA_SOLTA))
+		if b.g <= 0.0 and not quer:
+			t.queue_free()
+			_buzinas.erase(c)
+			continue
+		if quer and not t.playing:
+			t.play()
+		if is_instance_valid(c):
+			t.global_position = c.global_position + Vector3(0, 0.8, 0)
+		# o diafragma leva uns centésimos para pegar o tom: começa um tiquinho abaixo
+		t.pitch_scale = b.tom * (1.0 - 0.025 * (1.0 - b.g))
+		t.volume_db = linear_to_db(maxf(ganho_buzina(t.global_position.distance_to(ouvinte)) * b.g, 0.00001))

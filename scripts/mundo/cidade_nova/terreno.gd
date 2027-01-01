@@ -156,6 +156,7 @@ func montar(sempre: Obra, pai: Node3D, area: Rect2) -> void:
 			var a := base + j * n + i
 			g.i.append_array([a, a + 1, a + n, a + 1, a + n + 1, a + n])
 	var corpo := StaticBody3D.new()
+	corpo.set_meta("terreno", true)  # o passo olha isto para saber se pisa em grama, terra ou areia
 	var forma := CollisionShape3D.new()
 	if cid.planta.ladrilhos.get("%d,%d" % [floori(area.position.x / CidadeNova.LADO), floori(area.position.y / CidadeNova.LADO)], {}).has("piso"):
 		# debaixo de rua, o mapa de altura pesaria em todo carro, mesmo sem encostar; em triângulos, não

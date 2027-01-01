@@ -31,6 +31,8 @@ var _passo := 0.0
 var _rotacao := 0.6    ## tom do motor do jogador, suavizado
 var _forca := 0.0      ## volume do motor
 var _pneu := 0.0       ## volume do pneu cantando
+var _buzinou := false  ## a buzina do jogador já estava apertada no quadro anterior
+var _no_carro: Carro = null  ## em que carro o jogador estava: a troca faz o som da porta
 var _marcas := {}
 
 func _ready() -> void:
@@ -53,9 +55,13 @@ func _ready() -> void:
 		jogador.global_position = Partida.onde + Vector3(0, 0.2, 0)
 	jogador.reset_physics_interpolation()
 	jogador.caiu.connect(_caiu)
-	jogador.acertou.connect(func(forte): sons.tocar("batida", 0.45 if forte else 0.28, 1.3 if forte else 1.7))
-	jogador.pousou.connect(func(queda): sons.tocar("passo", clampf(queda * 0.08, 0.25, 0.8), 0.7))
-	jogador.agiu.connect(func(nome): sons.tocar("passo", 0.3, {"soco": 2.2, "pular": 1.2}.get(nome, 0.9)))
+	jogador.acertou.connect(func(forte): sons.tocar("soco_forte" if forte else "soco", 0.5 if forte else 0.38, randf_range(0.92, 1.08)))
+	jogador.pousou.connect(func(queda): sons.tocar(_chao_do_passo(), clampf(queda * 0.08, 0.25, 0.8), 0.8))
+	jogador.agiu.connect(func(nome):
+		if nome in ["soco", "esquiva"]:  # o braço (ou o corpo) cortando o ar
+			sons.tocar("zunido", 0.22 if nome == "soco" else 0.3, randf_range(1.0, 1.15) if nome == "soco" else 0.75)
+		else:
+			sons.tocar(_chao_do_passo(), 0.3, 1.1 if nome == "pular" else 0.95))
 	Partida.jogadores.append(jogador)
 	local = JogadorLocal.new()
 	local.alvo = jogador
@@ -157,9 +163,6 @@ func _unhandled_input(e: InputEvent) -> void:
 		return
 	elif e.is_action_pressed("turma"):
 		chamar_turma()
-	elif e.is_action_pressed("buzina") and jogador.carro:
-		sons.tocar("buzina", 0.35)
-		gente.assustar(jogador.global_position, 9.0)
 	elif e.is_action_pressed("dormir") and Partida.missao == "" and Partida.procurado <= 0.0:
 		ceu.hora = 22.0 if not ceu.madrugada() else 7.0
 	elif e is InputEventKey and e.pressed and not e.echo and jogador.vida > 0.0:
@@ -389,22 +392,34 @@ func _clima(dt: float) -> void:
 	sons.tom("coracao", 1.0 + medo * 0.7)
 	sons.volume("chiado", maxf(0.0, medo - 0.35) * 0.5)
 	var c := jogador.carro
+	_ambiente(c)
+	_porta(c)
+	var buzina := c != null and jogador.comando.buzina
+	if buzina:
+		sons.buzinar(c, true)
+		if not _buzinou:
+			gente.assustar(jogador.global_position, 9.0)
+	_buzinou = buzina
 	sons.rua(transito._ia.keys(), transito.viaturas, get_viewport().get_camera_3d().global_position, dt, c != null)
 	var moto := c != null and c.dados.has("moto")
 	_forca = lerpf(_forca, 0.13 + 0.13 * maxf(0.0, jogador.comando.mover.y) if c else 0.0, 1.0 - exp(-dt * 6.0))
 	sons.volume("motor", 0.0 if moto else _forca)
 	sons.volume("motor_moto", _forca if moto else 0.0)
+	sons.volume("motor_ronco", _forca * (0.4 if moto else 0.5))  # o corpo grave por baixo do motor.ogg
 	_pneu = lerpf(_pneu, c.canta() if c else 0.0, 1.0 - exp(-dt * 12.0))
 	sons.volume("pneu", _pneu * 0.55)
 	if c:
 		if c.tranco > 2.0:
 			sons.tocar("batida", clampf(c.tranco * 0.05, 0.12, 0.7), randf_range(0.8, 1.1))
+			if c.tranco > 5.0:  # batida de verdade: a lata e o vidro por cima do baque
+				sons.tocar("lataria", clampf(c.tranco * 0.035, 0.15, 0.55), randf_range(0.85, 1.1))
 		c.tranco = 0.0
 		if c.nitro_novo:  # soltou uma carga de nitro
 			c.nitro_novo = false
 			sons.tocar("nitro", 0.6)
 		_rotacao = lerpf(_rotacao, Sons.giro_do_motor(c), 1.0 - exp(-dt * 9.0))
 		sons.tom("motor_moto" if moto else "motor", _rotacao)
+		sons.tom("motor_ronco", _rotacao * (1.3 if moto else 1.0))
 		sons.tom("pneu", 0.85 + clampf(c.plano().length() / 60.0, 0.0, 0.35))
 		return
 	var v := Vector2(jogador.velocity.x, jogador.velocity.z).length()
@@ -412,4 +427,36 @@ func _clima(dt: float) -> void:
 		_passo += dt * v
 		if _passo > (1.25 if v > 3.0 else 0.7):
 			_passo = 0.0
-			sons.tocar("passo", 0.10 if jogador.comando.agachar else 0.35, randf_range(0.85, 1.15))
+			var chao := _chao_do_passo()
+			sons.tocar(chao, (0.10 if jogador.comando.agachar else 0.32) * (1.25 if chao != "passo" else 1.0), randf_range(0.88, 1.12))
+
+func _chao_do_passo() -> String:
+	## Que passo faz o chão debaixo do jogador: cimento e asfalto ("passo"), grama e terra ou areia.
+	## Só o terreno da região tem grama ou areia; o que cobre ali vem de Terreno.cobre.
+	var p := jogador.global_position
+	var q := PhysicsRayQueryParameters3D.create(p + Vector3(0, 0.4, 0), p + Vector3(0, -0.6, 0), 1)
+	var r := get_world_3d().direct_space_state.intersect_ray(q)
+	if r.is_empty() or not (r.collider as Object).has_meta("terreno") or not cidade is CidadeNova:
+		return "passo"
+	var cor: Color = cidade.terreno.cobre(p.x, p.z)
+	if cor.b > 0.5 and cor.b >= cor.g:
+		return "passo_areia"
+	return "passo" if cor.g > 0.5 else "passo_grama"
+
+func _ambiente(c: Carro) -> void:
+	## A cidade ao fundo de dia e os grilos à noite. Dentro do carro, de um lugar ou no terror, mais baixo.
+	var abafa := (0.45 if c else 1.0) * (0.35 if interiores.dentro(jogador.global_position) else 1.0)
+	if c and Radio.aqui != null and Radio.aqui.volume > 0.05:
+		abafa *= 0.5
+	sons.volume("cidade", 0.11 * (1.0 - ceu.noite * 0.65) * (1.0 - ceu.terror) * abafa)
+	sons.volume("grilos", 0.05 * ceu.noite * (1.0 - ceu.terror * 0.5) * abafa)
+
+func _porta(c: Carro) -> void:
+	## Entrou ou saiu do carro: abre e, um instante depois, fecha a porta. Moto e barco não têm porta.
+	var antes := _no_carro
+	_no_carro = c
+	var qual := c if c else antes
+	if c == antes or not is_instance_valid(qual) or qual is Barco or qual.dados.has("moto"):
+		return
+	sons.tocar("porta_abre", 0.35, randf_range(0.95, 1.05))
+	get_tree().create_timer(0.55 if c else 0.45).timeout.connect(func(): sons.tocar("porta_fecha", 0.42, randf_range(0.93, 1.05)))

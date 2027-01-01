@@ -156,6 +156,7 @@ func _physics_process(dt: float) -> void:
 	c.correr = Input.is_action_pressed("correr")
 	c.agachar = Input.is_action_pressed("agachar")
 	c.freio_mao = Input.is_action_pressed("freio_mao")
+	c.buzina = Input.is_action_pressed("buzina")
 	_giro += alvo.embalo_giro * dt  # no trem, a câmera faz a curva junto
 	c.olhar = _giro
 	c.inclinar = _incl
