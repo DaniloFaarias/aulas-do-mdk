@@ -4,14 +4,23 @@ extends Node
 ## A origem de cada arquivo está em assets/CREDITOS.md.
 
 const HZ := 22050
-const LACOS := ["vento", "coracao", "motor", "motor_moto", "pneu", "sirene", "chiado", "mar", "trem"]  ## tocam sem parar; só o volume muda
+const LACOS := ["vento", "coracao", "motor", "motor_moto", "pneu", "sirene", "sirene_yelp", "chiado", "mar", "trem"]  ## tocam sem parar; só o volume muda
 const ARMAS := ["tiro", "escopeta", "matraca", "fuzil", "vazio", "recarrega", "bomba_escopeta", "estouro", "pavio", "ploft", "vidro", "gude", "elastico", "arremesso", "tacada", "jato", "compra", "ricochete", "sininho"]
 const MOTORES := 3        ## quantos carros da rua se ouvem ao mesmo tempo
 var _tocadores := {}
-var _rua: Array[AudioStreamPlayer3D] = []   ## os últimos são da sirene
+var _rua: Array[AudioStreamPlayer3D] = []   ## motores dos carros da rua
+## Sirene da viatura mais perto: o "wail" (sobe e desce devagar), o "yelp" (rápido, quando ela está perto
+## e correndo) e o "whoop" curto quando ela aparece. O volume cai com a distância por Sons.ganho_sirene.
+const SIRENE_DB := -11.0       ## teto do volume, parecido com o motor de um carro perto
+const SIRENE_PERTO := 8.0      ## até aqui a sirene está no máximo; depois cai com a distância
+const SIRENE_LONGE := 150.0    ## daqui em diante não se ouve mais
+const YELP_PERTO := 30.0       ## a viatura mais perto que isto, andando, troca para o yelp
+var _sirene: Array[AudioStreamPlayer3D] = []  ## wail, yelp e whoop
+var _yelp := 0.0               ## 0 é wail, 1 é yelp; vai de um para o outro aos poucos
+var _viatura: Carro = null     ## de quem é a sirene que toca agora
 
 func _ready() -> void:
-	for nome in LACOS + ["passo", "luz", "golpe", "batida", "buzina", "ponto", "poder", "sumir", "gelo", "trovao", "asas", "batidao", "vento_giro", "respingo", "bracada", "bolhas", "apito", "sino", "nitro"] + ARMAS:
+	for nome in LACOS + ["passo", "luz", "golpe", "batida", "buzina", "ponto", "poder", "sumir", "gelo", "trovao", "asas", "batidao", "vento_giro", "respingo", "bracada", "bolhas", "apito", "sino", "nitro", "sirene_whoop"] + ARMAS:
 		var t := AudioStreamPlayer.new()
 		var arq := "res://assets/%s/%s.ogg" % ["armas/sons" if nome in ARMAS else "sons", nome]
 		t.stream = load(arq) if ResourceLoader.exists(arq) else _fazer(nome)
@@ -20,16 +29,31 @@ func _ready() -> void:
 		t.volume_db = -80.0
 		add_child(t)
 		_tocadores[nome] = t
-		if nome in LACOS and not nome in ["sirene", "trem"]:
+		if nome in LACOS and not nome.begins_with("sirene") and nome != "trem":
 			t.play()
-	for i in MOTORES + 1:
+	for i in MOTORES:
 		var t := AudioStreamPlayer3D.new()
-		t.stream = _tocadores["motor" if i < MOTORES else "sirene"].stream
-		t.unit_size = 5.0 if i < MOTORES else 12.0
-		t.max_distance = 45.0 if i < MOTORES else 140.0
+		t.stream = _tocadores["motor"].stream
+		t.unit_size = 5.0
+		t.max_distance = 45.0
 		t.volume_db = -80.0
 		add_child(t)
 		_rua.append(t)
+	for nome in ["sirene", "sirene_yelp", "sirene_whoop"]:
+		var t := AudioStreamPlayer3D.new()
+		t.stream = _tocadores[nome].stream
+		t.attenuation_model = AudioStreamPlayer3D.ATTENUATION_DISABLED  # a distância é por ganho_sirene
+		t.max_distance = SIRENE_LONGE
+		t.volume_db = -80.0
+		add_child(t)
+		_sirene.append(t)
+
+static func ganho_sirene(d: float, no_carro := false, radio := false) -> float:
+	## Volume da sirene (0 a 1) a d metros: cheio até SIRENE_PERTO, depois cai como som de verdade
+	## (metade da pressão a cada dobro da distância) e some de vez em SIRENE_LONGE.
+	## Dentro do carro a lata abafa um pouco, e com o rádio ligado mais um pouco.
+	var g := SIRENE_PERTO / maxf(d, SIRENE_PERTO) * clampf((SIRENE_LONGE - d) / 30.0, 0.0, 1.0)
+	return g * db_to_linear(SIRENE_DB) * (0.6 if no_carro else 1.0) * (0.6 if radio else 1.0)
 
 static func giro_do_motor(c: Carro) -> float:
 	## Tom do motor: sobe dentro da marcha e cai na troca. Cada carro tem o seu "tom" nos dados.
@@ -39,7 +63,7 @@ static func giro_do_motor(c: Carro) -> float:
 	var dentro := clampf(v / marcha - qual, 0.0, 1.0)
 	return c.dados.tom * (0.6 + v / c.dados.vmax * 0.5 + dentro * (0.75 - qual * 0.1))
 
-func rua(carros: Array, viaturas: Array[Carro], ouvinte: Vector3, dt: float) -> void:
+func rua(carros: Array, viaturas: Array[Carro], ouvinte: Vector3, dt: float, no_carro := false) -> void:
 	## Motores dos carros mais perto e a sirene da viatura mais perto, vindo do lugar certo.
 	var d := func(c: Carro) -> float: return c.global_position.distance_squared_to(ouvinte)
 	var perto := carros.filter(func(c: Carro) -> bool: return d.call(c) < 2000.0)
@@ -49,7 +73,7 @@ func rua(carros: Array, viaturas: Array[Carro], ouvinte: Vector3, dt: float) -> 
 		if not vi or d.call(c) < d.call(vi):
 			vi = c
 	for i in _rua.size():
-		var c: Carro = vi if i == MOTORES else (perto[i] if i < perto.size() else null)
+		var c: Carro = perto[i] if i < perto.size() else null
 		var t := _rua[i]
 		if not c:
 			t.stop()
@@ -57,9 +81,35 @@ func rua(carros: Array, viaturas: Array[Carro], ouvinte: Vector3, dt: float) -> 
 		if not t.playing:
 			t.play()
 		t.global_position = c.global_position + Vector3(0, 0.6, 0)
-		t.volume_db = -7.0 if i < MOTORES else -5.0
-		if i < MOTORES:
-			t.pitch_scale = lerpf(t.pitch_scale, giro_do_motor(c), 1.0 - exp(-dt * 6.0))
+		t.volume_db = -7.0
+		t.pitch_scale = lerpf(t.pitch_scale, giro_do_motor(c), 1.0 - exp(-dt * 6.0))
+	_tocar_sirene(vi, ouvinte, dt, no_carro)
+
+func _tocar_sirene(vi: Carro, ouvinte: Vector3, dt: float, no_carro: bool) -> void:
+	if not is_instance_valid(vi):
+		for t in _sirene:
+			t.stop()
+		_viatura = null
+		return
+	var d := vi.global_position.distance_to(ouvinte)
+	var radio := no_carro and Radio.aqui != null and Radio.aqui.volume > 0.05
+	var g := ganho_sirene(d, no_carro, radio)
+	# perto e correndo atrás de alguém: yelp; parada procurando ou longe: wail
+	var quer := 1.0 if d < YELP_PERTO and absf(vi.velocidade) > 3.0 else 0.0
+	_yelp = move_toward(_yelp, quer, dt * 2.5)
+	for i in 2:
+		var t := _sirene[i]
+		if not t.playing:
+			t.play(randf() * t.stream.get_length())
+		var parte := (1.0 - _yelp) if i == 0 else _yelp
+		t.volume_db = linear_to_db(maxf(g * sqrt(parte), 0.00001))  # troca de igual potência
+	for t in _sirene:
+		t.global_position = vi.global_position + Vector3(0, 1.4, 0)
+	if vi != _viatura and not vi.has_meta("whoop"):  # viatura nova chegando: um whoop só
+		vi.set_meta("whoop", true)
+		_sirene[2].volume_db = linear_to_db(maxf(g, 0.00001))
+		_sirene[2].play()
+	_viatura = vi
 
 func volume(nome: String, v: float) -> void:
 	_tocadores[nome].volume_db = linear_to_db(clampf(v, 0.0001, 1.0))
@@ -80,11 +130,48 @@ func tocar(nome: String, v := 0.5, p := 1.0) -> void:
 	tom(nome, p)
 	_tocadores[nome].play()
 
+static func forma_sirene(k: float, subida: float) -> float:
+	## De 0 a 1 e de volta, num ciclo k de 0 a 1: sobe até "subida" e desce no resto, em meias ondas de
+	## cosseno, que chegam em cima e embaixo sem quina (o tom não dá tranco).
+	if k < subida:
+		return 0.5 - 0.5 * cos(PI * k / subida)
+	return 0.5 + 0.5 * cos(PI * (k - subida) / (1.0 - subida))
+
+static func amostras_sirene(nome: String, dur: float) -> PackedFloat32Array:
+	## Sirene de polícia feita por código. A fase anda somando a frequência de cada instante, e o total de
+	## voltas é arredondado para um número inteiro: assim o laço fecha na mesma fase, sem estalo.
+	## Timbre: senoide com uns harmônicos fracos e uma saturação leve, como a corneta do alto-falante.
+	var n := int(HZ * dur)
+	var f := PackedFloat32Array()
+	f.resize(n)
+	var voltas := 0.0
+	for i in n:
+		var k := float(i) / n
+		match nome:
+			"sirene": f[i] = 600.0 + 900.0 * forma_sirene(k, 0.42)                    # wail, um ciclo de 3,6 s
+			"sirene_yelp": f[i] = 700.0 + 800.0 * forma_sirene(fposmod(k * 4.0, 1.0), 0.35)  # 4 por ciclo de 1,12 s
+			_: f[i] = 480.0 + 1000.0 * forma_sirene(minf(k * 1.25, 0.999), 0.55)       # whoop: sobe e cai uma vez
+		voltas += f[i] / HZ
+	var ajuste := maxf(1.0, roundf(voltas)) / voltas if nome != "sirene_whoop" else 1.0
+	var s := PackedFloat32Array()
+	s.resize(n)
+	var fase := 0.0
+	for i in n:
+		var v := sin(fase) + 0.28 * sin(2.0 * fase) + 0.12 * sin(3.0 * fase) + 0.05 * sin(5.0 * fase)
+		var a := 0.36
+		if nome == "sirene_whoop":
+			var k := float(i) / n
+			a *= minf(1.0, k * 30.0) * minf(1.0, (1.0 - k) * 6.0)
+		s[i] = a * tanh(1.4 * v) / tanh(1.4)
+		fase = fmod(fase + TAU * f[i] * ajuste / HZ, TAU)
+	return s
+
 func _fazer(nome: String) -> AudioStreamWAV:
-	var dur: float = {"vento": 4.0, "coracao": 1.0, "motor": 0.5, "motor_moto": 0.5, "pneu": 0.5, "sirene": 1.6, "chiado": 1.5, "passo": 0.14, "luz": 0.9, "golpe": 0.5, "batida": 0.4, "buzina": 0.5, "ponto": 0.25, "poder": 0.6, "sumir": 0.6, "gelo": 0.7, "trovao": 0.8, "asas": 1.0, "batidao": 1.6, "vento_giro": 0.6, "mar": 9.0, "trem": 1.2, "respingo": 0.7, "bracada": 0.55, "bolhas": 0.8, "apito": 2.4, "sino": 0.55, "nitro": 1.6}[nome]
+	var dur: float = {"vento": 4.0, "coracao": 1.0, "motor": 0.5, "motor_moto": 0.5, "pneu": 0.5, "sirene": 3.6, "sirene_yelp": 1.12, "sirene_whoop": 0.8, "chiado": 1.5, "passo": 0.14, "luz": 0.9, "golpe": 0.5, "batida": 0.4, "buzina": 0.5, "ponto": 0.25, "poder": 0.6, "sumir": 0.6, "gelo": 0.7, "trovao": 0.8, "asas": 1.0, "batidao": 1.6, "vento_giro": 0.6, "mar": 9.0, "trem": 1.2, "respingo": 0.7, "bracada": 0.55, "bolhas": 0.8, "apito": 2.4, "sino": 0.55, "nitro": 1.6}[nome]
 	var n := int(HZ * dur)
 	var dados := PackedByteArray()
 	dados.resize(n * 2)
+	var sir := amostras_sirene(nome, dur) if nome.begins_with("sirene") else PackedFloat32Array()
 	var g := 0.0
 	var g2 := 0.0
 	for i in n:
@@ -97,7 +184,7 @@ func _fazer(nome: String) -> AudioStreamWAV:
 		match nome:
 			"vento": s = g2 * 6.0 * (0.6 + 0.4 * sin(TAU * k)) * minf(1.0, minf(k, 1.0 - k) * 12.0)
 			"coracao": s = sin(TAU * 52.0 * t) * (exp(-t * 16.0) + 0.7 * exp(-maxf(0.0, t - 0.28) * 16.0) * float(t > 0.28))
-			"sirene": s = 0.22 * signf(sin(TAU * (620.0 if k < 0.5 else 465.0) * t)) + 0.12 * sin(TAU * (1240.0 if k < 0.5 else 930.0) * t)
+			"sirene", "sirene_yelp", "sirene_whoop": s = sir[i]
 			"pneu": s = r * 0.2
 			"motor", "motor_moto": s = 0.5 * (fposmod(t * 44.0, 1.0) - 0.5) + 0.3 * sin(TAU * 88.0 * t) + g * 0.8
 			"chiado": s = r * 0.25 * (0.4 + 0.6 * float(fposmod(t * 7.0, 1.0) > 0.3)) + 0.08 * sin(TAU * 1900.0 * t)
