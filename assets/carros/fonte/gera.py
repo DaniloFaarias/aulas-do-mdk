@@ -1,5 +1,6 @@
 """Monta os veículos do jogo a partir do pacote de carros CC0 e dos que são desenhados aqui.
 Uso: python3 gera.py PASTA_DO_PACOTE   (o zip aberto; endereço em assets/CREDITOS.md)
+     python3 gera.py novos              (só os de novos.py, que não usam o pacote; rodas.png fica como está)
 Escreve assets/carros/<modelo>.glb, _tinta.png, _desenho.png, rodas.png e as medidas em dados/carros.json."""
 import json, math, os, sys
 import numpy as np
@@ -11,6 +12,7 @@ from nucleo import *
 AQUI = os.path.dirname(os.path.abspath(__file__))
 SAIDA = os.path.dirname(AQUI)
 PACOTE = sys.argv[1]
+SO_NOVOS = PACOTE == 'novos'
 PRETO, CINZA, CROMO, ESCURO = (.055, .055, .06), (.20, .20, .21), (.62, .63, .65), (.035, .035, .04)
 FORRO, PAINEL, BANCO, BANCO2 = (.115, .11, .105), (.07, .07, .075), (.24, .20, .165), (.17, .145, .125)
 RODAS = ['perua', 'seda', 'hatch', 'van', 'barca', 'bau', 'besouro', 'moto', 'ferrugem', 'viatura', 'esportivo', 'jipe']  # lugar de cada desenho em rodas.png
@@ -365,7 +367,7 @@ def fecha(nome, m, P, eixo, raio, roda_nome, larg_roda, pista, banco=None, fila=
             return mat, [p[:3] for t in tris for p in t], [k for q in n for k in q], [p[3:] for t in tris for p in t], None
         return mat, [p[:3] for t, _ in tris for p in t], [k for q in n for k in q], None, [linear(c) if tipo == 'cor' else c for _, c in tris for _ in range(3)]
     casc = [parte('tinta', m.tinta, 'uv'), parte('vidro', m.vidro, 'uv'), parte('interior', m.cor, 'cor'),
-            parte('giro_v', m.giro_v, 'uv'), parte('giro_a', m.giro_a, 'uv')]
+            parte('giro_v', m.giro_v, 'uv'), parte('giro_a', m.giro_a, 'uv'), parte('giro_l', m.giro_l, 'uv'), parte('giro_b', m.giro_b, 'uv')]
     luz = parte('luz', m.luz, 'luz')
     r = roda(roda_nome, raio, larg_roda)
     grava_glb(f'{SAIDA}/{nome}.glb', {'casco': casc, 'luz': [luz], 'roda': [parte('rodas', r, 'uv')]})
@@ -385,9 +387,12 @@ def fecha(nome, m, P, eixo, raio, roda_nome, larg_roda, pista, banco=None, fila=
     medidas[nome] = {k: ([round(float(x), 3) for x in q] if isinstance(q, (list, tuple)) else (round(float(q), 3) if not isinstance(q, (str, int)) else q)) for k, q in med.items()}
     print(nome, len(m.tinta), 'tinta', len(m.vidro), 'vidro', len(m.cor), 'dentro', len(m.luz), 'luz', medidas[nome])
 
-exec(open(AQUI + '/modelos.py').read())
+if not SO_NOVOS:
+    exec(open(AQUI + '/modelos.py').read())
+exec(open(AQUI + '/novos.py').read())
 
-folha.save(f'{SAIDA}/rodas.png', optimize=True)
+if not SO_NOVOS:
+    folha.save(f'{SAIDA}/rodas.png', optimize=True)
 arq = os.path.join(SAIDA, '..', '..', 'dados', 'carros.json')
 dados = json.load(open(arq))
 for t, d in dados.items():

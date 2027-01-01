@@ -26,6 +26,8 @@ var _conta := 0.0
 var _pisca := 0.0
 var _quadro := 0
 var _sorteio: Array[String] = []
+var _vaga_sorteio: Array[String] = []  ## os que cabem numa vaga da rua: caminhão de lixo e limusine, não
+const VAGA_MAIOR := 5.8                ## comprimento máximo de quem estaciona sozinho na vaga
 var _filas := {}              ## sentido -> [informações de quem está nele]
 var _virando := {}            ## cruzamento -> [informações de quem tem a vez ou está virando]
 var _soltos := {}             ## célula de 16 m -> o que não segue fila: gente, viatura, carro parado ou batido
@@ -38,6 +40,8 @@ func _ready() -> void:
 	for t in Carro.tipos:
 		for k in int(Carro.tipos[t].frequencia):
 			_sorteio.append(t)
+			if Carro.tipos[t].L <= VAGA_MAIOR:
+				_vaga_sorteio.append(t)
 
 func _preparar() -> void:
 	trama = Trama.da(cid)
@@ -249,11 +253,11 @@ func por_na_rua(tipo: String, s: int, d: float) -> Carro:
 		"c": c, "s": s, "d": d, "prox": _escolhe(s),  # sentido, metros andados nele e o próximo
 		"vira": {}, "u": 0.0, "veio": {},             # a virada que está fazendo, metros nela, e a última
 		"v": 6.0, "a": 0.0, "lado": trama.faixa[s],   # velocidade, aceleração e distância do eixo
-		"genio": randf_range(0.85, 1.12) if tipo != "moto" else randf_range(1.35, 1.6),
+		"genio": randf_range(0.85, 1.12) if not Carro.tipos[tipo].has("moto") else randf_range(1.35, 1.6),
 		"vez": false, "livre": INF, "barra": null,    # tem a vez no cruzamento; espaço livre e quem fecha
 		"travado": 0.0, "espera": 0.0, "desvio": 0.0, "susto": 0.0, "trilho": false, "y": c.position.y, "fora": 0.0, "longe": 0.0, "andou": 6.0, "onde": c.position, "sobe_f": 0.0, "sobe_t": 0.0}
-	if tipo == "moto":
-		efeitos.motoboy(c)
+	if Carro.tipos[tipo].has("moto"):
+		efeitos.motoboy(c, tipo == "moto")  # no Motoboy o baú já vem na moto
 	_no_trilho(c, _ia[c], longe_de(c.position, olhos()))
 	return c
 
@@ -329,7 +333,7 @@ func _estacionados(js: Array) -> void:
 					var d := Vector2(v[0].x - j.global_position.x, v[0].z - j.global_position.z).length()
 					if d < 130.0 and not _parados.has(k) and (novos < 6 or _enche > 0):
 						novos += 1
-						_parados[k] = criar(v[2] if v[2] != "" else _sorteio.pick_random(), v[0] + Vector3(0, 0.1, 0), v[1])
+						_parados[k] = criar(v[2] if v[2] != "" else _vaga_sorteio.pick_random(), v[0] + Vector3(0, 0.1, 0), v[1])
 
 func _onibus(js: Array) -> void:
 	var roda := Rotina.dentro([Rotina.dados().onibus], Rotina.hora)
