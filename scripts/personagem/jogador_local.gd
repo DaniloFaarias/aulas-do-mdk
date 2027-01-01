@@ -14,6 +14,7 @@ var _sem_mouse := 0.0
 var _vira := 0.0       ## rapidez com que a câmera do carro está girando, em rad/s
 var roda := false             ## escolhendo a arma: o mouse aponta para uma delas em vez de virar a câmera
 var roda_mira := Vector2.ZERO
+var roda_radio := false       ## dirigindo, o B abre a roda de estações do rádio no lugar da de armas
 var mira := 0.0               ## de 0 a 1, quanto a câmera já chegou no ombro
 var _gatilho := false         ## o clique começou no jogo, e não num botão da tela
 var _coice := 0.0             ## o que a câmera subiu com o tiro e ainda vai descer
@@ -58,6 +59,21 @@ func _para_onde() -> Vector3:
 
 func _tecla_de_arma(e: InputEvent) -> bool:
 	var c := alvo.comando
+	if alvo.carro:  # dirigindo, a roda do mouse e o B são do rádio
+		if e.is_action_pressed("arma_proxima") or e.is_action_pressed("arma_anterior"):
+			Radio.proxima(1 if e.is_action("arma_proxima") else -1)
+			return true
+		if e.is_action_pressed("arma_roda"):
+			roda_radio = true
+			roda_mira = Vector2.ZERO
+			return true
+		if e.is_action_released("arma_roda"):
+			if roda_radio and roda_mira.length() > 20.0:
+				Radio.escolher(Radio.na_roda(roda_mira))
+			roda_radio = false
+			return true
+	elif roda_radio:
+		roda_radio = false
 	if e.is_action_pressed("arma_proxima") or e.is_action_pressed("arma_anterior"):
 		c.arma = 1 if e.is_action("arma_proxima") else -1
 	elif e.is_action_pressed("arma_guardar"):
@@ -86,7 +102,7 @@ func _unhandled_input(e: InputEvent) -> void:
 			alvo.comando.pular = true
 			get_viewport().set_input_as_handled()
 		return
-	if roda and e is InputEventMouseMotion:
+	if (roda or roda_radio) and e is InputEventMouseMotion:
 		roda_mira = (roda_mira + e.relative).limit_length(90.0)
 	elif e is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 		_giro -= e.relative.x * 0.0026 * Ajustes.sensibilidade

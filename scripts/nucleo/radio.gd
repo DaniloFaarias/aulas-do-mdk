@@ -24,11 +24,13 @@ var _t := 0.0                   ## relógio da programação, comum a todas
 var _filtro := AudioEffectLowPassFilter.new()
 var _tela := CanvasLayer.new()
 var _painel := PanelContainer.new()
+var _roda := Control.new()        ## a roda de estações, aberta com B dirigindo
 var _nome := Estilo.rotulo("", 18, Estilo.CLARO, true)
 var _musica := Estilo.rotulo("", 14, Estilo.CINZA)
 var _vinheta := Estilo.rotulo("", 14)
 var _mostra := 0.0
 var _primeiro := true
+var _ensinou := false      ## a dica de como trocar já apareceu
 
 static func carregar() -> Dictionary:
 	if dados.is_empty():
@@ -39,6 +41,24 @@ static func proxima(passo := 1) -> void:
 	## Próxima estação; depois da última vem o silêncio. Só vale para quem está num carro.
 	if aqui and is_instance_valid(aqui):
 		aqui.trocar(passo)
+
+static func na_roda(dir: Vector2) -> String:
+	## A fatia da roda para onde o mouse aponta: em cima fica o rádio desligado, as estações seguem no sentido do relógio.
+	var l: Array = [""] + carregar().ordem
+	return l[posmod(roundi((dir.angle() + PI / 2) / TAU * l.size()), l.size())]
+
+static func escolher(nova: String) -> void:
+	## Sintoniza direto uma estação, como na roda. Só vale para quem está dirigindo.
+	if aqui and is_instance_valid(aqui):
+		aqui._escolher(nova)
+
+func _escolher(nova: String) -> void:
+	if not is_instance_valid(_carro) or not _dirige(_carro) or nova == estacao:
+		return
+	_carro.set_meta("radio", nova)
+	Partida.radio = nova
+	_sintonizar(nova)
+	jogo.sons.tocar("vazio", 0.18, 1.6)
 
 func _ready() -> void:
 	aqui = self
@@ -76,6 +96,48 @@ func _montar_tela() -> void:
 	_painel.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	_painel.offset_top = 92
 	_painel.visible = false
+	_roda.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_roda.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_roda.draw.connect(_desenha_roda)
+	_tela.add_child(_roda)
+
+func _desenha_roda() -> void:
+	## A roda de estações, como nos jogos de 2004: segure B dirigindo e aponte com o mouse.
+	var local: JogadorLocal = jogo.local
+	if not local.roda_radio:
+		return
+	var l: Array = [""] + dados.ordem
+	var c := _roda.size / 2.0
+	var mira := local.roda_mira
+	var qual: String = na_roda(mira) if mira.length() > 20.0 else estacao
+	var fora := 205.0
+	_roda.draw_circle(c, fora, Color(Estilo.PAINEL, 0.82), true, -1.0, true)
+	_roda.draw_arc(c, fora, 0, TAU, 72, Color(1, 1, 1, 0.25), 2.0, true)
+	var fatia := TAU / l.size()
+	for k in l.size():
+		var a := -PI / 2 + k * fatia
+		var em := c + Vector2.from_angle(a) * 148.0
+		var cor: Color = Color(dados.estacoes[l[k]].cor) if l[k] != "" else Estilo.CINZA
+		if l[k] == qual:
+			_roda.draw_arc(c, 148.0, a - fatia * 0.47, a + fatia * 0.47, 24, Color(cor, 0.35), 108.0, true)
+			_roda.draw_arc(c, fora - 3.0, a - fatia * 0.47, a + fatia * 0.47, 24, cor.lightened(0.3), 6.0, true)
+		# o "disco" da estação: círculo na cor dela com as iniciais, como um adesivo
+		_roda.draw_circle(em - Vector2(0, 8), 27.0, Color(cor, 0.95) if l[k] != "" else Color(0.2, 0.2, 0.22), true, -1.0, true)
+		_roda.draw_arc(em - Vector2(0, 8), 27.0, 0, TAU, 32, Color(1, 1, 1, 0.55), 2.0, true)
+		if l[k] == "":
+			Estilo.escrever(_roda, em - Vector2(0, 8), "OFF", 15, Estilo.CLARO, 5)
+			Estilo.escrever(_roda, em + Vector2(0, 32), "Desligado", 12, Estilo.CINZA, 4)
+		else:
+			var e: Dictionary = dados.estacoes[l[k]]
+			Estilo.escrever(_roda, em - Vector2(0, 8), e.freq, 14, Estilo.CLARO, 5)
+			Estilo.escrever(_roda, em + Vector2(0, 32), e.nome, 12, Estilo.CLARO, 4)
+	_roda.draw_circle(c, 88.0, Color(Estilo.ESCURO, 0.9), true, -1.0, true)
+	if qual == "":
+		Estilo.escrever(_roda, c, "Rádio desligado", 16, Estilo.AMARELO)
+	else:
+		var e: Dictionary = dados.estacoes[qual]
+		Estilo.escrever(_roda, c - Vector2(0, 11), e.nome, 16, Color(e.cor).lightened(0.35))
+		Estilo.escrever(_roda, c + Vector2(0, 12), e.freq + " FM", 13, Estilo.CINZA)
 
 static func sortear(c: Carro) -> String:
 	## A estação deste carro, sempre a mesma até alguém mexer.
@@ -114,6 +176,9 @@ func _mostrar() -> void:
 		var m := tocando()
 		_musica.text = "%s, de %s" % [m[0][1], m[0][2]]
 		_vinheta.text = e.vinhetas.pick_random()
+	if not _ensinou:  # a primeira vez que aparece, diz como trocar
+		_ensinou = true
+		_vinheta.text = "Roda do mouse troca. Segure B para escolher na roda."
 	_nome.add_theme_color_override("font_color", Color(dados.estacoes[estacao].cor).lightened(0.35) if estacao != "" else Estilo.CINZA)
 	_vinheta.visible = _vinheta.text != ""
 
@@ -133,6 +198,9 @@ static func _arquivo(nome: String) -> AudioStream:
 
 func _process(dt: float) -> void:
 	_t += dt
+	_roda.visible = jogo.local != null and jogo.local.roda_radio
+	if _roda.visible:
+		_roda.queue_redraw()
 	var dentro := false
 	for p: Personagem in Partida.jogadores:
 		if is_instance_valid(p) and p.carro and p == jogo.jogador:

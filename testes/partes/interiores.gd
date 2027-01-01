@@ -291,9 +291,10 @@ func _oficina() -> void:
 		p.sair()
 		x.free()
 		return
+	Partida.procurado = 4.0  # no caminho as estrelas podem baixar sozinhas; o que se confere é a compra
 	it.servicos.escolher(6)
 	it.servicos.comprar()
-	_confere(it.servicos.aberto() and Partida.dinheiro == 49 and Partida.procurado == 4.0 and x.cor == Color.WHITE, "sem os R$ 50 a oficina não pinta")
+	_confere(it.servicos.aberto() and Partida.dinheiro == 49 and Partida.procurado == 4.0 and x.cor == Color.WHITE, "sem os R$ 50 a oficina não pinta", [it.servicos.aberto(), Partida.dinheiro, Partida.procurado, x.cor, it.servicos._recado.text])
 	Partida.dinheiro = 60
 	await _tecla(KEY_ENTER)
 	_confere(not it.servicos.aberto() and Partida.dinheiro == 10 and l.pintando > 0.0, "pagou, começou", Partida.dinheiro)
@@ -617,6 +618,32 @@ func _radio() -> void:
 		Radio.proxima()
 	var ficou := r.estacao
 	_confere(Partida.radio == ficou and r._painel.visible, "a última escolhida fica guardada, e aparece na tela", Partida.radio)
+	# a roda de estações: segurar B dirigindo, apontar e soltar; a roda do mouse passa para a próxima
+	var l: Array = [""] + Radio.dados.ordem
+	var quer: String = l[(l.find(ficou) + 2) % l.size()]
+	var ev := InputEventAction.new()
+	ev.action = "arma_roda"
+	ev.pressed = true
+	jogo.local._unhandled_input(ev)
+	jogo.local.roda_mira = Vector2.from_angle(-PI / 2 + l.find(quer) * TAU / l.size()) * 70.0
+	for k in 3:
+		await get_tree().process_frame
+	_confere(jogo.local.roda_radio and r._roda.visible and not jogo.local.roda and Radio.na_roda(jogo.local.roda_mira) == quer, "dirigindo, o B abre a roda do rádio e não a de armas")
+	ev = InputEventAction.new()
+	ev.action = "arma_roda"
+	ev.pressed = false
+	jogo.local._unhandled_input(ev)
+	await get_tree().process_frame
+	_confere(r.estacao == quer and not r._roda.visible, "soltar o B sintoniza a estação apontada", "%s, queria %s" % [r.estacao, quer])
+	ev = InputEventAction.new()
+	ev.action = "arma_proxima"
+	ev.pressed = true
+	jogo.local._unhandled_input(ev)
+	_confere(r.estacao == l[(l.find(quer) + 1) % l.size()], "a roda do mouse passa para a próxima estação", r.estacao)
+	Radio.escolher(ficou)
+	if r.estacao == "":
+		Radio.proxima()
+	ficou = r.estacao
 	var b := jogo.transito.criar("seda", p.global_position + Vector3(6, 0.1, 0), 0.0)
 	b.set_meta("radio", "rock" if ficou != "rock" else "laje")
 	await _usa()
