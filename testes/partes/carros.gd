@@ -480,7 +480,7 @@ func _vitrine() -> void:
 	ceu.atualizar(0.0)
 	var chao := MeshInstance3D.new()
 	var plano := PlaneMesh.new()
-	plano.size = Vector2(300, 300)
+	plano.size = Vector2(500, 500)
 	chao.mesh = plano
 	var m := StandardMaterial3D.new()
 	m.albedo_color = Color(0.17, 0.17, 0.175)
@@ -488,28 +488,31 @@ func _vitrine() -> void:
 	add_child(chao)
 	var todos := {}
 	var lugares := []
-	for i in Carro.tipos.size():  # duas filas, com o ônibus sozinho atrás
+	var compridos := Carro.tipos.keys().filter(func(t): return Carro.tipos[t].L > 5.8)  # ônibus, lixo e limusine vão atrás
+	var filas := ceili((Carro.tipos.size() - compridos.size()) / 7.0)
+	for i in Carro.tipos.size():
 		lugares.append(Vector3(-9.9 + i % 7 * 3.3, 0.05, -(i / 7) * 6.5))
 	for t in Carro.tipos:
 		var c := Carro.new()
 		c.tipo = t
-		var i := todos.size()
 		c.cor = Color(Carro.tipos[t].cores[0])
-		c.position = Vector3(2, 0.05, -14) if t == "onibus" else lugares.pop_front()
+		var k := compridos.find(t)
+		c.position = Vector3(-9.0 + k * 10.0, 0.05, -filas * 6.5 - 2.0) if k >= 0 else lugares.pop_front()
 		_pi.add_child(c)
 		todos[t] = c
+	var longe := 1.0 + filas * 0.35
 	for g in [["frente", PI + 0.55], ["tras", 0.45], ["lado", PI / 2]]:
 		var k := 0
 		for t in todos:
-			todos[t].rotation.y = g[1] if t != "onibus" else PI / 2 + 0.1
-			if g[0] == "lado" and t != "onibus":
+			todos[t].rotation.y = g[1] if not t in compridos else PI / 2 + 0.1
+			if g[0] == "lado" and not t in compridos:
 				todos[t].position = Vector3(-10.6 + k % 5 * 5.3, 0.05, -(k / 5) * 3.6)
 				k += 1
 		await _espera(0.3)
-		await _retrato("carros_" + g[0], Vector3(0, 4.4, 11.5), Vector3(0, 0.2, -1.5), 56.0)
+		await _retrato("carros_" + g[0], Vector3(0, 4.4, 11.5) * longe, Vector3(0, 0.2, -1.5 * longe), 56.0)
 	var k := 0
 	for t in todos:
-		todos[t].position = Vector3(k * 14.0 - 90, 0.05, 40)
+		todos[t].position = Vector3(k * 14.0 - 190, 0.05, 40)
 		todos[t].rotation.y = PI
 		k += 1
 	await _espera(0.2)

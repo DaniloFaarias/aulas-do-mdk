@@ -8,6 +8,8 @@ const PINTURA := preload("res://assets/carros/rodas.png")
 static var _malhas := {}        ## modelo -> {casco, luz, roda}
 static var _prontos := {}       ## materiais, pelo nome; a tinta, por modelo e cor
 static var _giroflex: Array[StandardMaterial3D] = []
+static var _servico := {}       ## giro_l (laranja) e giro_b (branco): luzes da ambulância, do lixo e do gás
+const SERVICO := {"giro_l": [Color(1.0, 0.55, 0.05), 0.25], "giro_b": [Color(1.0, 1.0, 0.95), 0.5]}  ## cor e quando acende na volta
 static var _bonecos: Array[ArrayMesh] = []
 
 static func piscar(t: float) -> void:
@@ -15,6 +17,9 @@ static func piscar(t: float) -> void:
 	for i in _giroflex.size():
 		var aceso := fposmod(t * 2.5 + i * 0.5, 1.0) < 0.5
 		_giroflex[i].albedo_color = [Color(1.0, 0.10, 0.10), Color(0.15, 0.35, 1.0)][i] * (1.0 if aceso else 0.25)
+	for nome in _servico:
+		var aceso := fposmod(t * 2.5 + SERVICO[nome][1], 1.0) < 0.5
+		_servico[nome].albedo_color = SERVICO[nome][0] * (1.0 if aceso else 0.2)
 
 static func montar(pai: Node3D, d: Dictionary, cor: Color) -> Array[Node3D]:
 	## Devolve as rodas: [frente esq, frente dir, trás esq, trás dir] ou, na moto, [frente, trás].
@@ -57,6 +62,12 @@ static func _modelo(nome: String) -> Dictionary:
 	return _malhas[nome]
 
 static func _material(nome: String, modelo: String, cor: Color) -> Material:
+	if SERVICO.has(nome):
+		if not _servico.has(nome):
+			_servico[nome] = _mat(SERVICO[nome][0])
+			_servico[nome].shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+			piscar(0.0)
+		return _servico[nome]
 	if nome.begins_with("giro"):
 		if _giroflex.is_empty():
 			_giroflex = [_mat(Color.RED), _mat(Color.BLUE)]

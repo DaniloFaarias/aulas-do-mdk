@@ -154,9 +154,11 @@ class Pintura:
 
 
 class Malha:
-    """Triângulos por material. 'tinta' usa a pintura; 'cor' tem a cor em cada ponta; 'luz' diz qual lâmpada é."""
+    """Triângulos por material. 'tinta' usa a pintura; 'cor' tem a cor em cada ponta; 'luz' diz qual lâmpada é.
+    giro_v e giro_a: giroflex vermelho e azul; giro_l (laranja) e giro_b (branco): luzes de serviço."""
     def __init__(s):
         s.tinta, s.cor, s.luz, s.giro_v, s.giro_a, s.vidro = [], [], [], [], [], []
+        s.giro_l, s.giro_b = [], []
 
     def quad(s, a, b, c, d, cor):
         a, b, c, d = (np.array(p, float) for p in (a, b, c, d))

@@ -97,8 +97,8 @@ func _physics_process(_dt: float) -> void:
 			_alertas[c].queue_free()
 			_alertas.erase(c)
 
-func motoboy(c: Carro) -> void:
-	## Um da rua, de mochila de entrega. A pose é uma só: não gasta nada por quadro.
+func motoboy(c: Carro, mochila := true) -> void:
+	## Um da rua, de mochila de entrega (ou sem, se a moto já tem baú). A pose é uma só: não gasta nada por quadro.
 	if not _bau:
 		_bau = Texturas.liso(BAU)
 	var n: Node3D = (load("res://assets/bonecos/gente_%d.glb" % randi_range(1, 12)) as PackedScene).instantiate()
@@ -107,6 +107,9 @@ func motoboy(c: Carro) -> void:
 	c._casco.add_child(n)
 	var a := Animador.new(n)
 	a.atualizar(0.0, 0.0, Animador.NA_MOTO)
+	_em_cima[c] = n
+	if not mochila:
+		return
 	var m := MeshInstance3D.new()
 	var b := BoxMesh.new()
 	b.size = Vector3(0.42, 0.42, 0.34)
