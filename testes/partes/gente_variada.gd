@@ -180,6 +180,9 @@ func _comportamentos() -> void:
 		if a.has("papo_com"):
 			break
 	t.papo = era
+	if not a.has("papo_com") and not b.has("papo_com"):
+		for x in [a, b]:
+			print("    sem conversa: a %.1f m, livre %s, perto %s vai %d cruza %s medo %.1f conversou %s celular %s fixo %s some %s para %.1f s %.1f q %s" % [a.no.global_position.distance_to(b.no.global_position), ge._livre(x), x.perto, x.vai.size(), not x.cruza.is_empty(), x.medo, x.get("conversou", false), x.get("olha_celular", false), not x.fixo.is_empty(), x.get("some", false), x.para, x.s, x.q])
 	if not a.has("papo_com") and b.has("papo_com"):  # se um terceiro passou na hora, vale o outro
 		a = b
 	var com := ge._dele(a, "papo_com")
