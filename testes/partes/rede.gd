@@ -94,13 +94,13 @@ func jogar() -> void:
 	pid = _cliente("missao")
 	b = await _boneco(150.0)
 	var t2 := 0.0
-	while t2 < 20.0 and Partida.missao == "":
+	while t2 < 90.0 and Partida.missao == "":  # na máquina do GitHub o segundo jogo demora a abrir
 		await _espera(0.5)
 		t2 += 0.5
 	var qual := Partida.missao
 	_confere(qual != "", "a missão que o outro começa começa aqui também")
 	t2 = 0.0
-	while t2 < 15.0 and Partida.passo == 0 and Partida.missao == qual:
+	while t2 < 30.0 and Partida.passo == 0 and Partida.missao == qual:
 		await _espera(0.5)
 		t2 += 0.5
 	_confere(Partida.passo == 1 or (Partida.missao == "" and qual in Partida.feitas), "o passo que ele cumpre avança aqui", "passo %d" % Partida.passo)

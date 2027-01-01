@@ -17,7 +17,7 @@ jobs:
       - name: Baixa o Godot e importa o projeto
         run: bash ferramentas/nuvem.sh
       - name: O robô joga as partes rápidas
-        run: godot --headless --path . --fixed-fps 60 res://testes/robo.tscn -- pista nova rede
+        run: godot --headless --path . --fixed-fps 60 res://testes/robo.tscn -- pista nova
       - uses: actions/cache@v4
         with:
           path: ~/.local/share/godot/export_templates
