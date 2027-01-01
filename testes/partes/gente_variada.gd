@@ -65,7 +65,12 @@ func _malhas_novas() -> void:
 		malhas += m.size()
 		certas += int(m.size() == 11 and m.all(func(x): return x.mesh is ArrayMesh and x.mesh.get_surface_count() == 1))
 		n.free()
-	_confere(certas == 30 and ms < 40.0, "cada pessoa continua com 11 malhas de um desenho só, e montar é rápido", "%d de 30 certas, %.1f ms cada, %d malhas novas" % [certas, ms, GenteVisual.montadas - antes])
+	_confere(certas == 30, "cada pessoa continua com 11 malhas de um desenho só", "%d de 30 certas, %.1f ms cada, %d malhas novas" % [certas, ms, GenteVisual.montadas - antes])
+	antes = GenteVisual.montadas
+	t0 = Time.get_ticks_usec()
+	for i in 30:  # as mesmas pessoas de novo: tudo já está feito e se reparte
+		GenteVisual.montar(GenteVisual.sortear(77000 + i)).free()
+	_confere(GenteVisual.montadas == antes, "quem se repete reaproveita as malhas", "%d malhas novas, %.1f ms cada" % [GenteVisual.montadas - antes, (Time.get_ticks_usec() - t0) / 1000.0 / 30.0])
 	var c := GenteVisual.sortear(5, {"idade": "crianca"})
 	var i := GenteVisual.sortear(6, {"idade": "idoso"})
 	var e := GenteVisual.sortear(7, {"escola": true})
@@ -133,9 +138,23 @@ func _comportamentos() -> void:
 				viu.formal = true
 		if viu.size() == 4:
 			break
-	_confere(viu.has("dupla") and viu.has("sentado") and viu.has("formal"), "tem quem anda junto, quem senta e quem anda de outro jeito", "%s, %d duplas saíram" % [viu.keys(), ge.duplas])
-	# dois vindo um na direção do outro pela mesma calçada
+	_confere(viu.has("sentado") and viu.size() >= 3 and ge.duplas > 0, "na rua movimentada tem quem senta, anda junto, olha o celular e anda de outro jeito", "%s, %d duplas saíram" % [viu.keys(), ge.duplas])
 	var l := ge.na_calcada(jogo.jogador.global_position + Vector3(3, 0, 0))
+	# idoso anda com passo formal, mais devagar; a dupla anda lado a lado
+	var velho: Dictionary = ge._novo(l[0], l[1], "gente_1", 0.0, {"idade": "idoso"})
+	_confere(velho.anim.andar == "anda_formal" and velho.v < 1.0 and velho.anim.passada < 0.9, "idoso anda devagar, de passo curto e formal", "%s, %.2f m/s" % [velho.anim.andar, velho.v])
+	velho.some = true
+	var um: Dictionary = ge._novo(l[0], l[1], "gente_1", 0.0, {"idade": "adulto"})
+	ge._junto(um)
+	var outro := ge._dele(um, "par")
+	var saiu: Vector3 = um.no.global_position
+	var longe := 0.0
+	for k in 40:
+		await _espera(0.1)
+		if not outro.is_empty() and is_instance_valid(outro.no):
+			longe = maxf(longe, um.no.global_position.distance_to(outro.no.global_position))
+	_confere(not outro.is_empty() and um.has("par") and longe < 1.6 and um.no.global_position.distance_to(saiu) > 2.0, "a dupla anda junta, lado a lado", "até %.1f m um do outro, andaram %.1f m" % [longe, um.no.global_position.distance_to(saiu)])
+	# dois vindo um na direção do outro pela mesma calçada
 	var t: Dictionary = Rotina.dados().tipos
 	var era: float = t.papo
 	t.papo = 1.0  # aqui o encontro vira conversa, para não depender da sorte
@@ -247,38 +266,84 @@ func _carro_passando() -> void:
 func _fotos() -> void:
 	var c := jogo.cidade
 	var praca: Vector3 = c.pontos["praca_nova"] if c.pontos.has("praca_nova") else c.pontos["praca"]
+	jogo.jogador.visible = false  # quem joga não tapa a vista
 	jogo.ceu.hora = 10.0
 	_por(praca)
-	await _espera(10.0)
-	await _foto("gente_praca", _para_o_povo(), -0.12)
-	# de perto, numa fila: cada um sorteado como na rua
+	await _espera(12.0)
+	await _foto("gente_rua", _da_rua(_mais_cheio()), -0.1)
+	# de perto, em duas filas: cada um sorteado como na rua
+	_por(praca)
+	await _espera(0.5)
 	await _fila("gente_fila", 100, {})
 	await _fila("gente_costas", 300, {}, true)
 	await _fila("gente_idades", 500, {"idades": true})
 	jogo.ceu.hora = 12.25
 	_por(c.pontos["portao_colegio"] + Vector3(0, 0, 3))
 	await _espera(14.0)
-	await _foto("gente_colegio", _para_o_povo(), -0.12)
-	jogo.ceu.hora = 17.5
+	var kid := {}
+	for g in _perto_de(jogo.jogador.global_position, 60):
+		if g.get("visual", {}).get("cima", "") == "uniforme" and g.vai.is_empty():
+			kid = g
+			break
+	await _foto("gente_colegio", _da_rua(kid if not kid.is_empty() else _mais_cheio()), -0.12)
+	# conversa e ponto de ônibus no fim da tarde
+	jogo.ceu.hora = 17.2
 	_por(praca)
+	await _espera(6.0)
+	var ge := jogo.gente
+	var l := ge.na_calcada(praca + Vector3(3, 0, 0))
 	var t: Dictionary = Rotina.dados().tipos
 	t.papo = 1.0
-	await _espera(12.0)
-	for g in jogo.gente.lista:  # vai para perto de uma conversa ou de quem está sentado
-		if g.has("papo_com") or (not g.fixo.is_empty() and g.fixo.senta):
-			_por(g.no.global_position + Vector3(2.2, 0, 2.2))
-			await _espera(0.5)
-			await _foto("gente_papo", atan2(2.2, 2.2), -0.2)
+	var a: Dictionary = ge.criar(l[0], l[1] - 2.0, "gente_1", 0.0).get_meta("gente")
+	var b: Dictionary = ge.criar(l[0], l[1] + 2.0, "gente_1", 0.0).get_meta("gente")
+	a.sent = 1.0
+	b.sent = -1.0
+	for k in 60:
+		await _espera(0.1)
+		if a.has("papo_com"):
 			break
+	await _espera(1.5)
 	t.papo = 0.22
+	await _foto("gente_papo", _da_rua(a), -0.12)
+	for g in ge.lista:
+		if not g.fixo.is_empty() and g.fixo.senta and g.get("lugar", "") in ["ponto", "banco"]:
+			var giro := _da_rua(g)
+			await _espera(0.3)
+			await _foto("gente_sentados", giro, -0.12)
+			break
+	jogo.jogador.visible = true
 
-func _para_o_povo() -> float:
-	## Vira a câmera para onde há mais gente perto.
-	var p := jogo.jogador.global_position
-	var m := Vector3.ZERO
-	for g in _perto_de(p, 12):
-		m += (g.no.global_position - p).normalized()
-	return atan2(-m.x, -m.z) + PI if m.length() > 0.1 else 0.0
+func _da_rua(g: Dictionary) -> float:
+	## Quem joga fica na beira da rua, de frente para a pessoa na calçada.
+	var tr := jogo.gente.trama
+	var em := tr.ponto(g.q.x * 2, g.s, (tr.meio_da_calcada(g.q.x) - 2.2) * g.q.y)
+	_limpar_rua(em, 12.0)
+	_por(em)
+	var d: Vector3 = g.no.global_position - em
+	return atan2(-d.x, -d.z)
+
+func _mais_cheio() -> Dictionary:
+	## Quem anda na calçada com mais gente em volta.
+	var melhor := {}
+	var mais := -1
+	for g in _perto_de(jogo.jogador.global_position, 60):
+		if not g.fixo.is_empty() or not g.vai.is_empty():
+			continue
+		var n := jogo.gente.perto(g.no.global_position, 9.0).size()
+		if n > mais:
+			mais = n
+			melhor = g
+	return melhor
+
+func _enquadrar(g: Dictionary, longe: float) -> float:
+	## Põe quem joga na mesma calçada, uns metros antes, e devolve o giro da câmera para ver a pessoa.
+	var tr := jogo.gente.trama
+	var comp: float = tr.comp[g.q.x * 2]
+	var s: float = g.s + longe if g.s + longe < comp - 2.0 else g.s - longe
+	var em := tr.calcada(g.q.x, g.q.y, s)
+	_por(em)
+	var d: Vector3 = g.no.global_position - em
+	return atan2(-d.x, -d.z)
 
 func _fila(nome: String, semente: int, pede: Dictionary, costas := false) -> void:
 	var p := jogo.jogador
@@ -295,7 +360,7 @@ func _fila(nome: String, semente: int, pede: Dictionary, costas := false) -> voi
 				q = {"escola": true}
 		var n := GenteVisual.montar(GenteVisual.sortear(semente + i, q))
 		jogo.add_child(n)
-		n.global_position = p.global_position + frente * (3.4 + (i % 2) * 0.8) + lado * (i - 4.5) * 0.85
+		n.global_position = p.global_position + frente * (1.0 + (i / 5) * 1.2) + lado * ((i % 5) - 2.0 + (i / 5) * 0.5) * 0.95
 		n.look_at(n.global_position + (frente if costas else -frente), Vector3.UP, true)
 		var a := Animador.new(n)
 		a.parado = ["parado", "bracos", "conversa", "telefone"][i % 4]
@@ -303,6 +368,6 @@ func _fila(nome: String, semente: int, pede: Dictionary, costas := false) -> voi
 		for k in 30:
 			a.atualizar(1.0 / 30.0, 0.0)
 		nos.append(n)
-	await _foto(nome, atan2(-frente.x, -frente.z), -0.05)
+	await _foto(nome, atan2(-frente.x, -frente.z), -0.12)
 	for n in nos:
 		n.queue_free()

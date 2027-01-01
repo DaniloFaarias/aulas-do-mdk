@@ -381,13 +381,13 @@ static func _chave(nome: String, v: Dictionary) -> String:
 		"malha2":
 			return "c|%d|%s|%s|%s|%s|%s|%s" % [v.forma, pele, v.cabelo, v.corte, v.chapeu, v.chapeu_cor.to_html(false), v.chapeu_cor2.to_html(false)]
 		"malha3", "malha5":
-			return "b|%s|%s|%s|%s|%s|%s" % [nome, pele, v.manga, v.estampa, v.cima_cor.to_html(false), v.cima_cor2.to_html(false)]
+			return "b|%s|%s|%s|%s|%s" % [pele, v.manga, v.estampa, v.cima_cor.to_html(false), v.cima_cor2.to_html(false)]  # os dois braços são a mesma malha
 		"malha4", "malha6":
 			var leva := ""
 			for x in v.leva:
 				if x in (["celular", "bengala", "guarda_chuva"] if nome == "malha4" else ["sacola"]):
 					leva += x
-			return "a|%s|%s|%s|%s|%s|%s" % [nome, pele, v.manga, v.cima_cor.to_html(false), leva, v.sacola_cor.to_html(false)]
+			return "a|%s|%s|%s|%s|%s|%s" % [nome if leva != "" else "", pele, v.manga, v.cima_cor.to_html(false) if v.manga == "longa" else "", leva, v.sacola_cor.to_html(false) if leva == "sacola" else ""]
 		"malha7", "malha9":
 			return "p|%s|%s|%s" % [pele, v.baixo, v.baixo_cor.to_html(false)]
 	return "n|%s|%s|%s|%s|%s|%s" % [pele, v.baixo, v.baixo_cor.to_html(false), v.pe, v.pe_cor.to_html(false), str(v.meia)]
@@ -504,7 +504,7 @@ static func _fazer(nome: String, forma: int, v: Dictionary) -> ArrayMesh:
 	match nome:
 		"malha1":
 			onde = "tronco"
-			detalhe = 2 if v.estampa in ["listra", "listra_v", "xadrez", "poa", "faixa", "faixa_peito"] else 0
+			detalhe = 2 if v.estampa in ["xadrez", "poa"] else (1 if v.estampa in ["listra", "listra_v", "faixa", "faixa_peito"] else 0)
 			novo = PackedVector3Array()
 			novo.resize(vs.size())
 			for i in vs.size():
@@ -518,8 +518,15 @@ static func _fazer(nome: String, forma: int, v: Dictionary) -> ArrayMesh:
 			detalhe = 1 if v.estampa in ["listra", "xadrez", "poa", "faixa"] else 0
 		"malha4", "malha6":
 			onde = "ante"
+	# a cor de cada parte; só as que mudam conforme o ponto (manga, barra da bermuda, sola) passam por _cor
+	var tabela := [CONTORNO, v.cima_cor, pele, v.baixo_cor, pele if v.corte == "careca" else CABELOS[v.cabelo], v.pe_cor]
+	var muda := PackedByteArray([0, 0, 0, 0, 0, 0])
+	muda[CIMA] = int(v.estampa != "liso" or v.manga in ["regata", "alca"])
+	muda[PELE] = int(nome in ["malha4", "malha6"] and v.manga == "longa")
+	muda[BAIXO] = int(v.baixo in ["saia", "vestido", "bermuda"])
+	muda[PE] = int(v.pe in ["chinelo", "tenis"])
 	for i in vs.size():
-		cs[i] = _cor(nome, k[i], vs[i], v, pele)
+		cs[i] = _cor(nome, k[i], vs[i], v, pele) if muda[k[i]] else tabela[k[i]]
 	if detalhe > 0:
 		_picotar(m, novo, ns, cs, a[Mesh.ARRAY_INDEX], k, detalhe, func(p): return _estampa(v, p, onde))
 	else:
@@ -601,28 +608,29 @@ static func _picotar(m: Peca, vs: PackedVector3Array, ns: PackedVector3Array, cs
 		var b := ii[t + 1]
 		var c := ii[t + 2]
 		if k[a] != CIMA or k[b] != CIMA or k[c] != CIMA:
-			for j in [a, b, c]:
-				m.i.append(m.ponto(vs[j], ns[j], cs[j]))
-			continue
-		var fila := [[vs[a], vs[b], vs[c], ns[a], ns[b], ns[c]]]
-		for nivel in niveis:
-			var prox := []
-			for f in fila:
-				var ab: Vector3 = (f[0] + f[1]) * 0.5
-				var bc: Vector3 = (f[1] + f[2]) * 0.5
-				var ca: Vector3 = (f[2] + f[0]) * 0.5
-				var nab: Vector3 = (f[3] + f[4]).normalized()
-				var nbc: Vector3 = (f[4] + f[5]).normalized()
-				var nca: Vector3 = (f[5] + f[3]).normalized()
-				prox.append([f[0], ab, ca, f[3], nab, nca])
-				prox.append([ab, f[1], bc, nab, f[4], nbc])
-				prox.append([ca, bc, f[2], nca, nbc, f[5]])
-				prox.append([ab, bc, ca, nab, nbc, nca])
-			fila = prox
-		for f in fila:
-			var cor: Color = estampa.call((f[0] + f[1] + f[2]) / 3.0)
-			for j in 3:
-				m.i.append(m.ponto(f[j], f[j + 3], cor))
+			m.i.append(m.ponto(vs[a], ns[a], cs[a]))
+			m.i.append(m.ponto(vs[b], ns[b], cs[b]))
+			m.i.append(m.ponto(vs[c], ns[c], cs[c]))
+		else:
+			_quatro(m, vs[a], vs[b], vs[c], ns[a], ns[b], ns[c], niveis, estampa)
+
+static func _quatro(m: Peca, a: Vector3, b: Vector3, c: Vector3, na: Vector3, nb: Vector3, nc: Vector3, nivel: int, estampa: Callable) -> void:
+	if nivel == 0:
+		var cor: Color = estampa.call((a + b + c) / 3.0)
+		m.i.append(m.ponto(a, na, cor))
+		m.i.append(m.ponto(b, nb, cor))
+		m.i.append(m.ponto(c, nc, cor))
+		return
+	var ab := (a + b) * 0.5
+	var bc := (b + c) * 0.5
+	var ca := (c + a) * 0.5
+	var nab := (na + nb).normalized()
+	var nbc := (nb + nc).normalized()
+	var nca := (nc + na).normalized()
+	_quatro(m, a, ab, ca, na, nab, nca, nivel - 1, estampa)
+	_quatro(m, ab, b, bc, nab, nb, nbc, nivel - 1, estampa)
+	_quatro(m, ca, bc, c, nca, nbc, nc, nivel - 1, estampa)
+	_quatro(m, ab, bc, ca, nab, nbc, nca, nivel - 1, estampa)
 
 # ---------- peças somadas ----------
 
