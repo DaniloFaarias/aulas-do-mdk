@@ -370,7 +370,7 @@ func _clima(dt: float) -> void:
 	sons.tom("coracao", 1.0 + medo * 0.7)
 	sons.volume("chiado", maxf(0.0, medo - 0.35) * 0.5)
 	var c := jogador.carro
-	sons.rua(transito._ia.keys(), transito.viaturas, get_viewport().get_camera_3d().global_position, dt)
+	sons.rua(transito._ia.keys(), transito.viaturas, get_viewport().get_camera_3d().global_position, dt, c != null)
 	var moto := c != null and c.dados.has("moto")
 	_forca = lerpf(_forca, 0.13 + 0.13 * maxf(0.0, jogador.comando.mover.y) if c else 0.0, 1.0 - exp(-dt * 6.0))
 	sons.volume("motor", 0.0 if moto else _forca)
