@@ -303,7 +303,7 @@ func _deixei(chave: int, tipo: String, cor: Color, t: Transform3D, capotado: boo
 	rede.carros.erase(k)
 	var b := _quem()
 	if b and b.carro:
-		b.sair()
+		rede.turma.descer(b)  # e quem ia de carona desce junto
 	if is_instance_valid(c):
 		c.global_transform = t
 		c.remoto = false
