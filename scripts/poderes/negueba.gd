@@ -8,11 +8,10 @@ func rebolar(p: Personagem, d: Dictionary) -> String:
 	for g in jogo.gente.perto(p.global_position, d.raio):
 		jogo.gente.enfeiticar(g, "dancando", d.pedestres, p)
 	var t := [0.0]
-	poderes.durante(p, d, ["dancando"], func(dt: float) -> bool:
+	poderes.durante(p, d, ["dancando", "passinho"], func(dt: float) -> bool:
 		t[0] += dt
-		if t[0] > 1.6:  # a batida repete
-			t[0] = 0.0
-			jogo.sons.tocar("batidao", 0.45)
+		if t[0] > Animador.BATIDA * 4.0:  # a cada compasso da música dele
+			t[0] -= Animador.BATIDA * 4.0
 			onda(p, 3.0, Color.from_hsv(randf(), 0.6, 1.0))
 		return p.comando.mover.length() < 0.3)
 	onda(p, d.raio, Color(1.0, 0.4, 0.85))

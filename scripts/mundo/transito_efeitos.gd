@@ -3,6 +3,7 @@ extends Node3D
 ## O que o trânsito mostra e faz ouvir: buzina e freada vindas do carro certo, pisca-alerta de quem
 ## bateu e o motoboy em cima da moto. Os sons são os de scripts/nucleo/sons.gd.
 
+signal soou(c: Carro, nome: String)  ## buzina, freada ou batida: quem hospeda manda para a turma
 signal chegou_no_ponto(onibus: Carro, ponto: Vector3)
 
 const VOZES := 4
@@ -48,6 +49,10 @@ func buzina(c: Carro, e: Dictionary) -> void:
 		return
 	e.buzinou = agora + randi_range(120, 330)
 	buzinas += 1
+	soou.emit(c, "buzina")
+	tocar_buzina(c)
+
+func tocar_buzina(c: Carro) -> void:
 	var sons := (transito.get_parent() as Jogo).sons if transito.get_parent() is Jogo else null
 	if sons and Transito.longe_de(c.global_position, transito.olhos()) < Sons.BUZINA_LONGE:
 		# um toque, às vezes dois ("bi-bi"); a buzina certa e o volume vêm de Sons.buzinar
@@ -63,9 +68,11 @@ func freada(c: Carro) -> void:
 		return
 	c.set_meta("freou", Engine.get_physics_frames() + 150)
 	freadas += 1
+	soou.emit(c, "freada")
 	_som("pneu", c.global_position, 0.5, 1.1, 0.45)
 
 func bateu(c: Carro) -> void:
+	soou.emit(c, "batida")
 	_som("batida", c.global_position, 0.6, randf_range(0.85, 1.1))
 	_som("lataria", c.global_position, 0.35, randf_range(0.85, 1.1))
 	if _alertas.has(c):
@@ -106,11 +113,13 @@ func _physics_process(_dt: float) -> void:
 			_alertas[c].queue_free()
 			_alertas.erase(c)
 
-func motoboy(c: Carro, mochila := true) -> void:
+func motoboy(c: Carro, mochila := true, qual := 0) -> void:
 	## Um da rua, de mochila de entrega (ou sem, se a moto já tem baú). A pose é uma só: não gasta nada por quadro.
 	if not _bau:
 		_bau = Texturas.liso(BAU)
-	var n: Node3D = (load("res://assets/bonecos/gente_%d.glb" % randi_range(1, 12)) as PackedScene).instantiate()
+	qual = qual if qual > 0 else randi_range(1, 12)
+	c.set_meta("motoboy", qual)
+	var n: Node3D = (load("res://assets/bonecos/gente_%d.glb" % qual) as PackedScene).instantiate()
 	n.rotation.y = PI
 	n.position = Vector3(0, 0.12, 0.30)
 	c._casco.add_child(n)

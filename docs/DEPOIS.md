@@ -25,3 +25,4 @@ Outro jogo brasileiro de mundo aberto. Serve de inspiração de tipo de coisa, s
 - Mapa coberto que se revela conforme se anda
 - Trânsito que aperta no horário de pico
 - Barco e helicóptero, quando houver mar
+- **Desmontar como brinquedo de montar** (pedido em 02/01/2027): quando alguém da turma cai sem vida, o boneco se separa em peças que quicam e se espalham, com animação e som, e se remonta ao voltar.

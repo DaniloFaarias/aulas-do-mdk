@@ -13,6 +13,9 @@ const SOLTO := 0.10      ## braço um pouco aberto, porque o tronco dos bonecos 
 const BRACADA := 2.6     ## metros por ciclo de nado
 const PASSO := {"anda": 1.35, "anda_formal": 1.35, "corre": 2.35, "dispara": 2.9, "agacha_anda": 1.0, "zumbi_anda": 1.3}  ## metros por ciclo
 
+const BATIDA := 0.4      ## segundos por batida da música do Negueba (150 por minuto)
+const CONTA := [0.0, 2.0, 4.0, 5.0, 6.0]  ## em que batida, de cada oito, o pé troca de lado: um, dois, um-dois-três
+
 static var _clipes := {}
 static var _ordem: Array = []
 
@@ -20,6 +23,8 @@ var tempo := randf() * 10.0
 var fase := randf()          ## 0 a 1 dentro do passo
 var perseguindo := false
 var dancando := false
+var passinho := false        ## a dança do Negueba, no compasso da música dele; conta em danca_t
+var danca_t := 0.0
 var suave := true:           ## perto do jogador; de longe também não faz sombra, que ali ninguém vê
 	set(v):
 		if v != suave:
@@ -118,6 +123,7 @@ func _soma(j: int, r: Vector3) -> void:
 
 func atualizar(dt: float, vel: float, estado := DE_PE, agachado := 0.0) -> void:
 	tempo += dt
+	danca_t = danca_t + dt if passinho else 0.0
 	magia = maxf(0.0, magia - dt * 1.6)
 	_caindo = _caindo + dt if estado == CAIDO else 0.0
 	var ciclo := lerpf(PASSO[andar] * passada, PASSO.corre, clampf((vel - 2.0) / 1.6, 0.0, 1.0))
@@ -177,6 +183,9 @@ func _sentar(moto: bool) -> void:
 		_poe(8 + i, Vector3(1.35 if moto else 1.0, 0, 0))
 
 func _em_pe(vel: float, agachado: float) -> void:
+	if passinho:
+		_passinho(danca_t / BATIDA)
+		return
 	if dancando:
 		_clipe("danca", tempo)
 		_abrir()
@@ -208,6 +217,45 @@ func _em_pe(vel: float, agachado: float) -> void:
 	_agir(vel)
 	_soma(0, Vector3(inclina.x, 0, inclina.y))
 	_abrir()
+
+static func lado_do_passinho(b: float) -> float:
+	## Para que lado o pé vai na batida b: 1 é esquerda, -1 é direita. São cinco trocas a cada oito batidas,
+	## então a volta seguinte começa do outro lado.
+	var n := 0
+	for c in CONTA:
+		n += int(fposmod(b, 8.0) >= c)
+	return 1.0 if (int(floorf(b / 8.0)) * CONTA.size() + n) % 2 else -1.0
+
+func _passinho(b: float) -> void:
+	## Passinho de brega funk: o pé vai para um lado e para o outro, as mãos acompanham e o quadril balança pouco.
+	## Nas quatro primeiras batidas a música chama o nome dele: ele abre os braços, aponta para si e pula no "uuu".
+	_h = Vector3.ZERO
+	for i in 10:
+		_q[i] = Quaternion.IDENTITY
+	var quica := absf(sin(b * PI))      # desce na batida e sobe no meio dela
+	if b < 8.0:
+		var chama := b < 4.0
+		for i in 2:
+			var q := 1.0 - i * 2.0
+			_poe(2 + i, Vector3(-0.5, 0, q * 0.25) if chama else Vector3(-2.75, 0, q * (0.35 + 0.2 * quica)))
+			_poe(4 + i, Vector3(-1.9 - 0.25 * quica, 0, 0) if chama else Vector3(-0.25, 0, 0))
+			_poe(6 + i, Vector3(-0.28 * quica, 0, q * 0.16))
+			_poe(8 + i, Vector3(0.5 * quica, 0, 0))
+		_poe(0, Vector3(0, 0, sin(b * PI * 0.5) * (0.06 if chama else 0.14)))
+		_poe(1, Vector3(-0.18 if chama else -0.3, 0, 0))
+		_h.y = -0.03 * quica
+		return
+	var s := lado_do_passinho(b - 8.0)
+	_h = Vector3(-s * 0.035, -0.035 - 0.02 * quica, 0)
+	_poe(0, Vector3(0.10, s * 0.22, s * 0.10))
+	_poe(1, Vector3(0.06 * quica, -s * 0.18, -s * 0.10))
+	for i in 2:
+		var q := 1.0 - i * 2.0
+		var fora := q == s                # a perna que vai para o lado estica; a outra segura o peso dobrada
+		_poe(6 + i, Vector3(-0.10, 0, s * 0.50) if fora else Vector3(-0.42, 0, -q * 0.04))
+		_poe(8 + i, Vector3(0.08, 0, 0) if fora else Vector3(0.72, 0, 0))
+		_poe(2 + i, Vector3(-0.75, 0, s * (0.85 if fora else 0.55)))
+		_poe(4 + i, Vector3(-0.55 if fora else -1.15, 0, 0))
 
 func _abrir() -> void:
 	_q[2] = Quaternion(Vector3.BACK, SOLTO) * _q[2]

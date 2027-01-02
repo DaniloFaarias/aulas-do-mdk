@@ -30,7 +30,7 @@ Tomar carro com gente dentro ou quase atropelar dá estrela. Com duas ou mais, v
 | Alizum | Exorcizar: bane os inspetores por 1 min<br>Força maior: some e reaparece lá na frente<br>Bíblia: círculo onde inspetor não entra, 14 s |
 | Kevin | Fusca: chama o fusca de fuga<br>Moto: chama a moto<br>Valhalla: a turma fica rápida e sem levar dano por 10 s |
 | Dias | Asas de mosca: voa por 7 s e leva um amigo<br>Liga da Justiça: a aranha prende um inspetor por 12 s |
-| Negueba | Rebolar: inspetores e pedestres dançam<br>Bundada: avança, arromba porta e derruba quem estiver na frente<br>Inveja: a rua paga por uma foto |
+| Negueba | Rebolar: ele faz o passinho com a música dele, e inspetores e pedestres dançam<br>Bundada: avança, arromba porta e derruba quem estiver na frente<br>Inveja: a rua paga por uma foto |
 | Mauro | Iogurte gelado: congela os inspetores por 12 s<br>Controle: joga com um inspetor por 30 s<br>Prancha: surfa em qualquer chão por 14 s |
 | Souza | Loucura: a cidade alucina e os inspetores se perdem<br>Espantar: grita e todo mundo corre<br>Aura de fome: suga a energia de quem persegue |
 

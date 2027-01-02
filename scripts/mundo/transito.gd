@@ -5,6 +5,9 @@ extends Node3D
 ## precisa de chão e não erra a curva; o balanço e as rodas são os de verdade. Quando alguém chega
 ## perto, encosta ou fica na frente, ele solta do trilho e obedece a um Comando, como qualquer outro.
 
+signal tomou(c: Carro, id: int)      ## em quem entrou na partida: pegou para si um carro do mundo de quem hospeda
+signal pediu_desvirar(c: Carro)
+
 const PERTO := 65.0
 const LONGE := 190.0          ## na estrada se vê longe
 const LONGE_NA_CIDADE := 150.0  ## entre as casas não, e o mesmo tanto de carro enche mais a rua
@@ -17,6 +20,7 @@ var limite := 20              ## o Jogo baixa para 2 de madrugada, e aí é o te
 var _ia := {}                 ## Carro -> {s, d, prox, vira, v, lado, travado...}: veja _por_na_rua()
 var _parados := {}            ## índice da vaga -> Carro
 var viaturas: Array[Carro] = []
+var espelho := false          ## em quem entra numa partida: o trânsito é o de quem hospeda, e RedeMundo põe aqui
 var cegas := 0.0              ## enquanto dura, as viaturas não acham ninguém
 var custo := 0.0              ## microssegundos por quadro, sem contar a física dos carros
 var trama: Trama
@@ -80,8 +84,28 @@ func criar(tipo: String, p: Vector3, giro: float) -> Carro:
 func quantos() -> int:
 	return _ia.size()
 
+func esvaziar() -> void:
+	## Tira da rua todo carro daqui, menos os de quem joga: o mundo vai ser (ou era) o de outro computador.
+	_limpar_sumidos()
+	for c: Carro in _ia.keys() + viaturas + _parados.values().filter(func(x): return is_instance_valid(x)):
+		if not c.motorista and not c.is_queued_for_deletion():
+			efeitos.soltar(c)
+			c.queue_free()
+	_ia.clear()
+	viaturas.clear()
+	_parados.clear()
+	_filas.clear()
+	_virando.clear()
+	_soltos.clear()
+	_enche = 3
+
 func largar(c: Carro) -> void:
 	## O carro deixou de ser do trânsito (o jogador pegou).
+	if c.mundo_id > 0:
+		var id := c.mundo_id
+		c.mundo_id = 0
+		c.remoto = false
+		tomou.emit(c, id)
 	if _ia.has(c):
 		_esquecer(c)
 		c.set_physics_process(true)
@@ -94,7 +118,7 @@ func mais_perto(p: Vector3, d: float) -> Carro:
 	var melhor: Carro = null
 	for c: Carro in get_tree().get_nodes_in_group("carros"):
 		var q: float = Vector2(c.global_position.x - p.x, c.global_position.z - p.z).length() - c.dados.L * 0.25
-		if q < d and not c.motorista and not c.remoto:  # o carro de quem joga noutro computador não é daqui
+		if q < d and not c.motorista and (not c.remoto or c.mundo_id > 0):  # o carro de quem joga noutro computador não é daqui
 			d = q
 			melhor = c
 	return melhor
@@ -105,7 +129,7 @@ func a_vista(p: Personagem) -> bool:
 
 func olhos() -> Array:
 	## Quem joga. Tudo aqui existe em volta deles.
-	var r := Partida.jogadores.filter(func(j): return is_instance_valid(j) and j.is_inside_tree())
+	var r := Partida.todos()
 	return r if not r.is_empty() else [foco]
 
 static func longe_de(p: Vector3, quem: Array) -> float:
@@ -120,6 +144,11 @@ func atualizar(dt: float) -> void:
 		_preparar()
 	cegas = maxf(0.0, cegas - dt)
 	_quadro += 1
+	if espelho:  # os carros chegam prontos pela rede
+		_limpar_sumidos()
+		_pisca += dt
+		CarroMalha.piscar(_pisca)
+		return
 	_limpar_sumidos()
 	_por_em_fila()
 	if _quadro % 3 == 0:

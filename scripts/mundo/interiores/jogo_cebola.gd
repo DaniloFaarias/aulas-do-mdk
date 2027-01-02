@@ -66,7 +66,7 @@ func abrir(p: Personagem, l: Lugar) -> void:
 		l.avisar(p, erro)
 		return
 	visible = true
-	get_tree().paused = true
+	Partida.pausar(true)
 	inter.jogo.tela._hud.visible = false
 
 func _ficha() -> String:
@@ -89,7 +89,7 @@ func fechar() -> void:
 	if jogando:
 		_acabar()
 	visible = false
-	get_tree().paused = false
+	Partida.pausar(false)
 	inter.jogo.tela._hud.visible = true
 
 func _input(e: InputEvent) -> void:

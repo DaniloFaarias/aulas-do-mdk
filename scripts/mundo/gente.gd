@@ -4,6 +4,9 @@ extends Node3D
 ## Cada um anda numa calçada: q = (trecho da rua, lado) e s = metros desde o começo do trecho.
 ## Na quina passa para a calçada vizinha; para o outro lado, só pela faixa, com o sinal fechado.
 
+signal falou(p: Dictionary, texto: String)               ## quem hospeda conta para a turma
+signal pediu(no: Node3D, o_que: String, dados: Array)   ## no espelho: soco, poder ou susto em alguém, que vai para quem hospeda
+
 const ANEL := 35.95   ## distância do meio da quadra até onde se anda na calçada, na cidade em grade
 const LONGE := 105.0
 const PERTO := 35.0
@@ -17,6 +20,7 @@ var trama: Trama
 var lugares: GenteLugares
 var lojas: GenteLojas       ## só na região
 var custo := 0.0            ## microssegundos por quadro
+var espelho := false        ## em quem entra numa partida: a gente é a de quem hospeda, e RedeMundo põe aqui
 var _transito: Transito
 var _conta := 0.0
 var _quadro := 0
@@ -62,8 +66,17 @@ func atualizar(dt: float) -> void:
 		_preparar()
 	_quadro += 1
 	var js := olhos()
+	if espelho:  # daqui são só as lojas e as peças da rua
+		_conta -= dt
+		if _conta <= 0.0:
+			_conta = 0.2
+			lugares.atualizar(js, _enche > 0)
+			if lojas:
+				lojas.atualizar(js)
+			_enche = maxi(0, _enche - 1)
+		return
 	_ver_carros(js)
-	_a_pe = Partida.jogadores.filter(func(j): return is_instance_valid(j) and j is Personagem and not j.carro and j.is_inside_tree())
+	_a_pe = Partida.todos().filter(func(j): return j is Personagem and not j.carro)
 	for i in range(lista.size() - 1, -1, -1):
 		var p: Dictionary = lista[i]
 		if not is_instance_valid(p.no) or p.get("some", false):
@@ -84,6 +97,27 @@ func atualizar(dt: float) -> void:
 		_madrugada(js)
 		_encontros()
 	custo = lerpf(custo, Time.get_ticks_usec() - t0, 0.05)
+
+func esvaziar() -> void:
+	## Tira todo mundo da rua, menos os inspetores da missão: o mundo vai ser (ou era) o de outro computador.
+	for p in lista:
+		if is_instance_valid(p.no):
+			p.no.queue_free()
+	lista.clear()
+	for i in inspetores.duplicate():
+		if not is_instance_valid(i) or not i.has_meta("missao"):
+			inspetores.erase(i)
+			if is_instance_valid(i):
+				i.queue_free()
+	if lugares:
+		for l in lugares.lista:
+			l.quem = []
+		for i in lugares._vivos.keys():
+			if lugares.lista[i].pecas:
+				lugares.lista[i].pecas.queue_free()
+			lugares.lista[i].pecas = null
+		lugares._vivos.clear()
+	_enche = 3
 
 func _ver_carros(js: Array) -> void:
 	_correndo.clear()
@@ -396,6 +430,8 @@ func _soltar(p: Dictionary) -> void:
 
 func expulsar(c: Carro) -> void:
 	## O motorista sai correndo quando o carro é tomado.
+	if espelho:  # quem hospeda vê o carro ser tomado e põe o motorista na rua
+		return
 	var p := c.global_position - c.global_basis.x * 1.8
 	var l := na_calcada(p, 400.0)
 	var n: Dictionary
@@ -411,6 +447,10 @@ func expulsar(c: Carro) -> void:
 	n.no.reset_physics_interpolation()
 
 func assustar(p: Vector3, raio: float, dura := 6.0) -> void:
+	if espelho:
+		if lista.any(func(g): return is_instance_valid(g.no) and g.medo <= 0.0 and g.no.global_position.distance_to(p) < raio):
+			pediu.emit(null, "susto", [p, raio, dura])
+		return
 	for g in lista:
 		if is_instance_valid(g.no) and g.no.global_position.distance_to(p) < raio:
 			g.medo = dura
@@ -420,6 +460,9 @@ func perto(p: Vector3, raio: float) -> Array:
 
 func enfeiticar(p: Dictionary, nome: String, dura: float, quem: Node3D = null) -> void:
 	## Poder em pedestre: dancando, encantado ou congelado. Um de cada vez.
+	if espelho:
+		pediu.emit(p.no, "feitico", [nome, dura])
+		return
 	_desencantar(p)
 	p.feitico = nome
 	p.feitico_t = dura
@@ -438,6 +481,9 @@ func _desencantar(p: Dictionary) -> void:
 
 func levar_golpe(no: Node3D, d: Vector3, quem: Node3D) -> void:
 	## Pedestre cai, levanta e sai correndo. A inspetoria não gosta.
+	if espelho:
+		pediu.emit(no, "golpe", [d])
+		return
 	for p in lista:
 		if p.no == no and p.get("caido", 0.0) <= 0.0:
 			p.caido = 3.5
@@ -445,7 +491,7 @@ func levar_golpe(no: Node3D, d: Vector3, quem: Node3D) -> void:
 			no.global_position += d * 0.8
 			no.rotation.y = atan2(-d.x, -d.z)
 			assustar(no.global_position, 9.0)
-			if quem in Partida.jogadores:
+			if quem in Partida.jogadores or quem in Partida.convidados:
 				Partida.aprontou(0.5)
 
 # ---------- andar ----------
@@ -591,6 +637,7 @@ func _fala(p: Dictionary, texto: String) -> void:
 	reclamaram += 1
 	if p.no.has_node("fala"):
 		return
+	falou.emit(p, texto)
 	var l := Label3D.new()
 	l.name = "fala"
 	l.text = texto
@@ -619,7 +666,7 @@ func _esbarrou(p: Dictionary, dt: float) -> void:
 		if d.length_squared() > 0.62 * 0.62 or absf(em.y - j.global_position.y) > 1.2:
 			continue
 		var fora := d.normalized() if d.length() > 0.01 else -j.global_basis.z
-		var forte := Vector2(j.velocity.x, j.velocity.z).length() > 4.0
+		var forte := (j.remoto_vel if j.remoto else Vector2(j.velocity.x, j.velocity.z).length()) > 4.0
 		if p.fixo.is_empty():
 			p.fora += fora * dt * (9.0 if forte else 4.0)
 		if p.get("esbarrou_t", 0.0) > _tempo():

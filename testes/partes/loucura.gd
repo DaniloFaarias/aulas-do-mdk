@@ -32,9 +32,11 @@ func jogar() -> void:
 	jogo.ceu.hora = 10.0
 	jogo.inspetor.dormir()
 	if not "palanque" in Partida.feitas:
-		_confere(not Jogo.liberado("souza"), "o Souza começa preso")
+		Partida.personagens.souza.sumido = true
+		_confere(not Jogo.liberado("souza"), "com o sumiço ligado, o Souza começa preso")
 		Partida.feitas.append("palanque")
 	_confere(Jogo.liberado("souza"), "depois do palanque o Souza joga")
+	Partida.personagens.souza.sumido = false
 	jogo.trocar("souza")
 	_confere(p.id == "souza", "troca para o Souza")
 	_arena = jogo.cidade.pontos["campo"]

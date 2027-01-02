@@ -17,3 +17,5 @@ Todas do OpenGameArt, com a licença conferida na página de cada uma em 31/12/2
 | `rock_2.ogg` | Fast Cheerful punk rock lo-fi | annandistance | CC0 | https://opengameart.org/content/fast-cheerful-punk-rock-lo-fi |
 | `rock_3.ogg` | Super Wreck Roadway | Umplix | CC0 | https://opengameart.org/content/super-wreck-roadway |
 | `mdk_1.ogg` | Música do grupo 1 | Danilo (feita por ele no Mureka para o grupo) | do Danilo, usada com a permissão dele | enviada por ele em 01/01/2027 |
+| `negueba_danca.ogg` | O Bonde Apareceu, os seis primeiros compassos (a dança do Negueba) | Danilo (feita por ele no Gemini para o grupo) | do Danilo, usada com a permissão dele | enviada por ele em 01/01/2027 |
+| `mdk_2.ogg` | O Bonde Apareceu, refeita em trap, sem o trecho da dança | Danilo (refeita no ElevenLabs, conta dele, com a letra da original e uma estrofe nova) | do Danilo, usada com a permissão dele | feita em 02/01/2027 |

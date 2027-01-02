@@ -19,6 +19,9 @@ var personagens: Dictionary = {}
 var missoes: Dictionary = {}
 var cenas: Dictionary = {}
 var jogadores: Array[Node] = []
+var convidados: Array[Node] = []  ## só em quem hospeda: o boneco de quem joga noutro computador; o mundo existe em volta dele também
+var em_rede := false         ## há uma partida com a turma aberta: menu não para o mundo
+var parado := false          ## em rede, com um menu aberto: só quem joga aqui fica parado
 var missao := ""
 var puxou: Node = null       ## o jogador que começou a missão
 var cena := ""               ## cutscene passando agora; a partida espera por ela
@@ -67,8 +70,26 @@ func _ler(caminho: String) -> Dictionary:
 	assert(d is Dictionary, "Arquivo de dados inválido: " + caminho)
 	return d
 
+func todos() -> Array:
+	## Quem joga neste computador e, em quem hospeda, também quem joga nos outros.
+	return (jogadores + convidados).filter(func(j): return is_instance_valid(j) and j.is_inside_tree())
+
+func pausar(sim: bool) -> void:
+	## Abriu um menu. Sozinho, o jogo inteiro para; com a turma, o mundo é de todos e só quem abriu espera.
+	parado = sim and em_rede
+	get_tree().paused = sim and not em_rede
+	for j in jogadores:
+		if is_instance_valid(j) and j is Personagem:
+			j.comando.parar()
+			j.disable_mode = CollisionObject3D.DISABLE_MODE_KEEP_ACTIVE
+			j.process_mode = Node.PROCESS_MODE_DISABLED if parado and not j.carro else Node.PROCESS_MODE_INHERIT
+	for l in get_tree().get_nodes_in_group("leitores"):
+		l.process_mode = Node.PROCESS_MODE_DISABLED if parado else Node.PROCESS_MODE_INHERIT
+
 func zerar() -> void:
 	jogadores.clear()
+	convidados.clear()
+	parado = false
 	puxou = null
 	cena = ""
 	missao = ""

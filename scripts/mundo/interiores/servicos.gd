@@ -104,7 +104,7 @@ func abrir(p: Personagem, l: Lugar, chave: String, ao_escolher := Callable()) ->
 		_linha(i)
 	_amostra.visible = not d.has("itens")
 	visible = true
-	get_tree().paused = true
+	Partida.pausar(true)
 	inter.jogo.tela._hud.visible = false
 	escolher(clampi(escolhido, 0, _opcoes.size() - 1) if d.has("cores") else 0)
 	_atendente(true)
@@ -142,7 +142,7 @@ func _linha(i: int) -> void:
 
 func fechar() -> void:
 	visible = false
-	get_tree().paused = false
+	Partida.pausar(false)
 	_atendente(false)
 	inter.jogo.tela._hud.visible = true
 	if DisplayServer.get_name() != "headless":

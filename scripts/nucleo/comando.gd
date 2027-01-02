@@ -25,3 +25,12 @@ var nitro := false         ## só para quem dirige: solta uma carga de nitro; va
 var subir := 0.0           ## no helicóptero, no avião e na mochila a jato: 1 sobe (ou acelera), -1 desce (ou freia)
 var jato := false          ## liga ou desliga a mochila a jato; vale por um toque
 var alvo := Vector3.INF    ## ponto do mundo para onde se olha; sem ele, vale a direção de "olhar"
+
+func parar() -> void:
+	## Solta tudo que estava apertado: abriu um menu no meio de uma partida com a turma.
+	mover = Vector2.ZERO
+	subir = 0.0
+	poder = -1
+	arma = 0
+	for nome in ["correr", "usar", "pular", "golpear", "esquivar", "freio_mao", "mirar", "atirar", "recarregar", "buzina", "nitro", "jato"]:
+		set(nome, false)

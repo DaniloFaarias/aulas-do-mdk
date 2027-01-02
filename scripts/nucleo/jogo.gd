@@ -166,7 +166,7 @@ func _marcador(p: Vector3, cor: Color) -> MeshInstance3D:
 func _unhandled_input(e: InputEvent) -> void:
 	if e.is_action_pressed("recomecar"):
 		get_tree().reload_current_scene()
-	elif Partida.cena != "":
+	elif Partida.cena != "" or Partida.parado:
 		return
 	elif e.is_action_pressed("turma"):
 		chamar_turma()
@@ -238,8 +238,9 @@ static func aberta(id: String) -> bool:
 	return antes == "" or antes in Partida.feitas
 
 static func liberado(id: String) -> bool:
-	## O Souza começa sumido e só volta para a turma depois do palanque.
-	return id != "souza" or "palanque" in Partida.feitas
+	## Quem está "sumido" em dados/personagens.json só volta para a turma depois do palanque. Era o caso do
+	## Souza; o Danilo pediu para ele jogar desde o começo até o jogo ficar completo.
+	return not Partida.personagens.get(id, {}).get("sumido", false) or "palanque" in Partida.feitas
 
 func dica() -> String:
 	if tela.mapa_aberto:
@@ -260,6 +261,8 @@ func dica() -> String:
 	if u:
 		return "E  " + u.dica(jogador)
 	var c := transito.mais_perto(jogador.global_position, 2.6)
+	if c and c.capotado and c.mundo_id > 0:
+		return "E  desvirar: " + c.dados.nome
 	return "E  entrar: " + c.dados.nome if c else ""
 
 func usavel() -> Node3D:
@@ -314,6 +317,10 @@ func usar() -> void:
 		u.usar(jogador)
 		return
 	var c := transito.mais_perto(jogador.global_position, 2.6)
+	if c and c.capotado and c.mundo_id > 0:  # o carro é do computador de quem hospeda: ele é que desvira
+		jogador.conjurar()
+		transito.pediu_desvirar.emit(c)
+		return
 	if c:
 		if c.do_transito:
 			gente.expulsar(c)
@@ -363,7 +370,7 @@ func _physics_process(dt: float) -> void:
 	gente.atualizar(dt)
 	poderes.atualizar(dt)
 	armas.atualizar(dt)
-	Partida.atualizar(dt, transito.a_vista(jogador))
+	Partida.atualizar(dt, transito.espelho or Partida.todos().any(transito.a_vista))  # quem hospeda conta o tempo do procurado
 	if Partida.cena != "":
 		for m in _marcas.values():
 			m.visible = false

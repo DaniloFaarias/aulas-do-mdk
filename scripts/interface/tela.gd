@@ -278,7 +278,7 @@ func abrir_mapa(sim: bool) -> void:
 	mapa_aberto = sim
 	_mapa.visible = sim
 	_hud.visible = not sim
-	get_tree().paused = sim
+	Partida.pausar(sim)
 	if sim:
 		_mapa.abrir()
 	if DisplayServer.get_name() != "headless":

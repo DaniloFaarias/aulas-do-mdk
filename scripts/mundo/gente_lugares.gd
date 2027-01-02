@@ -200,7 +200,7 @@ func _cheio(js: Array) -> bool:
 	return gente.lista.filter(func(p): return not p.fixo.is_empty()).size() >= cabe
 
 func _povoar(l: Dictionary, js: Array) -> void:
-	if not l.tipo in ["ponto", "bar"] and _cheio(js):
+	if gente.espelho or not l.tipo in ["ponto", "bar"] and _cheio(js):
 		return
 	l.quem = []
 	match l.tipo:
@@ -419,7 +419,9 @@ func cachorro(p: Dictionary) -> void:
 	var n: Node3D = (load("res://assets/objetos/cachorro.fbx") as PackedScene).instantiate()
 	n.scale = Vector3.ONE * randf_range(0.075, 0.1)
 	n.position = Vector3(0.5, 0, 0.55)
-	var pelo := Texturas.liso(PELOS.pick_random())
+	var qual: int = p.get("pelo", randi() % PELOS.size())
+	p.pelo = qual
+	var pelo := Texturas.liso(PELOS[qual])
 	for m: MeshInstance3D in n.find_children("*", "MeshInstance3D", true, false):
 		m.material_override = pelo
 		m.visibility_range_end = 80.0

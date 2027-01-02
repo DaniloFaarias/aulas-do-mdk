@@ -398,6 +398,8 @@ func _physics_process(dt: float) -> void:
 	_som_do_mar(dt)
 
 func _ver_carro(c: Carro) -> void:
+	if c.remoto:  # quem afunda é o de verdade, no outro computador
+		return
 	var n := _nivel(c.global_position)
 	if n - c.global_position.y < 0.6 or c.capotado and c.tombo.ocupado() or fundura(c.global_position) < 1.0:
 		return

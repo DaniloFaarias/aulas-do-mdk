@@ -21,6 +21,7 @@ var _coice := 0.0             ## o que a câmera subiu com o tiro e ainda vai de
 var _alt := INF        ## altura suavizada do carro, para o meio-fio não sacudir a tela
 
 func _ready() -> void:
+	add_to_group("leitores")  # Partida.pausar para a leitura com um menu aberto em rede
 	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF  # a câmera já anda em todo quadro
 	_bola.radius = 0.2
 	camera.fov = 68.0

@@ -2,8 +2,8 @@ class_name Rede
 extends Node
 ## Jogar com a turma em computadores diferentes. Um hospeda, os outros entram pelo IP dele.
 ## Cada um manda o próprio boneco 20 vezes por segundo, e os outros mostram um boneco "remoto" que
-## só segue o que chegou: anda, se anima e dirige. A hora do dia é a de quem hospeda.
-## Trânsito e gente da rua continuam de cada computador; a partida dividida vem depois.
+## só segue o que chegou: anda, se anima e dirige. A hora do dia é a de quem hospeda, e o mundo também:
+## trânsito, gente, inspetores, sinais, trem e procurado, em RedeMundo.
 ## Abre pela página "Jogar com a turma" ou com "-- hospedar" e "-- entrar 192.168.0.10" depois do projeto.
 
 signal mudou(texto: String)
@@ -16,6 +16,8 @@ static var ip := "127.0.0.1"
 static var teste := ""          ## para o robô: "andar" ou "dirigir" faz este computador jogar sozinho
 
 var jogo: Jogo
+var mundo: RedeMundo
+var relato := {}                ## para o robô: o que o outro computador diz que está vendo
 var bonecos := {}               ## peer -> Personagem remoto
 var carros := {}                ## "peer:chave" -> Carro remoto
 var _alvo := {}                 ## peer -> último pacote
@@ -33,7 +35,7 @@ static func ler_linha() -> void:
 		modo = "entrar"
 		if i + 1 < a.size() and a[i + 1].count(".") == 3:
 			ip = a[i + 1]
-	for t in ["andar", "dirigir", "missao", "parado"]:
+	for t in ["andar", "dirigir", "missao", "parado", "mundo"]:
 		if ("rede_" + t) in a:
 			teste = t
 
@@ -49,6 +51,10 @@ func _ready() -> void:
 		modo = ""
 		return
 	multiplayer.multiplayer_peer = peer
+	mundo = RedeMundo.new()
+	mundo.rede = self
+	mundo.jogo = jogo
+	add_child(mundo)
 	if modo == "hospedar":  # responde a quem procura partida na mesma rede
 		var casa := RedeCasa.new()
 		casa.hospeda = true
@@ -56,7 +62,9 @@ func _ready() -> void:
 		add_child(casa)
 	multiplayer.peer_connected.connect(_chegou)
 	multiplayer.peer_disconnected.connect(_saiu)
-	multiplayer.connected_to_server.connect(func(): mudou.emit("Entrou na partida."))
+	multiplayer.connected_to_server.connect(func():
+		mundo.refletir(true)
+		mudou.emit("Entrou na partida."))
 	# a missão é de todos: quem começa, avança, pega item ou termina conta para os outros
 	Partida.missao_comecou.connect(_contar.bind("missao"))
 	Partida.avancou.connect(func(tipo, alvo, de): _contar(Partida.missao, "avanco", [tipo, alvo, de]))
@@ -162,8 +170,11 @@ func _nome(peer: int) -> String:
 	return Partida.personagens.get(b.id, {}).get("nome", b.id) if b else "Alguém"
 
 func _saiu(peer: int) -> void:
+	if is_instance_valid(mundo):
+		mundo.saiu(peer)
 	if bonecos.has(peer):
 		var b: Personagem = bonecos[peer]
+		Partida.convidados.erase(b)
 		if b.carro:
 			b.sair()
 		b.queue_free()
@@ -178,6 +189,9 @@ func _saiu(peer: int) -> void:
 func _limpar() -> void:
 	for p in bonecos.keys():
 		_saiu(p)
+	if is_instance_valid(mundo):
+		mundo.refletir(false)
+	Partida.em_rede = false
 	multiplayer.multiplayer_peer = null
 	modo = ""
 
@@ -188,6 +202,9 @@ func _physics_process(dt: float) -> void:
 	_jogar_sozinho()
 	if not ligada():
 		return
+	Partida.em_rede = not multiplayer.is_server() or not bonecos.is_empty()
+	if Partida.em_rede and get_tree().paused:  # alguém entrou com o meu menu aberto: o mundo volta a andar
+		Partida.pausar(true)
 	_envio += dt
 	if _envio >= ENVIO:
 		_envio = 0.0
@@ -200,7 +217,8 @@ func _physics_process(dt: float) -> void:
 func _pacote() -> Dictionary:
 	var j := jogo.jogador
 	var d := {"id": j.id, "p": j.global_position, "r": j.rotation.y, "v": Vector2(j.get_real_velocity().x, j.get_real_velocity().z).length(),
-		"a": j.acao, "k": clampf(j._t / j._dura, 0.0, 1.0), "m": j.comando.mover, "h": j.vida}
+		"a": j.acao, "k": clampf(j._t / j._dura, 0.0, 1.0), "m": j.comando.mover, "h": j.vida,
+		"o": j.comando.olhar, "b": j.barulho, "g": j.comando.agachar, "l": j.lanterna.visible, "i": j.efeitos.tem("invisivel") or j.em_cena, "n": j.efeitos.tem("passinho")}
 	if j.carro:
 		var c := j.carro
 		d["c"] = {"chave": c.get_instance_id(), "tipo": c.tipo, "cor": c.cor, "t": c.global_transform, "vel": c.velocidade,
@@ -229,6 +247,8 @@ func _estado(d: Dictionary) -> void:
 		b.add_child(nome)
 		b.apanhou_remoto.connect(func(q, v, forte): _apanhou.rpc_id(peer, q, v, forte))
 		bonecos[peer] = b
+		if multiplayer.is_server():
+			Partida.convidados.append(b)
 		mudou.emit("%s entrou na partida." % nome.text)
 	var b: Personagem = bonecos[peer]
 	if b.id != str(d.id):
@@ -247,7 +267,19 @@ func _seguir(peer: int, dt: float) -> void:
 	var k := 1.0 - exp(-dt * 14.0)
 	b.comando.mover = d.get("m", Vector2.ZERO)
 	b.vida = float(d.get("h", 100.0))
-	if d.has("c"):
+	b.comando.olhar = float(d.get("o", 0.0))  # os inspetores de quem hospeda ouvem e veem por aqui
+	b.comando.agachar = bool(d.get("g", false))
+	b.comando.correr = b.remoto_vel > 4.0
+	b.barulho = float(d.get("b", 0.0))
+	if d.get("i", false):
+		b.efeitos.por("invisivel", 0.3)
+	if d.get("n", false):
+		b.efeitos.por("passinho", 0.3)
+	if not d.has("c"):
+		b.efeitos.passar(dt)
+		b.lanterna.visible = bool(d.get("l", false))
+		b.apontar_lanterna(-0.1)
+	if d.has("c") and not mundo.voltou(peer, int(d.c.chave)):
 		var c := _carro(peer, d.c)
 		var t: Transform3D = d.c.t
 		if c.global_position.distance_to(t.origin) > 12.0:
@@ -272,6 +304,11 @@ func _seguir(peer: int, dt: float) -> void:
 		b.sair()
 		c.ligado = false
 		c.velocidade = 0.0
+		if not multiplayer.is_server() and not c is Aeronave and not c is Barco:  # o largado volta pelo mundo de quem hospeda
+			for x in carros.keys():
+				if carros[x] == c:
+					carros.erase(x)
+			c.queue_free()
 	var p: Vector3 = d.p
 	if b.global_position.distance_to(p) > 8.0:
 		b.global_position = p
@@ -292,6 +329,7 @@ func _carro(peer: int, c: Dictionary) -> Carro:
 		n.cor = c.cor
 		n.remoto = true
 		jogo.add_child(n)
+		mundo.ouvir_trancos(n)
 		n.global_transform = c.t
 		n.reset_physics_interpolation()
 		carros[k] = n
@@ -303,6 +341,9 @@ func _jogar_sozinho() -> void:
 		return
 	var j := jogo.jogador
 	if teste == "parado":
+		return
+	if teste == "mundo":
+		_testar_mundo()
 		return
 	if teste == "missao":
 		if ligada() and _sozinho == 0 and _t > 5.0:
@@ -317,9 +358,70 @@ func _jogar_sozinho() -> void:
 			Partida.aconteceu(p.tipo, p.alvo)
 		return
 	if teste == "dirigir" and not j.carro and _t > 2.0:
-		var c := jogo.transito.mais_perto(j.global_position, 60.0)
+		var c := _com_rua_livre(j.global_position)
 		if c:
 			jogo.transito.largar(c)
 			j.entrar(c)
+	jogo.local.set_physics_process(false)  # sem isto o teclado, parado, apagava o que se escreve aqui antes de o carro ler
 	j.comando.mover = Vector2(0.3 if j.carro else 0.0, 0.7 if j.carro else 1.0)
-	j.comando.olhar = j.rotation.y
+	var travou := not j.carro and _t > 1.0 and Vector2(j.get_real_velocity().x, j.get_real_velocity().z).length() < 1.7
+	j.comando.olhar = j.rotation.y + (0.5 if travou else 0.0)  # deu de cara com alguma coisa: vira até achar caminho
+
+# ---------- para o robô ----------
+
+func _com_rua_livre(p: Vector3) -> Carro:
+	## O carro mais perto sem outro colado nele: quem sai do meio da fila só empurra o da frente.
+	var todos := get_tree().get_nodes_in_group("carros").filter(func(c): return not c.motorista and not c is Barco and not c is Aeronave and c.global_position.distance_to(p) < 90.0)
+	todos.sort_custom(func(a, b): return a.global_position.distance_squared_to(p) < b.global_position.distance_squared_to(p))
+	for c: Carro in todos:
+		if c.mundo_id > 0 and not todos.any(func(o): return o != c and o.global_position.distance_to(c.global_position) < 14.0):
+			return c
+	return null
+
+@rpc("any_peer", "reliable")
+func _relatou(d: Dictionary) -> void:
+	relato = d
+
+@rpc("any_peer", "reliable")
+func _mandou_fazer(o_que: String, n: int) -> void:
+	## O robô de quem hospeda pede ao outro computador uma ação de jogador. Só vale com "rede_mundo".
+	if teste != "mundo":
+		return
+	var j := jogo.jogador
+	match o_que:
+		"pegar":  # como quem aperta E do lado do carro
+			if mundo.carros.has(n):
+				var c: Carro = mundo.carros[n].c
+				j.global_position = c.global_position - c.global_basis.x * (c.dados.W / 2 + 0.6) + Vector3(0, 0.2, 0)
+				j.reset_physics_interpolation()
+				jogo.usar()
+		"largar":
+			if j.carro:
+				j.carro.velocidade = 0.0
+				j.carro.lateral = 0.0
+				jogo.usar()
+		"socar":
+			if mundo.gente.has(n):
+				jogo.gente.levar_golpe(mundo.gente[n].no, Vector3.FORWARD, j)
+		"empurrar":
+			if mundo.carros.has(n):
+				mundo.carros[n].c.empurrar(Vector3(0, 0, 6), mundo.carros[n].c.global_position)
+		"inspetor":
+			if mundo.inspetores.has(n):
+				mundo.inspetores[n].i.derrubar(6.0, Vector3.FORWARD)
+		"menu":
+			jogo.tela.abrir_mapa(n == 1)
+
+func _testar_mundo() -> void:
+	if not ligada() or Engine.get_physics_frames() % 15:
+		return
+	var d := {"carros": {}, "gente": {}, "inspetores": {}, "procurado": Partida.procurado, "sinal": jogo.cidade._t, "viaturas": jogo.transito.viaturas.size(),
+		"meus": jogo.transito._parados.size(), "no_carro": jogo.jogador.carro != null, "parado": Partida.parado, "pausa": get_tree().paused, "quadro": Engine.get_physics_frames()}
+	for n in mundo.carros:
+		if is_instance_valid(mundo.carros[n].c):
+			d.carros[n] = [mundo.carros[n].c.global_position, mundo.carros[n].c.tipo]
+	for n in mundo.gente:
+		d.gente[n] = [mundo.gente[n].no.global_position, mundo.gente[n].marcas]
+	for n in mundo.inspetores:
+		d.inspetores[n] = [mundo.inspetores[n].i.global_position, mundo.inspetores[n].i._caido, mundo.inspetores[n].i.estado]
+	_relatou.rpc_id(1, d)

@@ -2,6 +2,8 @@ class_name Inspetor
 extends CharacterBody3D
 ## O inspetor: patrulha, escuta, procura e persegue.
 
+signal sofreu(i: Inspetor, o_que: String, dados: Array)  ## só no espelho: o que fizeram com ele aqui vai para quem hospeda
+
 enum Estado { DORMINDO, PATRULHA, INVESTIGA, PERSEGUE }
 
 const VISAO := 13.0
@@ -12,6 +14,7 @@ var estado := Estado.DORMINDO
 var na_rua := false  ## na rua ele anda em linha reta; no colégio usa os caminhos
 var rota: Array[Vector3] = []
 var presa: Personagem
+var espelho := false ## em quem entrou numa partida: quem manda nele é o computador de quem hospeda
 var _visual: Node3D
 var _anim: Animador
 var _nav := NavigationAgent3D.new()
@@ -57,6 +60,8 @@ func _ready() -> void:
 	efeitos.acabou.connect(_desencantar)
 
 func dormir() -> void:
+	if espelho:
+		return
 	efeitos.limpar()
 	estado = Estado.DORMINDO
 	visible = false
@@ -85,6 +90,12 @@ func ameaca() -> bool:
 
 func enfeiticar(nome: String, dura: float, quem: Node3D = null) -> void:
 	## Um poder pegou nele. Só um tira ele do ar por vez; "lento" soma com os outros.
+	if espelho:
+		sofreu.emit(self, "feitico", [nome, dura])
+		return
+	_enfeiticar(nome, dura, quem)
+
+func _enfeiticar(nome: String, dura: float, quem: Node3D = null) -> void:
 	if estado == Estado.DORMINDO or efeitos.tem("banido"):
 		return
 	if nome != "lento":
@@ -151,6 +162,9 @@ func _canto_longe() -> Vector3:
 
 func derrubar(dura: float, empurra: Vector3) -> void:
 	## Vai ao chão de uma vez, sem contar socos.
+	if espelho:
+		sofreu.emit(self, "derrubar", [dura, empurra])
+		return
 	if estado == Estado.DORMINDO or efeitos.tem("banido"):
 		return
 	for n in ["encantado", "dancando", "congelado", "distraido"]:
@@ -228,6 +242,8 @@ func _mover(dir: Vector3, v: float, dt: float) -> void:
 	_anim.atualizar(dt, Vector2(get_real_velocity().x, get_real_velocity().z).length())
 
 func acordar() -> void:
+	if espelho:
+		return
 	estado = Estado.PATRULHA
 	visible = true
 	collision_layer = 4
@@ -250,6 +266,9 @@ func levar_golpe(d: Vector3, forte: bool, quem: Node3D) -> void:
 
 func ouvir(p: Vector3) -> void:
 	## Um barulho longe dos passos de alguém: vai ver o que é.
+	if espelho:
+		sofreu.emit(self, "ouvir", [p])
+		return
 	if estado in [Estado.PATRULHA, Estado.INVESTIGA] and not perdido() and not _caido:
 		estado = Estado.INVESTIGA
 		_espera = 0.0
@@ -257,6 +276,9 @@ func ouvir(p: Vector3) -> void:
 
 func atingir(d: Vector3, dano: int, empurra: float, quem: Node3D) -> void:
 	## Ele não é gente: soco e tiro atrasam, não acabam. Cinco derrubam por 7 segundos.
+	if espelho:
+		sofreu.emit(self, "golpe", [d, dano, empurra])
+		return
 	if estado == Estado.DORMINDO or _caido:
 		return
 	_aguenta -= dano
@@ -275,7 +297,7 @@ func _chegou() -> bool:
 	return global_position.distance_to(_nav.target_position) < 1.2 if na_rua else _nav.is_navigation_finished()
 
 func _physics_process(dt: float) -> void:
-	if estado == Estado.DORMINDO:
+	if espelho or estado == Estado.DORMINDO:
 		return
 	efeitos.passar(dt)
 	if efeitos.tem("banido"):

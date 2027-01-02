@@ -33,7 +33,12 @@ func _em_ordem() -> void:
 	_confere(Paginas.estado("estacao_velha").begins_with("Depois de"), "a lista diz depois de qual", Paginas.estado("estacao_velha"))
 
 func _souza_preso() -> void:
-	_confere(not Jogo.liberado("souza") and Jogo.liberado("kevin"), "o Souza começa sumido")
+	_confere(Jogo.liberado("souza"), "o Souza joga desde o começo")
+	jogo.trocar("souza")
+	_confere(jogo.jogador.id == "souza", "e dá para trocar para ele")
+	jogo.trocar("danilo")
+	Partida.personagens.souza.sumido = true  # o sumiço continua guardado para quando o jogo estiver completo
+	_confere(not Jogo.liberado("souza") and Jogo.liberado("kevin"), "ligado nos dados, o Souza começa sumido")
 	var e := InputEventKey.new()
 	e.keycode = KEY_0
 	e.pressed = true
@@ -58,6 +63,7 @@ func _souza_solto() -> void:
 		jogo.chamar_turma()
 		veio += int(jogo.turma.any(func(a): return a.id == "souza"))
 	_confere(veio > 0, "o Souza vem com a turma", "%d de 12" % veio)
+	Partida.personagens.souza.sumido = false
 	jogo.trocar("danilo")
 
 func _comeca(id: String) -> int:

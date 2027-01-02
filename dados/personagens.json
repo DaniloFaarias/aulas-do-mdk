@@ -59,6 +59,7 @@
  "souza": {
   "nome": "Souza",
   "papel": "O sumido",
+  "sumido": false,
   "jeito": "Vilão burocrático. Fala por todo mundo, cria regra para tudo e não aguenta silêncio.",
   "modelo": "souza"
  }

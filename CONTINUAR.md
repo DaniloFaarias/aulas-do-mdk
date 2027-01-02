@@ -52,18 +52,20 @@ O Danilo voltou a trabalhar na sessão do Claude Code na nuvem. Tudo abaixo est�
 
 ### Testes
 - Rode primeiro: `NP=4 bash ferramentas/robo.sh "$PWD" /tmp/robo pista nova voo sons frota gente_variada controle salvos carros mapa`, e depois as sete de `transito`, `peso`, `rua` e `quebrada` (a gente variada pode pesar).
-- `rede` falha às vezes sob carga (o segundo jogo anda reto e bate na parede; ver diário). Não rode duas `rede` ao mesmo tempo (porta 7777).
+- `rede` falha às vezes sob carga (o segundo jogo anda reto e bate na parede; ver diário). Não rode `rede` e `junto` ao mesmo tempo (porta 7777).
 - Continuam instáveis os da tabela acima.
 
 ### Fila do Danilo, nesta ordem
 1. ~~Atualização automática~~: feita em 01/01 à noite. Falta ver a primeira troca num Windows de verdade.
 2. ~~Bugs~~: tiro lançando o carro e IP da rede de casa, corrigidos. Com diálogo o carro não voou em nenhum teste: perguntar ao Danilo em qual missão. Falta testar a rede de casa em dois computadores.
-3. **Mundo igual no multiplayer:** hoje cada um vê seu próprio trânsito, gente e polícia; o Danilo quer quem hospeda como dono do estado.
+3. ~~Mundo igual no multiplayer~~: quem hospeda é o dono do mundo (`rede_mundo.gd`, parte `junto`). Testado com dois jogos no mesmo computador; falta em dois computadores. O que ainda é de cada um está em `docs/ETAPAS.md`, item 7.
+- **Para a próxima versão:** boneco da turma que desmonta em peças ao cair sem vida, com animação e som (`docs/DEPOIS.md`).
 4. **Controle igual ao GTA 5**, cobrindo tudo, e o HUD trocando as teclas pelos botões do controle quando ele é usado.
-5. **Códigos como no San Andreas**, digitados no jogo; um deles libera o Souza (modo livre). O Souza hoje volta na missão do palanque.
+5. **Códigos como no San Andreas**, digitados no jogo. O Souza já joga desde o começo (02/01); quando o jogo estiver completo, ele volta a sumir por períodos (`"sumido"` em `dados/personagens.json`).
 6. **Jocar**, o carro secreto do Jojo: esportivo blindado preto fosco, rodas grandes de terreno, para-choque de impulsão com ganchos cobre, luzes laranja; espinhos nas rodas, canhão no teto que solta band-aid gigante e trava o carro atingido, turbo curto com tanque de oxigênio hospitalar, garagem atrás do hospital liberada por código. Nada do Batman (nome, morcego, desenho).
 7. **Fliperama com minijogos originais** no estilo retrô, com a turma (sem emulador nem jogo de outras empresas).
 8. **Vozes pelo ElevenLabs:** vozes prontas, sem clonar a voz de ninguém, cuidando para não soar artificial; passar a contagem de caracteres antes de gerar. Nunca pôr a chave da API no chat nem no repositório.
+9. **Sons do jogo** (carro, passos e o resto), junto com a dublagem: o Danilo achou muito ruins. Quase todos são feitos por código (`SonsFeitos`); trocar por gravação de verdade. CC0 já achados no OpenGameArt, ainda não baixados nem ouvidos: `racing-car-engine-sound-loops`, `car-engine-start-01`, `cardoorsfx`, `fantozzis-footsteps-grasssand-stone`, `footsteps-0`, `37-hitspunches`, `swishes-sound-pack`, `crash-collision`, `high-traffic-road-sounds`, `crickets-ambient-noise-loopable`.
 - Nos avisos, não mandar o link do zip toda vez: só dizer que o release novo foi publicado.
 
 ## Próximo passo

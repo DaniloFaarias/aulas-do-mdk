@@ -22,6 +22,9 @@ const FUMACA := 45.0      ## soma dos trancos que faz o motor fumar
 static var tipos: Dictionary = {}
 static var noite := 0.0    ## 0 = dia, 1 = noite fechada; quem cuida da partida escreve aqui
 
+signal empurrado(c: Carro, v: Vector3, onde: Vector3)  ## só no remoto: o tranco vai para o computador que manda nele
+signal amassou(c: Carro, v: Vector3, onde: Vector3)
+
 var tipo := "hatch"
 var dados: Dictionary
 var cor := Color.WHITE
@@ -54,6 +57,7 @@ var _mola_v := Vector3.ZERO
 var nitro_t := 0.0               ## segundos de nitro que ainda faltam
 var nitro_novo := false          ## acabou de soltar uma carga; quem toca o som apaga
 var remoto := false              ## dirigido noutro computador: a Rede põe onde ele está, aqui só gira roda e acende luz
+var mundo_id := 0                ## em quem entrou na partida: o número deste carro do mundo de quem hospeda; qualquer um pode pegar
 var _chama: Node3D               ## o fogo azul do escapamento, só enquanto tem nitro
 
 static func carregar() -> void:
@@ -340,6 +344,10 @@ func _bater(ideal: Vector3) -> bool:
 func empurrar(v: Vector3, onde := Vector3.INF) -> void:
 	## Muda a velocidade de uma vez. Fora do centro, também faz rodar.
 	v = v.limit_length(TRANCO_MAIOR)
+	if remoto:
+		if v.length() > 0.3:
+			empurrado.emit(self, v, onde)
+		return
 	_mudar_plano(plano() + v)
 	tranco = maxf(tranco, v.length())
 	if onde != Vector3.INF:
@@ -353,6 +361,7 @@ func empurrar(v: Vector3, onde := Vector3.INF) -> void:
 func _estragar(v: Vector3, onde: Vector3) -> void:
 	## Lataria amassada onde bateu e, com muita pancada somada, fumaça no capô.
 	estrago += v.length()
+	amassou.emit(self, v, onde)
 	if dados.has("moto"):
 		return
 	var perto := Partida.jogadores.is_empty() or Partida.jogadores.any(func(p): return p.global_position.distance_to(global_position) < 70.0)
@@ -422,6 +431,8 @@ func _fumaca() -> CPUParticles3D:
 # ---------- capotar ----------
 
 func _batida_de_lado(v: Vector3) -> void:
+	if remoto:  # quem manda nele é que vê se capota
+		return
 	var l := Basis(Vector3.UP, rotation.y).inverse() * v
 	if absf(l.x) > DE_LADO * peca("suspensao", "de_lado") and absf(l.x) > absf(l.z):
 		capotar(_para_o_lado(v))
@@ -432,7 +443,7 @@ func _para_o_lado(v: Vector3) -> Vector3:
 
 func capotar(giro: Vector3) -> void:
 	## giro em rad/s, no mundo. Moto não capota.
-	if capotado or dados.has("moto"):
+	if capotado or remoto or dados.has("moto"):
 		return
 	var v := plano()
 	if motorista:

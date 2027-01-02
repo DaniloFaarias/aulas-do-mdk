@@ -69,6 +69,7 @@ var molhado := 0.0           ## segundos que ele ainda pinga
 var embalo := Vector3.ZERO   ## velocidade do trem que o leva; quem escreve é o Trem
 var embalo_giro := 0.0
 var remoto := false          ## é o boneco de quem joga noutro computador: a Rede move, ele só se anima
+var _musica: AudioStreamPlayer3D  ## a música do passinho, só em quem já dançou
 var remoto_vel := 0.0        ## velocidade que a Rede mandou, para o passo da animação
 var _bracada := 0.0
 var mochila: Mochila = null  ## a mochila a jato, se pegou uma
@@ -276,11 +277,27 @@ func _animar(dt: float, vel: float) -> void:
 	_anim.acao = acao
 	_anim.batendo_asas = false
 	_anim.dancando = efeitos.tem("dancando") and vel < 0.4
+	_cantar(efeitos.tem("passinho") and vel < 0.4)
 	_anim.na_prancha = efeitos.tem("surfando")
 	_anim.acao_k = clampf(_t / _dura, 0.0, 1.0)
 	_anim.no_ar = move_toward(_anim.no_ar, 1.0 if _fora > 0.08 and acao == "" else 0.0, dt * 9.0)
 	_anim.amassa = move_toward(_anim.amassa, 0.0, dt * 5.0)
 	_anim.atualizar(dt, vel, Animador.DE_PE, _agacha)
+
+func _cantar(sim: bool) -> void:
+	## O passinho do Negueba e a música dele começam e param juntos, aqui e no boneco de quem joga noutro computador.
+	if sim and not _anim.passinho:
+		if not _musica:
+			_musica = AudioStreamPlayer3D.new()
+			_musica.stream = load("res://assets/musicas/negueba_danca.ogg")
+			_musica.unit_size = 9.0
+			_musica.max_distance = 50.0
+			_musica.volume_db = -5.0
+			add_child(_musica)
+		_musica.play()
+	elif not sim and _anim.passinho:
+		_musica.stop()
+	_anim.passinho = sim
 
 func _largar_acao() -> void:
 	acao = ""

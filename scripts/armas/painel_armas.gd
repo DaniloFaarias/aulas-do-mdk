@@ -138,7 +138,7 @@ func abrir(p: Personagem) -> void:
 		return
 	fregues = p
 	visible = true
-	get_tree().paused = true
+	Partida.pausar(true)
 	armas.jogo.tela._hud.visible = false
 	_recado.text = "Setas escolhem, Enter compra, M leva munição, Esc sai."
 	_recado.modulate = Color.WHITE
@@ -148,7 +148,7 @@ func abrir(p: Personagem) -> void:
 
 func fechar() -> void:
 	visible = false
-	get_tree().paused = false
+	Partida.pausar(false)
 	armas.jogo.tela._hud.visible = true
 	if DisplayServer.get_name() != "headless":
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED

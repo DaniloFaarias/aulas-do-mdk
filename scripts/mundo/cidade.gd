@@ -116,7 +116,7 @@ func aberto(no_: Vector2i, vertical: bool) -> bool:
 
 func atualizar(dt: float, olho: Vector3, noite: float, medo: float) -> void:
 	_t += dt
-	pedacos.atualizar(Partida.jogadores.map(func(j): return j.global_position))
+	pedacos.atualizar(Partida.todos().map(func(j): return j.global_position))
 	if apagao > 0.0:  # o Danilo hackeou: poste e janela apagam
 		apagao -= dt
 		noite = 0.0

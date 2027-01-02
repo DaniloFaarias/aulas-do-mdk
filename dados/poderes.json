@@ -35,7 +35,7 @@
   {"id": "liga", "nome": "Liga da Justiça", "recarga": 12, "dura": 12, "raio": 18, "fala": "Liga da Justiça, pega!", "fala_falha": "Nenhum inspetor por perto para a Liga pegar.", "som": "poder"}
  ],
  "negueba": [
-  {"id": "rebolar", "nome": "Rebolar", "recarga": 14, "dura": 6, "raio": 10, "inspetores": 10, "pedestres": 8, "fala": "Olha o procedimento.", "som": "batidao"},
+  {"id": "rebolar", "nome": "Rebolar", "recarga": 16, "dura": 9.6, "raio": 10, "inspetores": 10, "pedestres": 8, "fala": "Olha o procedimento.", "som": "zunido"},
   {"id": "bundada", "nome": "Bundada", "recarga": 9, "raio": 5, "tonto": 5, "empurra": 10, "carro": 8, "fala": "Licença, papai!", "som": "trovao"},
   {"id": "inveja", "nome": "Inveja", "recarga": 26, "dura": 8, "raio": 13, "paga": 15, "fala": "Os cara hj sente inveja de nois.", "som": "ponto"}
  ],

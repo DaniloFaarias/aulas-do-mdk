@@ -474,7 +474,7 @@ func _bater() -> void:
 	var agora := Engine.get_physics_frames()
 	for g in ["personagens", "inimigos", "pedestres", "carros"]:
 		for q: Node3D in get_tree().get_nodes_in_group(g):
-			if q.has_meta("anteparo") or absf(q.global_position.x - n.global_position.x) + absf(q.global_position.z - n.global_position.z) > 20.0 or _levados.has(q):
+			if q.has_meta("anteparo") or q is Carro and q.remoto or jogo.transito.espelho and not q is Personagem or absf(q.global_position.x - n.global_position.x) + absf(q.global_position.z - n.global_position.z) > 20.0 or _levados.has(q):
 				continue
 			var l := volta * q.global_position
 			var larg := TremMalha.LARG / 2 + 0.35

@@ -269,10 +269,18 @@ func jogar() -> void:
 	await _poder(0)
 	await _espera(2.0)
 	_confere(i._anim.dancando and g.anim.dancando and p._anim.dancando and p.vida == 100.0, "Rebolar faz todo mundo dançar")
+	_confere(p._anim.passinho and p._musica.playing and absf(p._anim.danca_t - p._musica.get_playback_position()) < 1.5 and not g.anim.passinho, "o passinho é só dele e a música dele toca junto", "dança %.1f s" % p._anim.danca_t)
+	var trocas := 0
+	for k in 16:
+		trocas += int(Animador.lado_do_passinho(k) != Animador.lado_do_passinho(k - 1.0))
+	_confere(trocas == 10 and Animador.lado_do_passinho(0.0) != Animador.lado_do_passinho(8.0), "o pé troca cinco vezes a cada oito batidas e a volta seguinte começa do outro lado", trocas)
 	await _foto("69_rebolar", 0.5, -0.15)
+	await _espera(1.5)
+	await _foto("69_passinho", 2.9, -0.1)
 	p.comando.mover = Vector2(1, 0)
 	await _espera(0.5)
 	_confere(not p._anim.dancando and i._anim.dancando, "Negueba para de dançar quando anda")
+	_confere(not p._anim.passinho and not p._musica.playing, "e a música para com ele")
 	await _palco("negueba")
 	c = jogo.transito.criar("hatch", _arena + Vector3(0, 0.2, -8.5), 0.0)
 	i = _bicho(Vector3(1.5, 0, -6.5))
