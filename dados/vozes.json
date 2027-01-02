@@ -16,7 +16,16 @@
   "alizum": {"voz": "9LWmGINqYoKmErmJofDu", "nome": "Marlon", "taxa": 1.0},
   "dias": {"voz": "r3KkFedJ4n8aabIZ0RFQ", "nome": "Gabriel Euzébio", "taxa": 2.25},
   "souza": {"voz": "AZftAtDnuzxbjoIJP1c8", "nome": "Gustavo", "taxa": 1.0},
-  "narra": {"voz": "AZftAtDnuzxbjoIJP1c8", "nome": "Gustavo", "taxa": 1.0}
+  "narra": {"voz": "AZftAtDnuzxbjoIJP1c8", "nome": "Gustavo", "taxa": 1.0},
+  "osvaldo": {"voz": "zoe2cQFqDDW4DteHDEWI", "nome": "Manoel Lopes", "taxa": 1.0},
+  "raissa": {"voz": "5p4THmLc2S6kXKO1pOM5", "nome": "Nayara Técia", "taxa": 1.0},
+  "atendente": {"voz": "r8HSMCtN8enikEaw40jM", "nome": "Fabio Voice", "taxa": 1.0},
+  "alto_falante": {"voz": "HgkIge4RTFgkEuH0axAd", "nome": "Raul", "taxa": 1.0},
+  "marido": {"voz": "H6CTgG0uZDmiNsMwijeo", "nome": "Neto", "taxa": 1.0},
+  "mulher": {"voz": "4PNBmCCUBwRktp7B7R1y", "nome": "Larissa Diniz", "taxa": 1.0},
+  "paciente_1": {"voz": "rthJ5Dw4ng8Orz8mYafh", "nome": "Luana", "taxa": 1.0},
+  "paciente_2": {"voz": "X3j2R63Qu4Gdv6dsU2hB", "nome": "Moutella", "taxa": 1.0},
+  "paciente_3": {"voz": "362PVGN0qz9gh4Hb4qdA", "nome": "Jairo Moraes", "taxa": 1.0}
  },
  "dita": {
   "krai": "carai", "slc": "cê é louco", "bgl": "bagulho", "baguio": "bagulho", "rpz": "rapaz", "rpzd": "rapaziada",

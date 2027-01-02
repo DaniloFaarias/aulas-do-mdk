@@ -44,8 +44,8 @@ func jogar() -> void:
 	_confere(Falas.legenda("plantao_passo_01").begins_with("Paciente: "), "quem não é da turma também tem nome na legenda")
 	_confere(Falas.legenda("capacete_passo_01") == Falas.tabela.capacete_passo_01.texto, "a narração vai sem nome")
 	_confere(Falas.legenda("capacete_inicio_02", "enzo").begins_with("Enzo: "), "a fala de quem puxou a missão leva o nome dele")
-	var mudas := Falas.tabela.keys().filter(func(id): return Falas.tabela[id].quem in Jogo.TURMA + ["narra"] and Falas.tabela[id].audio == "" and Falas.tabela[id].texto.length() > 3)
-	_confere(mudas.is_empty(), "toda fala da turma tem voz", mudas.slice(0, 5))
+	var mudas := Falas.tabela.keys().filter(func(id): return Falas.tabela[id].quem != "jogador" and (Falas.tabela[id].quem != "" or Falas.tabela[id].has("nome")) and Falas.tabela[id].audio == "" and Falas.tabela[id].texto.length() > 3)
+	_confere(mudas.is_empty(), "toda fala com dono tem voz", mudas.slice(0, 5))
 	var fortes := Falas.tabela.keys().filter(func(id): return Falas.tabela[id].audio != "" and (Falas.duracao(id) < 0.4 or Falas.duracao(id) > 14.0))
 	_confere(fortes.is_empty(), "nenhuma voz curta ou comprida demais", fortes)
 	await _no_passo()
@@ -63,6 +63,8 @@ func _no_passo() -> void:
 	Partida.falou.connect(ouve)
 	sons.calar()
 	var p: Dictionary = Partida.missoes.plantao.passos.filter(func(x): return x.get("fala_id", "") == "plantao_passo_01")[0]
+	var voz_de_antes: String = Falas.tabela.plantao_passo_01.audio
+	Falas.tabela.plantao_passo_01.audio = ""
 	Partida.dizer(p)
 	_confere(ouviu == ["Paciente: Eu só espirrei."] and not sons.falando(), "passo de missão: legenda com nome, e sem voz ninguém estranha", ouviu)
 	Falas.tabela.plantao_passo_01.audio = PROVA
@@ -71,7 +73,7 @@ func _no_passo() -> void:
 	_confere(sons.falando() and jogo.tela._txt.fala.text == "Paciente: Eu só espirrei.", "com áudio, a voz toca junto da legenda")
 	Falas.tabela.plantao_passo_01.audio = "nao_existe.ogg"
 	_confere(Falas.voz("plantao_passo_01") == null and Falas.duracao("plantao_passo_01") == 0.0, "arquivo que falta não quebra nada")
-	Falas.tabela.plantao_passo_01.audio = ""
+	Falas.tabela.plantao_passo_01.audio = voz_de_antes
 	sons.calar()
 	Partida.falou.disconnect(ouve)
 

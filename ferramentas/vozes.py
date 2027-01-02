@@ -3,7 +3,8 @@
 
 Uso: pip install numpy; python3 ferramentas/vozes.py pasta_com_os_mp3   (cada um com o nome do id da fala)
 Precisa do ffmpeg. Tira o silêncio das pontas, iguala a força da voz entre os personagens (sussurro fica um
-pouco mais baixo, grito um pouco mais alto), passa por um celular as falas que são áudio, e grava em
+pouco mais baixo, grito um pouco mais alto), passa por um celular as falas que são áudio e por uma corneta
+de rua as do alto-falante, e grava em
 assets/vozes/<quem>/<id>.ogg. O texto que foi para a voz, com a direção, está em ferramentas/direcao.json.
 """
 import glob, json, os, re, subprocess, sys
@@ -16,8 +17,16 @@ FORCA = 0.13          # força média dos trechos falados
 TETO = 0.89
 
 
-def ler(arq, celular):
-    filtro = ['-af', 'highpass=f=350:p=2,lowpass=f=3200:p=2,highpass=f=300,acompressor=threshold=-22dB:ratio=5:makeup=3'] if celular else []
+CELULAR = 'highpass=f=350:p=2,lowpass=f=3200:p=2,highpass=f=300,acompressor=threshold=-22dB:ratio=5:makeup=3'
+CORNETA = 'highpass=f=450:p=2,lowpass=f=3600:p=2,equalizer=f=1500:t=q:w=1.2:g=6,acompressor=threshold=-24dB:ratio=6:makeup=4,apad=pad_dur=0.7,aecho=0.9:0.8:170|360:0.28|0.14'
+
+
+def pasta_de(f):  # quem não é da turma nem da história só tem o nome da legenda
+    return f['quem'] or f['nome'].lower()
+
+
+def ler(arq, efeito):
+    filtro = ['-af', efeito] if efeito else []
     r = subprocess.run(['ffmpeg', '-v', 'error', '-i', arq] + filtro + ['-ac', '1', '-ar', str(HZ), '-f', 'f32le', '-'], capture_output=True, check=True)
     return np.frombuffer(r.stdout, np.float32).astype(float)
 
@@ -25,7 +34,7 @@ def ler(arq, celular):
 def tratar(arq, falas, direcao):
     id_ = os.path.basename(arq)[:-4]
     f = falas[id_]
-    x = ler(arq, f['texto'].startswith('(áudio)'))
+    x = ler(arq, CELULAR if f['texto'].startswith('(áudio)') else CORNETA if f['quem'] == 'alto_falante' else '')
     w = int(0.02 * HZ)
     e = np.sqrt(np.convolve(x ** 2, np.ones(w) / w, 'same'))
     fala = e > e.max() * 0.03
@@ -41,11 +50,11 @@ def tratar(arq, falas, direcao):
     x[:m] *= np.linspace(0, 1, m)
     m = int(0.06 * HZ)
     x[-m:] *= np.linspace(1, 0, m)
-    pasta = os.path.join(RAIZ, 'assets', 'vozes', f['quem'])
+    pasta = os.path.join(RAIZ, 'assets', 'vozes', pasta_de(f))
     os.makedirs(pasta, exist_ok=True)
     subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'f32le', '-ar', str(HZ), '-ac', '1', '-i', '-', '-map_metadata', '-1', '-fflags', '+bitexact',
                     '-flags:a', '+bitexact', '-c:a', 'libvorbis', '-q:a', '3', os.path.join(pasta, id_ + '.ogg')], input=x.astype(np.float32).tobytes(), check=True)
-    return id_, f['quem'], len(x) / HZ
+    return id_, pasta_de(f), len(x) / HZ
 
 
 def main():
