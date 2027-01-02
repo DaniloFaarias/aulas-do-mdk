@@ -63,12 +63,15 @@ O Danilo dividiu o trabalho para um chat não segurar o outro. Cada um tem o seu
 | Jogo | `claude/mundo-novo` | itens 3 a 7 da fila e o release | `scripts/`, `dados/`, `testes/` |
 | Falas e sons | `claude/audio` | itens 8 e 9: legenda, dublagem e troca dos sons | `assets/sons/`, `assets/vozes/`, `dados/falas.json`, `scripts/nucleo/sons*.gd` |
 | Trailer | `claude/trailer` | roteiro de cenas, gravação dentro do jogo e montagem | `trailer/` |
-| História (ainda não aberto) | `claude/historia` | item 10, capítulo por capítulo | `dados/missoes.json`, `dados/cutscenes.json`, passos |
+| História | `claude/historia` | item 10: prólogo e capítulo 1 | `dados/missoes.json`, `dados/cutscenes.json`, `dados/capitulos.json`, passos |
 
 - Para juntar: trazer o `claude/mundo-novo` mais novo para o seu ramo, rodar as partes do robô do que mudou e só então enviar para `claude/mundo-novo`, em pedaços pequenos. Nunca forçar o envio.
 - Precisou mexer no que é de outro chat: mudança pequena, e anotar no diário.
 - Cada chat escreve o próprio diário: `docs/diario/AAAA-MM-DD-<chat>.md`.
 - O roteiro da história é do Danilo e **não entra no repositório**, que é público: nem o texto, nem o final. Ele passa por fora.
+- **O release é a beta que o pessoal testa.** O que o jogo já tem fica, e mapa, mecânicas e melhorias continuam saindo. Da história nova, **o prólogo e o capítulo 1 entram na beta**. Do capítulo 2 em diante só o Danilo vê, com senha: nada deles em nenhum ramo, commit ou diário daqui, nem pista que conte o que vem depois.
+- **História em grupo:** joga-se sozinho ou com a turma. O capítulo é de todos: o que acontece nele afeta todo mundo que está na partida, e o progresso é o de quem hospeda.
+- O Souza fica jogável na cidade livre e some só dentro da história.
 
 ### Fila do Danilo, nesta ordem
 1. ~~Atualização automática~~: feita em 01/01 à noite. Falta ver a primeira troca num Windows de verdade.
@@ -81,7 +84,7 @@ O Danilo dividiu o trabalho para um chat não segurar o outro. Cada um tem o seu
 7. **Fliperama com minijogos originais** no estilo retrô, com a turma (sem emulador nem jogo de outras empresas).
 8. **Vozes pelo ElevenLabs:** vozes prontas, sem clonar a voz de ninguém, cuidando para não soar artificial; passar a contagem de caracteres antes de gerar. Nunca pôr a chave da API no chat nem no repositório.
 9. **Sons do jogo** (carro, passos e o resto), junto com a dublagem: o Danilo achou muito ruins. Quase todos são feitos por código (`SonsFeitos`); trocar por gravação de verdade. CC0 já achados no OpenGameArt, ainda não baixados nem ouvidos: `racing-car-engine-sound-loops`, `car-engine-start-01`, `cardoorsfx`, `fantozzis-footsteps-grasssand-stone`, `footsteps-0`, `37-hitspunches`, `swishes-sound-pack`, `crash-collision`, `high-traffic-road-sounds`, `crickets-ambient-noise-loopable`.
-10. **Ampliar a história** (pedido em 02/01): o Danilo já escreveu o roteiro. Falta ele decidir os pontos levantados na análise.
+10. **Ampliar a história** (pedido em 02/01): o Danilo já escreveu o roteiro. Prólogo e capítulo 1 primeiro.
 - Nos avisos, não mandar o link do zip toda vez: só dizer que o release novo foi publicado.
 
 ## Próximo passo
