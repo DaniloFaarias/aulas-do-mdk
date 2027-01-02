@@ -270,6 +270,10 @@ func _cinema(dt: float) -> void:
 		_faixas[2].color = Color(0, 0, 0, _faixas[2].color.a)
 	_txt.legenda.text = jogo.cena.fala() if Partida.cena != "" else ""
 
+func cortar() -> void:
+	## Corta para o preto, que depois abre sozinho: esconde a mudança de lugar.
+	_faixas[2].color = Color.BLACK
+
 func clarao() -> void:
 	## Flash de foto.
 	_clarao = 1.0

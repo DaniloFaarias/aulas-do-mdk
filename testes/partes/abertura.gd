@@ -43,6 +43,37 @@ func jogar() -> void:
 	j.queue_free()
 	arvore.current_scene = era
 	await arvore.process_frame
+	await _jogo_novo(era)
+
+func _jogo_novo(era: Node) -> void:
+	## Como quem abre pela primeira vez: sem jogo salvo, a abertura entrega direto no prólogo. E recomeçar também.
+	var arvore := get_tree()
+	var antes := [Partida.arquivo, Partida.salvar]
+	Partida.arquivo = "user://robo_abertura.json"
+	DirAccess.remove_absolute(Partida.arquivo)
+	Partida.salvar = true
+	Partida.feitas = []
+	var a: Abertura = (load("res://cenas/abertura.tscn") as PackedScene).instantiate()
+	add_child(a)
+	await _espera(0.5)
+	var c := a.cartazes
+	var t := 0.0
+	while is_instance_valid(c) and t < 60.0:
+		await arvore.process_frame
+		t += get_process_delta_time()
+	await _espera(1.0)
+	_confere(Partida.cena == "prologo_role_inicio" and Partida.missao == "prologo_role", "sem jogo salvo, abre direto no prólogo", [Partida.cena, Partida.missao])
+	await _foto_daqui("abertura_prologo")
+	arvore.reload_current_scene()
+	await _espera(2.0)
+	_confere(arvore.current_scene is Jogo and Partida.cena == "prologo_role_inicio", "recomeçar também cai no prólogo", [Partida.cena, Partida.missao])
+	arvore.current_scene.queue_free()
+	arvore.current_scene = era
+	await arvore.process_frame
+	DirAccess.remove_absolute(Partida.arquivo)
+	Partida.arquivo = antes[0]
+	Partida.salvar = antes[1]
+	Partida.zerar()
 
 func _foto_daqui(nome: String) -> void:
 	if not fotos:

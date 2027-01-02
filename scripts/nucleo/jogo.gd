@@ -175,6 +175,8 @@ func _ready() -> void:
 	if Abertura.aviso != "":  # a atualização não deu certo: conta uma vez
 		tela.falar(Abertura.aviso, 9.0)
 		Abertura.aviso = ""
+	if get_parent() == get_tree().root and not get_tree().root.get_children().any(func(n): return n is Cartazes):
+		historia.abrir.call_deferred()  # recomeçou ou trocou de jogo salvo: a abertura, que faria isto, não passa de novo
 
 func _marcador(p: Vector3, cor: Color) -> MeshInstance3D:
 	var m := MeshInstance3D.new()

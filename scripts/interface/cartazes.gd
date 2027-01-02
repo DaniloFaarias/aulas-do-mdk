@@ -150,6 +150,7 @@ func esperar(jogo: Jogo) -> void:
 	jogo.local.process_mode = Node.PROCESS_MODE_DISABLED
 	jogo.jogador.em_cena = true
 	set_meta("jogo", jogo)
+	jogo.historia.preparar()
 	for i in 30:               # meio segundo para o chão, o trânsito e as sombras aparecerem
 		await get_tree().process_frame
 	pronto = true
@@ -166,3 +167,4 @@ func _entregar() -> void:
 	jogo.tela._fala_t = maxf(jogo.tela._fala_t, 9.0)   # o recado de boas-vindas começa a contar agora
 	jogo.tela._grande_t = 5.0
 	jogo.tela._versao_t = 15.0
+	jogo.historia.abrir()

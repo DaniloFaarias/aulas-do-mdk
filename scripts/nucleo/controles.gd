@@ -21,10 +21,10 @@ const TECLAS := {
 ## Controle de videogame, com os botões onde o GTA 5 põe (nomes do Xbox; no de PlayStation mudam só os desenhos).
 ## Alguns botões servem a duas ações: quem decide é onde se está (a pé, no carro, voando), em jogador_local.gd.
 const BOTOES := {
-	"correr": [JOY_BUTTON_A], "nitro": [JOY_BUTTON_A], "jato_desce": [JOY_BUTTON_A], "pular_cena": [JOY_BUTTON_A], "menu_ok": [JOY_BUTTON_A],
+	"esquivar": [JOY_BUTTON_A], "mergulhar": [JOY_BUTTON_A], "nitro": [JOY_BUTTON_A], "jato_desce": [JOY_BUTTON_A], "pular_cena": [JOY_BUTTON_A], "menu_ok": [JOY_BUTTON_A],
 	"pular": [JOY_BUTTON_X], "jato_sobe": [JOY_BUTTON_X], "menu_extra": [JOY_BUTTON_X],
 	"golpear": [JOY_BUTTON_B], "recarregar": [JOY_BUTTON_B], "voltar": [JOY_BUTTON_B], "usar": [JOY_BUTTON_Y],
-	"esquivar": [JOY_BUTTON_RIGHT_SHOULDER], "freio_mao": [JOY_BUTTON_RIGHT_SHOULDER], "mergulhar": [JOY_BUTTON_RIGHT_SHOULDER],
+	"correr": [JOY_BUTTON_RIGHT_SHOULDER], "freio_mao": [JOY_BUTTON_RIGHT_SHOULDER],  # correr no RB e rolar no A: pedido do Danilo
 	"arma_roda": [JOY_BUTTON_LEFT_SHOULDER], "canhao": [JOY_BUTTON_LEFT_SHOULDER], "aba_anterior": [JOY_BUTTON_LEFT_SHOULDER], "aba_proxima": [JOY_BUTTON_RIGHT_SHOULDER],
 	"agachar_troca": [JOY_BUTTON_LEFT_STICK], "buzina": [JOY_BUTTON_LEFT_STICK], "olhar_tras": [JOY_BUTTON_RIGHT_STICK],
 	"poder_1": [JOY_BUTTON_DPAD_UP], "poder_2": [JOY_BUTTON_DPAD_LEFT], "poder_3": [JOY_BUTTON_DPAD_RIGHT],
@@ -48,10 +48,10 @@ const EIXOS := {
 ## Como cada ação se chama na tela: [no teclado, no controle]. Os textos do jogo citam a ação entre chaves,
 ## "{usar} entra nos carros", e texto() troca pelo nome certo para quem está jogando agora.
 const NOMES := {
-	"andar": ["W A S D", "LS"], "olhar": ["Mouse", "RS"], "correr": ["Shift", "A"], "pular": ["Espaço", "X"], "usar": ["E", "Y"],
-	"golpear": ["clique", "B"], "esquivar": ["botão direito", "RB"], "mirar": ["botão direito", "LT"], "atirar": ["clique", "RT"],
+	"andar": ["W A S D", "LS"], "olhar": ["Mouse", "RS"], "correr": ["Shift", "RB"], "pular": ["Espaço", "X"], "usar": ["E", "Y"],
+	"golpear": ["clique", "B"], "esquivar": ["botão direito", "A"], "mirar": ["botão direito", "LT"], "atirar": ["clique", "RT"],
 	"recarregar": ["N", "B"], "arma_troca": ["roda do mouse", "LB"], "arma_roda": ["B", "LB"], "arma_guardar": ["Z", "LB"],
-	"agachar": ["Ctrl", "L3"], "mergulhar": ["Ctrl", "RB"], "olhar_tras": ["botão do meio", "R3"], "ver_poderes": ["Alt", "LT"],
+	"agachar": ["Ctrl", "L3"], "mergulhar": ["Ctrl", "A"], "olhar_tras": ["botão do meio", "R3"], "ver_poderes": ["Alt", "LT"],
 	"poder_1": ["Q", "CIMA"], "poder_2": ["R", "ESQ"], "poder_3": ["V", "DIR"], "bico": ["V", "DIR"],
 	"lanterna": ["F", "BAIXO"], "roda_turma": ["números", "BAIXO+"], "turma": ["G", "VIEW"], "dormir": ["T", "VIEW+"], "mapa": ["M", "MENU"],
 	"acelerar": ["W", "RT"], "re": ["S", "LT"], "freio_mao": ["Espaço", "RB"], "nitro": ["Shift", "A"], "buzina": ["H", "L3"], "canhao": ["clique", "LB"],

@@ -1,5 +1,5 @@
 extends ParteRobo
-## Controle de videogame, com os botões onde o GTA 5 põe: A corre, X pula, B soca, RB esquiva, L3 agacha, Y entra no
+## Controle de videogame, com os botões onde o GTA 5 põe: RB corre, X pula, B soca, A rola, L3 agacha, Y entra no
 ## carro, RT acelera e LT freia, Menu abre o mapa e B fecha. E a tela troca as teclas pelos botões. Os eventos vão pela fila de entrada, como os de um controle.
 
 func _init() -> void:
@@ -85,7 +85,13 @@ func jogar() -> void:
 		_eixo(JOY_AXIS_TRIGGER_RIGHT, 1.0)
 		await _espera(1.5)
 		_confere(c.velocidade > 3.0, "gatilho direito acelera", "%.1f m/s, em %s, pedal %.2f, %s" % [c.velocidade, c.global_position, j.comando.mover.y, _esbarra(c)])
+		_eixo(JOY_AXIS_LEFT_Y, 1.0)
+		await _espera(0.1)
+		_confere(j.comando.mover.y > 0.9, "a alavanca para baixo não freia", j.comando.mover)
 		_eixo(JOY_AXIS_TRIGGER_RIGHT, 0.0)
+		await _espera(0.1)
+		_confere(j.comando.mover.y == 0.0, "sem gatilho, o carro só rola", j.comando.mover)
+		_eixo(JOY_AXIS_LEFT_Y, 0.0)
 		_eixo(JOY_AXIS_TRIGGER_LEFT, 1.0)
 		var tf := 0.0
 		while c.velocidade > 0.3 and tf < 4.0:
@@ -128,10 +134,10 @@ func _a_pe(j: Personagem, l: JogadorLocal) -> void:
 	var fez := []
 	var ouve := func(nome): fez.append(nome)
 	j.agiu.connect(ouve)
-	_aperta(JOY_BUTTON_A, true)
+	_aperta(JOY_BUTTON_RIGHT_SHOULDER, true)
 	await _espera(0.1)
-	_confere(j.comando.correr, "A corre")
-	_aperta(JOY_BUTTON_A, false)
+	_confere(j.comando.correr, "RB corre")
+	_aperta(JOY_BUTTON_RIGHT_SHOULDER, false)
 	await _botao(JOY_BUTTON_LEFT_STICK)
 	await _espera(0.3)
 	_confere(j.comando.agachar, "L3 agacha e fica agachado")
@@ -149,9 +155,9 @@ func _a_pe(j: Personagem, l: JogadorLocal) -> void:
 	_confere("soco" in fez, "de mãos vazias, o gatilho direito também soca", fez)
 	fez.clear()
 	j.folego = 100.0
-	await _botao(JOY_BUTTON_RIGHT_SHOULDER)
+	await _botao(JOY_BUTTON_A)
 	await _espera(1.0)
-	_confere("recuo" in fez or "esquiva" in fez, "RB esquiva", fez)
+	_confere("recuo" in fez or "esquiva" in fez, "A rola no chão", fez)
 	j.agiu.disconnect(ouve)
 	# seta para baixo: toque é a lanterna, segurar é trocar de personagem
 	var luz := j.lanterna.visible

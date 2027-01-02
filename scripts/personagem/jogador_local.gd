@@ -149,7 +149,7 @@ func _unhandled_input(e: InputEvent) -> void:
 	elif e.is_action_pressed("golpear"):
 		alvo.comando.golpear = true
 	elif e.is_action_pressed("esquivar"):
-		alvo.comando.esquivar = true
+		alvo.comando.esquivar = not (alvo.mochila and alvo.mochila.ligada)  # no jetpack o mesmo botão desce
 	elif e.is_action_pressed("pular") and not alvo.carro:
 		alvo.comando.pular = true
 	elif e.is_action_pressed("usar"):
@@ -228,8 +228,8 @@ func _physics_process(dt: float) -> void:
 	c.mover = Vector2(Input.get_axis("esquerda", "direita"), Input.get_axis("tras", "frente"))
 	var pedal := Input.get_action_strength("acelerar") - Input.get_action_strength("re")
 	var voa := alvo.carro is Aeronave
-	if alvo.carro and not voa and absf(pedal) > 0.05:  # no controle, o carro anda pelos gatilhos
-		c.mover.y = clampf(pedal, -1.0, 1.0)
+	if alvo.carro and not voa and (Controles.no_controle or absf(pedal) > 0.05):
+		c.mover.y = clampf(pedal, -1.0, 1.0)  # no controle, só os gatilhos andam: a alavanca um pouco torta na curva freava o carro
 	# no helicóptero, Espaço e gatilho direito sobem; no jetpack o gatilho é da arma, e quem sobe é o botão do pulo
 	c.subir = Input.get_axis("descer", "subir") if alvo.carro else Input.get_axis("jato_desce", "jato_sobe")
 	var olho := Vector2(Input.get_axis("olhar_esquerda", "olhar_direita"), Input.get_axis("olhar_cima", "olhar_baixo"))

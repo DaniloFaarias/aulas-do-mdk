@@ -159,7 +159,87 @@ func _comecou(id: String) -> void:
 	if Partida.missoes[id].has("sede"):
 		Partida.sede = 0.2
 
-func _acabou(_id: String, _ok: bool) -> void:
+# ---------- a ordem da história ----------
+
+const RESPIRO := 4.0          ## segundos entre o fim de uma missão e o começo da que ela puxa
+var _puxa := ""               ## a que vem sozinha a seguir
+var _puxa_t := 0.0
+
+func proxima() -> String:
+	## A próxima missão dos capítulos que dá para fazer; vazio quando acabaram.
+	for c in Partida.historia.ordem:
+		for m in Partida.historia.capitulos[c].missoes:
+			if not m in Partida.feitas and Partida.falta_antes(m) == "":
+				return m
+	return ""
+
+func jogo_novo() -> bool:
+	## Ninguém fez nada ainda: o jogo abre direto no prólogo. O robô e o trailer, que não salvam, ficam de fora.
+	return Partida.salvar and Partida.feitas.is_empty() and Partida.missao == "" and Rede.modo == "" and jogo.cidade is CidadeNova
+
+func preparar() -> void:
+	## Ainda atrás da abertura: já põe quem joga no lugar da primeira cena, para o chão estar montado.
+	if jogo_novo():
+		_ir_para(proxima())
+
+func abrir() -> void:
+	## A abertura saiu da frente.
+	if jogo_novo():
+		_comecar_sozinha(proxima())
+	else:
+		_apontar("A história segue no ponto marcado no mapa: %s.")
+
+func _ir_para(id: String) -> void:
+	var o: Vector3 = jogo.cidade.pontos[Partida.missoes[id].inicio]
+	var p := jogo.jogador
+	if p.carro:
+		p.sair()
+	jogo.cidade.pedacos.garantir(o, 60.0)
+	p.global_position = o + Vector3(0, 0.2, 0)
+	p.velocity = Vector3.ZERO
+	p.reset_physics_interpolation()
+
+func _comecar_sozinha(id: String) -> void:
+	_ir_para(id)
+	Partida.procurado = 0.0
+	Partida.comecar(id, jogo.jogador)
+
+func _apontar(texto: String) -> void:
+	## Traça no radar o caminho até a próxima da história.
+	var id := proxima()
+	if id == "" or Partida.em_rede or Partida.missao != "" or not jogo.cidade is CidadeNova:
+		return
+	jogo.tela.ponto = jogo.cidade.pontos[Partida.missoes[id].inicio]
+	jogo.tela.falar(texto % Partida.missoes[id].titulo, 9.0)
+
+func _seguir_a_historia(dt: float) -> void:
+	if _puxa == "" or Partida.cena != "":
+		return
+	if Partida.missao != "" or Partida.em_rede or jogo.jogador.vida <= 0.0:
+		_puxa = ""
+		return
+	_puxa_t -= dt
+	if _puxa_t > 0.0:
+		return
+	var id := _puxa
+	_puxa = ""
+	var e: Dictionary = {}
+	for k in Partida.historia.emenda:
+		if Partida.historia.emenda[k] is Dictionary and Partida.historia.emenda[k].para == id:
+			e = Partida.historia.emenda[k]
+	if e.has("hora"):
+		jogo.ceu.hora = float(e.hora)
+	jogo.tela.cortar()
+	_comecar_sozinha(id)
+
+func _acabou(id: String, ok: bool) -> void:
+	if Partida.capitulo_de(id) != "" and not Partida.em_rede and manda():
+		var e: Dictionary = Partida.historia.emenda.get(id, {})
+		if ok and e.has("para") and not e.para in Partida.feitas and Partida.falta_antes(e.para) == "":
+			_puxa = e.para
+			_puxa_t = RESPIRO
+		else:  # cumpriu a última da fila, ou falhou e pode tentar de novo
+			(func(): _apontar("A história segue no ponto marcado: %s." if ok else "Para tentar de novo, siga até o ponto marcado: %s.")).call_deferred()
 	rajada = -1.0
 	_dispensar()
 	_sem_aula()
@@ -293,6 +373,7 @@ func receber(d: Array) -> void:
 
 func atualizar(dt: float) -> void:
 	_falar(dt)
+	_seguir_a_historia(dt)
 	_da_banca(dt)
 	_dos_67()
 	_do_casal(dt)

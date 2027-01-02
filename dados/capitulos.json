@@ -6,6 +6,7 @@
   "regras: a regra da noite. Na missão que tem \"regra\", o alto-falante lê o texto; o fato em gatilho chama os inspetores por 'dura' segundos; o fato em brecha manda embora. ronda = por onde eles andam (âncoras ronda_<nome>_1, 2...).",
   "conversas: falas dentro do jogo, sem cutscene. quem e fala, como nas cutscenes."],
  "ordem": ["prologo", "cap_1"],
+ "emenda": {"_leia": "Missão da história que puxa a seguinte sozinha, sem passar pela cidade livre. hora: que horas são quando ela começa.", "prologo_role": {"para": "primeira_noite"}, "primeira_noite": {"para": "cebola", "hora": 9.0}},
  "capitulos": {
   "prologo": {"numero": "PRÓLOGO", "titulo": "Era 15", "protagonista": "danilo", "sumidos": ["souza"], "missoes": ["prologo_role", "primeira_noite"]},
   "cap_1": {"numero": "CAPÍTULO 1", "titulo": "Seco", "protagonista": "enzo", "sumidos": ["souza"], "missoes": ["cebola", "enzo_camarote", "enzo_sede", "noite_fabrica"]}
