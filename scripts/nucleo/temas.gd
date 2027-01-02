@@ -37,8 +37,8 @@ static func de_noite(hora: float) -> bool:
 func _pedido() -> Variant:
 	## O "musica" que a história escreveu, do mais perto para o mais longe; nulo se ninguém pediu.
 	if Partida.cena != "":
-		var c: Dictionary = Partida.cenas[Partida.cena]
-		if jogo.cena.plano >= 0 and c.planos[jogo.cena.plano].has("musica"):
+		var c: Dictionary = Partida.cenas.get(Partida.cena, {"planos": []})
+		if jogo.cena.plano >= 0 and jogo.cena.plano < c.planos.size() and c.planos[jogo.cena.plano].has("musica"):
 			return c.planos[jogo.cena.plano].musica
 		if c.has("musica"):
 			return c.musica

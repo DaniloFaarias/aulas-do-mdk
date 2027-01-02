@@ -357,5 +357,5 @@ func _girar_helices(dt: float) -> void:
 		else:
 			if not _som.playing:
 				_som.play()
-			_som.volume_db = linear_to_db(v) + 2.0
+			_som.volume_db = linear_to_db(v) - 4.0
 			_som.pitch_scale = maxf(0.2, (0.45 + 0.55 * rotor) * (1.0 if heli() else 0.8 + 0.4 * acelerador) * float(dados.tom))

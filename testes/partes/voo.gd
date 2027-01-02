@@ -250,6 +250,12 @@ func _mochila(v: Voo) -> void:
 	if not p.mochila:
 		return
 	var mo := p.mochila
+	var chiado: AudioStreamWAV = AeronaveSom.laco("jato")
+	var amostras := PackedFloat32Array()
+	for k in chiado.data.size() / 2:
+		amostras.append(chiado.data.decode_s16(k * 2) / 32768.0)
+	var forca := SonsFeitos.rms(amostras) * Mochila.volume(1.0)
+	_confere(forca <= Sons.MOTOR_RMS * 0.26 * 1.15, "o jetpack não é mais alto que o motor do carro", "%.3f contra %.3f" % [forca, Sons.MOTOR_RMS * 0.26])
 	var c := p.comando
 	jogo.local.set_physics_process(false)
 	var y0 := p.global_position.y

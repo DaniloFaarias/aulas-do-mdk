@@ -1,0 +1,27 @@
+{
+ "_leia": [
+  "A voz pronta do ElevenLabs de cada um, aprovada pelo Danilo em 02/01/2027. Nunca clonar a voz de ninguém.",
+  "taxa: quantos créditos cada letra custa naquela voz. modelo: eleven_v4, com a direção de fala entre colchetes.",
+  "dita: gíria abreviada não se lê bem. A legenda mostra a gíria, e para a voz vai a palavra inteira. Serve para palavra solta; frase que precise de mais ganha o campo 'dita' em falas.json."
+ ],
+ "modelo": "eleven_v4",
+ "vozes": {
+  "danilo": {"voz": "7u8qsX4HQsSHJ0f8xsQZ", "nome": "João Pedro", "taxa": 1.0},
+  "enzo": {"voz": "qFUlzR6oDn8rdvk5O5jr", "nome": "Nikolas", "taxa": 1.0},
+  "jojo": {"voz": "AxmQsSdsz8MlV0gY8pKp", "nome": "Rafael", "taxa": 1.0},
+  "davi": {"voz": "Rir1Wmn83iiY8gnx9DFt", "nome": "Victor Potiguar", "taxa": 1.0},
+  "mauro": {"voz": "Xw47SCqctnN3FVu8IhG8", "nome": "Theo", "taxa": 1.0},
+  "kevin": {"voz": "paUfgHnvaBNQWKvXvvvD", "nome": "Victor Hugo", "taxa": 1.0},
+  "negueba": {"voz": "fUvGSEaJxwAISe7Lwyh4", "nome": "Ryan Avila", "taxa": 1.0},
+  "alizum": {"voz": "9LWmGINqYoKmErmJofDu", "nome": "Marlon", "taxa": 1.0},
+  "dias": {"voz": "r3KkFedJ4n8aabIZ0RFQ", "nome": "Gabriel Euzébio", "taxa": 2.25},
+  "souza": {"voz": "AZftAtDnuzxbjoIJP1c8", "nome": "Gustavo", "taxa": 1.0},
+  "narra": {"voz": "AZftAtDnuzxbjoIJP1c8", "nome": "Gustavo", "taxa": 1.0}
+ },
+ "dita": {
+  "krai": "carai", "slc": "cê é louco", "bgl": "bagulho", "baguio": "bagulho", "rpz": "rapaz", "rpzd": "rapaziada",
+  "pprt": "papo reto", "pae": "pai", "pow": "pô", "pqp": "puta que pariu", "q": "que", "vc": "você", "vcs": "vocês",
+  "hj": "hoje", "tb": "também", "tbm": "também", "blz": "beleza", "mds": "meu Deus", "nois": "nóis", "tanka": "tanca",
+  "kkkk": "", "kkk": "", "67": "sessenta e sete", "six seven": "six séven"
+ }
+}

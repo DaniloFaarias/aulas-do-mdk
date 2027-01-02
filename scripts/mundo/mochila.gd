@@ -32,6 +32,10 @@ func _ready() -> void:
 	_som = AeronaveSom.tocador(self, "jato", 120.0)
 	_som.unit_size = 6.0
 
+static func volume(forte: float) -> float:
+	## O chiado cansa: no máximo, a força do motor de um carro acelerando tudo.
+	return 0.10 + 0.09 * forte
+
 static func malha(pai: Node3D, chama := true) -> Array[Node3D]:
 	## Dois tanques, a caixa do meio e os bicos; devolve as chamas, que só aparecem ligadas.
 	var m := Molde.new()
@@ -127,7 +131,7 @@ func _physics_process(dt: float) -> void:
 	if ligada:
 		if not _som.playing:
 			_som.play()
-		_som.volume_db = linear_to_db(0.35 + 0.45 * forte)
+		_som.volume_db = linear_to_db(volume(forte))
 		_som.pitch_scale = 0.85 + 0.3 * forte
 	elif _som.playing:
 		_som.stop()

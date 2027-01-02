@@ -51,6 +51,11 @@ func jogar() -> void:
 	await _espera(3.0)
 	_confere(t.tema == "" and _sozinho(""), "ou pedir silêncio", _resumo())
 	Partida.missoes.capacete.erase("musica")
+	Partida.missao = ""
+	Partida.cena = "cena_que_nao_existe"
+	_confere(t.quer() in ["dia", "tensao"], "cena fora da lista não quebra a música", t.quer())
+	Partida.cena = ""
+	Partida.missao = "capacete"
 	# polícia
 	Partida.procurado = 3.0
 	await _espera(3.0)

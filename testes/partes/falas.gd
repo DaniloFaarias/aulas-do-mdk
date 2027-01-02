@@ -37,6 +37,9 @@ func jogar() -> void:
 		if f.audio != "" and not arqs.all(func(a): return ResourceLoader.exists(Falas.PASTA + a)):
 			ruins.append(id + " sem o arquivo")
 	_confere(ruins.is_empty(), "%d falas com texto, dono conhecido e áudio que existe" % Falas.tabela.size(), ruins.slice(0, 5))
+	var vozes: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://dados/vozes.json"))
+	_confere(Jogo.TURMA.all(func(q): return vozes.vozes.has(q)), "cada um da turma tem a sua voz escolhida")
+	_confere(Falas.tabela.values().all(func(f): return not "{" in f.texto or f.has("dita")), "fala com nome de botão tem o texto da voz à parte")
 	_confere(Falas.legenda("capacete_inicio_01") == "Kevin: " + Falas.tabela.capacete_inicio_01.texto, "a legenda diz quem fala", Falas.legenda("capacete_inicio_01"))
 	_confere(Falas.legenda("plantao_passo_01").begins_with("Paciente: "), "quem não é da turma também tem nome na legenda")
 	_confere(Falas.legenda("capacete_passo_01") == Falas.tabela.capacete_passo_01.texto, "a narração vai sem nome")

@@ -2,7 +2,7 @@
  "_leia": [
   "Toda fala com dono do jogo mora aqui. Cenas, missões e poderes guardam só o id, no campo 'fala'.",
   "quem: alguém da turma; 'jogador', quem puxou a missão; vazio, a narração, que não mostra nome. nome: quem fala e não é da turma.",
-  "audio: caminho dentro de assets/vozes, como 'jojo/arquivo.ogg', ou vazio enquanto não tem voz. {quem} vira o id de quem está jogando.",
+  "dita: o que a voz lê, quando é diferente da legenda (botão, abreviação); as gírias soltas já são trocadas por dados/vozes.json. audio: caminho dentro de assets/vozes, como 'jojo/arquivo.ogg', ou vazio enquanto não tem voz. {quem} vira o id de quem está jogando.",
   "Para pôr falas novas, escreva o texto na cena ou no passo e rode ferramentas/falas.py."
  ],
  "primeira_noite_inicio_01": {"quem": "jojo", "texto": "Três dias sem notícia do Souza.", "audio": ""},
@@ -191,7 +191,7 @@
  "poder_alizum_forca_maior": {"quem": "alizum", "texto": "Não fui eu, foi a força.", "audio": ""},
  "poder_alizum_forca_maior_falha": {"quem": "", "texto": "A força não achou lugar aí na frente.", "audio": ""},
  "poder_alizum_biblia": {"quem": "alizum", "texto": "Aqui ele não pisa.", "audio": ""},
- "poder_kevin_fusca": {"quem": "kevin", "texto": "Fusca na área. Aperte {usar}: cabe a turma toda.", "audio": ""},
+ "poder_kevin_fusca": {"quem": "kevin", "texto": "Fusca na área. Aperte {usar}: cabe a turma toda.", "dita": "Fusca na área! Cabe a turma toda.", "audio": ""},
  "poder_kevin_moto": {"quem": "kevin", "texto": "Sem capacete mesmo. Sumiu.", "audio": ""},
  "poder_kevin_valhalla": {"quem": "kevin", "texto": "Hoje a gente janta em Valhalla, rpzd!", "audio": ""},
  "poder_dias_asas": {"quem": "dias", "texto": "Zzzz. Segura aí.", "audio": ""},
@@ -204,7 +204,7 @@
  "poder_mauro_controle": {"quem": "mauro", "texto": "Peguei o controle dois.", "audio": ""},
  "poder_mauro_controle_falha": {"quem": "", "texto": "Nenhum inspetor por perto para controlar.", "audio": ""},
  "poder_mauro_prancha": {"quem": "mauro", "texto": "Dá pra surfar aqui, é bão.", "audio": ""},
- "poder_souza_loucura": {"quem": "souza", "texto": "Regra nova: ninguém sabe onde está. Q de novo: pisca.", "audio": ""},
+ "poder_souza_loucura": {"quem": "souza", "texto": "Regra nova: ninguém sabe onde está. Q de novo: pisca.", "dita": "Regra nova: ninguém sabe onde está.", "audio": ""},
  "poder_souza_espantar": {"quem": "souza", "texto": "SIX SEVEN!!!", "audio": ""},
  "poder_souza_fome": {"quem": "souza", "texto": "Pior q eu tô com fome.", "audio": ""}
 }

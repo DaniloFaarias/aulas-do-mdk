@@ -2,6 +2,7 @@
 """Leva as falas escritas dentro de cenas, missões e poderes para dados/falas.json.
 
 Uso: python3 ferramentas/falas.py            leva o que estiver escrito por dentro
+     python3 ferramentas/falas.py --voz      o texto que vai para a voz, sem gíria abreviada, e o custo em créditos
      python3 ferramentas/falas.py --contar   mostra quantas letras cada um fala (as vozes cobram por letra)
 
 Conversa fora de cena fica em capitulos.json, em conversas.<nome> = [{"quem": "jojo", "fala": "texto"}, ...].
@@ -70,7 +71,8 @@ def levar(falas):
                 n = 1
                 id_ = base if arquivo == 'poderes.json' else '%s_%02d' % (base, n)
                 if arquivo == 'poderes.json' and id_ in falas and falas[id_]['texto'] != texto:
-                    falas[id_].update(texto=texto, audio='')  # cada poder tem uma fala só: mudou o texto, a voz não vale mais
+                    falas[id_].update(texto=texto, audio='')
+                    falas[id_].pop('dita', None)  # cada poder tem uma fala só: mudou o texto, a voz não vale mais
                 while arquivo != 'poderes.json' and id_ in falas and (falas[id_]['texto'], falas[id_]['quem']) != (fala['texto'], fala['quem']):
                     n += 1
                     id_ = '%s_%02d' % (base, n)
@@ -90,6 +92,33 @@ def levar(falas):
         print('ninguém usa mais: %s (%s)' % (id_, falas.pop(id_)['texto']))
 
 
+def ditado(fala, trocas):
+    """O texto para a voz: o campo 'dita', ou a legenda com cada abreviação trocada pela palavra inteira."""
+    t = fala.get('dita') or fala['texto']
+    for curta, inteira in sorted(trocas.items(), key=lambda x: -len(x[0])):
+        def troca(m):
+            return inteira[:1].upper() + inteira[1:] if m.group(0)[:1].isupper() else inteira
+        t = re.sub(r'(?<![\w{])%s(?![\w}])' % re.escape(curta), troca, t, flags=re.I)
+    return re.sub(r'\s+', ' ', t).strip()
+
+
+def mostrar_voz(falas):
+    v = json.loads(abre('vozes.json'))
+    soma = {}
+    for id_, f in falas.items():
+        quem = f['quem']
+        if quem in v['vozes']:
+            texto = ditado(f, v['dita'])
+            soma[quem] = soma.get(quem, 0) + len(texto) * v['vozes'][quem]['taxa']
+            print('%-28s %-8s %s%s' % (id_, quem, texto, '   <- ' + f['texto'] if texto != f['texto'] else ''))
+        elif quem == 'jogador':  # cada um da turma precisa gravar a sua
+            n = len(ditado(f, v['dita']))
+            soma['jogador, nas dez vozes'] = soma.get('jogador, nas dez vozes', 0) + sum(n * v['vozes'][q]['taxa'] for q in TURMA)
+    for q, n in soma.items():
+        print('%-24s %6d créditos' % (q, n))
+    print('%-24s %6d créditos, sem contar a direção de fala entre colchetes' % ('total', sum(soma.values())))
+
+
 def main():
     cam = os.path.join(DADOS, 'falas.json')
     tudo = json.load(open(cam, encoding='utf-8')) if os.path.exists(cam) else {}
@@ -98,6 +127,8 @@ def main():
         "quem: alguém da turma; 'jogador', quem puxou a missão; vazio, a narração, que não mostra nome. nome: quem fala e não é da turma.",
         "audio: caminho dentro de assets/vozes, como 'jojo/arquivo.ogg', ou vazio enquanto não tem voz. {quem} vira o id de quem está jogando.",
         "Para pôr falas novas, escreva o texto na cena ou no passo e rode ferramentas/falas.py."])
+    if '--voz' in sys.argv:
+        return mostrar_voz(tudo)
     if '--contar' in sys.argv:
         conta = {}
         for f in tudo.values():
