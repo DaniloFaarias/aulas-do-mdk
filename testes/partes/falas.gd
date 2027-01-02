@@ -23,8 +23,9 @@ func jogar() -> void:
 	Falas.carregar()
 	var usadas := []
 	var soltas := []
-	for arq in ["missoes", "cutscenes", "poderes"]:
-		_ids(JSON.parse_string(FileAccess.get_file_as_string("res://dados/%s.json" % arq)), usadas, soltas)
+	for arq in ["missoes", "cutscenes", "poderes", "capitulos"]:
+		if FileAccess.file_exists("res://dados/%s.json" % arq):
+			_ids(JSON.parse_string(FileAccess.get_file_as_string("res://dados/%s.json" % arq)), usadas, soltas)
 	_confere(soltas.is_empty(), "toda fala está em dados/falas.json (rode ferramentas/falas.py)", soltas.slice(0, 3))
 	_confere(Falas.tabela.keys().all(func(id): return id in usadas), "nenhuma fala sobrando", Falas.tabela.keys().filter(func(id): return not id in usadas).slice(0, 3))
 	var ruins := []

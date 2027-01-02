@@ -277,7 +277,8 @@ func aconteceu(tipo: String, alvo: String) -> bool:
 func dizer(p: Dictionary) -> void:
 	## A fala de um passo: legenda com quem fala e a voz, se houver.
 	if not p.has("fala_id"):
-		falou.emit(p.fala)
+		var de: String = p.get("quem_fala", "")
+		falou.emit(p.fala if de == "" else "%s: %s" % [personagens.get(de, {"nome": de}).nome, p.fala])
 		return
 	var quem: String = p.fala_de
 	if quem == "jogador":

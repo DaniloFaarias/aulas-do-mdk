@@ -26,6 +26,8 @@ static func resolver(d: Variant) -> void:
 			if d.get(campo) is String and tabela.has(d[campo]):
 				d[campo + "_id"] = d[campo]
 				d[campo] = tabela[d[campo]].texto
+		if d.has("fala") and not d.has("fala_id") and not d.has("mira") and not d.has("tipo") and d.has("quem"):
+			d.quem_fala = d.quem  # linha de conversa ainda sem id
 		if d.has("fala_id"):
 			d.fala_de = tabela[d.fala_id].quem
 			if d.has("mira"):  # plano de cena: quem fala também move a boca

@@ -4,6 +4,7 @@
 Uso: python3 ferramentas/falas.py            leva o que estiver escrito por dentro
      python3 ferramentas/falas.py --contar   mostra quantas letras cada um fala (as vozes cobram por letra)
 
+Conversa fora de cena fica em capitulos.json, em conversas.<nome> = [{"quem": "jojo", "fala": "texto"}, ...].
 Escreva a fala no próprio plano ("quem": "jojo", "fala": "texto") ou passo ("quem_fala": "jojo" ou o nome de
 quem não é da turma) e rode isto: no lugar do texto fica o id. Pode rodar quantas vezes quiser; fala que já
 está em falas.json com o mesmo texto e a mesma pessoa, na mesma cena, mantém o id.
@@ -30,7 +31,13 @@ def onde(arquivo, d):
     for chave, v in d.items():
         if chave == '_leia':
             continue
-        if arquivo == 'poderes.json':
+        if arquivo == 'capitulos.json':
+            if chave == 'conversas':
+                for nome, linhas in v.items():
+                    for p in linhas:
+                        if 'fala' in p:
+                            yield nome, dict(p, quem=p.get('quem', '')), 'fala'
+        elif arquivo == 'poderes.json':
             for p in v:
                 for campo in [c for c in p if c in ('fala', 'fala_falha')]:
                     yield 'poder_%s_%s%s' % (chave, p['id'], '_falha' if campo == 'fala_falha' else ''), dict(p, quem=chave if campo == 'fala' else ''), campo
@@ -42,7 +49,9 @@ def onde(arquivo, d):
 
 
 def levar(falas):
-    for arquivo in ('cutscenes.json', 'missoes.json', 'poderes.json'):
+    for arquivo in ('cutscenes.json', 'missoes.json', 'poderes.json', 'capitulos.json'):
+        if not os.path.exists(os.path.join(DADOS, arquivo)):
+            continue
         cru = abre(arquivo)
         lista = list(onde(arquivo, json.loads(cru)))
         achados = [m for m in CAMPO.finditer(cru)]
@@ -66,7 +75,7 @@ def levar(falas):
             saida.append(cru[fim:m.start()] + '"%s": "%s"' % (campo, id_))
             fim = m.end()
         novo = ''.join(saida) + cru[fim:]
-        if arquivo == 'cutscenes.json':  # quem fala agora vem da fala
+        if arquivo in ('cutscenes.json', 'capitulos.json'):  # quem fala agora vem da fala
             novo = re.sub(r'"quem": "[^"]*", (?=(?:"voz": true, )?"fala": )', '', novo)
         elif arquivo == 'missoes.json':
             novo = re.sub(r'"quem_fala": "[^"]*", |, "quem_fala": "[^"]*"', '', novo)
