@@ -10,6 +10,8 @@ const FUNDO := 8.4
 const ALTO := 3.7
 const VAO := Vector2(4.6, 3.0)
 
+static var visita := false    ## em rede, alguém da partida tem o código
+
 var jogo: Jogo
 var carro: Carro
 var k := 0.0                  ## 0 fechada, 1 aberta
@@ -30,7 +32,7 @@ class Teclado extends Node3D:
 		Partida.falou.emit("Só abre com o código do plantão. O Jojo jura que acelera mais que ambulância.")
 
 static func liberada() -> bool:
-	return "jocar" in Partida.codigos
+	return visita or "jocar" in Partida.codigos
 
 func _ready() -> void:
 	var b := Basis(Vector3.UP, deg_to_rad(GIRO))

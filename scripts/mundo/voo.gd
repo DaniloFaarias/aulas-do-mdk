@@ -62,6 +62,8 @@ func _physics_process(dt: float) -> void:
 	if _conta < 2.0:
 		return
 	_conta = 0.0
+	if jogo.transito.espelho:  # em rede, quem hospeda diz onde elas estão
+		return
 	for i in aeronaves.size():
 		var a := aeronaves[i]
 		if is_instance_valid(a) and (a.motorista or not a.passageiros.is_empty()):
@@ -75,8 +77,8 @@ func _physics_process(dt: float) -> void:
 		_criar(i)
 
 func _alguem_perto(p: Vector3) -> bool:
-	for j in Partida.jogadores:
-		if is_instance_valid(j) and j.global_position.distance_to(p) < LONGE:
+	for j in Partida.todos():
+		if j.global_position.distance_to(p) < LONGE:
 			return true
 	return false
 

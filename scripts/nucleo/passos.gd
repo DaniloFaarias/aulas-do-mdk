@@ -3,6 +3,9 @@ extends Node3D
 ## O que cada passo de missão põe na rua: itens, passageiro, inspetores e a roda de dança.
 ## O que já foi feito mora em Partida; aqui ficam só os bonecos, as peças e as conferências.
 
+signal contou(i: Inspetor, n: int)         ## a Rede conta para a turma
+signal apareceu(em: Vector3, giro: float)   ## o vulto, idem
+
 const NOMES := {"cebolas": "cebola", "pernilongos": "pernilongo", "cartuchos": "cartucho", "terminais": "terminal", "buques": "pessoa"}
 
 var jogo: Jogo
@@ -209,8 +212,23 @@ func pegar(i: int) -> void:
 	n.queue_free()
 	_gente = _gente.filter(func(g): return not n.is_ancestor_of(g[0]))
 	_pecas.remove_at(i)
+	var fica := _base[i]
 	_base.remove_at(i)
+	Partida.itens[i] = fica  # o lugar fixo: o pernilongo voa, e cada computador o vê num ponto
 	Partida.pegou(i)
+
+func pegaram(onde: Vector3) -> void:
+	## Alguém noutro computador recolheu o que nasceu ali.
+	for i in _base.size():
+		if _base[i].distance_to(onde) < 0.6 and i < Partida.itens.size():
+			pegar(i)
+			return
+
+func so_estes(l: Array) -> void:
+	## Entrou no meio: some o que a turma já tinha recolhido.
+	for i in range(_pecas.size() - 1, -1, -1):
+		if i < Partida.itens.size() and not l.any(func(p): return p.distance_to(_base[i]) < 0.6):
+			pegar(i)
 
 # ---------- roda de break ----------
 
@@ -241,6 +259,8 @@ func _dancar(p: Dictionary, dt: float) -> void:
 	var quem: Personagem = Partida.puxou if is_instance_valid(Partida.puxou) else jogo.jogador
 	quem.efeitos.por("na_roda", 0.2)
 	quem.efeitos.por("dancando", 0.2)
+	if quem.remoto:  # as setas e a nota são do computador de quem dança
+		return
 	var d := Partida.danca
 	var s := seta_de(quem.comando.mover)
 	var nova := s if s != _seta_antes else 0
@@ -283,6 +303,8 @@ func alvos() -> Array[Inspetor]:
 
 func _cacar(p: Dictionary, dt: float) -> void:
 	## Cada inspetor vale uma vez, caia ele por soco, poder, carro ou exorcismo.
+	if jogo.transito.espelho:  # quem hospeda põe na rua e conta
+		return
 	var de_pe := 0
 	for i in alvos():
 		if i.fora():
@@ -291,10 +313,12 @@ func _cacar(p: Dictionary, dt: float) -> void:
 			jogo.sons.tocar("ponto", 0.4)
 			if i in _bichos:
 				_sumir(i)
-			if Partida.contar(int(p.quantos)):
+			var chegou := Partida.contar(int(p.quantos))
+			contou.emit(i, Partida.conta)
+			if chegou:
 				Partida.aconteceu("derrubar", p.alvo)
 				return
-		elif i.na_rua and i.global_position.distance_to(jogo.jogador.global_position) < 50.0:
+		elif i.na_rua and Transito.longe_de(i.global_position, Partida.todos()) < 50.0:
 			de_pe += 1
 	_espera -= dt
 	if _espera <= 0.0 and de_pe < int(p.quantos) - Partida.conta:
@@ -310,7 +334,7 @@ func _sumir(i: Inspetor) -> void:
 		i.queue_free()
 
 func _nascer() -> void:
-	var o := jogo.jogador.global_position
+	var o: Vector3 = Partida.todos().pick_random().global_position  # em volta de qualquer um da turma
 	var a := randf() * TAU
 	for tenta in 12:
 		var p := o + Vector3(cos(a + tenta), 0, sin(a + tenta)) * randf_range(17.0, 26.0)
@@ -365,7 +389,7 @@ func atualizar(dt: float) -> void:
 		"coletar":
 			for i in _pecas.size():
 				if p.alvo == "pernilongos":
-					var a := _t * 0.55 + i * 1.7
+					var a := jogo.cidade._t * 0.55 + i * 1.7
 					var q := _base[i] + Vector3(cos(a) * 3.0, 0, sin(a * 1.3) * 2.6)
 					_pecas[i].rotation.y = atan2(_pecas[i].position.x - q.x, _pecas[i].position.z - q.z)
 					_pecas[i].position = q + Vector3(0, sin(_t * 5.0 + i) * 0.15, 0)
@@ -413,31 +437,47 @@ func _alucinar(dt: float) -> void:
 		if _vulto_t <= 0.0:
 			_sumir_vulto()
 	var m := Partida.missao
-	if m == "" or not Partida.missoes[m].get("historia", false) or Partida.cena != "" or not jogo.interiores.dentro(jogo.jogador.global_position):
+	if m == "" or jogo.transito.espelho or not Partida.missoes[m].get("historia", false) or Partida.cena != "":
+		return  # em rede, o vulto é o de quem hospeda
+	var la := Partida.todos().filter(func(q): return jogo.interiores.dentro(q.global_position))
+	if la.is_empty():
 		return
 	_delirio -= dt
 	if _delirio > 0.0:
 		return
 	_delirio = randf_range(18.0, 32.0)
-	alucinou += 1
-	jogo.tela.delirio = 1.6
-	jogo.sons.tocar("coracao", 0.55, 0.85)
-	var p := jogo.jogador
+	var p: Personagem = la.pick_random()
 	var cam := get_viewport().get_camera_3d()
-	var frente := (-cam.global_basis.z * Vector3(1, 0, 1)).normalized() if cam else -p.global_basis.z
+	var frente := Vector3.FORWARD.rotated(Vector3.UP, p.comando.olhar)
+	if p == jogo.jogador and cam:
+		frente = (-cam.global_basis.z * Vector3(1, 0, 1)).normalized()
 	var olho := p.global_position + Vector3(0, 1.5, 0)
 	var ate := olho + frente * 7.0
 	var h := get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(olho, ate, 1))
 	if h:
 		ate = h.position - frente * 0.8
-	if olho.distance_to(ate) < 2.5:  # parede colada na cara: não cabe
+	if olho.distance_to(ate) < 2.5:  # parede colada na cara: não cabe, fica só o susto
+		_susto()
 		return
+	var giro := atan2(p.global_position.x - ate.x, p.global_position.z - ate.z)
+	mostrar_vulto(Vector3(ate.x, p.global_position.y, ate.z), giro)
+	apareceu.emit(Vector3(ate.x, p.global_position.y, ate.z), giro)
+
+func _susto() -> void:
+	alucinou += 1
+	jogo.tela.delirio = 1.6
+	jogo.sons.tocar("coracao", 0.55, 0.85)
+
+func mostrar_vulto(em: Vector3, giro: float) -> void:
+	_sumir_vulto()
+	if em.distance_to(jogo.jogador.global_position) < 25.0:
+		_susto()
 	vulto = (load("res://assets/bonecos/inspetor.glb") as PackedScene).instantiate()
 	vulto.scale = Vector3.ONE * 0.74
 	SemRosto.por(vulto)
 	add_child(vulto)
-	vulto.global_position = Vector3(ate.x, p.global_position.y, ate.z)
-	vulto.rotation.y = atan2(p.global_position.x - ate.x, p.global_position.z - ate.z)
+	vulto.global_position = em
+	vulto.rotation.y = giro
 	_vulto_t = 1.3
 
 func _sumir_vulto() -> void:

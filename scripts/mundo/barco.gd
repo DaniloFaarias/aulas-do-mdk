@@ -103,6 +103,9 @@ func desembarque(p: Personagem) -> Vector3:
 
 func _physics_process(dt: float) -> void:
 	_t += dt
+	if remoto:  # a Rede põe onde ele está; aqui só balança
+		_no_balanco(velocidade, dt)
+		return
 	var c := ultimo_comando()
 	var manda := motorista != null and motorista.vida > 0.0 and not motorista.em_cena
 	if motorista and motorista.em_cena:
@@ -134,6 +137,9 @@ func _physics_process(dt: float) -> void:
 			tranco = maxf(tranco, (ideal - andou).length())
 			_mudar_plano(andou * 0.7)
 		_atropelar()
+	_no_balanco(antes, dt)
+
+func _no_balanco(antes: float, dt: float) -> void:
 	# o casco: arfa na onda, empina quando acelera e deita para dentro da curva
 	var corre := clampf(absf(velocidade) / 12.0, 0.0, 1.0)
 	var onda := sin(_t * 1.15) * 0.05 + sin(_t * 0.7 + global_position.x * 0.2) * 0.04

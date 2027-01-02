@@ -157,6 +157,8 @@ func _physics_process(dt: float) -> void:
 		_girar_helices(dt)
 	if remoto:  # a Rede põe onde ele está; aqui só gira
 		rotor = move_toward(rotor, 1.0 if ligado else 0.0, dt * 0.5)
+		if Engine.get_physics_frames() % 10 == 0:  # quem vai de carona só sai no chão
+			_medir_chao()
 		return
 	var c := ultimo_comando()
 	c.nitro = false
