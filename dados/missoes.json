@@ -111,8 +111,8 @@
    {"tipo": "usar", "alvo": "fabrica_painel", "verbo": "desligar o secador", "texto": "Desligue o secador na sala das máquinas, nos fundos.", "rajada": true, "fala": "O ventilador parou. As palmas, não.", "ao_cumprir": "fabrica_vento"},
    {"tipo": "usar", "alvo": "fabrica_palco", "verbo": "contar do seu jeito", "texto": "Tem uma plateia sentada no meio da secagem. Ela quer ouvir a história da Raíssa.", "ao_cumprir": "confissao_1", "aplauso": true},
    {"tipo": "usar", "alvo": "fabrica_palco", "verbo": "contar mais engraçado", "texto": "Eles batem palma cada vez que você se machuca. Conte de novo.", "ao_cumprir": "confissao_2", "aplauso": true},
-   {"tipo": "usar", "alvo": "fabrica_palco", "verbo": "falar a verdade", "texto": "Uma dessas risadas é a sua. Pare de contar do seu jeito.", "ao_cumprir": "confissao_3", "fala": "Ninguém riu."},
-   {"tipo": "chegar", "alvo": "fabrica_frente", "texto": "Saia da fábrica. Está quase amanhecendo."}
+   {"tipo": "usar", "alvo": "fabrica_palco", "verbo": "falar a verdade", "musica": "triste", "texto": "Uma dessas risadas é a sua. Pare de contar do seu jeito.", "ao_cumprir": "confissao_3", "fala": "Ninguém riu."},
+   {"tipo": "chegar", "alvo": "fabrica_frente", "texto": "Saia da fábrica. Está quase amanhecendo.", "musica": "triste"}
   ]
  },
  "regra67": {

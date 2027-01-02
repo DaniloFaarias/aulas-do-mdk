@@ -75,8 +75,8 @@ O Danilo dividiu o trabalho para um chat não segurar o outro. Cada um tem o seu
 
 ### História: como está (02/01/2027)
 - Prontos no ramo `claude/historia`: a base, o prólogo e o capítulo 1, jogáveis sozinho e em grupo. Parte do robô: `capitulos`; a de dois jogadores está em `junto`.
-- **Antes de ir para a beta:** o Danilo mostra o capítulo 1 ao Enzo, que aprova o próprio capítulo.
-- Falas: cutscene em `dados/cutscenes.json` (chave `<cena>/<plano>`) e dentro do jogo em `dados/capitulos.json`, `conversas` (chave `<conversa>/<número>`, sinal `Partida.disse`). O áudio se liga a essas chaves.
+- A turma aprovou, e o Danilo mandou juntar na beta em 02/01. O capítulo 2 espera ele jogar e dizer o que achou.
+- Falas: cutscene em `dados/cutscenes.json`; dentro do jogo em `dados/capitulos.json`, `conversas`, com `quem` e `fala`. `Partida.disse(id, quem)` avisa cada uma. Quando `claude/audio` entrar, rodar `ferramentas/falas.py` e fazer `Historia` ler o id por `Falas`. O campo `musica` já diz o clima das cenas.
 - Terreno novo na região: `assets/predios/fonte/emenda.py <reserva>` encaixa sem trocar as casas de lugar.
 - `junto`, rodada sozinha, também falha na versão sem a história em "os carros são os mesmos" e "os carros estacionados".
 

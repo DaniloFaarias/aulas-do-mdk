@@ -219,7 +219,7 @@ func conversar(id: String) -> void:
 		return
 	var l: Array = Partida.historia.conversas[id]
 	for i in l.size():
-		_fila.append([l[i].quem, l[i].texto, "%s/%d" % [id, i]])
+		_fila.append([l[i].quem, l[i].fala, "%s/%d" % [id, i]])
 
 static func dura(texto: String) -> float:
 	return 1.6 + texto.length() / 16.0
@@ -231,7 +231,7 @@ func _falar(dt: float) -> void:
 	var f: Array = _fila.pop_front()
 	_fala_t = dura(f[1])
 	ditas.append(f[2])
-	Partida.disse.emit(f[0], f[1], f[2])
+	Partida.disse.emit(f[2], f[0])
 	jogo.tela.falar("%s: %s" % [Partida.nome_de(f[0]), f[1]], _fala_t + 0.4)
 
 # ---------- o que vale para todos ----------

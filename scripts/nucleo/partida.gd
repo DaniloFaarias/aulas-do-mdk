@@ -10,7 +10,7 @@ signal cena_comecou(id: String)
 signal cena_acabou(id: String)
 signal avancou(tipo: String, alvo: String, de: int)  ## a missão passou do passo "de"; a Rede conta para a turma
 signal pegou_item(onde: Vector3)
-signal disse(quem: String, texto: String, chave: String)  ## fala da história fora das cutscenes; a chave serve para o áudio
+signal disse(id: String, quem: String)  ## uma fala da história fora das cutscenes; serve para tocar a voz
 signal houve(fato: String, dado: int)  ## algo que vale para a partida inteira: beber, cebola, morreu, mordida... A Rede conta para a turma
 signal pediu_hora(h: float)            ## a missão mudou a hora do dia
 
