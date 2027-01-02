@@ -1,7 +1,7 @@
 extends Node
 ## Diretor do trailer: abre o jogo de verdade, arruma uma cena e move a câmera sempre do mesmo jeito.
 ## Fotos:  xvfb-run -a godot --path . --rendering-driver opengl3 --resolution 1280x720 --fixed-fps 30 res://trailer/diretor.tscn -- fotos turma jetpack
-## Filme:  o mesmo, com --write-movie <arquivo>.avi antes da cena e um plano só, sem "fotos". Veja trailer/LEIA.md.
+## Filme:  o mesmo, sem "fotos" e com "saida=<pasta>": um JPG por quadro, em <pasta>/<plano>/. Veja trailer/LEIA.md.
 ## Cada plano é uma função _p_<nome>() aqui embaixo.
 
 const SAIDA := "res://testes/fotos/trailer_%s.png"   ## pasta fora do Git
@@ -9,12 +9,22 @@ const SAIDA := "res://testes/fotos/trailer_%s.png"   ## pasta fora do Git
 var jogo: Jogo
 var cam := Camera3D.new()
 var fotos := false
+var pasta := ""          ## onde saem os quadros do filme
+var jogando := false     ## câmera e HUD de quem joga, no lugar da câmera do diretor
 var _semente := 67
 
 func _ready() -> void:
 	var pede := Array(OS.get_cmdline_user_args())
 	fotos = "fotos" in pede
 	pede.erase("fotos")
+	for a in pede.duplicate():
+		if a.begins_with("saida="):
+			pasta = a.trim_prefix("saida=")
+			pede.erase(a)
+	if not fotos and pasta == "":
+		printerr("TRAILER: diga fotos ou saida=<pasta>")
+		get_tree().quit(1)
+		return
 	Partida.salvar = false
 	Jogo.mundo_novo = true
 	jogo = (load("res://cenas/jogo.tscn") as PackedScene).instantiate()
@@ -27,6 +37,13 @@ func _ready() -> void:
 	cam.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	add_child(cam)
 	cam.make_current()
+	if not fotos:  # sem placa de vídeo: o que mais pesa e menos se vê num vídeo em movimento
+		get_viewport().msaa_3d = Viewport.MSAA_DISABLED if OS.get_environment("SEM_MSAA") == "1" else Viewport.MSAA_2X
+		if OS.get_environment("SOMBRA") == "1":
+			RenderingServer.directional_shadow_atlas_set_size(2048, true)
+			RenderingServer.directional_soft_shadow_filter_set_quality(RenderingServer.SHADOW_QUALITY_SOFT_LOW)
+		if OS.get_environment("SEM_FILME") == "1":
+			jogo.tela.get_child(0).visible = false
 	RenderingServer.render_loop_enabled = false  # a arrumação não precisa ser desenhada
 	DirAccess.make_dir_recursive_absolute("res://testes/fotos")
 	for nome in pede:
@@ -42,12 +59,34 @@ func _ready() -> void:
 
 func _process(_dt: float) -> void:
 	# sem HUD e sem marcas de missão; o filme da tela (cor da noite e do medo) fica
-	jogo.tela._hud.visible = false
+	var t := jogo.tela
+	t._hud.visible = jogando
+	t._fala_t = 0.0
+	t._grande_t = 0.0
+	t._versao_t = 0.0
+	t._bairro_t = 0.0
 	for c in jogo.radio.find_children("*", "CanvasLayer", true, false):
 		c.visible = false
 	for m in jogo._marcas.values():
 		m.visible = false
-	cam.make_current()
+	if jogando:
+		jogo.local.camera.make_current()
+	else:
+		cam.make_current()
+
+func _jogar(sim: bool, giro := 0.0, incl := -0.12) -> void:
+	## Liga a câmera e o HUD de quem joga. O teclado continua desligado: quem manda é o plano.
+	jogando = sim
+	jogo.local.set_process(sim)
+	jogo.local._pe = Vector3.INF
+	jogo.local.virar_para(giro, incl)
+
+func _seguir_carro(c: Carro) -> void:
+	## A câmera de quem dirige acompanha o bico, como em jogador_local.gd.
+	var l := jogo.local
+	l._vira += (angle_difference(l._giro, c.rotation.y - c.deriva() * 0.6) * 16.0 - l._vira * 8.0) / 30.0
+	l._giro += l._vira / 30.0
+	l._incl = -0.17
 
 # ---------- ferramentas ----------
 
@@ -97,6 +136,8 @@ func _limpar_carros(p: Vector3, d: float) -> void:
 			o.free()
 
 func _desmontar() -> void:
+	_jogar(false)
+	Partida.procurado = 0.0
 	jogo.poderes.encerrar_tudo()
 	jogo.jogador.largar_mochila()
 	for a in _elenco:
@@ -111,21 +152,27 @@ func _olhar(de: Vector3, para: Vector3, fov := 45.0) -> void:
 
 func _rodar(nome: String, dura: float, camera: Callable, em := [0.5]) -> void:
 	## Filma: camera(k, t) põe a câmera a cada quadro, com k de 0 a 1. Nas fotos, salva nos instantes de "em".
-	print("TRAILER: %s começa no quadro %d" % [nome, Engine.get_process_frames()])
-	RenderingServer.render_loop_enabled = not fotos
+	print("TRAILER: ", nome)
 	var t := 0.0
+	var n := 0
 	var fila := em.duplicate()
-	while t < dura:
+	if not fotos:
+		DirAccess.make_dir_recursive_absolute(pasta + "/" + nome)
+	while t < dura - 0.001:
 		camera.call(clampf(t / dura, 0.0, 1.0), t)
-		if fotos and not fila.is_empty() and t >= float(fila[0]) * dura:
+		if not fotos:
+			RenderingServer.render_loop_enabled = true
+			await RenderingServer.frame_post_draw
+			get_viewport().get_texture().get_image().save_jpg("%s/%s/%04d.jpg" % [pasta, nome, n], 0.95)
+			n += 1
+		elif not fila.is_empty() and t >= float(fila[0]) * dura:
 			RenderingServer.render_loop_enabled = true
 			await RenderingServer.frame_post_draw
 			await RenderingServer.frame_post_draw
 			get_viewport().get_texture().get_image().save_png(SAIDA % ("%s_%d" % [nome, int(fila.pop_front() * 100)]))
 			RenderingServer.render_loop_enabled = false
 		await get_tree().process_frame
-		t += get_process_delta_time()
-	print("TRAILER: %s acaba no quadro %d" % [nome, Engine.get_process_frames()])
+		t += 1.0 / 30.0
 	RenderingServer.render_loop_enabled = false
 
 static func _suave(a: Vector3, b: Vector3, k: float) -> Vector3:
@@ -250,15 +297,13 @@ func _p_minis() -> void:
 # ---------- planos de noite ----------
 
 func _p_palanque() -> void:
-	## A praça vazia e o Souza no microfone, de noite.
+	## O palanque sem ninguém, de noite.
 	var o: Vector3 = jogo.cidade.pontos["praca"]
 	await _levar(o, 22.1)
 	jogo.jogador.visible = false
 	var m := o + Vector3(0, 1.1, -13.9)
-	var a := _ator("souza", m + Vector3(0, 0.1, 0), PI)
-	a.global_position.y = o.y + 1.15
 	await _espera(0.6)
-	await _rodar("palanque", 6.0, func(k, _t): _olhar(_suave(m + Vector3(2.2, 0.0, 9.5), m + Vector3(1.1, 0.9, 4.2), k), m + Vector3(0, 1.5, 0), 42.0), [0.1, 0.9])
+	await _rodar("palanque", 9.0, func(k, _t): _olhar(m + Vector3(lerpf(3.0, 1.0, k), 0.3, lerpf(12.0, 5.0, k)), m + Vector3(0, 1.9, 0), 42.0), [0.1, 0.9])
 	jogo.jogador.visible = true
 
 func _p_corredor() -> void:
@@ -312,3 +357,179 @@ func _p_loucura() -> void:
 	jogo.poderes.usar(j, 0)
 	await _espera(1.5)
 	await _rodar("loucura", 4.0, func(k, _t): _olhar(o + Vector3(0, 1.2, lerpf(6.0, 3.0, k)), o + Vector3(0, 1.3, 0), 50.0), [0.3, 0.8])
+
+func _p_praca_vazia() -> void:
+	var o: Vector3 = jogo.cidade.pontos["praca"]
+	await _levar(o, 22.05)
+	jogo.jogador.visible = false
+	for g in get_tree().get_nodes_in_group("pedestres"):
+		g.visible = false
+	_limpar_carros(o, 90.0)
+	await _rodar("praca_vazia", 4.0, func(k, _t): _olhar(o + Vector3(lerpf(-2.5, -1.9, k), 1.0, 7.0), o + Vector3(0, 1.0, 0), 50.0), [0.5])
+	jogo.jogador.visible = true
+
+func _p_fuga() -> void:
+	## Correndo para a câmera, com as cartolas atrás.
+	var n: Array = jogo.cidade.ruas.trechos
+	var o: Vector3 = jogo.cidade.pontos["portao_colegio"]
+	var e: Dictionary = jogo.cidade.ruas.perto(o)
+	var s := [e.trecho, 1]
+	var onde: Vector3 = e.em
+	await _levar(onde, 23.3)
+	_limpar_carros(onde, 90.0)
+	var j := jogo.jogador
+	j.vestir("danilo")
+	j.lanterna.visible = true
+	var d: float = e.d
+	var r: Vector3 = jogo.cidade.ruas.direcao(s, d)
+	if n[e.trecho].comp - d < 40.0:
+		r = -r
+	j.comando.olhar = atan2(-r.x, -r.z)
+	j.comando.mover = Vector2(0, 1)
+	j.comando.correr = true
+	var lado := r.cross(Vector3.UP)
+	var bichos: Array[Inspetor] = []
+	for k in 4:
+		var i := Inspetor.new()
+		jogo.add_child(i)
+		_elenco.append(i)
+		i.acordar()
+		i.set_physics_process(false)
+		i.global_position = _chao(onde - r * (3.6 + k * 1.5) + lado * [0.7, -1.3, 1.9, -0.4][k])
+		i.rotation.y = atan2(-r.x, -r.z)
+		i.reset_physics_interpolation()
+		i._anim.perseguindo = true
+		bichos.append(i)
+	await _rodar("fuga", 4.0, func(k, t):
+		j.folego = 100.0
+		for i in bichos:
+			i._anim.atualizar(1.0 / 30.0, 5.4)
+			i.global_position = _chao(i.global_position + r * 5.7 / 30.0)
+		var p := j.global_position
+		_olhar(p + r * lerpf(3.4, 2.6, k) + lado * lerpf(1.0, 0.2, k) + Vector3(sin(t * 19.0) * 0.03, 1.15 + sin(t * 27.0) * 0.03, 0), p + Vector3(0, 1.25, 0) - r * 2.0, 55.0), [0.2, 0.7])
+
+func _p_souza() -> void:
+	## De volta ao dia: um sozinho na praça, de celular na mão.
+	var o: Vector3 = jogo.cidade.pontos["praca"]
+	await _levar(o, 15.03)
+	_limpar_carros(o, 40.0)
+	var j := jogo.jogador
+	j.vestir("souza")
+	j.rotation.y = PI
+	j._anim.parado = "telefone"
+	await _espera(0.8)
+	await _rodar("souza", 5.0, func(k, _t):
+		for g in get_tree().get_nodes_in_group("pedestres"):
+			g.visible = false
+		_olhar(o + Vector3(0.6, 1.25, lerpf(4.4, 5.6, k)), o + Vector3(0.0, 1.15, 0), 40.0), [0.3])
+
+func _p_galera() -> void:
+	var o: Vector3 = jogo.cidade.pontos["praca"]
+	await _levar(o + Vector3(0, 0, -6), 16.9)
+	jogo.jogador.visible = false
+	for k in 6:
+		var a := _ator(["kevin", "negueba", "danilo", "jojo", "enzo", "davi"][k], o + Vector3((k - 2.5) * 0.95, 0, -5.5 - (k % 3) * 1.1), PI)
+		a.comando.mover = Vector2(0, 1)
+		a.comando.correr = true
+	await _espera(0.3)
+	await _rodar("galera", 2.8, func(_k, t):
+		for a in _elenco:
+			a.folego = 100.0
+		var z: float = _elenco[1].global_position.z
+		_olhar(Vector3(o.x + 0.5, o.y + 0.75, z + 5.2 - t * 0.5), Vector3(o.x, o.y + 1.0, z), 55.0), [0.3, 0.8])
+	jogo.jogador.visible = true
+
+# ---------- jogando de verdade: câmera e HUD de quem joga ----------
+
+func _p_perseguicao() -> void:
+	## Moto na avenida com duas viaturas atrás.
+	var o: Vector3 = jogo.cidade.pontos["fliperama"]
+	await _levar(o, 16.4)
+	var t := jogo.transito
+	var longo := 0
+	for k in jogo.cidade.ruas.trechos.size():  # a avenida mais comprida perto daqui
+		var x: Dictionary = jogo.cidade.ruas.trechos[k]
+		if x.tipo == "avenida" and not x.ponte and x.curva.sample_baked(x.comp / 2).distance_to(o) < 700.0 and x.comp > jogo.cidade.ruas.trechos[longo].comp:
+			longo = k
+	var s := [longo, 1]
+	print("TRAILER: avenida ", jogo.cidade.ruas.trechos[longo].nome, " ", jogo.cidade.ruas.trechos[longo].comp)
+	var de := jogo.cidade.ruas.ponto(s, 45.0)
+	await _levar(de, 16.4)
+	_limpar_carros(de, 60.0)
+	var j := jogo.jogador
+	j.vestir("kevin")
+	var r := jogo.cidade.ruas.direcao(s, 45.0)
+	var giro := atan2(-r.x, -r.z)
+	var c := t.criar("moto", _chao(de) + Vector3(0, 0.2, 0), giro)
+	await _espera(0.3)
+	j.entrar(c)
+	c.velocidade = 16.0
+	Partida.procurado = 3.0
+	for k in 2:
+		var v := t.criar("viatura", _chao(jogo.cidade.ruas.ponto(s, 36.5 - k * 7.5, k * 2.4 - 1.2)) + Vector3(0, 0.2, 0), giro)
+		v.ligado = true
+		v.velocidade = 18.0
+		t.viaturas.append(v)
+	_jogar(true, giro, -0.17)
+	await _rodar("perseguicao", 6.0, func(_k, tt):
+		var d: float = jogo.cidade.ruas.trechos[longo].curva.get_closest_offset(c.global_position)
+		t._mirar(c, jogo.cidade.ruas.ponto(s, d + 16.0, sin(tt * 1.3) * 2.2), 17.5, j.comando)
+		Partida.procurado = 3.0
+		_seguir_carro(c)
+		if tt > 2.4:  # olha para trás, como quem aperta o mouse
+			jogo.local._giro = c.rotation.y + lerpf(0.0, 2.6, smoothstep(2.4, 3.2, tt)), [0.1, 0.35, 0.65, 0.95])
+
+func _p_asas() -> void:
+	var o: Vector3 = jogo.cidade.pontos["praca"]
+	await _levar(o + Vector3(0, 0, 6), 15.5)
+	var j := jogo.jogador
+	j.vestir("dias")
+	j.comando.olhar = 0.5
+	j.rotation.y = 0.5
+	_jogar(true, 0.5, -0.1)
+	await _espera(0.5)
+	jogo.poderes.usar(j, 0)
+	j.comando.mover = Vector2(0, 1)
+	await _espera(0.5)
+	await _rodar("asas", 3.0, func(_k, _t): jogo.local._incl = -0.05, [0.3, 0.8])
+
+func _p_prancha() -> void:
+	var o: Vector3 = jogo.cidade.pontos["praca"]
+	await _levar(o + Vector3(-10, 0, 3), 14.5)
+	var j := jogo.jogador
+	j.vestir("mauro")
+	j.comando.olhar = -PI / 2
+	j.rotation.y = -PI / 2
+	_jogar(true, -PI / 2, -0.14)
+	await _espera(0.5)
+	jogo.poderes.usar(j, 2)
+	j.comando.mover = Vector2(0, 1)
+	await _rodar("prancha", 3.0, func(k, _t): j.comando.mover.x = sin(k * 7.0) * 0.5, [0.3, 0.8])
+
+func _p_escola() -> void:
+	## De lanterna no corredor do colégio; a cartola passa no fundo.
+	var meio := (jogo.cidade.pontos["corredor_a"] as Vector3) * Vector3(0, 1, 1) + Vector3(jogo.cidade.colegio.global_position.x, 0, 0)
+	await _levar(meio + Vector3(11, 0.3, 0), 23.4)
+	var j := jogo.jogador
+	j.vestir("enzo")
+	j.comando.olhar = PI / 2
+	j.rotation.y = PI / 2
+	j.lanterna.visible = true
+	var i := jogo.inspetor
+	i.acordar()
+	i.set_physics_process(false)
+	i.global_position = _chao(meio + Vector3(-11, 0.5, 0))
+	i.rotation.y = -PI / 2
+	i.reset_physics_interpolation()
+	_jogar(true, PI / 2, -0.06)
+	await _espera(0.5)
+	j.comando.mover = Vector2(0, 1)
+	await _rodar("escola", 5.0, func(_k, t):
+		i._anim.perseguindo = t > 2.0
+		i._anim.atualizar(1.0 / 30.0, 0.0 if t < 2.0 else 4.6)
+		if t > 2.0:
+			j.comando.mover = Vector2(0, -1 if t > 2.5 else 0)
+			j.comando.correr = true
+			i.global_position.x += 4.6 / 30.0, [0.2, 0.6, 0.95])
+	i.set_physics_process(true)
+	i.dormir()
