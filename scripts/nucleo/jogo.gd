@@ -24,6 +24,8 @@ var armas: Armas
 var interiores: Interiores      ## lojas, casa da turma e lugares do terror, por dentro
 var saltos: Saltos              ## as rampas da cidade; só na região
 var voo: Voo                    ## helicóptero, avião e mochila a jato; só na região
+var garagem_jojo: GaragemJojo   ## onde fica o Jocar; só na região
+var codigos: Codigos            ## as palavras secretas digitadas no meio do jogo
 var radio: Radio                ## o rádio dos carros
 var passos: Passos              ## o que a missão põe na rua
 var historia: Historia          ## o que os capítulos põem no mundo: regra da noite, sede, conversas e substitutos
@@ -107,6 +109,12 @@ func _ready() -> void:
 		voo = Voo.new()
 		voo.jogo = self
 		add_child(voo)
+		garagem_jojo = GaragemJojo.new()
+		garagem_jojo.jogo = self
+		add_child(garagem_jojo)
+	codigos = Codigos.new()
+	codigos.jogo = self
+	add_child(codigos)
 	radio = Radio.new()
 	radio.jogo = self
 	add_child(radio)

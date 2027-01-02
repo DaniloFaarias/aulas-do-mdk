@@ -60,6 +60,8 @@ var saltos: Array = []       ## saltos da cidade que já pagaram o prêmio
 var treino := {"corrida": 0, "forca": 0}  ## níveis da academia, de 0 a 3, para a turma toda
 var nitro := 0               ## cargas de nitro da autopeças; valem em qualquer carro que a turma dirigir
 var pecas := {"pneu": false, "suspensao": false}  ## peças da autopeças, também para qualquer carro da turma
+var codigos: Array = []      ## o que os códigos liberaram de vez, como a garagem do Jocar
+var recordes := {}           ## máquina do fliperama -> mais pontos
 var visual := {}             ## o que cada um comprou na Boné e Cia: id -> {lugar: peça}; veja Roupas
 var hora := -1.0             ## a hora em que dormiram; -1 = começa na de sempre
 var _calmo := 0.0
@@ -124,6 +126,8 @@ func zerar() -> void:
 	nitro = 0
 	pecas = {"pneu": false, "suspensao": false}
 	visual = {}
+	codigos = []
+	recordes = {}
 	hora = -1.0
 	quem = ""
 	onde = Vector3.INF
@@ -149,6 +153,12 @@ func zerar() -> void:
 			abertas = a if a is Array else []
 			var sl = d.get("saltos", [])
 			saltos = sl if sl is Array else []
+			var cg = d.get("codigos", [])
+			codigos = cg if cg is Array else []
+			var rc = d.get("recordes", {})
+			if rc is Dictionary:
+				for k in rc:
+					recordes[k] = int(rc[k])
 			var tr = d.get("treino", {})
 			if tr is Dictionary:
 				for k in treino:
@@ -172,7 +182,7 @@ func zerar() -> void:
 func _guardar() -> void:
 	if salvar:
 		var d := {"dinheiro": dinheiro, "respeito": respeito, "feitas": visita.get("feitas", feitas), "mortes": visita.get("mortes", mortes), "bolsas": jogadores.map(bolsa),
-			"radio": radio, "garagem": garagem, "abertas": abertas, "saltos": saltos, "treino": treino, "nitro": nitro, "pecas": pecas, "visual": visual, "hora": hora,
+			"radio": radio, "garagem": garagem, "abertas": abertas, "saltos": saltos, "treino": treino, "nitro": nitro, "pecas": pecas, "visual": visual, "codigos": codigos, "recordes": recordes, "hora": hora,
 			"data": Time.get_datetime_string_from_system(false, true)}
 		if not jogadores.is_empty() and is_instance_valid(jogadores[0]):
 			var j = jogadores[0]

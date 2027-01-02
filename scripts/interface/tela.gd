@@ -342,6 +342,10 @@ func _process(dt: float) -> void:
 	_txt.nitro.visible = car != null and (Partida.nitro > 0 or car.nitro_t > 0.0)
 	if _txt.nitro.visible:
 		_txt.nitro.text = ("NITRO!  " if car.nitro_t > 0.0 else "NITRO  ") + "●".repeat(mini(Partida.nitro, 9)) + "  " + Controles.nome("nitro")
+	if car and car.jocar and car.motorista == jogo.jogador:
+		var j := car.jocar
+		_txt.nitro.visible = true
+		_txt.nitro.text = "%s canhão%s\n%s oxigênio %d%%" % [Controles.escrito("LB") if Controles.no_controle else "Clique", "" if j.espera <= 0.0 else " ...", Controles.nome("nitro"), roundi(j.oxigenio * 100.0)]
 	var d := jogo.dica()
 	_dica.visible = d != ""
 	var usa := Controles.nome("usar") + "  "

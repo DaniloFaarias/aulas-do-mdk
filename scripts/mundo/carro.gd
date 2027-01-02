@@ -23,6 +23,7 @@ static var tipos: Dictionary = {}
 static var noite := 0.0    ## 0 = dia, 1 = noite fechada; quem cuida da partida escreve aqui
 
 signal empurrado(c: Carro, v: Vector3, onde: Vector3)  ## só no remoto: o tranco vai para o computador que manda nele
+signal travou(c: Carro, t: float)     ## só no remoto: levou um band-aid do Jocar, e quem trava é o computador que manda nele
 signal amassou(c: Carro, v: Vector3, onde: Vector3)
 
 var tipo := "hatch"
@@ -58,6 +59,8 @@ var nitro_t := 0.0               ## segundos de nitro que ainda faltam
 var nitro_novo := false          ## acabou de soltar uma carga; quem toca o som apaga
 var remoto := false              ## dirigido noutro computador: a Rede põe onde ele está, aqui só gira roda e acende luz
 var mundo_id := 0                ## em quem entrou na partida: o número deste carro do mundo de quem hospeda; qualquer um pode pegar
+var preso_t := 0.0               ## segundos travado pelo band-aid gigante do Jocar
+var jocar: Jocar                 ## o canhão, os espinhos e o turbo; só no Jocar
 var _chama: Node3D               ## o fogo azul do escapamento, só enquanto tem nitro
 
 static func carregar() -> void:
@@ -95,6 +98,10 @@ func _ready() -> void:
 			_casco.remove_child(r)
 			add_child(r)
 	luzes = CarroLuzes.new(self, _casco)
+	if dados.get("jocar", false):
+		jocar = Jocar.new()
+		jocar.carro = self
+		_casco.add_child(jocar)
 
 func acender(sim: bool) -> void:
 	## Faróis de verdade só no carro do jogador, para não pesar.
@@ -161,6 +168,7 @@ func _mudar_plano(v: Vector3) -> void:
 func _physics_process(dt: float) -> void:
 	_aparencia()
 	_nitro(dt)
+	preso_t = maxf(0.0, preso_t - dt)
 	if remoto:
 		_volante = lerpf(_volante, -ultimo_comando().mover.x * 0.4, 1.0 - exp(-dt * 7.0))
 		_girar_rodas(ultimo_comando(), dt)
@@ -217,6 +225,9 @@ func _aparencia() -> void:
 		_boneco.visible = tem
 
 func _motor(c: Comando, dt: float) -> void:
+	if preso_t > 0.0:  # as rodas coladas: arrasta até parar
+		velocidade = move_toward(velocidade, 0.0, dados.freio * 1.6 * dt)
+		return
 	var acelera := c.mover.y if ligado else 0.0
 	var a: float = dados.acel
 	var vm: float = dados.vmax * (float(peca_da_loja("nitro").vmax) if nitro_t > 0.0 else 1.0)
@@ -273,7 +284,7 @@ func _andar(dt: float) -> void:
 	if estava:
 		velocity = global_basis * Vector3(lateral, 0, -velocidade)
 		_queda = velocity.y
-		velocity.y -= 2.0  # aperta contra o chão
+		velocity -= (Vector3.UP if do_transito else global_basis.y) * 2.0  # aperta contra o chão; na ladeira, apertar reto para baixo empurrava o carro para trás
 	else:
 		_queda -= GRAVIDADE * dt
 		velocity = ideal + Vector3(0, _queda, 0)
@@ -338,7 +349,7 @@ func _bater(ideal: Vector3) -> bool:
 			_mudar_plano(v - corre.limit_length(impulso * 0.12))
 	var perdeu := (plano() - ideal).length()
 	if bateu and perdeu > 5.0 and motorista and not capotado:
-		motorista.levar_dano(perdeu * 0.35)
+		motorista.levar_dano(perdeu * 0.35 * blindagem())
 	return bateu
 
 func empurrar(v: Vector3, onde := Vector3.INF) -> void:
@@ -360,6 +371,10 @@ func empurrar(v: Vector3, onde := Vector3.INF) -> void:
 
 func _estragar(v: Vector3, onde: Vector3) -> void:
 	## Lataria amassada onde bateu e, com muita pancada somada, fumaça no capô.
+	if blindagem() < 1.0:
+		v *= blindagem()
+		if v.length() < 3.0:  # a chapa nem sente
+			return
 	estrago += v.length()
 	amassou.emit(self, v, onde)
 	if dados.has("moto"):
@@ -371,6 +386,17 @@ func _estragar(v: Vector3, onde: Vector3) -> void:
 		CarroMalha.amassar(_casco, volta * onde, (volta.basis * v).normalized(), clampf(v.length() * 0.015, 0.08, 0.2))
 	if estrago > FUMACA and not _casco.has_node("fumaca"):
 		_casco.add_child(_fumaca())
+
+func blindagem() -> float:
+	## Quanto da pancada passa para dentro: 1 é um carro comum.
+	return float(dados.get("blindado", 1.0))
+
+func prender(t: float) -> void:
+	## Band-aid gigante em cima: as rodas travam por t segundos.
+	if remoto:
+		travou.emit(self, t)
+		return
+	preso_t = maxf(preso_t, t)
 
 func pintar(nova: Color) -> void:
 	cor = nova
@@ -447,7 +473,7 @@ func capotar(giro: Vector3) -> void:
 		return
 	var v := plano()
 	if motorista:
-		motorista.levar_dano(8.0 + minf(27.0, v.length() * 0.9))
+		motorista.levar_dano((8.0 + minf(27.0, v.length() * 0.9)) * blindagem())
 	if not tombo:
 		tombo = CarroTombo.new(self)
 		tombo.position = Vector3(0, dados.teto / 2, dados.meio)
@@ -512,6 +538,14 @@ func _acompanhar_chao(dt: float) -> void:
 		var q := PhysicsRayQueryParameters3D.create(p + cima * 0.6, p - cima * 0.6, 1)
 		var h := espaco.intersect_ray(q)
 		alt.append((h.position - p).dot(cima) if h else -INF)
+	if not do_transito and absf(velocidade) < 4.0 and _ar <= 0.0 and alt.max() > -INF and alt.min() == -INF and absf(rotation.x) < 0.3:
+		# parado de nível numa ladeira forte, um eixo fica longe do chão: procura mais fundo, senão ele nunca se deita nela
+		for i in alt.size():
+			if alt[i] == -INF:
+				var p := global_transform * Vector3(_rodas[i].position.x, 0, _rodas[i].position.z)
+				var h := espaco.intersect_ray(PhysicsRayQueryParameters3D.create(p, p - cima * 1.5, 1))
+				if h:
+					alt[i] = (h.position - p).dot(cima)
 	var moto := dados.has("moto")
 	var fr := maxf(alt[0], alt[1]) if not moto else alt[0]
 	var tr := maxf(alt[2], alt[3]) if not moto else alt[1]
@@ -584,7 +618,9 @@ func limite_pouso() -> float:
 	return QUEDA_DE_LADO * peca("pneu", "pouso")
 
 func usar_nitro() -> bool:
-	## Solta uma carga, se tem e se ninguém já está queimando uma.
+	## Solta uma carga, se tem e se ninguém já está queimando uma. O Jocar usa o tanque dele.
+	if jocar and nitro_t <= 0.0 and do_jogador() and ligado and not capotado:
+		return jocar.turbo()
 	if nitro_t > 0.0 or not do_jogador() or not ligado or capotado or Partida.nitro <= 0:
 		return false
 	Partida.nitro -= 1

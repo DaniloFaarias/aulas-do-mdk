@@ -1027,5 +1027,47 @@
    0.955,
    -2.619
   ]
+ },
+ "jocar": {
+  "nome": "Jocar",
+  "L": 4.967,
+  "W": 2.0,
+  "teto": 1.63,
+  "eixo": 1.38,
+  "roda": 0.46,
+  "vmax": 44,
+  "acel": 13.0,
+  "vagas": 2,
+  "peso": 2.2,
+  "freio": 13.0,
+  "aderencia": 14.0,
+  "resposta": 7.0,
+  "derrapa": 11,
+  "derrapa_mao": 42,
+  "mola": 0.22,
+  "tom": 0.72,
+  "cores": [
+   "#26272b"
+  ],
+  "frequencia": 0,
+  "modelo": "jocar",
+  "blindado": 0.15,
+  "jocar": true,
+  "meio": -0.133,
+  "pista": [
+   0.84,
+   0.84
+  ],
+  "banco": [
+   0.4,
+   0.17,
+   0.02
+  ],
+  "fila": 0.8,
+  "farol": [
+   0.693,
+   0.885,
+   -2.22
+  ]
  }
 }

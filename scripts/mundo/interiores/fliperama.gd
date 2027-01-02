@@ -1,5 +1,5 @@
 extends Lugar
-## Fliperama: carpete, neon e fileira de máquina com jogo inventado. Uma delas funciona: a do minijogo.
+## Fliperama: carpete, neon e fileira de máquina com jogo inventado. Cinco das do fundo funcionam.
 
 const JOGOS := [["CEBOLA NA TÁBUA", Color(0.42, 0.72, 0.30)], ["INSPETOR 67", Color(0.70, 0.18, 0.16)], ["LAJE KOMBAT NÃO", Color(0.86, 0.52, 0.14)], ["PIPA ZERO", Color(0.20, 0.50, 0.80)], ["BUSÃO CIRCULAR", Color(0.86, 0.74, 0.20)], ["CAPELA 2", Color(0.45, 0.25, 0.60)], ["DOMINÓ TURBO", Color(0.20, 0.60, 0.54)]]
 
@@ -59,6 +59,9 @@ func _fileira(k: int) -> void:
 	if k == 4:
 		var m := ponto(Vector3(-3.3, 0.95, -d + 1.3), 1.5, "jogar Cebola na Tábua (%s)" % Estilo.dinheiro(int(Servicos.carregar().fliperama.preco)), func(q): inter.jogo_da_cebola.abrir(q, self))
 		m.name = "maquina"
+		for q in [[1, "inspetor_67"], [3, "pipa_zero"], [4, "busao_circular"], [5, "capela_2"]]:
+			var j := ponto(Vector3(-3.3 + q[0] * 1.1, 0.95, -d + 1.3), 1.5, "jogar %s (%s)" % [MaquinaTela.dados_de(q[1]).titulo, Estilo.dinheiro(int(Servicos.carregar().minijogos.preco))], func(p): inter.maquina.abrir(p, self, q[1]))
+			j.name = "maquina_" + q[1]
 
 func _maquina(o: ObraLugar, p: Vector3, giro: float, n: int) -> void:
 	## Gabinete de perfil recortado: base, painel inclinado, tela funda, testeira acesa.
@@ -125,7 +128,7 @@ func _balcao() -> void:
 	letra("67 FICHAS = 1 URSO.  1 FICHA = 1 OLHAR DE PENA.", Vector3(9.4, 2.78, d - 0.04), 0.15, PI, Color(1.0, 0.9, 0.6), 0)
 	o.terminar(self, 50.0)
 	atendente("gente_12", Vector3(8.6, 0, 5.6), PI)
-	ponto(Vector3(8.6, 0.95, 3.9), 2.2, "falar com o caixa", func(q): avisar(q, "A única que funciona hoje é a Cebola na Tábua, no fundo, à esquerda. As outras estão de enfeite desde 2004."))
+	ponto(Vector3(8.6, 0.95, 3.9), 2.2, "falar com o caixa", func(q): avisar(q, "As do fundo funcionam: Cebola na Tábua, Inspetor 67, Pipa Zero, Busão Circular e Capela 2. As outras estão de enfeite desde 2004."))
 
 func _sinuca_e_futebol() -> void:
 	## Pebolim e hóquei de mesa perto da vitrine.

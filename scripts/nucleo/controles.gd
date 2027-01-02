@@ -15,7 +15,7 @@ const TECLAS := {
 	"nitro": [KEY_SHIFT],  # só dirigindo; a pé o Shift continua sendo correr
 	# voando (helicóptero, avião e mochila a jato): Espaço sobe ou acelera, Ctrl, C ou Shift desce ou freia
 	"subir": [KEY_SPACE], "descer": [KEY_CTRL, KEY_C, KEY_SHIFT], "jato": [KEY_K],
-	"jato_sobe": [KEY_SPACE], "jato_desce": [KEY_CTRL, KEY_C, KEY_SHIFT],
+	"canhao": [KEY_J], "jato_sobe": [KEY_SPACE], "jato_desce": [KEY_CTRL, KEY_C, KEY_SHIFT],
 }
 
 ## Controle de videogame, com os botões onde o GTA 5 põe (nomes do Xbox; no de PlayStation mudam só os desenhos).
@@ -25,7 +25,7 @@ const BOTOES := {
 	"pular": [JOY_BUTTON_X], "jato_sobe": [JOY_BUTTON_X], "menu_extra": [JOY_BUTTON_X],
 	"golpear": [JOY_BUTTON_B], "recarregar": [JOY_BUTTON_B], "voltar": [JOY_BUTTON_B], "usar": [JOY_BUTTON_Y],
 	"esquivar": [JOY_BUTTON_RIGHT_SHOULDER], "freio_mao": [JOY_BUTTON_RIGHT_SHOULDER], "mergulhar": [JOY_BUTTON_RIGHT_SHOULDER],
-	"arma_roda": [JOY_BUTTON_LEFT_SHOULDER], "aba_anterior": [JOY_BUTTON_LEFT_SHOULDER], "aba_proxima": [JOY_BUTTON_RIGHT_SHOULDER],
+	"arma_roda": [JOY_BUTTON_LEFT_SHOULDER], "canhao": [JOY_BUTTON_LEFT_SHOULDER], "aba_anterior": [JOY_BUTTON_LEFT_SHOULDER], "aba_proxima": [JOY_BUTTON_RIGHT_SHOULDER],
 	"agachar_troca": [JOY_BUTTON_LEFT_STICK], "buzina": [JOY_BUTTON_LEFT_STICK], "olhar_tras": [JOY_BUTTON_RIGHT_STICK],
 	"poder_1": [JOY_BUTTON_DPAD_UP], "poder_2": [JOY_BUTTON_DPAD_LEFT], "poder_3": [JOY_BUTTON_DPAD_RIGHT],
 	"mapa": [JOY_BUTTON_START],
@@ -54,7 +54,7 @@ const NOMES := {
 	"agachar": ["Ctrl", "L3"], "mergulhar": ["Ctrl", "RB"], "olhar_tras": ["botão do meio", "R3"], "ver_poderes": ["Alt", "LT"],
 	"poder_1": ["Q", "CIMA"], "poder_2": ["R", "ESQ"], "poder_3": ["V", "DIR"],
 	"lanterna": ["F", "BAIXO"], "roda_turma": ["números", "BAIXO+"], "turma": ["G", "VIEW"], "dormir": ["T", "VIEW+"], "mapa": ["M", "MENU"],
-	"acelerar": ["W", "RT"], "re": ["S", "LT"], "freio_mao": ["Espaço", "RB"], "nitro": ["Shift", "A"], "buzina": ["H", "L3"],
+	"acelerar": ["W", "RT"], "re": ["S", "LT"], "freio_mao": ["Espaço", "RB"], "nitro": ["Shift", "A"], "buzina": ["H", "L3"], "canhao": ["clique", "LB"],
 	"radio_proxima": ["roda do mouse", "ESQ"], "roda_radio": ["B", "ESQ+"],
 	"subir": ["Espaço", "RT"], "descer": ["Ctrl", "LT"], "jato_sobe": ["Espaço", "X"], "jato_desce": ["Ctrl", "A"], "jato": ["K", "L3"],
 	"pular_cena": ["Espaço", "A"], "ok": ["Enter", "A"], "cortar": ["Espaço", "A"], "voltar": ["Esc", "B"], "extra": ["M", "X"],
@@ -80,7 +80,7 @@ var _segurando := {}                ## botão -> segundos, ou -1 depois que a a�
 var _rumo := ""                     ## para onde a alavanca anda nos menus
 var _repete := 0.0
 
-const MOUSE := {"golpear": MOUSE_BUTTON_LEFT, "esquivar": MOUSE_BUTTON_RIGHT,
+const MOUSE := {"canhao": MOUSE_BUTTON_LEFT, "golpear": MOUSE_BUTTON_LEFT, "esquivar": MOUSE_BUTTON_RIGHT,
 	"atirar": MOUSE_BUTTON_LEFT, "mirar": MOUSE_BUTTON_RIGHT, "arma_proxima": MOUSE_BUTTON_WHEEL_DOWN, "arma_anterior": MOUSE_BUTTON_WHEEL_UP,
 	"radio_proxima": MOUSE_BUTTON_WHEEL_DOWN, "radio_anterior": MOUSE_BUTTON_WHEEL_UP, "olhar_tras": MOUSE_BUTTON_MIDDLE}
 

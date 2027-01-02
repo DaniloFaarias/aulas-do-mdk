@@ -205,7 +205,7 @@ const LISTA := [["A pé", [["Andar", "andar"], ["Olhar", "olhar"], ["Correr", "c
 		["Esquivar", "esquivar"], ["Agachar", "agachar"], ["Mirar", "mirar"], ["Atirar", "atirar"], ["Recarregar", "recarregar"], ["Roda de armas", "arma_roda"],
 		["Ver os poderes", "ver_poderes"], ["Poder 1", "poder_1"], ["Poder 2", "poder_2"], ["Poder 3", "poder_3"], ["Lanterna", "lanterna"], ["Trocar de personagem", "roda_turma"],
 		["Chamar a turma", "turma"], ["Esperar a noite", "dormir"], ["Olhar para trás", "olhar_tras"], ["Mergulhar", "mergulhar"]]],
-	["No carro e no barco", [["Acelerar", "acelerar"], ["Frear e ré", "re"], ["Freio de mão", "freio_mao"], ["Nitro", "nitro"], ["Buzina", "buzina"], ["Trocar a estação", "radio_proxima"], ["Roda do rádio", "roda_radio"], ["Sair", "usar"]]],
+	["No carro e no barco", [["Acelerar", "acelerar"], ["Frear e ré", "re"], ["Freio de mão", "freio_mao"], ["Nitro", "nitro"], ["Buzina", "buzina"], ["Canhão do Jocar", "canhao"], ["Trocar a estação", "radio_proxima"], ["Roda do rádio", "roda_radio"], ["Sair", "usar"]]],
 	["Voando", [["Subir e acelerar", "subir"], ["Descer e frear", "descer"], ["Jetpack sobe", "jato_sobe"], ["Jetpack desce", "jato_desce"], ["Liga e desliga o jetpack", "jato"], ["Mapa e pausa", "mapa"]]]]
 
 func _controles() -> void:
@@ -238,7 +238,26 @@ func _ajustes() -> void:
 	_escolha("Controle vibra", "vibra", [["Não", false], ["Sim", true]])
 	var h := _linha(Callable(), 30.0)
 	_coluna(h, Estilo.rotulo("Se o jogo estiver lento, baixe a resolução e a sombra. F3 mostra os quadros por segundo.", 13, Estilo.CINZA))
+	_codigos()
 	_turma_online()
+
+func _codigos() -> void:
+	## O mesmo que digitar no meio do jogo, para quem está no controle. Os segredos só aparecem depois de usados.
+	var h := _linha(Callable(), 52.0)
+	_coluna(h, Estilo.rotulo("Códigos", 17, Estilo.CLARO, true))
+	_coluna(h, Estilo.rotulo("Digite a palavra no meio do jogo, ou aqui.", 13, Estilo.CINZA))
+	var campo := LineEdit.new()
+	campo.name = "codigo"
+	campo.placeholder_text = "Palavra"
+	campo.custom_minimum_size.x = 220
+	campo.set_meta("letras", true)
+	h.add_child(campo)
+	campo.text_submitted.connect(func(t: String):
+		if mapa.tela.jogo.codigos.tentar(t):
+			mapa.tela.abrir_mapa(false)
+		else:
+			campo.text = ""
+			campo.placeholder_text = "Não é nenhum")
 
 var _certeza := ""   ## botão perigoso que já levou o primeiro clique: o segundo confirma
 

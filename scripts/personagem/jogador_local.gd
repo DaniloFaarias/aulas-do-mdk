@@ -260,7 +260,10 @@ func _physics_process(dt: float) -> void:
 		c.golpear = true
 	_gatilho_soco = puxou
 	_tremer()
-	c.alvo = _para_onde() if not a.is_empty() else Vector3.INF
+	var canhao := alvo.carro != null and alvo.carro.jocar != null and alvo.carro.motorista == alvo
+	if canhao:  # o band-aid do Jocar
+		c.atirar = Input.is_action_pressed("canhao") and (Input.mouse_mode == Input.MOUSE_MODE_CAPTURED or Controles.no_controle or DisplayServer.get_name() == "headless")
+	c.alvo = _para_onde() if canhao or not a.is_empty() else Vector3.INF
 	var volta := _coice * (1.0 - exp(-dt * 7.0))
 	_coice -= volta
 	_incl -= volta

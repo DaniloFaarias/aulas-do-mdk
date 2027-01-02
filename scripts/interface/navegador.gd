@@ -84,15 +84,16 @@ func apertar() -> void:
 func _abrir_teclado(campo: LineEdit) -> void:
 	_campo = campo
 	_teclado = PanelContainer.new()
+	var letras := campo.has_meta("letras")
 	_teclado.add_theme_stylebox_override("panel", Estilo.caixa(Color(Estilo.ESCURO, 0.98), 12, 14, Estilo.AMARELO))
 	add_child(_teclado)
 	_teclado.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
 	_teclado.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	_teclado.grow_vertical = Control.GROW_DIRECTION_BOTH
 	var g := GridContainer.new()
-	g.columns = 3
+	g.columns = 7 if letras else 3
 	_teclado.add_child(g)
-	for t in ["1", "2", "3", "4", "5", "6", "7", "8", "9", ".", "0", "Apaga", "Pronto"]:
+	for t in (Array("ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("")) if letras else ["1", "2", "3", "4", "5", "6", "7", "8", "9", ".", "0"]) + ["Apaga", "Pronto"]:
 		var b := Button.new()
 		b.text = t
 		b.focus_mode = Control.FOCUS_NONE
@@ -100,6 +101,8 @@ func _abrir_teclado(campo: LineEdit) -> void:
 		b.pressed.connect(func():
 			if t == "Pronto":
 				fechar_teclado()
+				if letras:
+					campo.text_submitted.emit(campo.text)
 			else:
 				_campo.text = _campo.text.left(-1) if t == "Apaga" else _campo.text + t)
 		g.add_child(b)

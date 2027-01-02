@@ -87,6 +87,9 @@ static func _material(nome: String, modelo: String, cor: Color) -> Material:
 			"tinta":  # a textura cinza multiplica a cor e o desenho (grade, frisos, faróis) vai por cima, sem se pintar
 				m.roughness = 0.34
 				m.metallic_specular = 0.6
+				if modelo == "jocar":  # preto fosco
+					m.roughness = 0.92
+					m.metallic_specular = 0.25
 				m.albedo_texture = load("res://assets/carros/%s_tinta.png" % modelo)
 				m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR  # as janelas são furos
 				m.alpha_scissor_threshold = 0.5

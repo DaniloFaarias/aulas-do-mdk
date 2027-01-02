@@ -115,6 +115,12 @@ func _figura(c: Control, id: String, r: Rect2) -> void:
 func _desenha() -> void:
 	var p := tela.jogo.jogador
 	var id := na_mao()
+	if p.carro and p.carro.jocar and p.carro.motorista == p:  # o canhão do Jocar: um círculo que fecha quando recarrega
+		var c := size / 2.0
+		draw_circle(c, 3.0, Estilo.ESCURO, true, -1.0, true)
+		draw_circle(c, 2.0, Estilo.CLARO, true, -1.0, true)
+		draw_arc(c, 17.0, 0, TAU, 32, Color(Estilo.ESCURO, 0.5), 4.0, true)
+		draw_arc(c, 17.0, -PI / 2, -PI / 2 + TAU * (1.0 - p.carro.jocar.espera / Jocar.RECARGA), 32, Color(1.0, 0.62, 0.22), 2.2, true)
 	if tela.jogo.local.roda:
 		_desenha_roda()
 	elif id != "" and Armas.tabela[id].uso != "pancada" and p.mirando:
