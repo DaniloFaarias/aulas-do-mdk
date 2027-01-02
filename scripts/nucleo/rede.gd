@@ -70,6 +70,7 @@ func _ready() -> void:
 	Partida.avancou.connect(func(tipo, alvo, de): _contar(Partida.missao, "avanco", [tipo, alvo, de]))
 	Partida.pegou_item.connect(_contar.bind("item"))
 	Partida.missao_acabou.connect(func(id, ok): _contar(id, "fim", [ok]))
+	Partida.houve.connect(func(fato, dado): _contar(fato, "fato", [dado]))
 	multiplayer.connection_failed.connect(func():
 		mudou.emit("Não achou a partida em %s. Confira o IP e, no computador de quem hospeda, se o Firewall do Windows deixa o jogo usar a rede." % ip)
 		_limpar())
@@ -81,7 +82,7 @@ func ligada() -> bool:
 
 func _chegou(peer: int) -> void:
 	if multiplayer.is_server():
-		_bem_vindo.rpc_id(peer, jogo.ceu.hora, _ocupados(), Partida.missao, Partida.passo)
+		_bem_vindo.rpc_id(peer, jogo.ceu.hora, _ocupados(), Partida.missao, Partida.passo, {"feitas": Partida.feitas, "mortes": Partida.mortes})
 
 func _ocupados() -> Array:
 	var o := [jogo.jogador.id]
@@ -90,19 +91,21 @@ func _ocupados() -> Array:
 	return o
 
 @rpc("authority", "reliable")
-func _bem_vindo(hora: float, ocupados: Array, missao: String, passo: int) -> void:
+func _bem_vindo(hora: float, ocupados: Array, missao: String, passo: int, historia: Dictionary) -> void:
 	## Quem hospeda manda a hora, a missão em andamento e quem já está em campo; quem entra pega um da turma que ninguém usa.
-	jogo.ceu.hora = hora
+	Partida.visitar(historia)  # a história é a de quem hospeda
 	if missao != "" and Partida.missoes.has(missao) and Partida.missao == "":
 		_de_fora = true
+		Partida._sem_cena = true  # quem chega no meio não vê a abertura
 		Partida.comecar(missao, _boneco_de(1))
-		Partida.fechar_cena()  # quem chega no meio não vê a abertura
 		var n := 0
 		while Partida.missao == missao and Partida.passo < passo and n < 50:
 			n += 1
 			var p := Partida.passo_atual()
 			Partida.aconteceu(p.tipo, p.alvo)
+		Partida._sem_cena = false
 		_de_fora = false
+	jogo.ceu.hora = hora  # depois da missão, que pode ter mudado a hora
 	if jogo.jogador.id in ocupados:
 		for i in Jogo.TURMA:
 			if not i in ocupados and Jogo.liberado(i):
@@ -118,6 +121,19 @@ func _contar(valor, tipo: String, mais := []) -> void:
 		"item": _item.rpc(valor)
 		"avanco": _avanco.rpc(valor, mais[0], mais[1], mais[2])
 		"fim": _fim.rpc(valor, mais[0])
+		"fato": _fato.rpc(valor, mais[0])
+
+@rpc("any_peer", "reliable")
+func _fato(nome: String, dado: int) -> void:
+	_de_fora = true
+	Partida.fato(nome, dado)
+	_de_fora = false
+
+@rpc("authority", "unreliable_ordered", "call_remote", 6)
+func _noite(d: Array) -> void:
+	## A sede, a regra quebrada e a rajada andam no relógio de quem hospeda.
+	if Partida.missao != "":
+		jogo.historia.receber(d)
 
 func _boneco_de(peer: int) -> Node:
 	return bonecos.get(peer)
@@ -192,6 +208,7 @@ func _limpar() -> void:
 	if is_instance_valid(mundo):
 		mundo.refletir(false)
 	Partida.em_rede = false
+	Partida.voltar_da_visita()
 	multiplayer.multiplayer_peer = null
 	modo = ""
 
@@ -211,6 +228,8 @@ func _physics_process(dt: float) -> void:
 		_estado.rpc(_pacote())
 		if multiplayer.is_server() and fmod(_t, 5.0) < dt:
 			_hora.rpc(jogo.ceu.hora)
+		if multiplayer.is_server() and Partida.sede >= 0.0:
+			_noite.rpc(jogo.historia.pacote())
 	for peer in _alvo:
 		_seguir(peer, dt)
 
@@ -426,12 +445,27 @@ func _mandou_fazer(o_que: String, n: int) -> void:
 				j.largar_mochila()
 		"menu":
 			jogo.tela.abrir_mapa(n == 1)
+		"souza":
+			jogo.trocar("souza")
+		"ir":  # a âncora da história em que o outro tem de estar
+			_ir_para(["fabrica_entrada", "fabrica_frente"][n])
+		"beber":
+			Partida.fato("beber")
+		"morrer":
+			j.levar_dano(1000.0)
+
+func _ir_para(ponto: String) -> void:
+	jogo.interiores.garantir("fabrica")
+	jogo.jogador.global_position = jogo.cidade.pontos[ponto] + Vector3(0, 0.2, 0)
+	jogo.jogador.reset_physics_interpolation()
 
 func _testar_mundo() -> void:
 	if not ligada() or Engine.get_physics_frames() % 15:
 		return
 	var d := {"carros": {}, "gente": {}, "inspetores": {}, "procurado": Partida.procurado, "sinal": jogo.cidade._t, "viaturas": jogo.transito.viaturas.size(),
-		"meus": jogo.transito._parados.size(), "no_carro": jogo.jogador.carro != null, "parado": Partida.parado, "pausa": get_tree().paused, "quadro": Engine.get_physics_frames()}
+		"meus": jogo.transito._parados.size(), "no_carro": jogo.jogador.carro != null, "parado": Partida.parado, "pausa": get_tree().paused, "quadro": Engine.get_physics_frames(),
+		"capitulo": Partida.capitulo, "missao": Partida.missao, "passo": Partida.passo, "sede": Partida.sede, "regra": Partida.regra, "regra_t": Partida.regra_t, "mortes": Partida.mortes, "risadas": jogo.historia.risadas,
+		"quem": jogo.jogador.id, "feitas": Partida.feitas.size(), "dele": Partida.visita.get("feitas", []).size()}
 	for n in mundo.carros:
 		if is_instance_valid(mundo.carros[n].c):
 			d.carros[n] = [mundo.carros[n].c.global_position, mundo.carros[n].c.tipo]

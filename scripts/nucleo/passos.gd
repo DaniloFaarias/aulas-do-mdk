@@ -7,6 +7,9 @@ const NOMES := {"cebolas": "cebola", "pernilongos": "pernilongo", "cartuchos": "
 
 var jogo: Jogo
 var passageiro: Personagem       ## quem o passo mandou buscar
+var juntos: Array[Personagem] = []  ## os que já estão no carro, quando o passo diz "junta"
+var _mesa: Array[Node3D] = []    ## as esfihas que ainda estão na mesa
+var _mastiga := 0.0
 var _pecas: Array[Node3D] = []   ## uma por item de Partida.itens, na mesma ordem
 var _base: Array[Vector3] = []   ## de onde cada pernilongo não se afasta
 var _gente: Array = []           ## figurantes: [nó, animador]
@@ -26,6 +29,9 @@ func _ready() -> void:
 	Partida.cena_comecou.connect(func(_id): visible = false)
 	Partida.cena_acabou.connect(func(_id): visible = true)
 	Partida.missao_acabou.connect(func(_id, _ok): _guardar())
+	Partida.houve.connect(func(f, _d):
+		if f == "mordida":
+			_mordeu())
 
 func _preparar() -> void:
 	for n in _pecas:
@@ -44,9 +50,15 @@ func _preparar() -> void:
 		"coletar":
 			_espalhar(p)
 		"buscar":
+			if p.get("junta", false) and is_instance_valid(passageiro):
+				if passageiro.carro:
+					juntos.append(passageiro)
+				else:  # quem pegou foi alguém noutro computador: aqui ele não fica esperando
+					passageiro.queue_free()
+				passageiro = null
 			_soltar_passageiro()
 			passageiro = Personagem.new()
-			passageiro.id = p.quem
+			passageiro.id = jogo.historia.livre(p.quem) if p.quem in Jogo.TURMA else p.quem
 			jogo.add_child(passageiro)
 			passageiro.global_position = jogo.cidade.pontos[p.alvo] + Vector3(0, 0.1, 0)
 			passageiro.lanterna.visible = false
@@ -56,8 +68,11 @@ func _preparar() -> void:
 				Partida.puxou.sair()
 			Partida.danca = {"seta": 0, "t": 1.5, "dura": 1.5, "n": 0, "acertos": 0, "veio": 0}
 			_roda()
+		"comer":
+			_por_mesa(p)
 
 func _guardar() -> void:
+	_soltar_juntos()
 	_soltar_passageiro()
 	_sumir_vulto()
 	for i in _bichos:
@@ -65,6 +80,66 @@ func _guardar() -> void:
 			jogo.gente.inspetores.erase(i)
 			i.queue_free()
 	_bichos.clear()
+
+func _soltar_juntos() -> void:
+	for x in juntos:
+		if is_instance_valid(x):
+			if x.carro:
+				x.sair()
+			x.queue_free()
+	juntos.clear()
+
+func _por_mesa(p: Dictionary) -> void:
+	## A mesa de esfiha na calçada, com quem veio no carro em volta.
+	var quem := []
+	for x in juntos + [passageiro]:
+		if is_instance_valid(x):
+			quem.append(x.id)
+			if x.carro:
+				x.sair()
+			x.queue_free()
+	juntos.clear()
+	passageiro = null
+	for id in ["dias", "enzo", "kevin"]:  # quem entrou no meio da missão também vê a mesa cheia
+		if quem.size() < 3 and not jogo.historia.ocupado(id):
+			quem.append(id)
+	var n := Node3D.new()
+	add_child(n)
+	n.position = jogo.cidade.pontos[p.alvo]
+	_pecas.append(n)
+	_base.append(n.position)
+	_mesa.clear()
+	Enfeite.peca(n, Enfeite.caixa(Vector3(1.5, 0.05, 0.9)), Enfeite.cor(Color(0.86, 0.20, 0.14), false), Vector3(0, 0.76, 0))
+	Enfeite.peca(n, Enfeite.caixa(Vector3(0.08, 0.74, 0.08)), Enfeite.cor(Color(0.5, 0.5, 0.5), false), Vector3(0, 0.37, 0))
+	Enfeite.peca(n, Enfeite.caixa(Vector3(0.7, 0.04, 0.7)), Enfeite.cor(Color(0.3, 0.3, 0.3), false), Vector3(0, 0.03, 0))
+	for k in int(p.quantos):
+		var q := Vector3(-0.56 + (k % 5) * 0.28, 0.81, -0.30 + (k / 5) * 0.20)
+		var e := Node3D.new()
+		n.add_child(e)
+		e.position = q
+		Enfeite.peca(e, Enfeite.bola(0.085), Enfeite.cor(Color(0.86, 0.62, 0.32), false), Vector3.ZERO, Vector3.ZERO, Vector3(1, 0.34, 1))
+		Enfeite.peca(e, Enfeite.bola(0.055), Enfeite.cor(Color(0.44, 0.22, 0.13), false), Vector3(0, 0.014, 0), Vector3.ZERO, Vector3(1, 0.4, 1))
+		_mesa.append(e)
+	for k in quem.size():
+		var a := PI * 0.5 + k * PI * 0.5
+		var m: Node3D = (load("res://assets/bonecos/%s.glb" % quem[k]) as PackedScene).instantiate()
+		n.add_child(m)
+		m.position = Vector3(cos(a) * 1.35, 0, sin(a) * 1.0)
+		m.rotation.y = atan2(-cos(a), -sin(a))
+		var anim := Animador.new(m)
+		anim.parado = ["conversa", "bracos", "parado"][k % 3]
+		_gente.append([m, anim])
+
+func morder() -> void:
+	## Mais uma esfiha. Quem aperta E do lado da mesa come por todos.
+	if _mastiga <= 0.0:
+		_mastiga = 0.28
+		Partida.fato("mordida")
+
+func _mordeu() -> void:
+	if not _mesa.is_empty():
+		jogo.sons.tocar("ploft", 0.25, randf_range(1.2, 1.6))
+		(_mesa.pop_back() as Node3D).queue_free()
 
 func _soltar_passageiro() -> void:
 	if is_instance_valid(passageiro):
@@ -275,10 +350,13 @@ func pode(p: Dictionary) -> bool:
 			return j.carro != null and is_instance_valid(passageiro) and passageiro.carro == j.carro
 		"turma":
 			return j.carro != null and j.carro.passageiros.size() >= 3
+		"carro":
+			return j.carro != null
 	return true
 
 func atualizar(dt: float) -> void:
 	_t += dt
+	_mastiga -= dt
 	_alucinar(dt)
 	var p := Partida.passo_atual()
 	for g in _gente:
@@ -356,6 +434,7 @@ func _alucinar(dt: float) -> void:
 		return
 	vulto = (load("res://assets/bonecos/inspetor.glb") as PackedScene).instantiate()
 	vulto.scale = Vector3.ONE * 0.74
+	SemRosto.por(vulto)
 	add_child(vulto)
 	vulto.global_position = Vector3(ate.x, p.global_position.y, ate.z)
 	vulto.rotation.y = atan2(p.global_position.x - ate.x, p.global_position.z - ate.z)

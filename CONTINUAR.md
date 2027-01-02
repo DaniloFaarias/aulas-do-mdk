@@ -73,6 +73,13 @@ O Danilo dividiu o trabalho para um chat não segurar o outro. Cada um tem o seu
 - **História em grupo:** joga-se sozinho ou com a turma. O capítulo é de todos: o que acontece nele afeta todo mundo que está na partida, e o progresso é o de quem hospeda.
 - O Souza fica jogável na cidade livre e some só dentro da história.
 
+### História: como está (02/01/2027)
+- Prontos no ramo `claude/historia`: a base, o prólogo e o capítulo 1, jogáveis sozinho e em grupo. Parte do robô: `capitulos`; a de dois jogadores está em `junto`.
+- **Antes de ir para a beta:** o Danilo mostra o capítulo 1 ao Enzo, que aprova o próprio capítulo.
+- Falas: cutscene em `dados/cutscenes.json` (chave `<cena>/<plano>`) e dentro do jogo em `dados/capitulos.json`, `conversas` (chave `<conversa>/<número>`, sinal `Partida.disse`). O áudio se liga a essas chaves.
+- Terreno novo na região: `assets/predios/fonte/emenda.py <reserva>` encaixa sem trocar as casas de lugar.
+- `junto`, rodada sozinha, também falha na versão sem a história em "os carros são os mesmos" e "os carros estacionados".
+
 ### Fila do Danilo, nesta ordem
 1. ~~Atualização automática~~: feita em 01/01 à noite. Falta ver a primeira troca num Windows de verdade.
 2. ~~Bugs~~: tiro lançando o carro e IP da rede de casa, corrigidos. Com diálogo o carro não voou em nenhum teste: perguntar ao Danilo em qual missão. Falta testar a rede de casa em dois computadores.

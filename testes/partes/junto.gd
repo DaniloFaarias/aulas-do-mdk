@@ -3,6 +3,8 @@ extends ParteRobo
 ## O outro conta o que está na rua dele (Rede.relato) e faz o que se pede: pega carro, larga, soca, empurra.
 ## Usa a porta do jogo: não rode junto com a parte "rede".
 
+const FEITAS := ["prologo_role", "primeira_noite", "cebola", "enzo_camarote", "enzo_sede"]  ## quem hospeda está na noite da fábrica
+
 var _r: Rede
 
 func _init() -> void:
@@ -25,6 +27,8 @@ func _dele(peer: int) -> Personagem:
 func jogar() -> void:
 	jogo.ceu.hora = 12.0
 	Partida.procurado = 0.0
+	Partida.feitas = FEITAS.duplicate()
+	Partida.mortes = {"prologo": 2}
 	Rede.modo = "hospedar"
 	jogo.abrir_rede()
 	_r = jogo.rede
@@ -47,6 +51,7 @@ func jogar() -> void:
 	await _noite(peer)
 	await _jetpack(peer)
 	await _menu(peer)
+	await _historia(peer)
 	await _longe(peer)
 	OS.kill(pid)
 	_confere(await _ate(func(): return _r.bonecos.is_empty(), 20.0) and Partida.convidados.is_empty(), "quem sai deixa de contar para o mundo")
@@ -176,6 +181,39 @@ func _menu(peer: int) -> void:
 	_confere(not get_tree().paused and jogo.cidade._t > t and jogo.local.process_mode == Node.PROCESS_MODE_DISABLED, "o mapa de quem hospeda não para o jogo da turma")
 	jogo.tela.abrir_mapa(false)
 	_confere(jogo.local.process_mode == Node.PROCESS_MODE_INHERIT and jogo.jogador.process_mode == Node.PROCESS_MODE_INHERIT and not Partida.parado, "e quem hospeda volta a andar")
+
+func _historia(peer: int) -> void:
+	## O capítulo é um só: o de quem hospeda. Sede, regra da noite, mortes e fim da missão valem para os dois.
+	_confere(_r.relato.capitulo == "cap_1" and _r.relato.feitas == FEITAS.size() and int(_r.relato.mortes.get("prologo", 0)) == 2, "quem entra passa para o capítulo de quem hospeda", _r.relato.capitulo)
+	_r._mandou_fazer.rpc_id(peer, "souza", 0)
+	_confere(await _ate(func(): return _r.relato.quem == "souza", 10.0), "ele escolhe o Souza na cidade livre")
+	jogo.ceu.hora = 22.5
+	var p := jogo.jogador
+	p.vida = 100000.0
+	_por(jogo.cidade.pontos["fabrica_frente"])
+	await _espera(0.5)
+	Partida.comecar("noite_fabrica", p)
+	_confere(p.id == "enzo" or _dele(peer).id == "enzo", "alguém da partida é o Enzo", p.id)
+	_confere(await _ate(func(): return _r.relato.missao == "noite_fabrica" and _r.relato.quem != "souza", 10.0), "a noite começa para os dois, e o Souza some nela", _r.relato.quem)
+	jogo.jogador.comando.pular = true
+	await _espera(0.6)
+	_r._mandou_fazer.rpc_id(peer, "ir", 0)
+	_confere(await _ate(func(): return Partida.passo == 1 and _r.relato.passo == 1, 20.0), "ele entra na fábrica e o passo anda para os dois", "%d e %d" % [Partida.passo, _r.relato.passo])
+	_confere(await _ate(func(): return _r.relato.sede > 0.2 and absf(_r.relato.sede - Partida.sede) < 0.08, 10.0), "a sede é uma só", "%.2f e %.2f" % [_r.relato.sede, Partida.sede])
+	_r._mandou_fazer.rpc_id(peer, "beber", 0)
+	_confere(await _ate(func(): return Partida.regra_t > 0.0 and jogo.historia.da_regra.size() == 3, 10.0), "ele bebe, e os inspetores nascem no mundo de quem hospeda", jogo.historia.da_regra.size())
+	_confere(await _ate(func(): return _r.relato.regra_t > 0.0 and _r.relato.inspetores.size() >= 4, 10.0), "ele vê os mesmos inspetores", _r.relato.inspetores.size())
+	var nums := jogo.historia.da_regra.map(func(i): return i.get_meta("rede_n", 0))
+	_confere(await _ate(func(): return nums.all(func(n): return _r.relato.inspetores.has(n)), 10.0), "um por um", nums)
+	Partida.fato("cebola", 0)
+	_confere(await _ate(func(): return _r.relato.regra_t == 0.0 and _r.relato.sede < 0.3 and not nums.any(func(n): return _r.relato.inspetores.has(n)), 10.0), "a cebola que um come livra os dois", "%.2f, %d" % [_r.relato.sede, _r.relato.inspetores.size()])
+	var risos := jogo.historia.risadas
+	_r._mandou_fazer.rpc_id(peer, "morrer", 0)
+	_confere(await _ate(func(): return Partida.missao == "" and int(Partida.mortes.get("cap_1", 0)) == 1, 10.0), "ele morre: a missão falha e a morte conta na história de quem hospeda", Partida.mortes)
+	_confere(jogo.historia.risadas == risos + 1, "a risada se ouve aqui também")
+	_confere(await _ate(func(): return _r.relato.missao == "" and _r.relato.quem == "souza" and int(_r.relato.mortes.get("cap_1", 0)) == 1, 10.0), "e fora da missão ele volta a ser o Souza", _r.relato.quem)
+	jogo.ceu.hora = 12.0
+	p.vida = 100.0
 
 func _longe(_peer: int) -> void:
 	## Cada um num canto da cidade: o trânsito existe em volta dos dois.

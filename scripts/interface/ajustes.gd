@@ -10,6 +10,8 @@ static var leve := OS.has_feature("web") or OS.get_environment("MDK_LEVE") == "1
 static var escala := 0.5 if leve else 1.0  ## resolução do 3D; a interface é sempre inteira
 static var sombra := 0 if leve else 2      ## 0 sem, 1 média, 2 alta
 
+static var sangue := true            ## falso: nada de sangue nem de pedaço voando, na história
+
 static func carregar() -> void:
 	var d = JSON.parse_string(FileAccess.get_file_as_string(arquivo)) if FileAccess.file_exists(arquivo) else null
 	if d is Dictionary:
@@ -18,11 +20,12 @@ static func carregar() -> void:
 		tela_cheia = bool(d.get("tela_cheia", tela_cheia))
 		escala = clampf(float(d.get("escala", escala)), 0.5, 1.0)
 		sombra = clampi(int(d.get("sombra", sombra)), 0, 2)
+		sangue = bool(d.get("sangue", sangue))
 
 static func guardar() -> void:
 	var f := FileAccess.open(arquivo, FileAccess.WRITE)
 	if f:
-		f.store_string(JSON.stringify({"volume": volume, "sensibilidade": sensibilidade, "tela_cheia": tela_cheia, "escala": escala, "sombra": sombra}))
+		f.store_string(JSON.stringify({"volume": volume, "sensibilidade": sensibilidade, "tela_cheia": tela_cheia, "escala": escala, "sombra": sombra, "sangue": sangue}))
 
 static func aplicar(jogo: Jogo) -> void:
 	AudioServer.set_bus_volume_db(0, linear_to_db(maxf(volume, 0.0001)))
@@ -30,6 +33,8 @@ static func aplicar(jogo: Jogo) -> void:
 	jogo.get_viewport().msaa_3d = Viewport.MSAA_4X if escala >= 1.0 else (Viewport.MSAA_2X if escala > 0.6 else Viewport.MSAA_DISABLED)
 	jogo.ceu._sol.shadow_enabled = sombra > 0
 	RenderingServer.directional_shadow_atlas_set_size([1024, 2048, 4096][sombra], true)
+	for n in jogo.get_tree().get_nodes_in_group("sangue"):
+		n.visible = sangue
 	if DisplayServer.get_name() == "headless":
 		return
 	var cheia := DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_FULLSCREEN

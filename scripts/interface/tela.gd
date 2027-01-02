@@ -359,6 +359,13 @@ func objetivo() -> String:
 			return t
 		"derrubar":
 			return "%s %d de %d." % [p.texto, Partida.conta, int(p.quantos)]
+		"comer":
+			return "%s %d de %d." % [p.texto, Partida.conta, int(p.quantos)]
+		"apanhar":
+			var t := jogo.historia.treinadora
+			if not t:
+				return p.texto
+			return p.depois_de_esquivar if t.virada() else "%s %d de %d." % [p.texto, t.fez, t.esquivas]
 		"dancar":
 			return "%s %d de %d no ritmo." % [p.texto, Partida.danca.get("acertos", 0), int(p.acertos)]
 	return p.texto if jogo.passos.pode(p) or not p.has("falta") else p.falta

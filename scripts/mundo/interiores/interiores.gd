@@ -114,7 +114,7 @@ func _pronto(nome: String) -> void:
 func _physics_process(dt: float) -> void:
 	if not jogo.cidade is CidadeNova or not jogo.transito:
 		return
-	var js := Partida.jogadores.filter(func(p): return is_instance_valid(p) and p.is_inside_tree())
+	var js := Partida.todos()  # com a turma: quem hospeda monta também em volta dos outros, para os inspetores terem chão
 	var gente := []
 	for nome in jogo.cidade.interiores:
 		var perto := INF
