@@ -63,12 +63,13 @@ O Danilo dividiu o trabalho para um chat não segurar o outro. Cada um tem o seu
 | Jogo | `claude/mundo-novo` | itens 3 a 7 da fila e o release | `scripts/`, `dados/`, `testes/` |
 | Falas e sons | `claude/audio` | itens 8 e 9: legenda, dublagem e troca dos sons | `assets/sons/`, `assets/vozes/`, `dados/falas.json`, `scripts/nucleo/sons*.gd` |
 | Trailer | `claude/trailer` | roteiro de cenas, gravação dentro do jogo e montagem | `trailer/` |
-| História (ainda não aberto) | `claude/historia` | item 10, capítulo por capítulo | `dados/missoes.json`, `dados/cutscenes.json`, passos |
+| História (ainda não aberto) | fora daqui | item 10, capítulo por capítulo | nada deste repositório, só o leitor do arquivo fechado |
 
 - Para juntar: trazer o `claude/mundo-novo` mais novo para o seu ramo, rodar as partes do robô do que mudou e só então enviar para `claude/mundo-novo`, em pedaços pequenos. Nunca forçar o envio.
 - Precisou mexer no que é de outro chat: mudança pequena, e anotar no diário.
 - Cada chat escreve o próprio diário: `docs/diario/AAAA-MM-DD-<chat>.md`.
 - O roteiro da história é do Danilo e **não entra no repositório**, que é público: nem o texto, nem o final. Ele passa por fora.
+- **O release é a beta que o pessoal testa.** O que o jogo já tem fica, e mapa, mecânicas e melhorias continuam saindo. História nova e missões futuras não aparecem na beta: só o Danilo vê, com senha. Nada delas em nenhum ramo, commit ou diário daqui enquanto não houver o lugar protegido.
 
 ### Fila do Danilo, nesta ordem
 1. ~~Atualização automática~~: feita em 01/01 à noite. Falta ver a primeira troca num Windows de verdade.
