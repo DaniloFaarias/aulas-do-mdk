@@ -1,16 +1,36 @@
 {
+ "prologo_role": {
+  "vira_protagonista": true,
+  "titulo": "Dia de rolê",
+  "dono": "danilo",
+  "recompensa": 300,
+  "inicio": "prologo_inicio",
+  "hora": 12.0,
+  "hora_fim": 22.1,
+  "convite": "O rolê é às 16h. Votaram e tudo. Busca a turma e não atrasa.",
+  "passos": [
+   {"tipo": "dirigir", "alvo": "qualquer", "tempo": 240, "texto": "Pegue um carro de quatro lugares. O rolê é às 16h.", "ao_cumprir": "role_carro"},
+   {"tipo": "buscar", "alvo": "carona_dias", "quem": "dias", "junta": true, "mesmo_tempo": true, "texto": "Busque o Dias na lan house. Pare do lado dele.", "ao_cumprir": "role_dias"},
+   {"tipo": "buscar", "alvo": "carona_enzo", "quem": "enzo", "junta": true, "mesmo_tempo": true, "texto": "O Enzo está na banca do Seu Osvaldo, na frente do mercado.", "ao_cumprir": "role_enzo"},
+   {"tipo": "buscar", "alvo": "carona_kevin", "quem": "kevin", "junta": true, "mesmo_tempo": true, "texto": "Falta o Kevin, na oficina.", "ao_cumprir": "role_kevin"},
+   {"tipo": "chegar", "alvo": "esfiha", "mesmo_tempo": true, "pede": "carro", "falta": "Vá de carro, que a turma está nele.", "texto": "Todo mundo junto. Para a padaria, antes das 16h."},
+   {"tipo": "comer", "alvo": "esfiha", "quantos": 20, "texto": "Vinte esfihas de primeira. Aperte {usar} do lado da mesa.", "ao_entrar": "role_esfiha", "no_meio": {"8": "role_meio", "15": "role_quase"}}
+  ]
+ },
  "primeira_noite": {
+  "vira_protagonista": true,
   "titulo": "A primeira noite",
   "dono": "danilo",
   "recompensa": 500,
   "inicio": "portao_colegio",
   "so_a_noite": true,
-  "convite": "O Souza sumiu. A última mensagem dele veio do colégio.",
+  "depois": "prologo_role",
+  "convite": "A mensagem do Souza saiu do colégio. Às 15h02. Ninguém respondeu.",
   "passos": [
-   {"tipo": "chegar", "alvo": "entrada", "texto": "Entre no colégio. A porta da frente está aberta."},
-   {"tipo": "usar", "alvo": "disjuntor", "texto": "Está tudo apagado. Ligue o disjuntor na manutenção, nos fundos.", "verbo": "ligar", "fala": "primeira_noite_passo_01"},
-   {"tipo": "usar", "alvo": "caderno", "texto": "Procure o caderno do Souza na biblioteca, do outro lado do corredor.", "verbo": "pegar", "fala": "primeira_noite_passo_02"},
-   {"tipo": "dirigir", "alvo": "qualquer", "texto": "Saia do colégio e pegue qualquer carro."},
+   {"tipo": "chegar", "alvo": "entrada", "texto": "Entre no colégio. A porta da frente está aberta.", "ao_cumprir": "noite_entrada"},
+   {"tipo": "usar", "alvo": "disjuntor", "texto": "Está tudo apagado. Ligue o disjuntor na manutenção, nos fundos.", "verbo": "ligar", "fala": "primeira_noite_passo_01", "cena": "primeira_noite_luz"},
+   {"tipo": "usar", "alvo": "caderno", "texto": "Procure o caderno do Souza na biblioteca, do outro lado do corredor.", "verbo": "pegar", "fala": "primeira_noite_passo_02", "ao_cumprir": "noite_caderno"},
+   {"tipo": "dirigir", "alvo": "qualquer", "texto": "Saia do colégio e pegue qualquer carro.", "ao_cumprir": "noite_fuga"},
    {"tipo": "chegar", "alvo": "praca", "texto": "Leve o caderno até a praça.", "fala": "primeira_noite_passo_03"}
   ]
  },
@@ -32,10 +52,67 @@
   "dono": "enzo",
   "recompensa": 250,
   "inicio": "mercado",
-  "convite": "Vou fazer um bolo de cebola. Pega seis pra mim, e sem chorar.",
+  "convite": "Vou fazer um bolo de cebola. Pega sete pra mim, e sem chorar.",
   "passos": [
    {"tipo": "coletar", "alvo": "cebolas", "quantos": 6, "onde": ["cebola_1", "cebola_2", "cebola_3", "cebola_4", "cebola_5", "cebola_6"], "tempo": 150, "texto": "Pegue as cebolas espalhadas pelo centro.", "fala": "cebola_passo_01"},
+   {"tipo": "usar", "alvo": "banca_osvaldo", "verbo": "pedir a última cebola", "texto": "Falta uma. Peça na banca do Seu Osvaldo, na frente do mercado.", "cena": "cebola_osvaldo"},
    {"tipo": "chegar", "alvo": "mercado", "texto": "Leve as cebolas de volta."}
+  ]
+ },
+ "enzo_camarote": {
+  "vira_protagonista": true,
+  "titulo": "Camarote",
+  "dono": "enzo",
+  "recompensa": 300,
+  "inicio": "camarote",
+  "depois": ["primeira_noite", "cebola"],
+  "convite": "Tem um casal brigando lá embaixo. Camarote, tropa.",
+  "passos": [
+   {"tipo": "chegar", "alvo": "camarote_vista", "texto": "Chegue na beirada para narrar a briga.", "ao_cumprir": "camarote_narra"},
+   {"tipo": "usar", "alvo": "camarote_vista", "verbo": "narrar mais alto", "texto": "A tropa quer mais. Narre mais alto.", "cena": "enzo_camarote_raissa"},
+   {"tipo": "apanhar", "alvo": "raissa", "esquivas": 3, "golpes": 4, "texto": "Esquive dos golpes da Raíssa com {esquivar}.", "depois_de_esquivar": "Agora não tem esquiva. Aguente.", "ao_entrar": "luta_comeca"}
+  ]
+ },
+ "enzo_sede": {
+  "vira_protagonista": true,
+  "titulo": "Sede",
+  "dono": "enzo",
+  "recompensa": 300,
+  "inicio": "boteco_frente",
+  "depois": "enzo_camarote",
+  "hora": 17.0,
+  "hora_fim": 21.8,
+  "sede": 0.006,
+  "sede_ate": 0.8,
+  "convite": "Minha boca rachou, memo. Só preciso de um copo d'água.",
+  "passos": [
+   {"tipo": "usar", "alvo": "sede_balcao", "verbo": "beber um copo d'água", "texto": "Peça uma água no balcão do Boteco do Jojo.", "cena": "enzo_sede_areia"},
+   {"tipo": "usar", "alvo": "sede_bebedouro", "verbo": "beber até acabar", "texto": "Tente o bebedouro da praça.", "ao_cumprir": "sede_bebedouro"},
+   {"tipo": "usar", "alvo": "lago", "verbo": "enfiar a cara no lago", "texto": "Tem um lago inteiro lá embaixo. Alguma coisa tem que funcionar.", "ao_cumprir": "sede_lago"},
+   {"tipo": "usar", "alvo": "sede_espelho", "verbo": "olhar no espelho", "texto": "Volte ao bar e se olhe no espelho."}
+  ]
+ },
+ "noite_fabrica": {
+  "vira_protagonista": true,
+  "titulo": "A secagem",
+  "dono": "enzo",
+  "recompensa": 600,
+  "inicio": "fabrica_frente",
+  "so_a_noite": true,
+  "depois": "enzo_sede",
+  "hora_fim": 6.2,
+  "segura_noite": true,
+  "sede": 0.011,
+  "regra": "9",
+  "convite": "A Seca Bem está com a luz acesa. Cheiro de cebola. Cheiro de água.",
+  "passos": [
+   {"tipo": "chegar", "alvo": "fabrica_entrada", "texto": "Entre na fábrica. Tem que ter alguma coisa pra sede lá dentro.", "ao_cumprir": "fabrica_entrada"},
+   {"tipo": "usar", "alvo": "fabrica_cracha", "verbo": "ler o crachá", "texto": "Atravesse a secagem. Quando o ventilador roncar, fique atrás de uma coluna.", "rajada": true, "ao_cumprir": "fabrica_cracha"},
+   {"tipo": "usar", "alvo": "fabrica_painel", "verbo": "desligar o secador", "texto": "Desligue o secador na sala das máquinas, nos fundos.", "rajada": true, "fala": "noite_fabrica_passo_01", "ao_cumprir": "fabrica_vento"},
+   {"tipo": "usar", "alvo": "fabrica_palco", "verbo": "contar do seu jeito", "texto": "Tem uma plateia sentada no meio da secagem. Ela quer ouvir a história da Raíssa.", "ao_cumprir": "confissao_1", "aplauso": true},
+   {"tipo": "usar", "alvo": "fabrica_palco", "verbo": "contar mais engraçado", "texto": "Eles batem palma cada vez que você se machuca. Conte de novo.", "ao_cumprir": "confissao_2", "aplauso": true},
+   {"tipo": "usar", "alvo": "fabrica_palco", "verbo": "falar a verdade", "musica": "triste", "texto": "Uma dessas risadas é a sua. Pare de contar do seu jeito.", "ao_cumprir": "confissao_3", "fala": "noite_fabrica_passo_02"},
+   {"tipo": "chegar", "alvo": "fabrica_frente", "texto": "Saia da fábrica. Está quase amanhecendo.", "musica": "triste"}
   ]
  },
  "regra67": {

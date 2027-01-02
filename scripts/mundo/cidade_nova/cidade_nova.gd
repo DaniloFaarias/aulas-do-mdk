@@ -78,6 +78,13 @@ func _ready() -> void:
 		for q in a:
 			caixa = caixa.expand(q)
 		_sem_mato_caixa.append(caixa)
+	if not planta.ladrilhos.is_empty():  # a fábrica entrou depois na planta: as árvores de antes saem do terreno dela
+		var q := reserva("fabrica", 1.5)
+		_sem_mato.append(q)
+		var caixa := Rect2(q[0], Vector2.ZERO)
+		for v in q:
+			caixa = caixa.expand(v)
+		_sem_mato_caixa.append(caixa)
 	terreno.planejar()
 	vias.planejar()
 	casas.planejar()

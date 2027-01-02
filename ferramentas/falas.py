@@ -14,6 +14,10 @@ import json, os, re, sys
 
 DADOS = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'dados')
 TURMA = list(json.load(open(os.path.join(DADOS, 'personagens.json'), encoding='utf-8')))
+if os.path.exists(os.path.join(DADOS, 'capitulos.json')):  # e a gente da história
+    TURMA_E_GENTE = TURMA + list(json.load(open(os.path.join(DADOS, 'capitulos.json'), encoding='utf-8')).get('pessoas', {}))
+else:
+    TURMA_E_GENTE = TURMA
 CAMPO = re.compile(r'"(fala|fala_falha)": ("(?:[^"\\]|\\.)*")')
 
 
@@ -64,7 +68,7 @@ def levar(falas):
             id_ = texto
             if texto not in falas:
                 fala = {'quem': p['quem'], 'texto': texto, 'audio': ''}
-                if p['quem'] and p['quem'] not in TURMA + ['jogador']:
+                if p['quem'] and p['quem'] not in TURMA_E_GENTE + ['jogador']:
                     fala = {'quem': p['quem'] if 'mira' in p else '', 'nome': p['quem'], 'texto': texto, 'audio': ''}
                     if 'mira' in p:
                         del fala['nome']  # o nome está no ator da cena
@@ -97,6 +101,8 @@ def ditado(fala, trocas):
     t = fala.get('dita') or fala['texto']
     for curta, inteira in sorted(trocas.items(), key=lambda x: -len(x[0])):
         def troca(m):
+            if len(curta) > 1 and m.group(0).isupper():
+                return inteira.upper()
             return inteira[:1].upper() + inteira[1:] if m.group(0)[:1].isupper() else inteira
         t = re.sub(r'(?<![\w{])%s(?![\w}])' % re.escape(curta), troca, t, flags=re.I)
     return re.sub(r'\s+', ' ', t).strip()

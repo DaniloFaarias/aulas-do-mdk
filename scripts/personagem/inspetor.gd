@@ -52,6 +52,7 @@ func _ready() -> void:
 	_visual = (load("res://assets/bonecos/inspetor.glb") as PackedScene).instantiate()
 	_visual.rotation.y = PI
 	_visual.scale = Vector3.ONE * 0.74
+	SemRosto.por(_visual)
 	add_child(_visual)
 	_anim = Animador.new(_visual)
 	_anim.parado = "zumbi"

@@ -4,41 +4,97 @@
   "atores: em = [x, z]; olha = nome de outro ator ou [x, z]; so = números dos planos em que aparece (o primeiro é 0); modelo ou carro, quando o nome não é de alguém da turma.",
   "O ator 'jogador' é quem puxou a missão. Se ele já for outro ator da cena, entra alguém da turma no lugar.",
   "planos: tempo em segundos; de e ate = caminho da câmera; mira (e mira_ate) = ator ou [x, y, z]; quem fala, e voz = true quando ele não aparece.",
-  "Dentro do plano também valem: em, olha, anda e corre (para onde cada ator vai), faz (danca, cai, aponta, recuo), som e luz ([x, y, z, força], piscando)."
+  "Dentro do plano também valem: em, olha, anda e corre (para onde cada ator vai), faz (danca, cai, aponta, recuo), som e luz ([x, y, z, força], piscando).",
+  "Da história: pessoa = alguém de dados/capitulos.json; musica = o clima (dia, noite, tensao, perseguicao, triste; vazio é silêncio), na cena ou no plano; vazia = só a roupa, com pó (faz murcha = desaba); objeto = coisa pequena; alto = metros do chão. No plano: preto = tela preta; risada = a risada no céu; chat = [{quem, texto, hora}], as mensagens de celular que entram nele."
  ],
+ "prologo_role_inicio": {
+  "ancora": "prologo_inicio",
+  "grupo": "MDK (10)",
+  "dono_do_chat": "danilo",
+  "atores": {
+   "danilo": {"em": [0.0, 0.0], "olha": [5.83, 1.45]}
+  },
+  "planos": [
+   {"tempo": 9.0, "de": [4.14, 1.6, 0.83], "mira": [0.0, 1.3, 0.0], "som": "teclado", "chat": [{"quem": "souza", "texto": "bora 13h", "hora": "09:12"}, {"quem": "danilo", "texto": "15h slc", "hora": "09:12"}, {"quem": "kevin", "texto": "15h é de madrugada pae, 17h", "hora": "09:13"}, {"quem": "enzo", "texto": "votação krai", "hora": "09:13"}, {"quem": "dias", "texto": "deu 16h", "hora": "09:31"}]},
+   {"tempo": 4.5, "de": [4.14, 1.6, 0.83], "mira": [0.0, 1.3, 0.0], "chat": [{"quem": "souza", "texto": "ERA 15.", "hora": "09:31"}]},
+   {"tempo": 4.6, "de": [4.67, 1.55, -0.26], "ate": [3.79, 1.5, -0.11], "mira": "danilo", "fala": "prologo_role_inicio_01"},
+   {"tempo": 4.8, "de": [2.14, 1.5, 1.9], "ate": [1.85, 1.5, 1.5], "mira": "danilo", "fala": "prologo_role_inicio_02"}
+  ]
+ },
+ "prologo_role_fim": {
+  "ancora": "esfiha",
+  "grupo": "MDK (10)",
+  "dono_do_chat": "danilo",
+  "atores": {
+   "danilo": {"em": [1.25, 0.37], "olha": "enzo"},
+   "enzo": {"em": [0.91, -1.29], "olha": "danilo"},
+   "kevin": {"em": [-0.05, 1.55], "olha": "danilo"}
+  },
+  "planos": [
+   {"tempo": 4.6, "de": [4.73, 1.7, 2.35], "ate": [4.17, 1.6, 1.76], "mira": [0.67, 1.1, 0.2], "voz": true, "fala": "prologo_role_fim_01"},
+   {"tempo": 4.0, "de": [3.26, 1.5, 0.97], "chat": [{"quem": "souza", "texto": "cheguei. cade vcs", "hora": "15:02"}], "mira": [1.25, 1.3, 0.37]},
+   {"tempo": 4.2, "de": [3.88, 1.5, 0.64], "ate": [3.45, 1.5, 0.66], "mira": "danilo", "olha": {"danilo": [4.91, 1.05]}, "fala": "prologo_role_fim_02"},
+   {"tempo": 4.4, "de": [2.66, 1.5, 1.21], "ate": [2.35, 1.5, 1.22], "mira": "kevin", "olha": {"kevin": [2.73, 1.34]}, "fala": "prologo_role_fim_03"},
+   {"tempo": 4.4, "de": [3.88, 1.5, 0.64], "ate": [3.34, 1.5, 0.68], "mira": "danilo", "olha": {"danilo": [4.91, 1.05]}, "fala": "prologo_role_fim_04"}
+  ]
+ },
  "primeira_noite_inicio": {
   "ancora": "portao_colegio",
   "atores": {
-   "jogador": {"em": [0, -2.2], "olha": [0, -20]},
+   "danilo": {"em": [0, -2.2], "olha": [0, -20]},
    "kevin": {"em": [-1.5, -1.7], "olha": [0, -20]},
-   "jojo": {"em": [1.5, -1.6], "olha": [0, -20]},
+   "dias": {"em": [1.5, -1.6], "olha": [0, -20]},
    "vulto": {"modelo": "inspetor", "em": [8.5, -98.3], "olha": [-20, -98.3], "so": [3]}
   },
   "planos": [
    {"tempo": 4.5, "de": [2.6, 1.0, 6.8], "ate": [1.7, 1.5, 4.6], "mira": [-0.6, 6.4, -30], "mira_ate": [-0.6, 7.6, -36], "voz": true, "fala": "primeira_noite_inicio_01"},
-   {"tempo": 5, "de": [-3.2, 1.5, -5.2], "ate": [-2.6, 1.5, -4.9], "mira": "kevin", "fala": "primeira_noite_inicio_02"},
-   {"tempo": 3.6, "de": [1.9, 1.45, -5.0], "ate": [1.6, 1.45, -4.6], "mira": "jogador", "fala": "primeira_noite_inicio_03", "olha": {"kevin": "jogador", "jojo": "jogador"}},
+   {"tempo": 5.2, "de": [-3.2, 1.5, -5.2], "ate": [-2.6, 1.5, -4.9], "mira": "kevin", "fala": "primeira_noite_inicio_02"},
+   {"tempo": 4.0, "de": [1.9, 1.45, -5.0], "ate": [1.6, 1.45, -4.6], "mira": "danilo", "fala": "primeira_noite_inicio_03", "olha": {"kevin": "danilo", "dias": "danilo"}},
    {"tempo": 4.5, "de": [-11.5, 2.1, -98.3], "ate": [-8.0, 2.1, -98.3], "mira": [8, 2.1, -98.3], "luz": [6.0, 3.3, -98.3, 2.2], "som": "luz"},
-   {"tempo": 4.4, "de": [-0.9, 1.5, -4.6], "ate": [-0.6, 1.5, -4.2], "mira": "jojo", "fala": "primeira_noite_inicio_04", "olha": {"jojo": "jogador", "kevin": [0, -20]}},
-   {"tempo": 4, "de": [0.6, 1.5, 2.2], "ate": [0.6, 1.9, 1.4], "mira": [0, 3.4, -30], "anda": {"jogador": [0, -12]}, "voz": true, "fala": "primeira_noite_inicio_05"}
+   {"tempo": 4.4, "de": [-0.9, 1.5, -4.6], "ate": [-0.6, 1.5, -4.2], "mira": "dias", "fala": "primeira_noite_inicio_04", "olha": {"dias": "danilo", "kevin": [0, -20]}},
+   {"tempo": 4.0, "de": [0.6, 1.5, 2.2], "ate": [0.6, 1.9, 1.4], "mira": [0, 3.4, -30], "anda": {"danilo": [0, -12]}, "voz": true, "fala": "primeira_noite_inicio_05"}
+  ]
+ },
+ "primeira_noite_luz": {
+  "musica": "tensao",
+  "ancora": "portao_colegio",
+  "atores": {
+   "kevin": {"em": [11.0, -107.4], "olha": [12, -109], "so": [0, 1, 2, 3, 4]},
+   "dias": {"em": [12.9, -107.3], "olha": [12, -109], "so": [0, 1, 2, 3, 4]},
+   "danilo": {"em": [8.2, -106.9], "olha": "kevin", "so": [0, 1, 2, 3, 4]},
+   "homem": {"modelo": "inspetor", "em": [6.5, -98.75], "olha": [3.0, -97.9], "so": [5, 6]},
+   "zelador": {"pessoa": "zelador", "em": [6.0, -97.75], "olha": "homem", "alto": 0.62, "so": [5, 6]}
+  },
+  "planos": [
+   {"tempo": 3.6, "de": [9.3, 2.3, -103.9], "ate": [9.5, 2.25, -104.2], "mira": [11.9, 1.7, -107.6], "luz": [10.6, 2.6, -105.6, 0.9], "voz": true, "fala": "primeira_noite_luz_01"},
+   {"tempo": 1.5, "de": [9.5, 2.25, -104.2], "mira": [11.9, 1.7, -107.6], "faz": {"kevin": "aponta", "dias": "recuo"}, "luz": [12, 2.6, -107.8, 4.0], "som": "luz"},
+   {"tempo": 3.6, "de": [11.7, 2.1, -105.0], "ate": [11.6, 2.1, -105.2], "mira": "kevin", "olha": {"kevin": [11.6, -104.5]}, "luz": [10.6, 2.6, -105.0, 0.9], "fala": "primeira_noite_luz_02"},
+   {"tempo": 1.5, "de": [9.5, 2.25, -104.2], "mira": [11.9, 1.7, -107.6], "olha": {"kevin": [12, -109]}, "faz": {"kevin": "aponta", "dias": "recuo"}, "luz": [12, 2.6, -107.8, 4.0], "som": "luz"},
+   {"tempo": 4.2, "de": [9.5, 2.25, -104.2], "ate": [9.7, 2.2, -104.5], "mira": [11.9, 1.7, -107.6], "faz": {"kevin": "aponta", "dias": "recuo"}, "luz": [12, 2.6, -107.8, 4.0], "som": "luz", "voz": true, "fala": "primeira_noite_luz_03"},
+   {"tempo": 4.4, "de": [-10.2, 2.2, -98.3], "ate": [-4.6, 2.2, -98.3], "mira": [6.6, 2.3, -98.3], "luz": [4.4, 3.2, -98.3, 1.7]},
+   {"tempo": 2.8, "de": [2.6, 2.2, -98.4], "ate": [3.2, 2.3, -98.45], "mira": [6.4, 2.7, -98.35], "luz": [4.4, 3.2, -98.3, 2.0]},
+   {"tempo": 2.0, "de": [2.9, 2.3, -98.1], "mira": [6.6, 2.75, -98.3], "preto": true, "som": "galho"},
+   {"tempo": 3.6, "de": [2.9, 2.3, -98.1], "mira": [6.6, 2.75, -98.3], "preto": true, "risada": true}
   ]
  },
  "primeira_noite_fim": {
   "ancora": "praca",
   "atores": {
-   "jogador": {"em": [-0.6, -4.5], "olha": [0, -14]},
+   "danilo": {"em": [-0.6, -4.5], "olha": [0, -14]},
    "kevin": {"em": [0.9, -4.0], "olha": [0, -14]},
-   "vulto": {"modelo": "inspetor", "em": [0, -15.0], "olha": [0, 0], "so": [3, 4]},
-   "vulto2": {"modelo": "inspetor", "em": [-3.6, -15.2], "olha": [0, 0], "so": [4]},
-   "vulto3": {"modelo": "inspetor", "em": [3.6, -15.2], "olha": [0, 0], "so": [4]}
+   "vulto": {"modelo": "inspetor", "em": [0, -15.0], "olha": [0, 0], "so": [5, 6]},
+   "vulto2": {"modelo": "inspetor", "em": [-3.6, -15.2], "olha": [0, 0], "so": [6]},
+   "vulto3": {"modelo": "inspetor", "em": [3.6, -15.2], "olha": [0, 0], "so": [6]}
   },
   "planos": [
-   {"tempo": 4.6, "de": [3.0, 2.0, -7.5], "ate": [1.8, 2.2, -9.6], "mira": [0, 2.4, -13.2], "luz": [0, 4.2, -12.0, 1.6], "voz": true, "fala": "primeira_noite_fim_01"},
-   {"tempo": 4.4, "de": [2.4, 1.5, -7.2], "ate": [2.0, 1.5, -6.8], "mira": "kevin", "fala": "primeira_noite_fim_02"},
-   {"tempo": 4.4, "de": [-2.4, 1.5, -7.4], "ate": [-2.0, 1.5, -7.0], "mira": "jogador", "fala": "primeira_noite_fim_03"},
-   {"tempo": 4.6, "de": [1.8, 2.2, -9.6], "ate": [1.2, 2.3, -10.4], "mira": [0, 2.4, -14.2], "luz": [0, 4.2, -12.0, 2.4], "som": "luz", "voz": true, "fala": "primeira_noite_fim_04"},
-   {"tempo": 3.8, "de": [0.4, 1.7, -0.2], "ate": [0.4, 1.9, 0.8], "mira": [0, 1.8, -14], "luz": [0, 4.2, -11.5, 2.6], "som": "golpe", "faz": {"jogador": "recuo", "kevin": "recuo"}, "voz": true, "fala": "primeira_noite_fim_05"},
-   {"tempo": 2.2, "de": [0, 1.2, 7.0], "ate": [0, 1.2, 8.0], "mira": [0, 1.4, -6], "corre": {"jogador": [-2.6, 9], "kevin": [2.6, 9]}}
+   {"tempo": 5.4, "de": [3.0, 2.0, -7.5], "ate": [1.8, 2.2, -9.6], "mira": [0, 2.4, -13.2], "luz": [0, 4.2, -12.0, 1.6], "som": "luz", "voz": true, "fala": "primeira_noite_fim_01"},
+   {"tempo": 4.0, "de": [2.4, 1.5, -7.2], "ate": [2.0, 1.5, -6.8], "mira": "kevin", "fala": "primeira_noite_fim_02"},
+   {"tempo": 4.2, "de": [1.8, 2.2, -9.6], "ate": [1.5, 2.25, -10.0], "mira": [0, 2.4, -14.2], "luz": [0, 4.2, -12.0, 2.0], "voz": true, "fala": "primeira_noite_fim_03"},
+   {"tempo": 4.0, "de": [0.0, 1.1, -1.0], "ate": [0.0, 1.1, -0.6], "mira": [0, 9.0, -30], "risada": true},
+   {"tempo": 3.8, "de": [-2.4, 1.5, -7.4], "ate": [-2.0, 1.5, -7.0], "mira": "danilo", "fala": "primeira_noite_fim_04"},
+   {"tempo": 3.8, "de": [1.5, 2.25, -10.0], "ate": [1.2, 2.3, -10.4], "mira": [0, 2.4, -14.2], "luz": [0, 4.2, -12.0, 2.4], "voz": true, "fala": "primeira_noite_fim_05"},
+   {"tempo": 3.6, "de": [0.4, 1.7, -0.2], "ate": [0.4, 1.9, 0.8], "mira": [0, 1.8, -14], "luz": [0, 4.2, -11.5, 2.6], "som": "golpe", "faz": {"danilo": "recuo", "kevin": "recuo"}, "voz": true, "fala": "primeira_noite_fim_06"},
+   {"tempo": 2.2, "de": [0, 1.2, 7.0], "ate": [0, 1.2, 8.0], "mira": [0, 1.4, -6], "corre": {"danilo": [-2.6, 9], "kevin": [2.6, 9]}}
   ]
  },
  "capacete_inicio": {
@@ -81,6 +137,20 @@
    {"tempo": 4.4, "de": [-0.4, 1.5, 0.9], "ate": [0.0, 1.5, 0.3], "mira": "enzo", "quem": "enzo", "olha": {"jogador": "enzo", "enzo": [0, 1.4]}, "fala": "cebola_inicio_03"}
   ]
  },
+ "cebola_osvaldo": {
+  "ancora": "banca_osvaldo",
+  "atores": {
+   "osvaldo": {"pessoa": "osvaldo", "em": [0.51, -2.6], "olha": "jogador"},
+   "jogador": {"em": [-0.33, 0.14], "olha": "osvaldo"}
+  },
+  "planos": [
+   {"tempo": 4.6, "de": [2.27, 1.8, 3.5], "ate": [1.96, 1.7, 3.03], "mira": [0.23, 1.2, -1.18], "voz": true, "fala": "cebola_osvaldo_01"},
+   {"tempo": 4.4, "de": [0.99, 1.5, -0.11], "ate": [0.93, 1.5, -0.33], "mira": "osvaldo", "fala": "cebola_osvaldo_02"},
+   {"tempo": 3.8, "de": [-0.6, 1.55, -1.64], "ate": [-0.52, 1.55, -1.53], "mira": "jogador", "olha": {"jogador": "osvaldo"}, "fala": "cebola_osvaldo_03"},
+   {"tempo": 6.8, "de": [0.51, 1.5, -0.0], "ate": [0.44, 1.5, -0.42], "mira": "osvaldo", "fala": "cebola_osvaldo_04"},
+   {"tempo": 5.4, "de": [0.44, 1.5, -0.42], "ate": [0.38, 1.5, -0.64], "mira": "osvaldo", "fala": "cebola_osvaldo_05"}
+  ]
+ },
  "cebola_fim": {
   "ancora": "mercado",
   "atores": {
@@ -92,6 +162,112 @@
    {"tempo": 3.8, "de": [0.7, 1.5, 1.5], "ate": [0.5, 1.5, 1.3], "mira": "jogador", "quem": "jogador", "olha": {"jogador": [0.4, 1.4]}, "fala": "cebola_fim_02"},
    {"tempo": 3.6, "de": [0.4, 1.5, 0.7], "ate": [0.5, 1.5, 0.4], "mira": "enzo", "fala": "cebola_fim_03"},
    {"tempo": 3.4, "de": [3.4, 1.9, 3.4], "ate": [3.0, 1.7, 3.0], "mira": [-0.4, 0.8, -1.4], "faz": {"jogador": "cai"}, "som": "golpe"}
+  ]
+ },
+ "enzo_camarote_inicio": {
+  "ancora": "camarote",
+  "atores": {
+   "enzo": {"em": [0, 0], "olha": "jojo"},
+   "jojo": {"em": [-1.7, 0.7], "olha": "enzo"}
+  },
+  "planos": [
+   {"tempo": 4.4, "de": [2.6, 2.0, 4.4], "ate": [1.9, 1.8, 3.8], "mira": [-0.8, 1.1, 0.3], "voz": true, "fala": "enzo_camarote_inicio_01"},
+   {"tempo": 3.8, "de": [0.6, 1.5, 2.4], "ate": [0.4, 1.5, 2.2], "mira": "jojo", "olha": {"jojo": [0.2, 2.2]}, "fala": "enzo_camarote_inicio_02"},
+   {"tempo": 5.0, "de": [-1.2, 1.5, 2.7], "ate": [-1.0, 1.5, 2.4], "mira": "enzo", "olha": {"enzo": [-0.9, 2.6]}, "fala": "enzo_camarote_inicio_03"}
+  ]
+ },
+ "enzo_camarote_raissa": {
+  "ancora": "raissa",
+  "atores": {
+   "enzo": {"em": [-2.2, 0.4], "olha": [-9, 3]},
+   "raissa": {"pessoa": "raissa", "em": [1.0, 0.2], "olha": "enzo", "so": [1, 2, 3, 4, 5]}
+  },
+  "planos": [
+   {"tempo": 4.0, "de": [-4.6, 1.6, 1.8], "ate": [-4.4, 1.6, 1.6], "mira": "enzo", "fala": "enzo_camarote_raissa_01"},
+   {"tempo": 4.4, "de": [-1.2, 1.5, 2.0], "ate": [-0.9, 1.5, 1.8], "mira": "raissa", "fala": "enzo_camarote_raissa_02"},
+   {"tempo": 3.6, "de": [-0.4, 1.5, 1.5], "ate": [-0.6, 1.5, 1.4], "mira": "enzo", "olha": {"enzo": "raissa"}, "fala": "enzo_camarote_raissa_03"},
+   {"tempo": 5.6, "de": [-0.9, 1.5, 1.7], "ate": [-0.6, 1.5, 1.5], "mira": "raissa", "fala": "enzo_camarote_raissa_04"},
+   {"tempo": 3.0, "de": [-0.5, 1.9, 4.6], "ate": [-0.5, 1.8, 4.2], "mira": [-0.6, 1.1, 0.3], "anda": {"raissa": [-0.9, 0.3]}, "voz": true, "fala": "enzo_camarote_raissa_05"}
+  ]
+ },
+ "enzo_camarote_fim": {
+  "ancora": "raissa",
+  "atores": {
+   "enzo": {"em": [-0.9, 0.3], "olha": "raissa"},
+   "raissa": {"pessoa": "raissa", "em": [0.9, 0.1], "olha": "enzo"}
+  },
+  "planos": [
+   {"tempo": 1.4, "de": [0.2, 1.7, 3.6], "mira": [0, 1.1, 0.2], "preto": true, "som": "soco_forte"},
+   {"tempo": 3.6, "de": [2.2, 2.1, 3.4], "ate": [1.9, 1.9, 3.0], "mira": [-0.9, 0.5, 0.3], "faz": {"enzo": "cai"}, "voz": true, "fala": "enzo_camarote_fim_01"},
+   {"tempo": 4.6, "de": [-1.0, 1.5, 2.2], "ate": [-0.7, 1.5, 1.9], "mira": "raissa", "faz": {"enzo": "cai"}, "olha": {"raissa": [-0.9, 1.9]}, "fala": "enzo_camarote_fim_02"},
+   {"tempo": 4.4, "de": [0.6, 1.9, 2.6], "ate": [0.3, 1.7, 2.3], "mira": [-0.9, 0.4, 0.3], "faz": {"enzo": "cai"}, "anda": {"raissa": [4.5, -1.5]}, "voz": true, "fala": "enzo_camarote_fim_03"}
+  ]
+ },
+ "enzo_sede_inicio": {
+  "ancora": "boteco_frente",
+  "atores": {
+   "enzo": {"em": [-0.27, -0.46], "olha": "jojo"},
+   "jojo": {"em": [-0.11, 1.23], "olha": "enzo"}
+  },
+  "planos": [
+   {"tempo": 4.4, "de": [3.7, 1.7, -2.2], "ate": [3.27, 1.6, -1.73], "mira": [-0.15, 1.1, 0.33], "voz": true, "fala": "enzo_sede_inicio_01"},
+   {"tempo": 4.2, "de": [1.86, 1.5, -0.39], "ate": [1.7, 1.5, -0.16], "mira": "jojo", "olha": {"jojo": [2.01, -0.11]}, "fala": "enzo_sede_inicio_02"},
+   {"tempo": 4.2, "de": [2.08, 1.5, 0.38], "ate": [1.76, 1.5, 0.23], "mira": "enzo", "olha": {"enzo": [2.04, 0.09]}, "fala": "enzo_sede_inicio_03"}
+  ]
+ },
+ "enzo_sede_areia": {
+  "ancora": "sede_balcao",
+  "atores": {
+   "enzo": {"em": [0.1, -0.02], "olha": [-1.98, 0.31]}
+  },
+  "planos": [
+   {"tempo": 3.6, "de": [1.45, 1.6, -1.74], "ate": [1.18, 1.55, -1.5], "mira": [-0.2, 1.25, 0.03], "voz": true, "fala": "enzo_sede_areia_01"},
+   {"tempo": 2.2, "de": [1.52, 1.5, 1.28], "mira": "enzo", "faz": {"enzo": "recuo"}, "som": "areia"},
+   {"tempo": 4.2, "de": [2.02, 1.5, 0.6], "ate": [1.79, 1.5, 0.43], "mira": "enzo", "olha": {"enzo": [2.07, 0.28]}, "fala": "enzo_sede_areia_02"},
+   {"tempo": 3.8, "de": [1.45, 1.6, -1.74], "ate": [1.2, 1.55, -1.4], "mira": [-0.2, 1.2, 0.03], "voz": true, "fala": "enzo_sede_areia_03"}
+  ]
+ },
+ "enzo_sede_fim": {
+  "musica": "tensao",
+  "ancora": "sede_espelho",
+  "atores": {
+   "enzo": {"em": [-0.01, -0.05], "olha": [0.31, 1.98], "so": [0, 1, 3, 4]},
+   "luva": {"objeto": "luva", "em": [0.11, 0.67], "alto": 1.02, "so": [2]}
+  },
+  "planos": [
+   {"tempo": 4.0, "de": [1.02, 1.6, -1.88], "ate": [0.89, 1.55, -1.45], "mira": [0.08, 1.35, 0.49], "voz": true, "fala": "enzo_sede_fim_01"},
+   {"tempo": 2.2, "de": [1.02, 1.6, -1.88], "mira": [0.08, 1.35, 0.49], "preto": true, "som": "galho"},
+   {"tempo": 4.4, "de": [0.45, 1.5, 0.18], "ate": [0.38, 1.42, 0.27], "mira": [0.11, 1.02, 0.67], "fov": 40},
+   {"tempo": 4.2, "de": [-0.92, 1.5, -1.37], "ate": [-0.79, 1.5, -1.19], "mira": "enzo", "olha": {"enzo": [-0.81, -1.29]}, "faz": {"enzo": "recuo"}, "fala": "enzo_sede_fim_02"},
+   {"tempo": 5.8, "de": [1.02, 1.6, -1.88], "ate": [0.87, 1.55, -1.55], "mira": [0.03, 1.3, 0.2], "voz": true, "fala": "enzo_sede_fim_03"}
+  ]
+ },
+ "noite_fabrica_inicio": {
+  "ancora": "fabrica_frente",
+  "atores": {
+   "enzo": {"em": [-0.4, 0.02], "olha": [5.99, -0.26]}
+  },
+  "planos": [
+   {"tempo": 4.8, "de": [-9.92, 2.6, 13.45], "ate": [-9.01, 2.3, 11.4], "mira": [3.17, 3.2, 3.87], "voz": true, "fala": "noite_fabrica_inicio_01"},
+   {"tempo": 4.2, "de": [-2.94, 1.5, -0.87], "ate": [-2.63, 1.5, -0.69], "mira": "enzo", "olha": {"enzo": [-3.02, -0.47]}, "fala": "noite_fabrica_inicio_02"},
+   {"tempo": 4.2, "de": [-3.37, 1.6, 0.65], "ate": [-2.88, 1.6, 0.53], "mira": [4.0, 1.5, -0.17], "olha": {"enzo": [5.99, -0.26]}, "anda": {"enzo": [1.2, -0.05]}, "som": "luz"}
+  ]
+ },
+ "noite_fabrica_fim": {
+  "musica": "triste",
+  "ancora": "banca_osvaldo",
+  "atores": {
+   "enzo": {"em": [-0.52, 1.63], "olha": [-1.78, -1.87]},
+   "roupa": {"pessoa": "osvaldo", "vazia": true, "em": [-1.78, -1.87], "olha": [-2.33, 3.62]}
+  },
+  "planos": [
+   {"tempo": 5.0, "de": [2.3, 1.9, 4.93], "ate": [1.83, 1.8, 4.23], "mira": [-0.08, 1.1, -0.63], "voz": true, "fala": "noite_fabrica_fim_01"},
+   {"tempo": 3.6, "de": [-1.26, 1.5, -0.86], "ate": [-1.08, 1.5, -0.72], "mira": "enzo", "fala": "noite_fabrica_fim_02"},
+   {"tempo": 4.6, "de": [-1.25, 1.5, 1.69], "ate": [-1.49, 1.45, 0.83], "mira": [-1.78, 1.0, -1.87]},
+   {"tempo": 3.6, "de": [-1.49, 1.45, 0.83], "mira": [-1.78, 0.8, -1.87], "faz": {"roupa": "murcha"}, "som": "vento_giro"},
+   {"tempo": 4.6, "de": [-1.08, 1.5, -0.72], "ate": [-1.0, 1.5, -0.6], "mira": "enzo", "risada": true, "faz": {"roupa": "murcha"}},
+   {"tempo": 5.6, "de": [0.32, 1.5, 0.16], "mira": [0.51, 1.1, -2.6], "preto": true, "som": "chiado", "voz": true, "fala": "noite_fabrica_fim_03"},
+   {"tempo": 4.2, "de": [0.32, 1.5, 0.16], "mira": [0.51, 1.1, -2.6], "preto": true, "voz": true, "fala": "noite_fabrica_fim_04"}
   ]
  },
  "regra67_inicio": {

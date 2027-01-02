@@ -34,6 +34,11 @@ func jogar() -> void:
 	while not Partida.itens.is_empty() and _tempo < 900.0:
 		_por(Partida.itens[0])
 		await _espera(0.2)
+	_confere(Partida.passo == 1, "com seis, falta a do Seu Osvaldo", Partida.passo)
+	_por(pt["banca_osvaldo"])
+	await _espera(0.3)
+	await _usa()
+	await _pula_cena("cebola_osvaldo")
 	_por(pt["mercado"])
 	await _espera(0.3)
 	_confere("cebola" in Partida.feitas, "cumpre a missão da cebola", Partida.dinheiro)
@@ -41,6 +46,9 @@ func jogar() -> void:
 	await _foto("13_fim_de_tarde", 0.9, -0.05)
 	# a primeira noite
 	jogo.chamar_turma()
+	if _nova():
+		_confere(not Jogo.aberta("primeira_noite"), "a primeira noite espera o dia de rolê")
+	Partida.feitas.append("prologo_role")  # quem joga o rolê inteiro é a parte capitulos
 	jogo.ceu.hora = 22.5
 	_por(pt["portao_colegio"])
 	p.vida = 100000.0  # um inspetor da rua pode aparecer durante a espera
@@ -57,6 +65,8 @@ func jogar() -> void:
 	await _foto("15_colegio", 0.2, -0.03)
 	_confere(await _ir(pt["disjuntor"], 0.9), "acha o disjuntor")
 	await _usa()
+	if _nova():
+		await _pula_cena("primeira_noite_luz")
 	_confere(Partida.energia and jogo.inspetor.estado != Inspetor.Estado.DORMINDO, "luz liga, inspetor acorda")
 	_confere(await _ir(pt["caderno"], 0.9, 60.0), "acha o caderno")
 	await _usa()

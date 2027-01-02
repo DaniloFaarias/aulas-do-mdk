@@ -31,7 +31,7 @@ func jogar() -> void:
 	var ruins := []
 	for id in Falas.tabela:
 		var f: Dictionary = Falas.tabela[id]
-		if f.texto.strip_edges() == "" or not (f.quem in Jogo.TURMA + ["jogador", ""] or _ator(id, f.quem)):
+		if f.texto.strip_edges() == "" or not (f.quem in Jogo.TURMA + ["jogador", ""] + Partida.historia.pessoas.keys() or _ator(id, f.quem)):
 			ruins.append(id)
 		var arqs: Array = Jogo.TURMA.map(func(q): return f.audio.replace("{quem}", q)) if "{quem}" in f.audio else [f.audio]
 		if f.audio != "" and not arqs.all(func(a): return ResourceLoader.exists(Falas.PASTA + a)):

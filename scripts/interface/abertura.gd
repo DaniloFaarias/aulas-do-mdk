@@ -52,6 +52,10 @@ func _montar() -> void:
 	var t := Estilo.rotulo("AULAS DO MDK", 44, Estilo.AMARELO, true)
 	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	v.add_child(t)
+	var idade := Estilo.rotulo("18+   Tem terror, violência e palavrão. Dá para diminuir o sangue em Ajustes, no mapa.", 15, Estilo.CINZA)
+	idade.name = "idade"
+	idade.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	v.add_child(idade)
 	_texto = Estilo.rotulo("Abrindo a cidade...", 17)
 	_texto.name = "texto"
 	_texto.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER

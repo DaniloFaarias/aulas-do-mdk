@@ -27,6 +27,7 @@ var voo: Voo                    ## helicóptero, avião e mochila a jato; só na
 var temas: Temas                ## a música da história
 var radio: Radio                ## o rádio dos carros
 var passos: Passos              ## o que a missão põe na rua
+var historia: Historia          ## o que os capítulos põem no mundo: regra da noite, sede, conversas e substitutos
 var rede: Rede                  ## jogar com a turma noutros computadores; existe só quando há partida
 var medo := 0.0
 var _passo := 0.0
@@ -117,9 +118,13 @@ func _ready() -> void:
 	passos = Passos.new()
 	passos.jogo = self
 	add_child(passos)
+	historia = Historia.new()
+	historia.jogo = self
+	add_child(historia)
 	tela = Tela.new()
 	tela.jogo = self
 	add_child(tela)
+	historia.ligar_tela()
 	Rede.ler_linha()
 	if Rede.modo != "":
 		abrir_rede()
@@ -131,6 +136,11 @@ func _ready() -> void:
 			Partida.missoes.erase(id)
 			Partida.cenas.erase(id + "_inicio")
 			Partida.cenas.erase(id + "_fim")
+			for p in Partida.historia.capitulos.values():
+				p.missoes.erase(id)
+	for id in Partida.cenas.keys():  # as cenas do meio das missões
+		if not cidade.pontos.has(Partida.cenas[id].ancora):
+			Partida.cenas.erase(id)
 	for id in Partida.missoes:
 		_marcas[id] = _marcador(cidade.pontos[Partida.missoes[id].inicio], Color(0.96, 0.84, 0.36))
 	_marcas["alvo"] = _marcador(Vector3.ZERO, Estilo.ROXO)
@@ -183,7 +193,7 @@ func _unhandled_input(e: InputEvent) -> void:
 			if liberado(TURMA[(k + 9) % 10]):
 				trocar(TURMA[(k + 9) % 10])
 			else:
-				tela.falar("O Souza sumiu. Ninguém sabe dele desde aquela noite no colégio.", 4.0)
+				tela.falar("%s sumiu. Ninguém sabe dele." % Partida.nome_de(TURMA[(k + 9) % 10]), 4.0)
 
 func abrir_rede() -> void:
 	## Hospeda ou entra conforme Rede.modo e Rede.ip. Chamada de novo, fecha a anterior.
@@ -225,7 +235,7 @@ func chamar_turma() -> void:
 
 func alvo_atual() -> Vector3:
 	var p := Partida.passo_atual()
-	if p.is_empty() or not cidade.pontos.has(p.alvo):
+	if p.is_empty() or p.tipo == "apanhar" or not cidade.pontos.has(p.alvo):
 		return Vector3.INF
 	return cidade.pontos[p.alvo]
 
@@ -238,13 +248,15 @@ func missao_aqui() -> String:
 	return ""
 
 static func aberta(id: String) -> bool:
-	## A história vem em ordem: uma missão com "depois" só aparece quando a outra já foi feita.
-	var antes: String = Partida.missoes[id].get("depois", "")
-	return antes == "" or antes in Partida.feitas
+	## A história vem em ordem: uma missão com "depois" só aparece quando as outras já foram feitas.
+	return Partida.falta_antes(id) == ""
 
 static func liberado(id: String) -> bool:
 	## Quem está "sumido" em dados/personagens.json só volta para a turma depois do palanque. Era o caso do
 	## Souza; o Danilo pediu para ele jogar desde o começo até o jogo ficar completo.
+	## Dentro das missões dos capítulos ele some de qualquer jeito (dados/capitulos.json, "sumidos").
+	if Partida.fora_da_historia(id):
+		return false
 	return not Partida.personagens.get(id, {}).get("sumido", false) or "palanque" in Partida.feitas
 
 func dica() -> String:
@@ -262,6 +274,8 @@ func dica() -> String:
 	var p := Partida.passo_atual()
 	if p.get("tipo", "") == "usar" and _perto(alvo_atual(), 1.7):
 		return Controles.nome("usar") + "  " + p.get("verbo", "usar")
+	if p.get("tipo", "") == "comer" and _perto(alvo_atual(), 2.6):
+		return Controles.nome("usar") + "  comer mais uma"
 	var u := usavel()
 	if u:
 		return Controles.nome("usar") + "  " + u.dica(jogador)
@@ -319,6 +333,9 @@ func usar() -> void:
 	if p.get("tipo", "") == "usar" and _perto(alvo_atual(), 1.7):
 		Partida.aconteceu("usar", p.alvo)
 		return
+	if p.get("tipo", "") == "comer" and _perto(alvo_atual(), 2.6):
+		passos.morder()
+		return
 	if jogador.mochila and jogador.mochila.ligada:  # no ar, E tira o jetpack e quem voava cai
 		voo.deixar_mochila(jogador)
 		return
@@ -351,6 +368,7 @@ func usar() -> void:
 
 func _caiu() -> void:
 	tela.grande("TE PEGARAM", 4.0)
+	Partida.fato("morreu")
 	Partida.terminar(false)
 	Partida.procurado = 0.0
 	if jogador.carro:
@@ -383,6 +401,7 @@ func _physics_process(dt: float) -> void:
 	gente.atualizar(dt)
 	poderes.atualizar(dt)
 	armas.atualizar(dt)
+	historia.atualizar(dt)
 	Partida.atualizar(dt, transito.espelho or Partida.todos().any(transito.a_vista))  # quem hospeda conta o tempo do procurado
 	if Partida.cena != "":
 		for m in _marcas.values():

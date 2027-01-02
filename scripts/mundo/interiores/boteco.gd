@@ -140,6 +140,10 @@ func _detalhes() -> void:
 	## Cartaz do torneio, aviso de menor, oferta de pinga, engradado, ventilador e o chão de boteco.
 	var o := obra(0)
 	o.placa("c_torneio", Vector3(-w + 0.02, 1.8, 0.9), Vector3.RIGHT, 0.5)
+	# o espelho do canto, com a prateleira de quem só veio lavar a mão
+	o.caixa(Vector3(0.05, 1.0, 0.72), Vector3(-w + 0.025, 1.55, -1.7), o.foto("madeira", 1.0, Color(0.34, 0.22, 0.14)), false)
+	o.face(Vector3(-w + 0.055, 1.55, -1.7), Vector3.RIGHT, 0.62, 0.9, o.cor(Color(0.66, 0.74, 0.76), 0.06))
+	o.caixa(Vector3(0.24, 0.05, 0.72), Vector3(-w + 0.12, 0.98, -1.7), o.foto("azulejo_branco", 0.8, Color(0.82, 0.84, 0.82)), false)
 	o.placa("c_menor", Vector3(-2.6, 2.3, -d + 0.03), Vector3.BACK, 0.6)
 	o.placa("o_pinga", Vector3(w - 0.02, 1.8, 2.5), Vector3.LEFT, 0.42)
 	o.placa("o_cerveja", Vector3(w - 0.02, 1.75, 3.1), Vector3.LEFT, 0.42)

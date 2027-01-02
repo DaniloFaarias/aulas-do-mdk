@@ -1,5 +1,5 @@
 {
- "_leia": "A região grande. O desenho (terreno, ruas, lotes) sai de dados/regiao.json; aqui ficam os lugares. ancoras: [x, z] em metros do jogo, e a altura é a do chão; ou [x, altura, z]. reservas: [x, z, giro em graus, frente, fundo] é um terreno sem lote, com a frente (+z dele) para a rua; quem constrói ali está em scripts/mundo/cidade_nova/marcos.gd (a loja_armas é de outra frente). pisos: de que é o chão de cada reserva; a que falta fica no mato. canal: o eixo do canal, da galeria até o mar. Mudou reserva, piso ou canal? Rode python3 assets/predios/fonte/planta.py.",
+ "_leia": "A região grande. O desenho (terreno, ruas, lotes) sai de dados/regiao.json; aqui ficam os lugares. ancoras: [x, z] em metros do jogo, e a altura é a do chão; ou [x, altura, z]. reservas: [x, z, giro em graus, frente, fundo] é um terreno sem lote, com a frente (+z dele) para a rua; quem constrói ali está em scripts/mundo/cidade_nova/marcos.gd (a loja_armas é de outra frente). pisos: de que é o chão de cada reserva; a que falta fica no mato. canal: o eixo do canal, da galeria até o mar. Mudou reserva, piso ou canal? Rode python3 assets/predios/fonte/planta.py (troca casas de lugar) ou, para reserva nova, emenda.py com o nome dela.",
  "pedacos": {"carrega": 560, "solta": 660, "agora": 170},
  "reservas": {
   "loja_armas": [594.2, 244.2, -75, 17, 13],
@@ -20,11 +20,12 @@
   "atacadao": [1298.6, 91.0, 24.6, 44, 40],
   "muro": [469.3, 106.8, 152.4, 30, 16],
   "hospital_velho": [809.7, -590.2, 25.4, 40, 28],
-  "estacao_velha": [531, -303, 0, 30, 14]
+  "estacao_velha": [531, -303, 0, 30, 14], "fabrica": [608.9, 283.8, -87.5, 36, 30]
  },
- "pisos": {"loja_armas": "calcada", "praca": "pedra", "mercado": "calcada", "adega": "calcada", "lan": "calcada", "fliperama": "calcada", "hospital": "calcada", "dormitorio": "calcada", "estacao": "calcada", "quadra": "calcada", "posto": "cimento", "oficina": "cimento", "atacadao": "asfalto"},
+ "pisos": {"loja_armas": "calcada", "praca": "pedra", "mercado": "calcada", "adega": "calcada", "lan": "calcada", "fliperama": "calcada", "hospital": "calcada", "dormitorio": "calcada", "estacao": "calcada", "quadra": "calcada", "posto": "cimento", "oficina": "cimento", "atacadao": "asfalto", "fabrica": "cimento"},
  "canal": [[150, 200], [150, 240], [150, 268], [149, 310], [146, 355], [150, 400], [150, 450], [146, 500], [141, 560], [138, 608]],
- "ancoras": {"palanque_frente": [300.0, 173.5], "hospital_velho_frente": [814.0, -581.2], "estacao_velha_frente": [531.0, -295.4], "cripta_frente": [434.7, -464.6], "microfone": [300.0, 171.3], 
+ "ancoras": {"fabrica_frente": [597.4, 274.3], "prologo_inicio": [206.4, 91.3], "carona_dias": [207.3, 271.1], "carona_enzo": [267.1, 281.5], "carona_kevin": [508.1, 99.8], "esfiha": [268.7, 60.8], "banca_osvaldo": [274.3, 279.3], "camarote": [69.5, 44.5], "camarote_vista": [75.3, 50.0], "raissa": [72, 47], "boteco_frente": [254.0, 135.2], "sede_bebedouro": [288, 193.1],
+    "palanque_frente": [300.0, 173.5], "hospital_velho_frente": [814.0, -581.2], "estacao_velha_frente": [531.0, -295.4], "cripta_frente": [434.7, -464.6], "microfone": [300.0, 171.3], 
   "adega": [330.6, 294.0],
   "atacadao": [1305.4, 105.9],
   "beco": [28.6, 142.6],

@@ -132,22 +132,22 @@ static func estado(id: String) -> String:
 	if id in Partida.feitas:
 		return "Feita"
 	if not Jogo.aberta(id):
-		return "Depois de " + Partida.missoes[Partida.missoes[id].depois].titulo
+		return "Depois de " + Partida.missoes[Partida.falta_antes(id)].titulo
 	return "Só de noite" if Partida.missoes[id].get("so_a_noite", false) else "Nova"
 
 func _missoes() -> void:
 	var cid := mapa.tela.jogo.cidade
-	_lista.add_theme_constant_override("separation", 3)  # dezessete missões cabem numa tela só
+	_lista.add_theme_constant_override("separation", 2)  # vinte e uma missões cabem numa tela só
 	var topo := _linha(Callable(), 26.0)
 	_coluna(topo, Estilo.rotulo("%d de %d feitas. Escolha uma missão para marcar a rota até ela." % [Partida.feitas.size(), Partida.missoes.size()], 13, Estilo.CINZA))
 	for id in Partida.missoes:
 		var m: Dictionary = Partida.missoes[id]
 		var e := estado(id)
-		var h := _linha(marcar_missao.bind(id), 26.0, 2)
+		var h := _linha(marcar_missao.bind(id), 21.0, 1)
 		h.get_parent().get_parent().name = "missao_" + id
 		var feita := e == "Feita"
-		_sinal(h, {"forma": "o", "raio": 10.0, "cor": Estilo.CINZA if feita else (Estilo.ROXO if e == "Em andamento" else Estilo.AMARELO), "letra": Tela.letra_da_missao(m)})
-		_coluna(h, Estilo.rotulo(m.titulo, 16, Estilo.CLARO, true))
+		_sinal(h, {"forma": "o", "raio": 9.0, "cor": Estilo.CINZA if feita else (Estilo.ROXO if e == "Em andamento" else Estilo.AMARELO), "letra": Tela.letra_da_missao(m)})
+		_coluna(h, Estilo.rotulo(m.titulo, 15, Estilo.CLARO, true))
 		_coluna(h, Estilo.rotulo("A turma" if m.dono == "turma" else Partida.personagens[m.dono].nome, 14), 120)
 		_coluna(h, Estilo.rotulo(cid.bairro(cid.pontos[m.inicio]), 14, Estilo.CINZA), 200)
 		_coluna(h, Estilo.rotulo(e, 14, {"Feita": Estilo.VERDE, "Em andamento": Estilo.ROXO}.get(e, Estilo.AMARELO)), 120)
@@ -233,6 +233,7 @@ func _ajustes() -> void:
 	_escolha("Tela cheia", "tela_cheia", [["Não", false], ["Sim", true]])
 	_escolha("Resolução do 3D", "escala", [["50%", 0.5], ["75%", 0.75], ["100%", 1.0]])
 	_escolha("Sombra do sol", "sombra", [["Sem", 0], ["Média", 1], ["Alta", 2]])
+	_escolha("Sangue", "sangue", [["Menos", false], ["Normal", true]])
 	_escolha("Mira assistida no controle", "assiste", [["Não", false], ["Sim", true]])
 	_escolha("Controle vibra", "vibra", [["Não", false], ["Sim", true]])
 	var h := _linha(Callable(), 30.0)
@@ -407,6 +408,7 @@ static func _valor(campo: String) -> Variant:
 		"vibra": return Ajustes.vibra
 		"assiste": return Ajustes.assiste
 		"escala": return Ajustes.escala
+		"sangue": return Ajustes.sangue
 	return Ajustes.sombra
 
 func _mudar(campo: String, v: Variant) -> void:
@@ -417,6 +419,7 @@ func _mudar(campo: String, v: Variant) -> void:
 		"vibra": Ajustes.vibra = v
 		"assiste": Ajustes.assiste = v
 		"escala": Ajustes.escala = v
+		"sangue": Ajustes.sangue = v
 		"sombra": Ajustes.sombra = v
 	Ajustes.aplicar(mapa.tela.jogo)
 	Ajustes.guardar()

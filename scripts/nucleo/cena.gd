@@ -23,6 +23,8 @@ var _luz := OmniLight3D.new()
 var _forca := 0.0
 var _sumidos := {}
 var _antes: Camera3D
+var _mandou := 0        ## quantas do plano já entraram
+var chat: Array = []    ## mensagens de celular já mostradas nesta cena: {quem, texto, hora}; a HistoriaTela desenha
 
 func _ready() -> void:
 	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
@@ -39,7 +41,17 @@ func _ready() -> void:
 func nome(quem: String) -> String:
 	if _dados.atores.get(quem, {}).has("nome"):
 		return _dados.atores[quem].nome
-	return Partida.personagens[_papel(quem)].nome
+	return Partida.nome_de(_papel(quem))
+
+func no_celular() -> bool:
+	## O plano é a tela do celular, sobre preto.
+	return plano >= 0 and _dados.planos[plano].has("chat")
+
+func nome_do_chat() -> String:
+	return _dados.get("grupo", "MDK")
+
+func dono_do_chat() -> String:
+	return _dados.get("dono_do_chat", "danilo")
 
 func _papel(quem: String) -> String:
 	## Quem faz o papel "jogador" é quem puxou a missão, a não ser que ele já esteja na cena.
@@ -90,17 +102,27 @@ func _escalar(n: String, d: Dictionary) -> void:
 	if d.has("carro"):
 		Carro.carregar()
 		CarroMalha.montar(no, Carro.tipos[d.carro], Color(0.75, 0.16, 0.13))
+	elif d.has("objeto"):  # coisa pequena, na altura de "alto"
+		no.add_child(Historia.objeto(d.objeto))
 	else:
-		var m: Node3D = (load("res://assets/bonecos/%s.glb" % d.get("modelo", _papel(n))) as PackedScene).instantiate()
+		var m: Node3D
+		if Partida.historia.pessoas.has(d.get("pessoa", n)):
+			m = Historia.pessoa(d.get("pessoa", n), d.get("vazia", false))
+		else:
+			m = (load("res://assets/bonecos/%s.glb" % d.get("modelo", _papel(n))) as PackedScene).instantiate()
 		m.rotation.y = PI
 		if d.get("modelo", "") == "inspetor":
 			m.scale = Vector3.ONE * 0.74
+			SemRosto.por(m)
+		if d.get("vazia", false):  # só a roupa
+			Historia.esvaziar(m)
 		no.add_child(m)
 		a.anim = Animador.new(m)
 		if d.get("modelo", "") == "inspetor":
 			a.anim.parado = "zumbi"
 	atores[n] = a
-	no.position = _chao(d.em)
+	a["alto"] = float(d.get("alto", 0.0))  # quem está suspenso
+	no.position = _chao(d.em) + Vector3(0, a.alto, 0)
 
 func _chao(xz: Array) -> Vector3:
 	## Ponto do cenário embaixo de [x, z]: calçada, palanque ou piso do colégio.
@@ -117,13 +139,14 @@ func _ponto(q: Variant) -> Vector3:
 func _abrir(i: int) -> void:
 	plano = i
 	_t = 0.0
+	_mandou = 0
 	var p: Dictionary = _dados.planos[i]
 	for n in atores:
 		var a: Dictionary = atores[n]
 		a.no.visible = a.so.is_empty() or a.so.any(func(k): return int(k) == i)
 		a.faz = p.get("faz", {}).get(n, "")
 		if p.get("em", {}).has(n):
-			a.no.position = _chao(p.em[n])
+			a.no.position = _chao(p.em[n]) + Vector3(0, a.alto, 0)
 		if p.get("olha", {}).has(n):
 			a.olha = p.olha[n]
 		a.vai = null
@@ -141,6 +164,8 @@ func _abrir(i: int) -> void:
 		_forca = p.luz[3]
 	if p.has("som"):
 		sons.tocar(p.som, 0.5)
+	if p.get("risada", false):
+		sons.tocar("risada", 0.3)
 
 func _virar(a: Dictionary, k: float) -> void:
 	var d := Vector3.ZERO
@@ -175,6 +200,15 @@ func _process(dt: float) -> void:
 			return
 	else:
 		preto = clampf(1.0 - _total / PISCA, 0.0, 1.0)
+	if p.get("preto", false) or p.has("chat"):
+		preto = 1.0
+	if p.has("chat"):  # as mensagens entram uma a uma, no primeiro trecho do plano
+		var l: Array = p.chat
+		var n := mini(l.size(), 1 + int(_t / maxf(0.01, float(p.tempo) * 0.75) * l.size()))
+		while _mandou < n:
+			chat.append(l[_mandou])
+			_mandou += 1
+			sons.tocar("ponto", 0.16, 1.5)
 	_esconder()
 	for n in atores:
 		_atuar(n, atores[n], p, dt)
@@ -198,6 +232,11 @@ func _atuar(n: String, a: Dictionary, p: Dictionary, dt: float) -> void:
 			var q: Vector3 = a.no.position + d.normalized() * minf(d.length(), v * dt) - _ancora
 			a.no.position = _chao([q.x, q.z])
 	_virar(a, 1.0 - exp(-dt * 8.0))
+	if a.faz == "murcha":  # a roupa vazia desaba no vento
+		var k := clampf((_t - 0.9) / 1.1, 0.0, 1.0)
+		a.no.scale = Vector3(1.0 + k * 0.35, maxf(0.07, 1.0 - k * k), 1.0 + k * 0.35)
+		a.no.rotation.z = sin(_t * 14.0) * 0.05 * (1.0 - k)
+		return
 	var fala_agora: bool = p.get("quem", "") == n and not p.get("voz", false)
 	a.anim.dancando = a.faz == "danca"
 	if a.faz in ["bracos", "telefone"]:
@@ -263,5 +302,6 @@ func _limpar() -> void:
 	for n in atores:
 		atores[n].no.queue_free()
 	atores.clear()
+	chat.clear()
 	plano = -1
 	_luz.visible = false

@@ -30,7 +30,7 @@ static func resolver(d: Variant) -> void:
 			d.quem_fala = d.quem  # linha de conversa ainda sem id
 		if d.has("fala_id"):
 			d.fala_de = tabela[d.fala_id].quem
-			if d.has("mira"):  # plano de cena: quem fala também move a boca
+			if not d.has("tipo"):  # plano de cena e conversa; no passo, "quem" é o passageiro
 				d.quem = d.fala_de
 
 static func legenda(id: String, quem := "") -> String:
@@ -38,8 +38,8 @@ static func legenda(id: String, quem := "") -> String:
 	var f: Dictionary = tabela[id]
 	var n: String = f.get("nome", "")
 	var de: String = quem if quem != "" else f.quem
-	if n == "" and Partida.personagens.has(de):
-		n = Partida.personagens[de].nome
+	if n == "" and de != "":
+		n = Partida.nome_de(de)
 	return f.texto if n == "" else "%s: %s" % [n, f.texto]
 
 static func voz(id: String, quem := "") -> AudioStream:

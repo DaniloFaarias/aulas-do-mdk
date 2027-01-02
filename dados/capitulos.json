@@ -1,0 +1,61 @@
+{
+ "_leia": ["A história em capítulos. ordem = os capítulos, um depois do outro; missoes = ids de dados/missoes.json, na ordem em que se joga.",
+  "protagonista: quem puxa a missão vira ele, se ninguém da partida já for. sumidos: quem não pode ser escolhido durante as missões do capítulo.",
+  "pessoas: quem não é da turma. Com semente, o visual sai de GenteVisual.sortear (idade e sexo mandam) e o que estiver em visual troca por cima. fala com a voz de quem está em 'quem'.",
+  "substitutos: gente que some do mundo depois da missão em depois_de.",
+  "regras: a regra da noite. Na missão que tem \"regra\", o alto-falante lê o texto; o fato em gatilho chama os inspetores por 'dura' segundos; o fato em brecha manda embora. ronda = por onde eles andam (âncoras ronda_<nome>_1, 2...).",
+  "conversas: falas dentro do jogo, sem cutscene. quem e fala, como nas cutscenes."],
+ "ordem": ["prologo", "cap_1"],
+ "capitulos": {
+  "prologo": {"numero": "PRÓLOGO", "titulo": "Era 15", "protagonista": "danilo", "sumidos": ["souza"], "missoes": ["prologo_role", "primeira_noite"]},
+  "cap_1": {"numero": "CAPÍTULO 1", "titulo": "Seco", "protagonista": "enzo", "sumidos": ["souza"], "missoes": ["cebola", "enzo_camarote", "enzo_sede", "noite_fabrica"]}
+ },
+ "substitutos": {"osvaldo": {"capitulo": "cap_1", "depois_de": "noite_fabrica"}},
+ "pessoas": {
+  "narra": {"nome": "NARRA"},
+  "alto_falante": {"nome": "Alto-falante"},
+  "osvaldo": {"nome": "Seu Osvaldo", "semente": 11, "idade": "idoso", "sexo": "m", "visual": {"forma": 0, "corte": "", "cabelo": "branco", "altura": 0.93, "largura": 1.08, "barriga": 0.3, "cima": "xadrez", "estampa": "xadrez", "manga": "longa", "cima_cor": "#b23a2e", "cima_cor2": "#e9dfc8", "baixo": "calca", "baixo_cor": "#5b4a38", "pe": "sapato", "pe_cor": "#2c2018", "chapeu": "", "leva": []}},
+  "raissa": {"nome": "Raíssa", "semente": 23, "idade": "adulto", "sexo": "f", "rosto": "desenhado", "visual": {"forma": 0, "corte": "rabo", "cabelo": "preto", "altura": 1.02, "largura": 1.0, "barriga": 0.0, "cima": "regata", "estampa": "liso", "manga": "regata", "cima_cor": "#1d1d21", "baixo": "legging", "baixo_cor": "#7c1f2b", "pe": "tenis", "pe_cor": "#f0efe9", "chapeu": "", "leva": []}},
+  "zelador": {"nome": "Zelador", "semente": 31, "idade": "adulto", "sexo": "m", "visual": {"forma": 1, "corte": "careca", "cima": "social", "estampa": "liso", "manga": "curta", "cima_cor": "#7c8a92", "baixo": "calca", "baixo_cor": "#3b4650", "chapeu": "", "leva": []}},
+  "marido": {"nome": "Marido", "semente": 47, "idade": "adulto", "sexo": "m", "visual": {"leva": []}},
+  "mulher": {"nome": "Mulher", "semente": 53, "idade": "adulto", "sexo": "f", "visual": {"leva": []}},
+  "atendente": {"nome": "Atendente", "modelo": "gente_2"}
+ },
+ "regras": {
+  "9": {"numero": 9, "texto": "É proibido beber depois das 22h.", "gatilho": "beber", "brecha": "cebola", "inspetores": 3, "dura": 26, "ronda": "fabrica",
+   "quebrou": "regra_9_quebrou", "livrou": "regra_9_livrou"}
+ },
+ "conversas": {
+  "role_carro": [{"fala": "role_carro_01"}],
+  "role_dias": [{"fala": "role_dias_01"}, {"fala": "role_dias_02"}, {"fala": "role_dias_03"}],
+  "role_enzo": [{"fala": "role_enzo_01"}, {"fala": "role_enzo_02"}, {"fala": "role_enzo_03"}],
+  "role_kevin": [{"fala": "role_kevin_01"}, {"fala": "role_kevin_02"}, {"fala": "role_kevin_03"}],
+  "role_esfiha": [{"fala": "role_esfiha_01"}],
+  "role_meio": [{"fala": "role_meio_01"}, {"fala": "role_meio_02"}],
+  "role_quase": [{"fala": "role_quase_01"}, {"fala": "role_quase_02"}],
+  "noite_entrada": [{"fala": "noite_entrada_01"}],
+  "noite_caderno": [{"fala": "noite_caderno_01"}],
+  "noite_fuga": [{"fala": "noite_fuga_01"}, {"fala": "noite_fuga_02"}],
+  "osvaldo_1": [{"fala": "osvaldo_1_01"}],
+  "osvaldo_2": [{"fala": "osvaldo_2_01"}],
+  "osvaldo_3": [{"fala": "osvaldo_3_01"}],
+  "osvaldo_4": [{"fala": "osvaldo_4_01"}],
+  "camarote_narra": [{"fala": "camarote_narra_01"}, {"fala": "camarote_narra_02"}, {"fala": "camarote_narra_03"}, {"fala": "camarote_narra_04"}],
+  "luta_comeca": [{"fala": "luta_comeca_01"}],
+  "luta_esquivou": [{"fala": "luta_esquivou_01"}],
+  "luta_apanhou": [{"fala": "luta_apanhou_01"}, {"fala": "luta_apanhou_02"}],
+  "luta_tapa": [{"fala": "luta_tapa_01"}],
+  "luta_virada": [{"fala": "luta_virada_01"}],
+  "sede_bebedouro": [{"fala": "sede_bebedouro_01"}],
+  "sede_lago": [{"fala": "sede_lago_01"}, {"fala": "sede_lago_02"}],
+  "regra_9": [{"fala": "regra_9_01"}, {"fala": "regra_9_02"}, {"fala": "regra_9_03"}],
+  "regra_9_quebrou": [{"fala": "regra_9_quebrou_01"}],
+  "regra_9_livrou": [{"fala": "regra_9_livrou_01"}],
+  "fabrica_entrada": [{"fala": "fabrica_entrada_01"}],
+  "fabrica_cracha": [{"fala": "fabrica_cracha_01"}, {"fala": "fabrica_cracha_02"}],
+  "fabrica_vento": [{"fala": "fabrica_vento_01"}],
+  "confissao_1": [{"fala": "confissao_1_01"}],
+  "confissao_2": [{"fala": "confissao_2_01"}, {"fala": "confissao_2_02"}],
+  "confissao_3": [{"fala": "confissao_3_01"}, {"fala": "confissao_3_02"}, {"fala": "confissao_3_03"}]
+ }
+}

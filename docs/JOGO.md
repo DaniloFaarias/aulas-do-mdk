@@ -38,6 +38,19 @@ Teclas Q, R e V, na ordem da tabela. Alcance, duração, recarga e fala estão e
 
 Abrir porta trancada (Hackear e Bundada) espera a primeira porta trancada do jogo, na etapa 5.
 
+## História em capítulos
+O prólogo e o capítulo 1 estão no jogo. Os dados ficam em `dados/capitulos.json`; quem põe no mundo é `scripts/nucleo/historia.gd`.
+
+| Parte | Missões, nesta ordem | Protagonista |
+|---|---|---|
+| Prólogo: Era 15 | Dia de rolê, A primeira noite | Danilo |
+| Capítulo 1: Seco | Bolo de cebola, Camarote, Sede, A secagem | Enzo |
+
+- **Regra da noite:** às 22h o alto-falante lê uma regra. Quem quebra chama os inspetores; toda regra tem uma brecha.
+- **Em grupo:** o capítulo, a sede, a regra e as mortes são da partida inteira. Vale o progresso de quem hospeda, e quem visita recebe o seu de volta ao sair.
+- **Souza:** some só dentro das missões dos capítulos. Na cidade livre continua jogável.
+- **Sangue:** dá para diminuir em Ajustes.
+
 ## Missões
 Prontas: A primeira noite, Cadê meu capacete?, Bolo de cebola, Regra 67.
 

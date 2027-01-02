@@ -343,6 +343,40 @@ func _estacao_velha() -> void:
 	for k in 9:
 		o.peca("moita", Vector3(s.randf_range(-12, 12), -0.1, s.randf_range(3.4, 7.0)), s.randf() * TAU, Vector3.ONE * s.randf_range(1.0, 1.9))
 
+func _fabrica() -> void:
+	## Seca Bem Desidratados: galpão baixo com telhado em serra, chaminé e doca. A porta é a da recepção.
+	var oca := _abre_oca("fabrica")
+	_sapata(Vector2(w, d), 0.0)
+	_oca("gasto", 6.6, oca, Color(0.60, 0.56, 0.48))
+	var h := 6.6
+	for k in 5:  # a serra: uma água de zinco e um vidro em pé
+		var x := -w / 2 + k * w / 5
+		var p := [Vector3(x, h, d / 2), Vector3(x + w / 5, h + 2.0, d / 2), Vector3(x + w / 5, h + 2.0, -d / 2), Vector3(x, h, -d / 2)]
+		o.quad("zinco", p[3], p[0], p[1], p[2], Color(0.62, 0.60, 0.56))
+		o.quad("tinta", p[1], Vector3(x + w / 5, h, d / 2), Vector3(x + w / 5, h, -d / 2), p[2], Color(0.10, 0.13, 0.14))
+		for e: float in [1.0, -1.0]:
+			var a := Vector3(x, h, e * d / 2)
+			var b := Vector3(x + w / 5, h + 2.0, e * d / 2)
+			var c := Vector3(x + w / 5, h, e * d / 2)
+			if e > 0.0:
+				o.quad("gasto", a, a, c, b, Color(0.56, 0.52, 0.45))
+			else:
+				o.quad("gasto", c, c, a, b, Color(0.56, 0.52, 0.45))
+	o.colide(Vector3(w, 0.4, d), Vector3(0, h + 0.1, 0))
+	o.cilindro("gasto", 1.0, 0.8, 13.0, Vector3(w / 2 - 3.0, 0, -d / 2 - 1.4), Color(0.50, 0.36, 0.30), 14)
+	o.colide(Vector3(1.9, 12, 1.9), Vector3(w / 2 - 3.0, 6, -d / 2 - 1.4))
+	for k in 5:  # janelas altas, pintadas por dentro
+		var x := -4.0 + k * 4.0
+		o.caixa("tinta", Vector3(2.6, 1.1, 0.04), Vector3(x, 4.4, d / 2 + 0.012), Color(0.08, 0.10, 0.10), 0.0, 1)
+		o.caixa("cimento", Vector3(2.9, 0.12, 0.2), Vector3(x, 3.8, d / 2 + 0.06), LAJE.darkened(0.2))
+	for x: float in [3.0, 9.5]:  # as docas
+		_enrolar(x, d / 2, 4.0, 3.0, Color(0.46, 0.47, 0.44))
+	o.caixa("cimento", Vector3(4.4, 0.25, 2.0), Vector3(-10.0, 3.2, d / 2 + 1.0), LAJE.darkened(0.15))
+	o.placa("p_67", Vector3(6.2, 1.9, d / 2 + 0.07), Vector3.BACK, 1.5, Color(0.5, 0.1, 0.08))
+	_picho(w / 2, 1.6, 0, Vector3.RIGHT, 4.0)
+	for k in 10:
+		o.peca("moita", Vector3(s.randf_range(-16, 16), -0.1, -d / 2 - s.randf_range(0.8, 2.4)), s.randf() * TAU, Vector3.ONE * s.randf_range(0.8, 1.5))
+
 func _hospital_velho() -> void:
 	## Abandonado: reboco caindo, janela preta, muro e mato.
 	var oca := _abre_oca("hospital_velho")

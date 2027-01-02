@@ -11,6 +11,8 @@ signal cena_comecou(id: String)
 signal cena_acabou(id: String)
 signal avancou(tipo: String, alvo: String, de: int)  ## a missão passou do passo "de"; a Rede conta para a turma
 signal pegou_item(onde: Vector3)
+signal houve(fato: String, dado: int)  ## algo que vale para a partida inteira: beber, cebola, morreu, mordida... A Rede conta para a turma
+signal pediu_hora(h: float)            ## a missão mudou a hora do dia
 
 const ARQUIVO := "user://progresso.json"   ## o de antes dos jogos salvos; vira o jogo 1
 const VAGAS := 4                           ## quantos jogos salvos cabem, como no GTA
@@ -19,6 +21,19 @@ const QUAL_VAGA := "user://vaga.txt"       ## qual jogo salvo estava em uso
 var personagens: Dictionary = {}
 var missoes: Dictionary = {}
 var cenas: Dictionary = {}
+var historia: Dictionary = {}     ## dados/capitulos.json
+var capitulo: String:             ## o capítulo em que a partida está: o primeiro que ainda tem missão por fazer; vazio = acabou
+	get:
+		for c in historia.ordem:
+			if not historia.capitulos[c].missoes.all(func(m): return m in feitas):
+				return c
+		return ""
+var mortes := {}                  ## capítulo -> quantas vezes alguém da partida morreu nele
+var sede := -1.0                  ## de 0 (bem) a 1 (seco), a mesma para todos; -1 = ninguém está com sede
+var regra := ""                   ## a regra da noite que já foi lida
+var regra_t := 0.0                ## quebraram: por quantos segundos os inspetores ainda vêm
+var visita := {}                  ## na partida de outro: o progresso de quem joga aqui, guardado até ele sair
+var _sem_cena := false            ## alcançando quem já está no meio da missão: nada de filme nem conversa
 var jogadores: Array[Node] = []
 var convidados: Array[Node] = []  ## só em quem hospeda: o boneco de quem joga noutro computador; o mundo existe em volta dele também
 var em_rede := false         ## há uma partida com a turma aberta: menu não para o mundo
@@ -65,8 +80,10 @@ func _ready() -> void:
 	missoes = _ler("res://dados/missoes.json")
 	cenas = _ler("res://dados/cutscenes.json")
 	cenas.erase("_leia")
+	historia = _ler("res://dados/capitulos.json")
 	Falas.resolver(missoes)
 	Falas.resolver(cenas)
+	Falas.resolver(historia)
 
 func _ler(caminho: String) -> Dictionary:
 	var d = JSON.parse_string(FileAccess.get_file_as_string(caminho))
@@ -113,12 +130,19 @@ func zerar() -> void:
 	hora = -1.0
 	quem = ""
 	onde = Vector3.INF
+	mortes = {}
+	visita = {}
+	_sem_noite()
 	if salvar and FileAccess.file_exists(arquivo):
 		var d = JSON.parse_string(FileAccess.get_file_as_string(arquivo))
 		if d is Dictionary:
 			dinheiro = int(d.get("dinheiro", 0))
 			respeito = int(d.get("respeito", 0))
 			feitas = d.get("feitas", [])
+			var mo = d.get("mortes", {})
+			if mo is Dictionary:
+				for c in mo:
+					mortes[c] = int(mo[c])
 			var l = d.get("bolsas", [])
 			_bolsas_lidas = l if l is Array else []
 			radio = str(d.get("radio", ""))
@@ -150,7 +174,7 @@ func zerar() -> void:
 
 func _guardar() -> void:
 	if salvar:
-		var d := {"dinheiro": dinheiro, "respeito": respeito, "feitas": feitas, "bolsas": jogadores.map(bolsa),
+		var d := {"dinheiro": dinheiro, "respeito": respeito, "feitas": visita.get("feitas", feitas), "mortes": visita.get("mortes", mortes), "bolsas": jogadores.map(bolsa),
 			"radio": radio, "garagem": garagem, "abertas": abertas, "saltos": saltos, "treino": treino, "nitro": nitro, "pecas": pecas, "visual": visual, "hora": hora,
 			"data": Time.get_datetime_string_from_system(false, true)}
 		if not jogadores.is_empty() and is_instance_valid(jogadores[0]):
@@ -194,6 +218,7 @@ func carregar(n: int) -> void:
 		dinheiro = 0
 		respeito = 0
 		feitas = []
+		mortes = {}
 
 func recomecar() -> void:
 	## Apaga o jogo salvo em uso e começa a história de novo nele.
@@ -202,6 +227,7 @@ func recomecar() -> void:
 	dinheiro = 0
 	respeito = 0
 	feitas = []
+	mortes = {}
 
 func apagar(n: int) -> void:
 	DirAccess.remove_absolute(caminho(n))
@@ -227,8 +253,65 @@ func bolsa(p: Node) -> Dictionary:
 		bolsas[p] = b
 	return bolsas[p]
 
+# ---------- a história em capítulos ----------
+
+func capitulo_de(id: String) -> String:
+	## Em que capítulo está a missão; vazio se ela é solta.
+	for c in historia.ordem:
+		if id in historia.capitulos[c].missoes:
+			return c
+	return ""
+
+func falta_antes(id: String) -> String:
+	## A missão que precisa vir antes desta e ainda não foi feita; vazio se já pode. "depois" é uma ou uma lista.
+	var antes = missoes[id].get("depois", "")
+	for m in antes if antes is Array else [antes]:
+		if m != "" and missoes.has(m) and not m in feitas:
+			return m
+	return ""
+
+func fora_da_historia(id: String) -> bool:
+	## Quem está sumido no capítulo não aparece durante as missões dele. Na cidade livre, aparece.
+	return missao != "" and id in historia.capitulos.get(capitulo_de(missao), {}).get("sumidos", [])
+
+func sumiu(quem_: String) -> bool:
+	## O substituto que já não está mais no mundo.
+	return historia.substitutos.has(quem_) and historia.substitutos[quem_].depois_de in feitas
+
+func nome_de(id: String) -> String:
+	## O nome de quem fala: da turma ou das pessoas da história.
+	return personagens[id].nome if personagens.has(id) else historia.pessoas.get(id, {}).get("nome", id)
+
+func fato(nome: String, dado := 0) -> void:
+	## Aconteceu algo que vale para todos. Quem reage é Historia; aqui ficam só as contas.
+	if nome == "morreu":
+		var c := capitulo
+		if c != "":
+			mortes[c] = int(mortes.get(c, 0)) + 1
+	houve.emit(nome, dado)
+	if nome == "mordida" and passo_atual().get("tipo", "") == "comer" and contar(int(passo_atual().quantos)):
+		aconteceu("comer", passo_atual().alvo)
+
+func visitar(h: Dictionary) -> void:
+	## Entrou na partida de outro: o progresso da história passa a ser o de quem hospeda.
+	if visita.is_empty():
+		visita = {"feitas": feitas, "mortes": mortes}
+	feitas = h.get("feitas", []).duplicate()
+	mortes = h.get("mortes", {}).duplicate()
+
+func voltar_da_visita() -> void:
+	if not visita.is_empty():
+		feitas = visita.feitas
+		mortes = visita.mortes
+		visita = {}
+
+func _sem_noite() -> void:
+	sede = -1.0
+	regra = ""
+	regra_t = 0.0
+
 func abrir_cena(id: String) -> void:
-	if cena == "" and cenas.has(id):
+	if cena == "" and cenas.has(id) and not _sem_cena:
 		cena = id
 		cena_comecou.emit(id)
 
@@ -241,6 +324,9 @@ func comecar(id: String, quem: Node = null) -> void:
 	missao = id
 	puxou = quem
 	passo = 0
+	_sem_noite()
+	if missoes[id].has("hora"):
+		pediu_hora.emit(float(missoes[id].hora))
 	missao_comecou.emit(id)
 	falou.emit(missoes[id].convite)
 	_entrar_no_passo()
@@ -268,6 +354,8 @@ func aconteceu(tipo: String, alvo: String) -> bool:
 		dizer(p)
 	passo += 1
 	avancou.emit(tipo, alvo, passo - 1)
+	if p.has("cena"):
+		abrir_cena(p.cena)
 	if passo >= missoes[missao].passos.size():
 		terminar(true)
 	else:
@@ -306,7 +394,12 @@ func terminar(cumpriu: bool) -> void:
 	tempo = 0.0
 	itens.clear()
 	danca.clear()
+	_sem_noite()
 	if cumpriu:
+		if missoes[id].has("hora_fim"):
+			pediu_hora.emit(float(missoes[id].hora_fim))
+		if not visita.is_empty() and capitulo_de(id) == "" and not id in visita.feitas:
+			visita.feitas.append(id)  # missão solta feita em grupo vale também para quem veio jogar
 		var repetida := id in feitas
 		dinheiro += int(missoes[id].recompensa * (0.4 if repetida else 1.0))
 		respeito += 2 if repetida else 10
