@@ -287,6 +287,9 @@ func dica() -> String:
 	var u := usavel()
 	if u:
 		return Controles.nome("usar") + "  " + u.dica(jogador)
+	var k := rede.turma.carona_perto(jogador.global_position) if rede and rede.turma else null
+	if k:
+		return Controles.nome("usar") + "  carona com " + Partida.personagens.get(k.motorista.id, {}).get("nome", k.motorista.id)
 	var c := transito.mais_perto(jogador.global_position, 2.6)
 	if not c and jogador.mochila:
 		return Controles.nome("usar") + "  tirar o jetpack" if not jogador.mochila.ligada else ""
@@ -350,6 +353,10 @@ func usar() -> void:
 	var u := usavel()
 	if u:
 		u.usar(jogador)
+		return
+	var k := rede.turma.carona_perto(jogador.global_position) if rede and rede.turma else null
+	if k:
+		jogador.entrar(k)
 		return
 	var c := transito.mais_perto(jogador.global_position, 2.6)
 	if not c and jogador.mochila:

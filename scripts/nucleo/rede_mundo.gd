@@ -242,13 +242,13 @@ func _gente_para(peer: int, o: Vector3) -> void:
 	_sumir_para(peer, "g", vivos)
 
 func _inspetores_para(peer: int, o: Vector3) -> void:
-	## Os da missão ficam de fora: cada computador tem os seus.
+	## Os da missão também: só quem hospeda os põe na rua.
 	var sabe: Dictionary = _sabe[peer].i
 	sabe[DO_COLEGIO] = true
 	var vivos := {DO_COLEGIO: true}
 	var l := []
 	for i: Inspetor in [jogo.inspetor] + jogo.gente.inspetores:
-		if not is_instance_valid(i) or i.has_meta("missao"):
+		if not is_instance_valid(i) or i.is_queued_for_deletion():
 			continue
 		var n := _numero(i)
 		if n != DO_COLEGIO and i.global_position.distance_to(o) > VE_GENTE + SOBRA:
@@ -410,6 +410,7 @@ func _seguir_carro(n: int, c: Carro, t: Transform3D) -> void:
 func ouvir_trancos(c: Carro) -> void:
 	if not c.empurrado.is_connected(_empurraram):
 		c.empurrado.connect(_empurraram)
+		c.travou.connect(rede.turma.travou)
 
 @rpc("authority", "reliable")
 func _nasce_pessoa(n: int, d: Dictionary) -> void:
