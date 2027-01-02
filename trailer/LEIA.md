@@ -7,5 +7,6 @@
 - **Rapidez sem placa de vídeo:** `SEM_MSAA=1 SOMBRA=1 LP_NUM_THREADS=1`, com quatro processos ao mesmo tempo. Dá uns 120 quadros por minuto; sem isso, menos de 15.
 - **Planos com a câmera do diretor:** turma, passinho, break, minis, salto, jetpack, aviao, galera, praca_vazia, palanque, corredor, inspetor, fuga, souza, loucura.
 - **Planos jogando, com HUD:** perseguicao, asas, prancha, escola.
+- **Planos de cinema, com rosto de perto e luz própria:** celular, kevin1, kevin2, jojo1, jojo2, enzo1, enzo2, enzo3, negueba1, negueba2, danilo2, grupo, apaga, ceu, cerco, estrada, hospital, cripta, silhueta.
 
 O plano de cenas e os textos ficam fora daqui: citam o roteiro do Danilo, e o repositório é público. Os vídeos também não entram.

@@ -533,3 +533,356 @@ func _p_escola() -> void:
 			i.global_position.x += 4.6 / 30.0, [0.2, 0.6, 0.95])
 	i.set_physics_process(true)
 	i.dormir()
+
+# ---------- cinema: rostos de perto, no escuro ----------
+
+func _boneco(id: String, p: Vector3, giro: float, jeito := "parado") -> Dictionary:
+	## Figurante, como os das cutscenes: só o modelo e a animação, que o plano comanda.
+	var no := Node3D.new()
+	jogo.add_child(no)
+	_elenco.append(no)
+	no.global_position = _chao(p)
+	no.rotation.y = giro
+	var m: Node3D = (load("res://assets/bonecos/%s.glb" % id) as PackedScene).instantiate()
+	m.rotation.y = PI
+	if id == "inspetor":
+		m.scale = Vector3.ONE * 0.74
+	no.add_child(m)
+	var a := Animador.new(m)
+	a.parado = "zumbi" if id == "inspetor" else jeito
+	no.set_physics_process(false)
+	return {"no": no, "a": a}
+
+func _mexe(b: Dictionary, vel := 0.0, fala := false) -> void:
+	b.a.acao = "fala" if fala else ""
+	b.a.acao_k = 0.5
+	b.a.atualizar(1.0 / 30.0, vel)
+
+func _luz(p: Vector3, cor: Color, forca: float, alcance := 5.0) -> OmniLight3D:
+	var l := OmniLight3D.new()
+	l.light_color = cor
+	l.light_energy = forca
+	l.omni_range = alcance
+	jogo.add_child(l)
+	_elenco.append(l)
+	l.global_position = p
+	return l
+
+func _some_o_jogador() -> void:
+	jogo.jogador.visible = false
+	jogo.jogador.lanterna.visible = false
+
+const FRIA := Color(0.55, 0.78, 1.0)
+const QUENTE := Color(1.0, 0.72, 0.42)
+
+func _rosto(nome: String, id: String, dura: float, de := 0.3, ate := 2.6, jeito := "parado", atras := []) -> void:
+	## Um rosto na frente do portão do colégio, à noite, com luz de lado. atras = quem aparece desfocado no fundo.
+	var o: Vector3 = jogo.cidade.pontos["portao_colegio"]
+	await _levar(o + Vector3(0, 0, 9), 23.0)
+	_limpar_carros(o, 60.0)
+	_some_o_jogador()
+	var x := {"kevin": -1.6, "jojo": 1.4, "enzo": 0.6, "danilo": -0.5, "negueba": 2.2}.get(id, 0.0) as float
+	var p := o + Vector3(x, 0, 2.2)
+	var b := _boneco(id, p, PI + 0.35 * signf(x + 0.01), jeito)
+	var fundo := []
+	for k in atras.size():
+		fundo.append(_boneco(atras[k], p + Vector3(0.9 - 1.9 * (k % 2), 0, -1.3 - 0.5 * k), PI))
+	var q := _chao(p)
+	_luz(q + Vector3(1.3, 1.9, 0.9), FRIA, 1.5, 3.5)
+	_luz(q + Vector3(-1.2, 1.5, -0.7), QUENTE, 1.2, 2.6)
+	await _espera(0.3)
+	await _rodar(nome, dura, func(k, t):
+		_mexe(b, 0.0, t > de and t < ate)
+		for f in fundo:
+			_mexe(f)
+		_olhar(q + Vector3(0.30 - 0.1 * k, 1.30, 2.25 - 0.25 * k) + _mao(t), q + Vector3(0.12, 1.27, 0), 36.0), [0.4])
+	jogo.jogador.visible = true
+
+func _mao(t: float) -> Vector3:
+	## Câmera na mão: treme pouco e sem repetir.
+	return Vector3(sin(t * 1.9) + sin(t * 3.1) * 0.5, sin(t * 2.3) + sin(t * 4.7) * 0.4, 0) * 0.008
+
+func _p_kevin1() -> void:
+	await _rosto("kevin1", "kevin", 3.6, 0.3, 2.9, "parado", ["enzo"])
+
+func _p_jojo1() -> void:
+	await _rosto("jojo1", "jojo", 3.0, 0.2, 2.3, "bracos", ["negueba"])
+
+func _p_enzo2() -> void:
+	await _rosto("enzo2", "enzo", 2.4, 0.3, 1.5)
+
+func _p_jojo2() -> void:
+	await _rosto("jojo2", "jojo", 3.0, 0.2, 2.5, "parado", ["danilo", "kevin"])
+
+func _p_celular() -> void:
+	## Um rosto no breu, só com a luz do telefone.
+	var o: Vector3 = jogo.cidade.pontos["portao_colegio"]
+	await _levar(o + Vector3(0, 0, 9), 23.0)
+	_limpar_carros(o, 60.0)
+	_some_o_jogador()
+	var p := o + Vector3(-4.5, 0, 2.6)
+	var b := _boneco("danilo", p, PI)
+	b.a.celular = 1.0
+	var q := _chao(p)
+	var l := _luz(q + Vector3(0.1, 1.05, 0.55), FRIA, 0.0, 1.6)
+	await _espera(0.3)
+	await _rodar("celular", 6.0, func(k, t):
+		b.a.celular = 1.0
+		_mexe(b)
+		l.light_energy = 0.0 if t < 1.0 else 0.6 + sin(t * 9.0) * 0.03
+		_olhar(q + Vector3(0.55 - 0.25 * k, 1.22, 1.9 - 0.45 * k) + _mao(t), q + Vector3(0, 1.22, 0), 38.0), [0.5])
+	jogo.jogador.visible = true
+
+func _p_grupo() -> void:
+	## Os cinco de costas, e o colégio apagado na frente.
+	var o: Vector3 = jogo.cidade.pontos["entrada"]
+	await _levar(o + Vector3(0, 0, 16), 23.2)
+	_some_o_jogador()
+	var g := []
+	var id := ["enzo", "kevin", "danilo", "jojo", "negueba"]
+	for k in 5:
+		g.append(_boneco(id[k], o + Vector3((k - 2) * 0.85, 0, 9.0 + absf(k - 2) * 0.35), 0.0))
+	_luz(_chao(o + Vector3(0, 0, 9)) + Vector3(0, 2.6, 2.2), FRIA, 1.3, 6.0)
+	await _espera(0.3)
+	await _rodar("grupo", 5.0, func(k, t):
+		for b in g:
+			_mexe(b, 0.9)
+			b.no.global_position = _chao(b.no.global_position - Vector3(0, 0, 0.9 / 30.0))
+		_olhar(o + Vector3(0.6, 1.0, 14.5 - 2.6 * k) + _mao(t), o + Vector3(0, 2.4, 0), 46.0), [0.2, 0.8])
+	jogo.jogador.visible = true
+
+func _meio_do_corredor() -> Vector3:
+	return (jogo.cidade.pontos["corredor_a"] as Vector3) * Vector3(0, 1, 1) + Vector3(jogo.cidade.colegio.global_position.x, 0.3, 0)
+
+func _rosto_no_corredor(nome: String, id: String, dura: float, de: float, ate: float, vulto := false, chora := false) -> void:
+	var m := _meio_do_corredor()
+	await _levar(m + Vector3(-9, 0, 0), 23.4)
+	_some_o_jogador()
+	var q := _chao(m + Vector3(-4, 0, 0))
+	var b := _boneco(id, q, -PI / 2)
+	var v := _boneco("inspetor", m + Vector3(-9.5, 0, 0.3), -PI / 2)
+	v.no.visible = vulto
+	_luz(q + Vector3(1.0, 0.8, 0.7), Color(1.0, 0.94, 0.8), 1.4, 3.2)
+	var tras := _luz(q + Vector3(-4.8, 2.6, 0), FRIA, 0.9 if vulto else 0.35, 4.5)
+	await _espera(0.3)
+	await _rodar(nome, dura, func(k, t):
+		_mexe(b, 0.0, t > de and t < ate)
+		_mexe(v, 1.1)
+		if vulto:
+			v.no.global_position.x += 1.15 / 30.0
+			tras.light_energy = 0.15 if fmod(t, 0.9) < 0.08 else 0.9
+		var treme := 0.02 if chora else 0.0
+		_olhar(q + Vector3(1.75 - 0.3 * k, 1.28 + sin(t * 23.0) * treme * 0.3, 0.42) + _mao(t), q + Vector3(0, 1.27, 0.14), 38.0), [0.3, 0.8])
+	jogo.jogador.visible = true
+
+func _p_enzo1() -> void:
+	await _rosto_no_corredor("enzo1", "enzo", 3.2, 0.2, 2.7)
+
+func _p_negueba1() -> void:
+	await _rosto_no_corredor("negueba1", "negueba", 3.2, 0.2, 2.6)
+
+func _p_negueba2() -> void:
+	await _rosto_no_corredor("negueba2", "negueba", 4.2, 0.3, 2.6, true, true)
+
+func _p_apaga() -> void:
+	## A cartola lá no fundo; a lanterna apaga; quando volta, ela está na cara.
+	var m := _meio_do_corredor()
+	await _levar(m + Vector3(-11, 0, 0), 23.4)
+	_some_o_jogador()
+	var q := _chao(m + Vector3(-7, 0, 0))
+	var b := _boneco("danilo", q, -PI / 2)
+	var v := _boneco("inspetor", m + Vector3(7.5, 0, 0), PI / 2)
+	var f := SpotLight3D.new()
+	f.light_color = Color(1.0, 0.94, 0.8)
+	f.light_energy = 6.0
+	f.spot_range = 22.0
+	f.spot_angle = 25.0
+	jogo.add_child(f)
+	_elenco.append(f)
+	f.global_position = q + Vector3(0.4, 1.3, 0.3)
+	f.rotation.y = -PI / 2
+	await _espera(0.3)
+	await _rodar("apaga", 6.0, func(_k, t):
+		var acesa: bool = t < 2.9 or (t > 4.5 and not (t > 4.62 and t < 4.68))
+		f.visible = acesa
+		_mexe(b, 0.0, t > 0.6 and t < 2.7)
+		if t > 2.9:
+			f.global_position = q + Vector3(0.1, 1.6, 0.5)
+			f.light_energy = 2.5
+			v.no.global_position.x = q.x + 1.55 - maxf(0.0, t - 4.5) * 0.25
+			b.no.visible = false
+		_mexe(v, 0.0 if t < 4.5 else 0.6)
+		var tremor := 0.0 if t < 4.5 else 0.05 * exp(-(t - 4.5) * 3.0)
+		if t < 2.9:
+			_olhar(q + Vector3(-1.7, 1.5, 0.5) + _mao(t), q + Vector3(8, 1.3, 0), 44.0)
+		else:
+			_olhar(q + Vector3(0.2, 1.45, 0.1) + _mao(t) + Vector3(0, sin(t * 70.0), cos(t * 61.0)) * tremor, v.no.global_position + Vector3(0, 1.72, 0), 50.0), [0.2, 0.6, 0.8, 0.97])
+	jogo.jogador.visible = true
+
+func _p_ceu() -> void:
+	## A turma olhando para cima.
+	var o: Vector3 = jogo.cidade.pontos["praca"]
+	await _levar(o + Vector3(0, 0, 8), 23.0)
+	_some_o_jogador()
+	_limpar_carros(o, 60.0)
+	for g in get_tree().get_nodes_in_group("pedestres"):
+		g.visible = false
+	var g := []
+	for k in 5:
+		g.append(_boneco(["jojo", "enzo", "danilo", "kevin", "negueba"][k], o + Vector3((k - 2) * 0.8, 0, 0.4 * absf(k - 2)), PI + (2 - k) * 0.12))
+	_luz(_chao(o) + Vector3(0, 4.2, 2.6), FRIA, 2.2, 7.5)
+	await _espera(0.3)
+	await _rodar("ceu", 4.4, func(k, t):
+		for b in g:
+			_mexe(b)
+			b.a._j[1].rotation.x += 0.0
+			b.no.rotation.x = 0.16 * smoothstep(0.3, 1.1, t)
+		_olhar(_chao(o) + Vector3(0.4, lerpf(3.2, 5.6, smoothstep(0.0, 1.0, k)), lerpf(4.0, 4.9, k)), _chao(o) + Vector3(0, 1.1, 0), 46.0), [0.2, 0.8])
+	jogo.jogador.visible = true
+
+func _p_kevin2() -> void:
+	## "Corre!": vira para a câmera e dispara.
+	var e: Dictionary = jogo.cidade.ruas.perto(jogo.cidade.pontos["portao_colegio"])
+	var o: Vector3 = e.em
+	await _levar(o, 23.3)
+	_some_o_jogador()
+	_limpar_carros(o, 80.0)
+	var r: Vector3 = jogo.cidade.ruas.direcao([e.trecho, 1], e.d)
+	var giro := atan2(-r.x, -r.z)
+	var b := _boneco("kevin", o, giro)
+	var i1 := _boneco("inspetor", o - r * 7.0 + r.cross(Vector3.UP) * 1.2, giro)
+	var i2 := _boneco("inspetor", o - r * 9.0 - r.cross(Vector3.UP) * 1.5, giro)
+	_luz(_chao(o) + r * 1.6 + Vector3(0, 2.0, 0), FRIA, 1.8, 4.0)
+	await _espera(0.3)
+	await _rodar("kevin2", 2.4, func(k, t):
+		_mexe(b, 0.0 if t < 1.3 else 6.0, t < 1.3)
+		i1.a.perseguindo = true
+		i2.a.perseguindo = true
+		for i in [i1, i2]:
+			_mexe(i, 3.4)
+			i.no.global_position += r * 3.4 / 30.0
+		if t > 1.3:
+			b.no.global_position += r * 5.5 / 30.0
+		var p: Vector3 = b.no.global_position
+		_olhar(p + r * 1.9 + r.cross(Vector3.UP) * 0.45 + Vector3(0, 1.3, 0) + _mao(t * 4.0) * 2.0, p + Vector3(0, 1.25, 0), 44.0), [0.3, 0.8])
+	jogo.jogador.visible = true
+
+func _p_danilo2() -> void:
+	## Parou para respirar, encostado no escuro.
+	await _rosto("danilo2", "danilo", 3.4, 0.2, 2.7, "parado", ["enzo"])
+
+func _p_cerco() -> void:
+	## Cartolas em roda, e a câmera gira em volta de quem ficou no meio.
+	var o: Vector3 = jogo.cidade.pontos["praca"]
+	await _levar(o + Vector3(0, 0, 11), 23.3)
+	_some_o_jogador()
+	_limpar_carros(o, 60.0)
+	for g in get_tree().get_nodes_in_group("pedestres"):
+		g.visible = false
+	var b := _boneco("danilo", o, PI)
+	var roda := []
+	for k in 9:
+		var a := TAU * k / 9.0
+		roda.append(_boneco("inspetor", o + Vector3(sin(a), 0, cos(a)) * 3.6, a))
+	_luz(_chao(o) + Vector3(0, 3.6, 0), FRIA, 2.6, 6.5)
+	await _espera(0.3)
+	await _rodar("cerco", 4.6, func(k, t):
+		_mexe(b)
+		b.no.rotation.y = PI + sin(t * 2.2) * 0.9
+		for i in roda:
+			_mexe(i, 0.5)
+			i.no.global_position += (o - i.no.global_position).slide(Vector3.UP).normalized() * 0.28 / 30.0
+		var a: float = 0.5 + k * 1.5
+		_olhar(_chao(o) + Vector3(sin(a) * 1.9, 1.15, cos(a) * 1.9) + _mao(t), _chao(o) + Vector3(0, 1.35, 0), 58.0), [0.2, 0.7])
+	jogo.jogador.visible = true
+
+func _p_estrada() -> void:
+	## De carro, à noite, e os faróis acham quem está na pista.
+	var longo := 0
+	for k in jogo.cidade.ruas.trechos.size():
+		var x: Dictionary = jogo.cidade.ruas.trechos[k]
+		if x.tipo == "avenida" and not x.ponte and x.comp > jogo.cidade.ruas.trechos[longo].comp:
+			longo = k
+	var s := [longo, 1]
+	var de := jogo.cidade.ruas.ponto(s, 60.0)
+	await _levar(de, 23.0)
+	_limpar_carros(de, 200.0)
+	var r := jogo.cidade.ruas.direcao(s, 60.0)
+	var j := jogo.jogador
+	j.vestir("kevin")
+	var c := jogo.transito.criar("fusca" if Carro.tipos.has("fusca") else "hatch", _chao(de) + Vector3(0, 0.2, 0), atan2(-r.x, -r.z))
+	await _espera(0.3)
+	j.entrar(c)
+	c.acender(true)
+	c.velocidade = 15.0
+	var turma := []
+	for k in 6:
+		var q := jogo.cidade.ruas.ponto(s, 99.0 + (k % 2) * 1.5, (k - 2.5) * 1.5)
+		turma.append(_boneco("inspetor", q, atan2(r.x, r.z)))
+	await _rodar("estrada", 2.8, func(_k, t):
+		for i in turma:
+			_mexe(i)
+		var d: float = jogo.cidade.ruas.trechos[longo].curva.get_closest_offset(c.global_position)
+		jogo.transito._mirar(c, jogo.cidade.ruas.ponto(s, d + 14.0), 15.0, j.comando)
+		var f := -c.global_basis.z
+		_olhar(c.global_position - f * 4.6 + Vector3(0, 1.75, 0) + _mao(t * 5.0) * 2.0, c.global_position + f * 12.0 + Vector3(0, 1.0, 0), 52.0), [0.2, 0.7, 0.95])
+
+func _dentro(nome: String, lugar: String, de: String, para: String, dura: float) -> void:
+	## Lanterna na mão por dentro de um lugar do terror, sem ninguém.
+	var pt := jogo.cidade.pontos
+	jogo.interiores.garantir(lugar)
+	var a: Vector3 = pt[de]
+	var b: Vector3 = pt[para]
+	await _levar(a, 23.4)
+	jogo.interiores.garantir(lugar)
+	_some_o_jogador()
+	var v := (b - a).slide(Vector3.UP).normalized()
+	var f := SpotLight3D.new()
+	f.light_color = Color(1.0, 0.94, 0.8)
+	f.light_energy = 5.0
+	f.spot_range = 18.0
+	f.spot_angle = 28.0
+	cam.add_child(f)
+	_elenco.append(f)
+	await _espera(0.5)
+	await _rodar(nome, dura, func(_k, t):
+		_olhar(a + v * t * 0.9 + Vector3(0, 1.45, 0) + _mao(t) * 3.0, a + v * (t * 0.9 + 4.0) + Vector3(sin(t * 1.3) * 0.5, 1.3, cos(t * 1.1) * 0.5), 58.0), [0.2, 0.8])
+	jogo.jogador.visible = true
+
+func _p_hospital() -> void:
+	await _dentro("hospital", "hospital_velho", "ronda_hospital_1", "ronda_hospital_2", 2.6)
+
+func _p_cripta() -> void:
+	await _dentro("cripta", "cripta", "ronda_cemiterio_1", "ronda_cemiterio_2", 2.6)
+
+func _p_silhueta() -> void:
+	## Alguém de costas no fim da rua, na contraluz.
+	var e: Dictionary = jogo.cidade.ruas.perto(jogo.cidade.pontos["portao_colegio"])
+	var o: Vector3 = e.em
+	await _levar(o, 23.5)
+	_some_o_jogador()
+	_limpar_carros(o, 90.0)
+	var r: Vector3 = jogo.cidade.ruas.direcao([e.trecho, 1], e.d)
+	var b := _boneco("souza", o, atan2(-r.x, -r.z))
+	_luz(_chao(o) + r * 2.4 + Vector3(0, 1.6, 0), Color(0.75, 0.9, 1.0), 3.5, 7.0)
+	await _espera(0.3)
+	await _rodar("silhueta", 5.0, func(k, t):
+		_mexe(b)
+		_olhar(_chao(o) - r * lerpf(7.5, 4.6, k) + Vector3(0, 0.75, 0) + _mao(t), _chao(o) + Vector3(0, 1.15, 0), 36.0), [0.2, 0.9])
+	jogo.jogador.visible = true
+
+func _p_enzo3() -> void:
+	## O último susto: só o rosto e a luz do telefone.
+	var o: Vector3 = jogo.cidade.pontos["portao_colegio"]
+	await _levar(o + Vector3(0, 0, 9), 23.0)
+	_some_o_jogador()
+	var q := _chao(o + Vector3(-4.5, 0, 2.6))
+	var b := _boneco("enzo", q, PI)
+	var l := _luz(q + Vector3(0.05, 1.0, 0.55), FRIA, 0.6, 1.7)
+	await _espera(0.3)
+	await _rodar("enzo3", 6.4, func(k, t):
+		b.a.celular = 1.0
+		_mexe(b, 0.0, t > 3.6 and t < 5.2)
+		l.light_energy = 0.6 if t < 5.7 else 0.0
+		_olhar(q + Vector3(0.1, 1.22, 1.55 - 0.3 * k) + _mao(t), q + Vector3(0, 1.22, 0), 38.0), [0.3])
+	jogo.jogador.visible = true
