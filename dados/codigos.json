@@ -1,0 +1,20 @@
+{
+ "_leia": "Códigos digitados no meio do jogo, só letras, sem espaço. Evite M (abre o mapa), G (turma) e T (passa a hora): a tecla faz as duas coisas. faz é uma função de scripts/nucleo/codigos.gd. secreto não aparece na lista dos ajustes até ser usado.",
+ "JOJOCURA": {"faz": "curar", "diz": "Vida e fôlego cheios, e carro consertado"},
+ "CHURRASCO": {"faz": "armas", "diz": "Todas as armas, com munição"},
+ "BOLSOCHEIO": {"faz": "dinheiro", "quanto": 25000, "diz": "R$ 25.000"},
+ "SOUPROCURADO": {"faz": "procurado", "quanto": 2, "diz": "Mais duas estrelas"},
+ "NADAAVER": {"faz": "limpar", "diz": "Ninguém mais procura você"},
+ "CASCADURA": {"faz": "casca", "liga": true, "diz": "Nada machuca você"},
+ "VOACEBOLA": {"faz": "jetpack", "diz": "Um jetpack nas costas"},
+ "SAPOLOUCO": {"faz": "sapo", "liga": true, "diz": "Pulo de sapo"},
+ "PISAFUNDO": {"faz": "nitro", "diz": "Nitro cheio"},
+ "CABECAO": {"faz": "cabecao", "liga": true, "diz": "Todo mundo cabeçudo"},
+ "BAILENARUA": {"faz": "baile", "diz": "A rua inteira dança"},
+ "CADEOSOL": {"faz": "hora", "quanto": 0.5, "diz": "Madrugada"},
+ "CLAREOU": {"faz": "hora", "quanto": 12.0, "diz": "Meio-dia"},
+ "SOUZADELIRA": {"faz": "delirio", "diz": "A cidade do jeito que o Souza vê"},
+ "SONECA": {"faz": "lenta", "liga": true, "diz": "Câmera lenta"},
+ "FIQUEIRICO": {"faz": "carro", "tipo": "limusine", "diz": "Uma limusine na sua frente"},
+ "ACELERAJOJO": {"faz": "jocar", "secreto": true, "diz": "A garagem de plantão, atrás do hospital, destranca"}
+}

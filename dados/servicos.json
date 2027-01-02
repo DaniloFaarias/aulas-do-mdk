@@ -31,6 +31,11 @@
    {"nome": "Curativo completo", "preco": 30, "faz": "curar", "vida": 100, "jeito": "Vida cheia para um. Vem com adesivo de cebola."},
    {"nome": "Soro na veia", "preco": 10, "faz": "curar", "vida": 40, "jeito": "Quarenta de vida e uma bronca."}]},
  "fliperama": {"titulo": "Cebola na Tábua", "preco": 2, "fala": "Corte a cebola quando a faca passar no verde. Três erros e a cebola ganha.", "respeito": [[8, 1], [16, 2], [30, 4]], "por_dia": 6},
+ "minijogos": {"preco": 2, "por_dia": 10, "maquinas": {
+   "inspetor_67": {"titulo": "Inspetor 67", "cor": "#b22e29", "fala": "Pegue as provas e saia sem ser visto.", "como": "{andar} anda. Armário esconde da lanterna. Pegou todas, a porta de cima abre.", "respeito": [[20, 1], [45, 2], [90, 4]]},
+   "pipa_zero": {"titulo": "Pipa Zero", "cor": "#3380cc", "fala": "O Enzo nunca perdeu uma linha.", "como": "Segure {cortar} para subir e solte para descer. Passe a linha nas pipas dos outros.", "respeito": [[20, 1], [50, 2], [100, 4]]},
+   "busao_circular": {"titulo": "Busão Circular", "cor": "#dbbd33", "fala": "Kevin, motorista. Reclamações com o Souza.", "como": "{andar} troca de faixa. Encoste na direita no ponto. Segure {cortar} para pisar fundo: vale o dobro.", "respeito": [[15, 1], [40, 2], [80, 4]]},
+   "capela_2": {"titulo": "Capela 2", "cor": "#734099", "fala": "O Alizum guarda três velas.", "como": "{andar} anda e {cortar} joga sal. Espírito que chega embaixo apaga uma vela.", "respeito": [[20, 1], [60, 2], [120, 4]]}}},
  "academia": {"titulo": "Academia do Bairro", "fala": "Primeira semana é de graça. Esta é a segunda.",
   "itens": [
    {"nome": "Treino de corrida", "preco": 80, "faz": "treino", "tipo": "corrida", "jeito": "Esteira até enjoar. A turma toda corre mais tempo sem cansar."},

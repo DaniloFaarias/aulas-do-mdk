@@ -16,6 +16,7 @@ var jogo: Jogo
 var lugares := {}            ## nome -> Lugar montado ou montando
 var servicos := Servicos.new()
 var jogo_da_cebola := JogoCebola.new()
+var maquina := MaquinaTela.new()   ## as outras máquinas do fliperama
 var _cortina := ColorRect.new()
 var _na_cortina := Estilo.rotulo("", 26, Estilo.CLARO, true)
 var _ocupada := false
@@ -27,8 +28,10 @@ static func ler() -> Dictionary:
 func _ready() -> void:
 	servicos.inter = self
 	jogo_da_cebola.inter = self
+	maquina.inter = self
 	add_child(servicos)
 	add_child(jogo_da_cebola)
+	add_child(maquina)
 	var c := CanvasLayer.new()
 	c.layer = 4
 	add_child(c)
