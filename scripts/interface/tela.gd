@@ -36,6 +36,9 @@ var _titulo := PanelContainer.new()
 var _fala := PanelContainer.new()
 var _dica := PanelContainer.new()
 var _tecla := PanelContainer.new()
+var _glifo := Control.new()           ## no controle, o desenho do botão no lugar da tecla
+var _botao := "Y"
+var _fala_crua := ""
 var _ve_poderes := 0.0                ## segundos que os poderes ainda ficam na tela
 var _pilhas: Array[VBoxContainer] = []
 var _clarao := 0.0
@@ -93,12 +96,18 @@ func _ready() -> void:
 	legenda.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	legenda.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	var pular := _texto(self, "pular", 14, Estilo.CINZA, false, 6)
-	pular.text = "Espaço pula a cena"
+	pular.text = Controles.texto("{pular_cena} pula a cena")
 	pular.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
 	pular.grow_horizontal = Control.GROW_DIRECTION_BEGIN
 	pular.offset_left = -24
 	pular.offset_right = -24
 	pular.offset_top = 20
+	Controles.trocou.connect(func():  # passou do teclado para o controle: os textos trocam de botão
+		pular.text = Controles.texto("{pular_cena} pula a cena")
+		_txt.fala.text = Controles.texto(_fala_crua)
+		_ajustar(_txt.fala, Estilo.letra, 18, 620.0)
+		if mapa_aberto:
+			_mapa.trocar_aba(_mapa.aba))
 	_em_cena(false)
 	Partida.cena_comecou.connect(func(_id): _em_cena(true))
 	Partida.cena_acabou.connect(func(_id):
@@ -152,6 +161,9 @@ func _montar_hud() -> void:
 	_estado.add_child(h)
 	_armas.tela = self
 	_hud.add_child(_armas)
+	var rt := RodaTurma.new()
+	rt.tela = self
+	_hud.add_child(rt)
 	_armas.caixa.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	h.add_child(_armas.caixa)
 	var m := VBoxContainer.new()
@@ -211,6 +223,8 @@ func _montar_hud() -> void:
 	_tecla.custom_minimum_size.x = 26
 	h.add_child(_tecla)
 	_texto(_tecla, "tecla", 16, Estilo.ESCURO, true).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_glifo.draw.connect(func(): Glifo.desenhar(_glifo, _glifo.size / 2.0, _botao, 13.0))
+	h.add_child(_glifo)
 	_texto(h, "dica", 16)
 	# nos cantos de baixo: radar e nome do bairro
 	_radar.tela = self
@@ -258,6 +272,8 @@ func clarao() -> void:
 	_clarao = 1.0
 
 func falar(t: String, dura := 6.0) -> void:
+	_fala_crua = t
+	t = Controles.texto(t)
 	_txt.fala.text = t
 	_ajustar(_txt.fala, Estilo.letra, 18, 620.0)
 	_fala_t = dura
@@ -287,7 +303,9 @@ func abrir_mapa(sim: bool) -> void:
 func _unhandled_input(e: InputEvent) -> void:
 	if Partida.cena != "":
 		return
-	if e.is_action_pressed("mapa") or (mapa_aberto and (e.is_action_pressed("soltar_mouse") or e is InputEventJoypadButton and e.is_action_pressed("voltar"))):
+	if mapa_aberto and e is InputEventJoypadButton and e.is_action_pressed("voltar") and _mapa._pagina.nav.fechar_teclado():
+		get_viewport().set_input_as_handled()  # o B fecha primeiro o teclado de números
+	elif e.is_action_pressed("mapa") or (mapa_aberto and (e.is_action_pressed("soltar_mouse") or e is InputEventJoypadButton and e.is_action_pressed("voltar"))):
 		abrir_mapa(not mapa_aberto)
 		get_viewport().set_input_as_handled()
 	elif mapa_aberto and _mapa.tecla(e):
@@ -323,13 +341,17 @@ func _process(dt: float) -> void:
 	var car: Carro = jogo.jogador.carro
 	_txt.nitro.visible = car != null and (Partida.nitro > 0 or car.nitro_t > 0.0)
 	if _txt.nitro.visible:
-		_txt.nitro.text = ("NITRO!  " if car.nitro_t > 0.0 else "NITRO  ") + "●".repeat(mini(Partida.nitro, 9)) + "  Shift"
+		_txt.nitro.text = ("NITRO!  " if car.nitro_t > 0.0 else "NITRO  ") + "●".repeat(mini(Partida.nitro, 9)) + "  " + Controles.nome("nitro")
 	var d := jogo.dica()
 	_dica.visible = d != ""
-	var tecla := d.get_slice("  ", 0) if d.find("  ") == 1 else ""  # "E  entrar: Besouro"
-	_tecla.visible = tecla != ""
+	var usa := Controles.nome("usar") + "  "
+	var tecla := usa.strip_edges() if d.begins_with(usa) else ""  # "E  entrar: Besouro"
+	_tecla.visible = tecla != "" and not Controles.no_controle
+	_glifo.visible = tecla != "" and Controles.no_controle
+	_botao = Controles.botao("usar")
+	_glifo.custom_minimum_size = Vector2(Glifo.largura(_botao, 13.0), 26)
 	_txt.tecla.text = tecla
-	_txt.dica.text = d.substr(3) if tecla != "" else d
+	_txt.dica.text = d.substr(usa.length()) if tecla != "" else d
 	_missao.visible = Partida.missao != ""
 	if Partida.missao != "":
 		_txt.missao.text = Partida.missoes[Partida.missao].titulo
@@ -361,7 +383,7 @@ func objetivo() -> String:
 			return "%s %d de %d." % [p.texto, Partida.conta, int(p.quantos)]
 		"dancar":
 			return "%s %d de %d no ritmo." % [p.texto, Partida.danca.get("acertos", 0), int(p.acertos)]
-	return p.texto if jogo.passos.pode(p) or not p.has("falta") else p.falta
+	return Controles.texto(p.texto if jogo.passos.pode(p) or not p.has("falta") else p.falta)
 
 func _desenha_roda() -> void:
 	## Seta grande no alto, com o anel que fecha quando o tempo acaba.
@@ -380,7 +402,10 @@ func _desenha_roda() -> void:
 		for q in [[36, 0], [0, 30], [0, 12], [-32, 12], [-32, -12], [0, -12], [0, -30]]:
 			s.append(c + Vector2(q[0], q[1]).rotated(a))
 		_roda.draw_colored_polygon(s, Estilo.AMARELO)
-		Estilo.escrever(_roda, c + Vector2(0, 82), "WASD"[d.seta - 1], 24, Estilo.CLARO, 7)
+		if Controles.no_controle:
+			Glifo.desenhar(_roda, c + Vector2(0, 84), "LS", 13.0)
+		else:
+			Estilo.escrever(_roda, c + Vector2(0, 82), "WASD"[d.seta - 1], 24, Estilo.CLARO, 7)
 	var total := int(Partida.passo_atual().quantos)
 	for i in total:
 		var p := c + Vector2((i - (total - 1) / 2.0) * 17.0, 110)
@@ -408,7 +433,10 @@ func _desenha_poderes() -> void:
 		HudBarras.circulo(_poderes, o, "", c)
 		if cheio < 1.0 or dura > 0.0:  # o anel em volta fecha junto com a barra
 			_poderes.draw_arc(o, HudBarras.RAIO - 1.5, -PI / 2, -PI / 2 + TAU * cheio, 32, c, 2.5, true)
-		Estilo.escrever(_poderes, o, "QRV"[i], 14, c)
+		if Controles.no_controle:
+			Glifo.desenhar(_poderes, o, Controles.botao("poder_%d" % (i + 1)), 12.5, not pronto and dura <= 0.0)
+		else:
+			Estilo.escrever(_poderes, o, "QRV"[i], 14, c)
 		var x := 10.0 + HudBarras.RAIO * 2.0 + 10.0
 		_poderes.draw_string_outline(Estilo.letra, Vector2(x, y + 15), d.nome, HORIZONTAL_ALIGNMENT_LEFT, larg - x - 50.0, 14, 5, Color(Estilo.ESCURO, 0.8))
 		_poderes.draw_string(Estilo.letra, Vector2(x, y + 15), d.nome, HORIZONTAL_ALIGNMENT_LEFT, larg - x - 50.0, 14, Estilo.CLARO if pronto or dura > 0.0 else Estilo.CINZA)
@@ -481,7 +509,7 @@ func nome_da_marca(m: Array) -> String:
 			if l.em == m[0]:
 				return l.nome
 	if m[0] == ponto:
-		return "Sua marca. Clique para tirar."
+		return "Sua marca. %s para tirar." % ("Clique" if not Controles.no_controle else Controles.escrito("A"))
 	if Partida.missao == "":
 		for id in Partida.missoes:
 			if jogo.cidade.pontos[Partida.missoes[id].inicio] == m[0]:

@@ -38,7 +38,7 @@
  "autopecas": {"titulo": "Autopeças Laje Turbo", "fala": "Peça original, quase. Garantia até a esquina.",
   "_leia": "nitro: cargas por compra, maximo guardado, segundos de empurrão por carga, empurrao em m/s² a mais, vmax = quanto a velocidade máxima cresce. peca pneu: aderencia multiplica a do carro (escorrega menos), derrapa multiplica o ângulo da derrapagem, pouso multiplica o tombo de lado que o pouso aguenta. peca suspensao: mola multiplica o balanço do casco, de_lado multiplica a pancada de lado que capota. Tudo vale para qualquer carro que a turma dirigir.",
   "itens": [
-   {"nome": "Nitro", "preco": 60, "faz": "nitro", "cargas": 3, "maximo": 9, "segundos": 3.0, "empurrao": 13.0, "vmax": 1.4, "jeito": "Três garrafinhas azuis. Dirigindo, aperte Shift: três segundos de empurrão em qualquer carro."},
+   {"nome": "Nitro", "preco": 60, "faz": "nitro", "cargas": 3, "maximo": 9, "segundos": 3.0, "empurrao": 13.0, "vmax": 1.4, "jeito": "Três garrafinhas azuis. Dirigindo, aperte {nitro}: três segundos de empurrão em qualquer carro."},
    {"nome": "Pneu reforçado", "preco": 220, "faz": "peca", "peca": "pneu", "aderencia": 1.3, "derrapa": 0.7, "pouso": 1.9, "jeito": "Borracha de caminhão de lixo. Escorrega menos na curva e aguenta pouso torto de rampa."},
    {"nome": "Suspensão esportiva", "preco": 160, "faz": "peca", "peca": "suspensao", "mola": 0.55, "de_lado": 1.35, "jeito": "Mola cortada com serrote. Balança menos e é mais difícil virar de lado numa batida."}]},
  "bone": {"_leia": "faz visual: veste uma peça feita por código (scripts/personagem/roupas.gd) em quem está jogando e guarda em Partida.visual. peca: bone (estilo reto, curvo ou tras), oculos (escuro ou espelho), corrente, colete ou jaqueta; tirar tira tudo. cor e cor2 em #hex.",

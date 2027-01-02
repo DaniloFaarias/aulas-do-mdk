@@ -300,14 +300,14 @@ func _abas() -> void:
 	_por(jogo.cidade.pontos["praca"])
 	t.abrir_mapa(true)
 	await _quadros(4)
-	for i in [1, 2, 3, 4, 0]:
+	for i in [1, 2, 3, 4, 5, 0]:
 		await _clicar(m._botoes[i].get_global_rect().get_center())
 		_confere(m.aba == i and m._pagina.visible == (i > 0) and m._painel.visible == (i == 0), "clique abre a aba " + TelaMapa.ABAS[i])
 	await _tecla(KEY_E)
 	_confere(m.aba == 1, "E passa para a próxima aba")
 	await _tecla(KEY_Q)
 	await _tecla(KEY_Q)
-	_confere(m.aba == 4, "Q volta, dando a volta")
+	_confere(m.aba == TelaMapa.ABAS.size() - 1, "Q volta, dando a volta")
 	m.trocar_aba(1)
 	await _quadros(4)
 	var linhas := m._pagina.find_children("missao_*", "PanelContainer", true, false)

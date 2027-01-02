@@ -449,7 +449,7 @@ func _afundar(c: Carro, dt: float) -> void:
 func _seguro_no_carro(c: Carro) -> void:
 	for q in c.quem_esta():
 		if q in Partida.jogadores and jogo.tela:
-			jogo.tela.falar("O carro está afundando. Aperte E e nade.", 4.0)
+			jogo.tela.falar("O carro está afundando. Aperte {usar} e nade.", 4.0)
 
 func afundou(c: Carro) -> bool:
 	return _afundando.has(c)

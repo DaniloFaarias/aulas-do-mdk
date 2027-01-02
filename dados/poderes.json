@@ -26,7 +26,7 @@
   {"id": "biblia", "nome": "Bíblia", "recarga": 24, "dura": 14, "raio": 4.8, "fala": "Aqui ele não pisa.", "som": "poder"}
  ],
  "kevin": [
-  {"id": "fusca", "nome": "Fusca", "recarga": 10, "carro": "besouro", "fala": "Fusca na área. Aperte E: cabe a turma toda.", "som": "buzina"},
+  {"id": "fusca", "nome": "Fusca", "recarga": 10, "carro": "besouro", "fala": "Fusca na área. Aperte {usar}: cabe a turma toda.", "som": "buzina"},
   {"id": "moto", "nome": "Moto", "recarga": 10, "carro": "moto", "fala": "Sem capacete mesmo. Sumiu.", "som": "buzina"},
   {"id": "valhalla", "nome": "Valhalla", "recarga": 28, "dura": 10, "raio": 10, "tonto": 3, "empurra": 9, "fala": "Hoje a gente janta em Valhalla, rpzd!", "som": "trovao"}
  ],

@@ -20,6 +20,7 @@ const FAZ := {
 var mapa: TelaMapa
 var _rola := ScrollContainer.new()
 var _lista: VBoxContainer
+var nav := Navegador.new()     ## quem mexe na página pelo controle
 
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -34,6 +35,8 @@ func _ready() -> void:
 	_rola.offset_top = 14
 	_rola.offset_bottom = -10
 	_rola.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	nav.rola = _rola
+	add_child(nav)
 
 func mostrar(aba: int) -> void:
 	visible = aba > 0
@@ -49,7 +52,8 @@ func mostrar(aba: int) -> void:
 	_lista.add_theme_constant_override("separation", 5)
 	_rola.add_child(_lista)
 	_rola.scroll_vertical = 0
-	[_missoes, _turma, _poderes, _ajustes][aba - 1].call()
+	[_missoes, _turma, _poderes, _ajustes, _controles][aba - 1].call()
+	nav.nova(_lista)
 
 # ---------- peças ----------
 
@@ -61,6 +65,7 @@ func _linha(ao_clicar := Callable(), alto := 40.0, margem := 6) -> HBoxContainer
 	p.add_theme_stylebox_override("panel", normal)
 	if ao_clicar.is_valid():
 		p.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+		p.set_meta("clique", ao_clicar)
 		p.mouse_entered.connect(func(): p.add_theme_stylebox_override("panel", Estilo.caixa(Color(1, 1, 1, 0.16), 8, margem)))
 		p.mouse_exited.connect(func(): p.add_theme_stylebox_override("panel", normal))
 		p.gui_input.connect(func(e):
@@ -84,7 +89,11 @@ func _sinal(h: HBoxContainer, m: Dictionary) -> void:
 	c.custom_minimum_size = Vector2(28, 24)
 	c.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	c.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	c.draw.connect(func(): Estilo.icone(c, Vector2(14, 12), m))
+	c.draw.connect(func():
+		if m.has("botao"):
+			Glifo.desenhar(c, Vector2(14, 12), m.botao, 12.0)
+		else:
+			Estilo.icone(c, Vector2(14, 12), m))
 	h.add_child(c)
 
 func _coluna(h: HBoxContainer, l: Label, larg := 0.0) -> Label:
@@ -130,7 +139,7 @@ func _missoes() -> void:
 	var cid := mapa.tela.jogo.cidade
 	_lista.add_theme_constant_override("separation", 3)  # dezessete missões cabem numa tela só
 	var topo := _linha(Callable(), 26.0)
-	_coluna(topo, Estilo.rotulo("%d de %d feitas. Clique numa missão para marcar a rota até ela." % [Partida.feitas.size(), Partida.missoes.size()], 13, Estilo.CINZA))
+	_coluna(topo, Estilo.rotulo("%d de %d feitas. Escolha uma missão para marcar a rota até ela." % [Partida.feitas.size(), Partida.missoes.size()], 13, Estilo.CINZA))
 	for id in Partida.missoes:
 		var m: Dictionary = Partida.missoes[id]
 		var e := estado(id)
@@ -174,31 +183,58 @@ func _trocar(id: String) -> void:
 func _poderes() -> void:
 	var j := mapa.tela.jogo.jogador
 	var topo := _linha(Callable(), 30.0)
-	_coluna(topo, Estilo.rotulo("Poderes de %s. Só funcionam a pé. Troque de personagem na aba Turma ou com os números." % Partida.personagens[j.id].nome, 13, Estilo.CINZA))
+	_coluna(topo, Estilo.rotulo("Poderes de %s. Só funcionam a pé. Troque de personagem na aba Turma ou com %s." % [Partida.personagens[j.id].nome, "os números" if not Controles.no_controle else Controles.nome("roda_turma")], 13, Estilo.CINZA))
 	var l := Poderes.lista(j.id)
 	for i in l.size():
 		var d: Dictionary = l[i]
 		var h := _linha(Callable(), 84.0)
-		_sinal(h, {"forma": "q", "raio": 12.0, "cor": Estilo.AMARELO, "letra": "QRV"[i]})
+		_sinal(h, {"forma": "q", "raio": 12.0, "cor": Estilo.AMARELO, "letra": "QRV"[i]} if not Controles.no_controle else {"botao": Controles.botao("poder_%d" % (i + 1))})
 		var n := ["recarga %d s" % int(d.recarga)]
 		if d.has("dura"):
 			n.append("dura %s s" % str(d.dura).trim_suffix(".0").replace(".", ","))
 		if d.has("raio"):
 			n.append("alcança %s m" % str(d.raio).trim_suffix(".0").replace(".", ","))
 		var falta := mapa.tela.jogo.poderes.falta(j, i)
-		_texto(h, d.nome, ", ".join(n), "%s\n“%s”" % [FAZ[j.id][i], d.fala])
+		_texto(h, d.nome, ", ".join(n), "%s\n“%s”" % [FAZ[j.id][i], Controles.texto(d.fala)])
 		var r := _coluna(h, Estilo.rotulo("Pronto" if falta <= 0.0 else "volta em %d s" % ceili(falta), 14, Estilo.VERDE if falta <= 0.0 else Estilo.CINZA), 110)
 		r.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+
+# ---------- controles ----------
+
+const LISTA := [["A pé", [["Andar", "andar"], ["Olhar", "olhar"], ["Correr", "correr"], ["Pular e subir", "pular"], ["Entrar no carro e usar", "usar"], ["Soco", "golpear"],
+		["Esquivar", "esquivar"], ["Agachar", "agachar"], ["Mirar", "mirar"], ["Atirar", "atirar"], ["Recarregar", "recarregar"], ["Roda de armas", "arma_roda"],
+		["Ver os poderes", "ver_poderes"], ["Poder 1", "poder_1"], ["Poder 2", "poder_2"], ["Poder 3", "poder_3"], ["Lanterna", "lanterna"], ["Trocar de personagem", "roda_turma"],
+		["Chamar a turma", "turma"], ["Esperar a noite", "dormir"], ["Olhar para trás", "olhar_tras"], ["Mergulhar", "mergulhar"]]],
+	["No carro e no barco", [["Acelerar", "acelerar"], ["Frear e ré", "re"], ["Freio de mão", "freio_mao"], ["Nitro", "nitro"], ["Buzina", "buzina"], ["Trocar a estação", "radio_proxima"], ["Roda do rádio", "roda_radio"], ["Sair", "usar"]]],
+	["Voando", [["Subir e acelerar", "subir"], ["Descer e frear", "descer"], ["Jetpack sobe", "jato_sobe"], ["Jetpack desce", "jato_desce"], ["Liga e desliga o jetpack", "jato"], ["Mapa e pausa", "mapa"]]]]
+
+func _controles() -> void:
+	## Tudo que se faz, com a tecla e com o botão, em duas colunas.
+	_lista.add_theme_constant_override("separation", 3)
+	for g in LISTA:
+		_coluna(_linha(Callable(), 24.0, 2), Estilo.rotulo(g[0], 15, Estilo.AMARELO, true))
+		for i in range(0, g[1].size(), 2):
+			var h := _linha(Callable(), 26.0, 1)
+			for q in g[1].slice(i, i + 2):
+				_coluna(h, Estilo.rotulo(q[0], 14))
+				_coluna(h, Estilo.rotulo(Controles.NOMES[q[1]][0], 13, Estilo.CINZA if Controles.no_controle else Estilo.CLARO, true), 110)
+				var c := Control.new()
+				c.custom_minimum_size = Vector2(52, 26)
+				c.mouse_filter = Control.MOUSE_FILTER_IGNORE
+				c.draw.connect(func(): Glifo.desenhar(c, Vector2(26, 11), Controles.botao(q[1]), 9.5, not Controles.no_controle))
+				h.add_child(c)
 
 # ---------- ajustes ----------
 
 func _ajustes() -> void:
 	_salvos()
 	_deslizador("Volume", "volume", 0.0, 1.0)
-	_deslizador("Sensibilidade do mouse", "sensibilidade", 0.2, 3.0)
+	_deslizador("Sensibilidade da câmera", "sensibilidade", 0.2, 3.0)
 	_escolha("Tela cheia", "tela_cheia", [["Não", false], ["Sim", true]])
 	_escolha("Resolução do 3D", "escala", [["50%", 0.5], ["75%", 0.75], ["100%", 1.0]])
 	_escolha("Sombra do sol", "sombra", [["Sem", 0], ["Média", 1], ["Alta", 2]])
+	_escolha("Mira assistida no controle", "assiste", [["Não", false], ["Sim", true]])
+	_escolha("Controle vibra", "vibra", [["Não", false], ["Sim", true]])
 	var h := _linha(Callable(), 30.0)
 	_coluna(h, Estilo.rotulo("Se o jogo estiver lento, baixe a resolução e a sombra. F3 mostra os quadros por segundo.", 13, Estilo.CINZA))
 	_turma_online()
@@ -368,6 +404,8 @@ static func _valor(campo: String) -> Variant:
 		"volume": return Ajustes.volume
 		"sensibilidade": return Ajustes.sensibilidade
 		"tela_cheia": return Ajustes.tela_cheia
+		"vibra": return Ajustes.vibra
+		"assiste": return Ajustes.assiste
 		"escala": return Ajustes.escala
 	return Ajustes.sombra
 
@@ -376,6 +414,8 @@ func _mudar(campo: String, v: Variant) -> void:
 		"volume": Ajustes.volume = v
 		"sensibilidade": Ajustes.sensibilidade = v
 		"tela_cheia": Ajustes.tela_cheia = v
+		"vibra": Ajustes.vibra = v
+		"assiste": Ajustes.assiste = v
 		"escala": Ajustes.escala = v
 		"sombra": Ajustes.sombra = v
 	Ajustes.aplicar(mapa.tela.jogo)
