@@ -40,7 +40,7 @@
     "ronda_cemiterio_1": [0, -9.0, -3.0], "ronda_cemiterio_2": [0, -9.0, -12.0], "ronda_cemiterio_3": [-5.0, -9.0, -8.0], "ronda_cemiterio_4": [5.0, -9.0, -8.0]}},
   "fabrica": {"nome": "Seca Bem Desidratados", "reserva": "fabrica", "tam": [30, 21], "recuo": 6, "mapa": "terror", "alto": 5.6, "breu": true,
    "vaos": [[-10.0, 2.4, 0, 2.8, "porta"]],
-   "ancoras": {"fabrica_frente": [-10.0, 0, 12.6], "fabrica_entrada": [-10.0, 0, 7.0], "fabrica_cracha": [1.9, 0, -5.6], "fabrica_painel": [-12.6, 0, -7.4], "fabrica_palco": [3.2, 0, 0.0],
+   "ancoras": {"fabrica_entrada": [-10.0, 0, 7.0], "fabrica_cracha": [1.9, 0, -5.6], "fabrica_painel": [-12.6, 0, -7.4], "fabrica_palco": [3.2, 0, 0.0],
     "ronda_fabrica_1": [13.0, 0, 8.2], "ronda_fabrica_2": [13.0, 0, -8.2], "ronda_fabrica_3": [-3.0, 0, -8.4], "ronda_fabrica_4": [-3.0, 0, 8.4], "ronda_fabrica_5": [0.5, 0, 0.0]}},
   "autopecas": {"nome": "Autopeças Laje Turbo", "lote": [324.0, 485.2], "mapa": "loja", "letreiro": "AUTOPEÇAS", "alto": 3.6, "hora": "loja",
    "vaos": [[-5.6, 5.2, 0.7, 2.8, "vidro"], [-1.4, 2.0, 0, 2.6, "porta"], [4.6, 5.4, 0, 3.0, "enrolar"]]},

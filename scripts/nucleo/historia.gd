@@ -546,7 +546,7 @@ func _da_banca(dt: float) -> void:
 	if not _banca:
 		return
 	var perto := jogo.jogador.global_position.distance_to(_banca.global_position)
-	var em_cena: bool = Partida.cena != "" and Partida.cenas[Partida.cena].atores.values().any(func(a): return a.get("pessoa", "") == "osvaldo")
+	var em_cena: bool = Partida.cena != "" and Partida.cenas.get(Partida.cena, {}).get("atores", {}).values().any(func(a): return a.get("pessoa", "") == "osvaldo")
 	_osvaldo.visible = osvaldo_aqui() and not em_cena
 	var vendeu := Partida.cena == "cebola_osvaldo" or Partida.missao == "cebola"  # naquela tarde só sobrou uma
 	if _monte[0].visible == vendeu:
