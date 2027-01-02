@@ -236,7 +236,7 @@ func _medir_gente() -> void:
 			continue
 		var h := mundo.intersect_ray(PhysicsRayQueryParameters3D.create(p + Vector3(0, 0.7, 0), p - Vector3(0, 1.0, 0), 1))
 		if h.is_empty() or absf(h.position.y - p.y) > 0.2:
-			_mal.append(["altura", p.snappedf(0.1), r.trecho, snappedf(h.get("position", Vector3.INF).y - p.y, 0.01), g.vai.size(), snappedf(r.longe - meio, 0.1), h.get("shape", -1), h.collider.get_child(h.shape).shape.get_class() if h else ""])
+			_mal.append(["altura", p.snappedf(0.1), r.trecho, snappedf(h.get("position", Vector3.INF).y - p.y, 0.01), g.vai.size(), snappedf(r.longe - meio, 0.1), h.get("shape", -1), str(h.collider.name) if h else ""])
 
 func _horarios() -> void:
 	var conta := {}

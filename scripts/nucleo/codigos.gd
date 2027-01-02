@@ -48,7 +48,7 @@ func tentar(c: String) -> bool:
 	if not tabela.has(c) or Partida.cena != "" or jogo.jogador.vida <= 0.0:
 		return false
 	var d: Dictionary = tabela[c]
-	if d.faz in ["hora", "lenta"] and Partida.em_rede:
+	if d.faz in ["hora", "lenta", "tempo"] and Partida.em_rede:
 		jogo.tela.falar("Esse mexe no mundo de todos: numa partida com a turma não vale.", 3.5)
 		return false
 	var liga := false
@@ -141,6 +141,9 @@ func _baile(_d: Dictionary, _l: bool) -> void:
 
 func _hora(d: Dictionary, _l: bool) -> void:
 	jogo.ceu.hora = float(d.quanto)
+
+func _tempo(d: Dictionary, _l: bool) -> void:
+	jogo.ceu.virar(float(d.quanto))
 
 func _delirio(_d: Dictionary, _l: bool) -> void:
 	jogo.tela.delirio = 30.0

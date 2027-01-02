@@ -20,6 +20,7 @@ const TRANCO_MAIOR := 30.0  ## nenhum empurrão muda mais que isto, em m/s: o ca
 const FUMACA := 45.0      ## soma dos trancos que faz o motor fumar
 
 static var tipos: Dictionary = {}
+static var pista_molhada := 0.0  ## 0 seca, 1 encharcada; a Chuva escreve aqui
 static var noite := 0.0    ## 0 = dia, 1 = noite fechada; quem cuida da partida escreve aqui
 
 signal empurrado(c: Carro, v: Vector3, onde: Vector3)  ## só no remoto: o tranco vai para o computador que manda nele
@@ -611,7 +612,8 @@ func peca(nome: String, campo: String) -> float:
 	return float(peca_da_loja(nome).get(campo, 1.0))
 
 func aderencia() -> float:
-	return float(dados.aderencia) * peca("pneu", "aderencia")
+	## Na pista molhada o carro de quem joga escorrega mais; barco não sente.
+	return float(dados.aderencia) * peca("pneu", "aderencia") * (1.0 - 0.22 * pista_molhada * float(do_jogador()))
 
 func limite_pouso() -> float:
 	## Escorregão de lado x velocidade da queda que o pouso aguenta sem capotar.

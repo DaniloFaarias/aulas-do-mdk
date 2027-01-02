@@ -6,7 +6,7 @@ extends Node
 ## A origem de cada arquivo está em assets/CREDITOS.md.
 
 const HZ := 22050
-const LACOS := ["vento", "coracao", "motor", "motor_moto", "pneu", "sirene", "sirene_yelp", "chiado", "mar", "trem", "cidade", "grilos", "motor_ronco"]  ## tocam sem parar; só o volume muda
+const LACOS := ["vento", "coracao", "motor", "motor_moto", "pneu", "sirene", "sirene_yelp", "chiado", "mar", "trem", "cidade", "grilos", "motor_ronco", "chuva"]  ## tocam sem parar; só o volume muda
 const ARMAS := ["tiro", "escopeta", "matraca", "fuzil", "vazio", "recarrega", "bomba_escopeta", "estouro", "pavio", "ploft", "vidro", "gude", "elastico", "arremesso", "tacada", "jato", "compra", "ricochete", "sininho"]
 const MOTORES := 3        ## quantos carros da rua se ouvem ao mesmo tempo
 var _tocadores := {}

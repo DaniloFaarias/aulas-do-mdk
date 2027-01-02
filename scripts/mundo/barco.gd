@@ -175,9 +175,10 @@ func _atropelar() -> void:
 		var l := global_transform.affine_inverse() * p.global_position
 		if absf(l.x) < dados.W / 2 + 0.4 and absf(l.z) < dados.L / 2 + 0.5:
 			p.set_meta("levou", true)
+			var quem: WeakRef = weakref(p)
 			get_tree().create_timer(1.5).timeout.connect(func():
-				if is_instance_valid(p):
-					p.remove_meta("levou"))
+				if quem.get_ref():
+					(quem.get_ref() as Node).remove_meta("levou"))
 			p.levar_dano(minf(25.0, maxf(0.0, p.vida - 1.0)))
 			p.velocity = plano() * 0.6 + global_basis.x * (3.0 if l.x >= 0.0 else -3.0)
 			tranco = maxf(tranco, 4.0)

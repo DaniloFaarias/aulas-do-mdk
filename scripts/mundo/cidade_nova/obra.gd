@@ -72,6 +72,16 @@ static func preparar(cid: Cidade) -> void:
 	mats.bulbo = cid._bulbo
 	letreiros = JSON.parse_string(FileAccess.get_file_as_string("res://assets/predios/letreiros.json"))
 
+static var _molhado := -1.0
+
+static func molhar(k: float) -> void:
+	## Chão de rua, calçada e praça: escurece e brilha quando chove. Telha e parede ficam como estão.
+	if absf(k - _molhado) < 0.01 and (k > 0.0) == (_molhado > 0.0):
+		return
+	_molhado = k
+	for nome in ["asfalto", "calcada", "mosaico", "brita"]:
+		(mats[nome] as ShaderMaterial).set_shader_parameter("molhado", k)
+
 static func noite(k: float) -> void:
 	## A cidade chama a cada quadro: caixa de luz e neon acendem.
 	if mats.has("placa"):

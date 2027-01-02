@@ -35,6 +35,7 @@ func _ready() -> void:
 	var pede := OS.get_cmdline_user_args()
 	fotos = "fotos" in pede
 	Partida.salvar = false
+	Ceu.sorteia = false  # o tempo só vira quando a prova pede
 	var quais := partes()
 	for a in pede:
 		if not (a in quais or a == "fotos" or a in ["nova", "grade"] or (a.length() == 4 and a.substr(1, 2) == "de")):

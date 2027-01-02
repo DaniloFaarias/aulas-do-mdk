@@ -13,6 +13,8 @@
  "BAILENARUA": {"faz": "baile", "diz": "A rua inteira dança"},
  "CADEOSOL": {"faz": "hora", "quanto": 0.5, "diz": "Madrugada"},
  "CLAREOU": {"faz": "hora", "quanto": 12.0, "diz": "Meio-dia"},
+ "CHOVECEBOLA": {"faz": "tempo", "quanto": 1.0, "diz": "Temporal chegando"},
+ "ABRIUOCEU": {"faz": "tempo", "quanto": 0.0, "diz": "O tempo abriu"},
  "SOUZADELIRA": {"faz": "delirio", "diz": "A cidade do jeito que o Souza vê"},
  "SONECA": {"faz": "lenta", "liga": true, "diz": "Câmera lenta"},
  "FIQUEIRICO": {"faz": "carro", "tipo": "limusine", "diz": "Uma limusine na sua frente"},

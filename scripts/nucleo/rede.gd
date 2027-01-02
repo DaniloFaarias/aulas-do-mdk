@@ -90,7 +90,7 @@ func ligada() -> bool:
 
 func _chegou(peer: int) -> void:
 	if multiplayer.is_server():
-		_bem_vindo.rpc_id(peer, jogo.ceu.hora, _ocupados(), Partida.missao, Partida.passo, {"feitas": Partida.feitas, "mortes": Partida.mortes, "itens": jogo.passos._base, "conta": Partida.conta})
+		_bem_vindo.rpc_id(peer, jogo.ceu.hora, _ocupados(), Partida.missao, Partida.passo, {"feitas": Partida.feitas, "mortes": Partida.mortes, "itens": jogo.passos._base, "conta": Partida.conta, "chuva": jogo.ceu.quer_chuva})
 		turma.chegou(peer)
 
 func _ocupados() -> Array:
@@ -117,6 +117,7 @@ func _bem_vindo(hora: float, ocupados: Array, missao: String, passo: int, histor
 		if Partida.passo == passo:
 			jogo.passos.so_estes(historia.get("itens", []))
 		_de_fora = false
+	jogo.ceu.quer_chuva = float(historia.get("chuva", 0.0))
 	jogo.ceu.hora = hora  # depois da missão, que pode ter mudado a hora
 	if jogo.jogador.id in ocupados:
 		for i in Jogo.TURMA:
@@ -238,7 +239,7 @@ func _physics_process(dt: float) -> void:
 		_envio = 0.0
 		_estado.rpc(_pacote())
 		if multiplayer.is_server() and fmod(_t, 5.0) < dt:
-			_hora.rpc(jogo.ceu.hora)
+			_hora.rpc(jogo.ceu.hora, jogo.ceu.quer_chuva)
 		if multiplayer.is_server() and Partida.sede >= 0.0:
 			_noite.rpc(jogo.historia.pacote())
 	for peer in _alvo:
@@ -290,7 +291,8 @@ func _estado(d: Dictionary) -> void:
 	_alvo[peer] = d
 
 @rpc("authority", "unreliable")
-func _hora(h: float) -> void:
+func _hora(h: float, chuva: float) -> void:
+	jogo.ceu.quer_chuva = chuva
 	if absf(angle_difference(jogo.ceu.hora / 24.0 * TAU, h / 24.0 * TAU)) > 0.05:
 		jogo.ceu.hora = h
 

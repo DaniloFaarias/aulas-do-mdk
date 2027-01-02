@@ -60,9 +60,10 @@ func tocar_buzina(c: Carro) -> void:
 		var dois := randf() < 0.35
 		sons.buzinar(c, false, 0.16 if dois else randf_range(0.3, 0.7))
 		if dois:
+			var quem: WeakRef = weakref(c)  # o carro pode sumir antes do segundo toque
 			get_tree().create_timer(0.28).timeout.connect(func():
-				if is_instance_valid(c):
-					sons.buzinar(c, false, 0.22))
+				if quem.get_ref():
+					sons.buzinar(quem.get_ref(), false, 0.22))
 
 func freada(c: Carro) -> void:
 	if Engine.get_physics_frames() < int(c.get_meta("freou", 0)):

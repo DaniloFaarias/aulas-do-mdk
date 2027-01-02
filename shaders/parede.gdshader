@@ -11,6 +11,7 @@ uniform float fundo = 0.8;        // força do relevo
 uniform float aspero = 0.94;
 uniform float suja = 1.0;
 uniform float viva = 1.0;         // saturação
+uniform float molhado = 0.0;      // chuva no chão: 0 seco, 1 encharcado
 varying vec3 tinta;
 
 void vertex() {
@@ -26,8 +27,10 @@ void fragment() {
 	c *= mix(vec3(1.0), vec3(0.58, 0.50, 0.42), pe * 0.85 * suja);
 	c *= mix(1.0, 0.70 + 0.55 * mix(n, risco, 0.6), suja);
 	ALBEDO = mix(vec3(dot(c, vec3(0.30, 0.59, 0.11))), c, viva);
-	ROUGHNESS = aspero;
-	SPECULAR = 0.25;
+	float poca = molhado * smoothstep(0.35, 0.65, texture(ruido, UV * 0.035).r);  // empoça em manchas
+	ALBEDO *= 1.0 - 0.38 * molhado - 0.12 * poca;
+	ROUGHNESS = mix(mix(aspero, 0.42, molhado), 0.08, poca);
+	SPECULAR = mix(0.25, 0.6, molhado);
 	// base do relevo tirada do próprio UV: assim a malha não precisa guardar tangente
 	vec3 a = dFdx(VERTEX), b = dFdy(VERTEX);
 	vec2 p = dFdx(UV), q = dFdy(UV);
@@ -37,5 +40,5 @@ void fragment() {
 	float lado = sign(p.x * q.y - p.y * q.x);
 	vec3 r = texture(relevo, uv).xyz * 2.0 - 1.0;
 	r.z = sqrt(max(0.0, 1.0 - dot(r.xy, r.xy)));
-	NORMAL = normalize(t * m * lado * r.x * fundo - s * m * lado * r.y * fundo + NORMAL * r.z);
+	NORMAL = normalize(t * m * lado * r.x * fundo * (1.0 - poca * 0.9) - s * m * lado * r.y * fundo * (1.0 - poca * 0.9) + NORMAL * r.z);
 }

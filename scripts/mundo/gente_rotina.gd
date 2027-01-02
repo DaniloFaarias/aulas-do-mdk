@@ -8,6 +8,7 @@ signal loja_mudou(tipo: String, abriu: bool)
 
 static var avisa := Rotina.new()
 static var hora := 12.0          ## a gente da rua conta que horas são
+static var chuva := 0.0          ## na chuva, metade da gente fica em casa
 static var _d := {}
 static var _abertas := {}
 
@@ -45,4 +46,4 @@ static func curva(pontos: Array, h: float) -> float:
 static func quantos(quem: String, h: float, via: String, bairro: String) -> int:
 	## Quantos carros ("transito") ou pedestres ("gente") cabem em volta de um jogador agora.
 	var d: Dictionary = dados()[quem]
-	return roundi(d.pico * curva(d.hora, h) * d.via.get(via, 1.0) * d.bairro.get(bairro, 1.0) * (0.35 if Ajustes.leve else 1.0))
+	return roundi(d.pico * curva(d.hora, h) * d.via.get(via, 1.0) * d.bairro.get(bairro, 1.0) * (0.35 if Ajustes.leve else 1.0) * (1.0 - 0.55 * chuva * float(quem == "gente")))

@@ -4,18 +4,21 @@
   "sigla": "Dn",
   "papel": "Hacker",
   "jeito": "Ministro da agressividade. Vira discussão em dois minutos, segura metade da resenha e some na hora do aperto.",
+  "briga": {"forte": true},
   "modelo": "danilo"
  },
  "enzo": {
   "nome": "Enzo",
   "papel": "Fôlego da turma",
   "jeito": "Observador oficial do caos. Joga lenha na fogueira, dá risada e come cebola como se fosse maçã.",
+  "briga": {},
   "modelo": "enzo"
  },
  "jojo": {
   "nome": "Jojo",
   "papel": "Médico",
   "jeito": "Fundador e veterano. Já viu coisa demais nesse grupo e cura todo mundo com cara de cansaço.",
+  "briga": {"soco": false, "cura": 30, "recarga": 12, "diz": "remendou você no meio da confusão"},
   "modelo": "jojo"
  },
  "davi": {
@@ -23,18 +26,21 @@
   "sigla": "Dv",
   "papel": "Pai dos minis",
   "jeito": "Último resquício de normalidade. Anima qualquer rolê e não briga com ninguém.",
+  "briga": {"soco": false, "feitico": "distraido", "dura": 4, "recarga": 14, "diz": "puxou assunto com o inspetor"},
   "modelo": "davi"
  },
  "alizum": {
   "nome": "Alizum",
   "papel": "Exorcista",
   "jeito": "Entidade misteriosa. Aparece do nada, some do nada, e ninguém sabe se é ele ou a força maior.",
+  "briga": {"feitico": "fugindo", "dura": 3, "recarga": 18, "diz": "assustou o inspetor"},
   "modelo": "alizum"
  },
  "kevin": {
   "nome": "Kevin",
   "papel": "Motorista",
   "jeito": "Sobrevivente profissional. Manda bom dia especial, dirige o fusca e perde o capacete.",
+  "briga": {},
   "modelo": "kevin"
  },
  "dias": {
@@ -42,18 +48,21 @@
   "sigla": "Di",
   "papel": "Homem-mosca",
   "jeito": "Fala pouco e acerta em cheio. Anda com a aranha Liga da Justiça.",
+  "briga": {"feitico": "preso", "dura": 3, "recarga": 16, "diz": "jogou uma teia"},
   "modelo": "dias"
  },
  "negueba": {
   "nome": "Negueba",
   "papel": "Dançarino",
   "jeito": "Líder informal. O procedimento já foi decidido, só ele sabe qual é.",
+  "briga": {"feitico": "dancando", "dura": 3.5, "recarga": 16, "diz": "botou o inspetor para dançar"},
   "modelo": "negueba"
  },
  "mauro": {
   "nome": "Mauro Games",
   "papel": "Gamer surfista",
   "jeito": "Quase figura mitológica: aparece pouco e vê a barra de vida de todo mundo.",
+  "briga": {"feitico": "congelado", "dura": 2.5, "recarga": 16, "diz": "travou o inspetor"},
   "modelo": "mauro"
  },
  "souza": {
@@ -61,6 +70,7 @@
   "papel": "O sumido",
   "sumido": false,
   "jeito": "Vilão burocrático. Fala por todo mundo, cria regra para tudo e não aguenta silêncio.",
+  "briga": {"feitico": "lento", "dura": 6, "recarga": 14, "diz": "leu o regulamento para o inspetor"},
   "modelo": "souza"
  }
 }

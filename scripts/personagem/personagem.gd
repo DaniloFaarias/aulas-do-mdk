@@ -56,6 +56,9 @@ var _quer_pular := 0.0       ## pulo apertado um pouco antes de pisar também va
 var _pulou := false
 var _de := Vector3.ZERO
 var _ate := Vector3.ZERO
+signal ajudou(quem: Personagem, o_que: String)  ## alguém da turma fez o seu truque na briga
+var _truque := 0.0
+var _soca := 0.0
 var amigo_de: Personagem = null  ## se for da turma, segue este
 var vaga := 0
 var efeitos := Efeitos.new() ## poderes agindo nele: protegido, rapido, folego, invisivel, voando, surfando...
@@ -146,6 +149,9 @@ func _cuidar_das_pecas(dt: float) -> void:
 			desmonte = null
 			_sem_vida = 0.0
 		_sem_vida += dt
+		if amigo_de and _sem_vida > LEVANTA:  # o amigo caído se remonta sozinho, meio amassado
+			vida = 50.0
+			return
 		if not is_instance_valid(desmonte) and _sem_vida > 0.05:  # um instante para a arma e os poderes saírem do corpo
 			desmonte = Desmonte.soltar(self, _visual, velocity)
 		return
@@ -680,8 +686,59 @@ func _treino_corrida() -> float:
 	## A academia: cada nível de corrida gasta 15% menos fôlego. Só a turma treina.
 	return 1.0 - 0.15 * Partida.treino.corrida if id in Jogo.TURMA else 1.0
 
+const BRIGA_PERTO := 7.0      ## quem persegue a turma a menos disto do amigo leva
+const LEVANTA := 12.0         ## segundos até o amigo caído se remontar
+
+func _quem_ameaca() -> Inspetor:
+	## O inspetor mais perto que está atrás da turma. Com o amigo agachado ninguém puxa briga.
+	var melhor: Inspetor = null
+	var perto := BRIGA_PERTO
+	if amigo_de.comando.agachar or amigo_de.carro or amigo_de.vida <= 0.0 or nadando:
+		return null
+	for i: Inspetor in get_tree().get_nodes_in_group("inimigos"):
+		if i.estado != Inspetor.Estado.PERSEGUE or i.fora() or i.perdido():
+			continue
+		var d := i.global_position.distance_to(amigo_de.global_position)
+		if d < perto and absf(i.global_position.y - global_position.y) < 1.5:
+			perto = d
+			melhor = i
+	return melhor
+
+func _ajudar(i: Inspetor) -> void:
+	## Cada um do seu jeito (dados/personagens.json, "briga"): o truque quando dá, e soco quem é de soco.
+	var b: Dictionary = Partida.personagens.get(id, {}).get("briga", {})
+	var d := i.global_position - global_position
+	d.y = 0.0
+	comando.agachar = false
+	comando.olhar = atan2(-d.x, -d.z)
+	if b.has("cura") and _truque <= 0.0 and amigo_de.vida < 60.0 and global_position.distance_to(amigo_de.global_position) < 5.0:
+		_truque = float(b.recarga)
+		amigo_de.vida = minf(100.0, amigo_de.vida + float(b.cura))
+		ajudou.emit(self, b.diz)
+	elif b.has("feitico") and _truque <= 0.0 and d.length() < 5.0:
+		_truque = float(b.recarga)
+		i.enfeiticar(b.feitico, float(b.dura), self)
+		ajudou.emit(self, b.diz)
+	var bate: bool = b.get("soco", true)
+	var para := 1.1 if bate else 3.2
+	comando.mover = Vector2(0, 1) if d.length() > para else Vector2.ZERO
+	comando.correr = d.length() > 2.0
+	if bate and d.length() < ALCANCE and _soca <= 0.0:
+		_soca = randf_range(1.0, 1.5)
+		if b.get("forte", false):  # este já entra com o soco de fechar a conta
+			_combo = 1
+			_desde_soco = 0.0
+		comando.golpear = true
+
 func _seguir() -> void:
-	## A turma anda ao lado, sem tapar a câmera.
+	## A turma anda ao lado, sem tapar a câmera. Se um inspetor vem para cima, ajuda.
+	var dt := get_physics_process_delta_time()
+	_truque = maxf(0.0, _truque - dt)
+	_soca = maxf(0.0, _soca - dt)
+	var i := _quem_ameaca()
+	if i:
+		_ajudar(i)
+		return
 	var a: float = amigo_de.rotation.y + [1.45, -1.45, 0.85, -0.85][vaga % 4]
 	var lugar := amigo_de.global_position + Vector3(-sin(a), 0, -cos(a)) * (1.8 if vaga < 2 else 3.0)
 	var d := lugar - global_position

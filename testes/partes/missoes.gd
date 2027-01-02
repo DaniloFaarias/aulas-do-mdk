@@ -291,22 +291,28 @@ func _m_role() -> void:
 func _atropela(i: Inspetor) -> void:
 	## Vem de carro por um lado plano e sem túmulo no caminho. Se ele escapar, tenta por outro.
 	var mundo := jogo.get_world_3d().direct_space_state
-	for g in 16:
-		var dir := Vector3.RIGHT.rotated(Vector3.UP, TAU * g * 5 / 16)
-		var meio := i.global_position + Vector3(0, 0.8, 0)
-		var de := i.global_position - dir * 5.0
-		var chao := mundo.intersect_ray(PhysicsRayQueryParameters3D.create(de + Vector3(0, 3, 0), de - Vector3(0, 3, 0), 1))
-		if not chao or absf(chao.position.y - i.global_position.y) > 0.5 or mundo.intersect_ray(PhysicsRayQueryParameters3D.create(meio, meio - dir * 7.5, 1)):
-			continue
-		_limpar_rua(i.global_position, 12.0)
-		var c := jogo.transito.criar("besouro", chao.position + Vector3(0, 0.2, 0), atan2(-dir.x, -dir.z))
-		jogo.transito.largar(c)
-		for n in 60:
-			c.velocity = dir * 9.0
-			c.velocidade = 9.0
-			await _espera(1.0 / 60.0)
+	for vez in 8:  # cercado de túmulo, nenhum lado serve: espera ele andar
+		var correu := 0
+		for g in 16:
+			var dir := Vector3.RIGHT.rotated(Vector3.UP, TAU * g * 5 / 16)
+			var meio := i.global_position + Vector3(0, 0.8, 0)
+			var de := i.global_position - dir * 5.0
+			var chao := mundo.intersect_ray(PhysicsRayQueryParameters3D.create(de + Vector3(0, 3, 0), de - Vector3(0, 3, 0), 1))
+			if not chao or absf(chao.position.y - i.global_position.y) > 0.5 or mundo.intersect_ray(PhysicsRayQueryParameters3D.create(meio, meio - dir * 7.5, 1)):
+				continue
+			_limpar_rua(i.global_position, 12.0)
+			var c := jogo.transito.criar("besouro", chao.position + Vector3(0, 0.2, 0), atan2(-dir.x, -dir.z))
+			jogo.transito.largar(c)
+			correu += 1
+			for n in 60:
+				c.velocity = dir * 9.0
+				c.velocidade = 9.0
+				await _espera(1.0 / 60.0)
+				if i.fora():
+					break
+			c.queue_free()
 			if i.fora():
-				break
-		c.queue_free()
-		if i.fora():
-			return
+				return
+		print("    atropelar, vez %d: %d lados livres, inspetor em %s, estado %d" % [vez + 1, correu, i.global_position, i.estado])
+		jogo.jogador.vida = 100.0
+		await _espera(1.5)

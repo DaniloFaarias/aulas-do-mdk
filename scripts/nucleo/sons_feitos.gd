@@ -6,8 +6,8 @@ extends RefCounted
 ## Cada som é medido sem ouvir em testes/partes/sons.gd, que também grava amostras .wav.
 
 const NOMES := ["buzina", "buzina_moto", "buzina_grave", "passo", "passo_grama", "passo_areia", "soco", "soco_forte",
-	"zunido", "lataria", "porta_abre", "porta_fecha", "cidade", "vento", "grilos", "motor_ronco"]
-const LACOS := ["cidade", "vento", "grilos", "motor_ronco"]  ## tocam em laço
+	"zunido", "lataria", "porta_abre", "porta_fecha", "cidade", "vento", "grilos", "motor_ronco", "chuva"]
+const LACOS := ["cidade", "vento", "grilos", "motor_ronco", "chuva"]  ## tocam em laço
 ## As buzinas têm duas formas: o laço (laco_buzina), que o carro toca enquanto se segura, e um toque
 ## "bi-biii" pronto (amostras), para quem chama Sons.tocar("buzina"), como o poder do Fusca.
 const BUZINA_RMS := 0.25   ## toda buzina sai com esta força média; o volume no jogo é por Sons.ganho_buzina
@@ -24,7 +24,7 @@ static func tons_buzina(nome: String) -> Array:
 static func duracao(nome: String) -> float:
 	return {"buzina": 1.0, "buzina_moto": 1.0, "buzina_grave": 1.0, "passo": 0.2, "passo_grama": 0.26, "passo_areia": 0.24,
 		"soco": 0.28, "soco_forte": 0.42, "zunido": 0.24, "lataria": 1.0, "porta_abre": 0.3, "porta_fecha": 0.42,
-		"cidade": 8.0, "vento": 6.0, "grilos": 4.0, "motor_ronco": 1.0}[nome]
+		"cidade": 8.0, "vento": 6.0, "grilos": 4.0, "motor_ronco": 1.0, "chuva": 6.0}[nome]
 
 static func amostras(nome: String, semente := 0) -> PackedFloat32Array:
 	var rng := RandomNumberGenerator.new()
@@ -40,6 +40,7 @@ static func amostras(nome: String, semente := 0) -> PackedFloat32Array:
 		"cidade", "vento": return _fundo(nome == "vento", rng)
 		"grilos": return _grilos(rng)
 		"motor_ronco": return _ronco(rng)
+		"chuva": return _chuva(rng)
 	return PackedFloat32Array()
 
 # ---------- ajudas ----------
@@ -296,6 +297,26 @@ static func _fundo(vento: bool, rng: RandomNumberGenerator) -> PackedFloat32Arra
 		grave += (lp2 - grave) * _a(45.0)   # sem o que fica abaixo disto, que só faz o volume balançar
 		s[i] = lp2 - grave
 	return _normalizar(_fechar_laco(s, m), 0.7)
+
+static func _chuva(rng: RandomNumberGenerator) -> PackedFloat32Array:
+	## O chiado macio da água e, por cima, as gotas que se ouvem uma a uma.
+	var m := 4000
+	var s := _vazio(6.0)
+	s.resize(s.size() + m)
+	var lp := 0.0
+	var grave := 0.0
+	var gota := 0.0
+	var alta := 0.0
+	for i in s.size():
+		var r := rng.randf_range(-1.0, 1.0)
+		lp += (r - lp) * _a(3200.0)
+		grave += (lp - grave) * _a(350.0)
+		if rng.randf() < 260.0 / Sons.HZ:
+			gota = rng.randf_range(0.3, 1.0)
+		gota *= 1.0 - _a(140.0)
+		alta += (r * gota - alta) * _a(5000.0)
+		s[i] = (lp - grave) * 0.55 + alta * 0.5
+	return _normalizar(_fechar_laco(s, m), 0.6)
 
 static func _grilos(rng: RandomNumberGenerator) -> PackedFloat32Array:
 	## Noite: dois grilos, cada um no seu compasso, e um chiado baixo de fundo.

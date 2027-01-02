@@ -7,6 +7,15 @@ var hora := 17.5
 var noite := 0.0   ## 0 = dia, 1 = noite fechada
 var ar := 1.0      ## quanta neblina de dia; a região grande tem menos, para se ver longe
 var terror := 0.0  ## 0 a 1, só na madrugada
+## O tempo: a chuva vem e vai sozinha, e quem hospeda manda nela quando há partida em rede.
+var quer_chuva := 0.0      ## para onde vai: 0 sem, 1 temporal
+var chuva := 0.0           ## quanto cai agora
+var molhado := 0.0         ## o chão demora mais para secar do que a chuva para passar
+var clarao := 0.0          ## o relâmpago, que some num instante
+var _falta := randf_range(360.0, 720.0)  ## segundos até o tempo virar
+var manda := true          ## em partida alheia, não: vale o tempo de quem hospeda
+static var sorteia := true ## falso: o tempo só muda quando alguém manda (o robô e as fotos)
+signal trovejou(longe: float)
 var _env := Environment.new()
 var _sol := DirectionalLight3D.new()
 var _ceu := ProceduralSkyMaterial.new()
@@ -39,6 +48,7 @@ func atualizar(dt: float) -> void:
 	hora = fposmod(hora + dt / 60.0, 24.0)
 	var alt := sin((hora - 6.0) / 12.0 * PI)  # altura do sol
 	noite = 1.0 - smoothstep(-0.16, 0.20, alt)
+	_tempo(maxf(dt, 0.0))
 	terror = move_toward(terror, 1.0 if madrugada() else 0.0, maxf(dt, 0.0) * 0.25)
 	var tarde := clampf(1.0 - absf(alt - 0.05) / 0.32, 0.0, 1.0)
 	var alto := Color(0.22, 0.45, 0.72).lerp(Color(0.02, 0.045, 0.07), noite)
@@ -52,10 +62,46 @@ func atualizar(dt: float) -> void:
 	_env.fog_light_color = baixo
 	_env.fog_density = lerpf(0.0017 * ar, 0.0055, noite) + terror * 0.011
 	_env.ambient_light_color = Color(0.80, 0.83, 0.88).lerp(Color(0.42, 0.60, 0.72), noite)
-	_env.ambient_light_energy = lerpf(0.50, 0.60, noite) - terror * 0.10
+	_env.ambient_light_energy = lerpf(0.50, 0.60, noite) - terror * 0.10 + clarao * 1.6
 	_sol.rotation = Vector3(-clampf(asin(clampf(absf(alt), 0.18, 1.0)), 0.25, 1.35), 0.7 + (hora - 12.0) * 0.12, 0)
 	_sol.light_color = Color(1.0, 0.91, 0.76).lerp(Color(1.0, 0.62, 0.35), tarde).lerp(Color(0.55, 0.72, 0.9), noite)
 	_sol.light_energy = lerpf(lerpf(0.90, 1.15, tarde), 0.34, noite)
+	if chuva > 0.0:
+		_fechar_o_tempo()
+
+func _tempo(dt: float) -> void:
+	if sorteia and manda:
+		_falta -= dt
+		if _falta <= 0.0:
+			virar(0.0 if quer_chuva > 0.0 else [0.45, 0.7, 1.0].pick_random())
+	chuva = move_toward(chuva, quer_chuva, dt / 14.0)  # a nuvem fecha em uns segundos
+	var quer := minf(1.0, chuva * 1.6)
+	molhado = move_toward(molhado, quer, dt / (12.0 if quer > molhado else 70.0))
+	clarao = move_toward(clarao, 0.0, dt * 3.5)
+	if chuva > 0.6 and randf() < dt / 16.0:
+		relampago()
+
+func virar(quanto: float) -> void:
+	## Muda o tempo: 0 abre o céu, 1 é temporal.
+	quer_chuva = clampf(quanto, 0.0, 1.0)
+	_falta = randf_range(120.0, 240.0) if quer_chuva > 0.0 else randf_range(420.0, 900.0)
+
+func relampago() -> void:
+	clarao = 1.0
+	trovejou.emit(randf_range(0.4, 2.5))
+
+func _fechar_o_tempo() -> void:
+	## Céu cinza, sol fraco e a vista mais curta. De noite muda pouco: já é escuro.
+	var cinza := Color(0.46, 0.50, 0.54).lerp(Color(0.05, 0.07, 0.09), noite)
+	var k := chuva * 0.85
+	for campo in ["sky_top_color", "sky_horizon_color", "ground_horizon_color", "ground_bottom_color"]:
+		var c: Color = _ceu.get(campo)
+		_ceu.set(campo, c.lerp(cinza.darkened(0.25) if campo == "sky_top_color" else cinza, k).lerp(Color(0.75, 0.82, 0.95), clarao * 0.6))
+	_env.fog_light_color = _env.fog_light_color.lerp(cinza, k)
+	_env.fog_density += chuva * 0.0035
+	_ceu.sky_cover_modulate = _ceu.sky_cover_modulate * (1.0 - chuva * 0.7)
+	_sol.light_energy *= 1.0 - chuva * 0.72
+	_sol.light_color = _sol.light_color.lerp(Color(0.80, 0.86, 0.95), k * 0.7)
 
 func _nuvens() -> ImageTexture:
 	## Nuvem de ruído, que some no alto e no horizonte.

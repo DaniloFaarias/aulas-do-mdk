@@ -19,6 +19,7 @@ var tela: Tela
 var sons: Sons
 var cena: Cena
 var rastro := Rastro.new()
+var chuva: Chuva                ## gotas, som e pista molhada; quem decide o tempo é o Ceu
 var poderes: Poderes
 var armas: Armas
 var interiores: Interiores      ## lojas, casa da turma e lugares do terror, por dentro
@@ -126,6 +127,9 @@ func _ready() -> void:
 	passos = Passos.new()
 	passos.jogo = self
 	add_child(passos)
+	chuva = Chuva.new()
+	chuva.jogo = self
+	add_child(chuva)
 	historia = Historia.new()
 	historia.jogo = self
 	add_child(historia)
@@ -238,8 +242,14 @@ func chamar_turma() -> void:
 		add_child(a)
 		a.lanterna.visible = false
 		a.global_position = jogador.global_position + Vector3(cos(k * 2.1), 0.2, sin(k * 2.1)) * 2.0
+		a.ajudou.connect(_ajudou)
 		a.reset_physics_interpolation()
 		turma.append(a)
+
+func _ajudou(quem: Personagem, o_que: String) -> void:
+	## Alguém da turma fez o seu truque na briga.
+	sons.tocar("poder", 0.35, 1.15)
+	tela.falar("%s %s." % [Partida.nome_de(quem.id), o_que], 2.5)
 
 func alvo_atual() -> Vector3:
 	var p := Partida.passo_atual()
@@ -406,7 +416,9 @@ func _physics_process(dt: float) -> void:
 		jogador.comando.usar = false
 		usar()
 	var o := jogador.global_position
+	ceu.manda = historia.manda()
 	ceu.atualizar(dt)
+	chuva.atualizar(dt)
 	Carro.noite = ceu.noite
 	var olho := get_viewport().get_camera_3d().global_position  # na cena, a câmera é outra
 	cidade.atualizar(dt, olho, ceu.noite, maxf(medo, ceu.terror * 0.4))
@@ -522,9 +534,11 @@ func _porta(c: Carro) -> void:
 	if c != antes and c and c.has_meta("frio"):  # estava desligado: gira a chave antes do motor
 		c.remove_meta("frio")
 		_arranque = 0.8
+		var qual_era: WeakRef = weakref(c)
+		var moto := c.dados.has("moto")
 		get_tree().create_timer(0.4).timeout.connect(func():
-			if is_instance_valid(c) and jogador.carro == c:
-				sons.tocar("partida", 0.3, 1.2 if c.dados.has("moto") else randf_range(0.95, 1.05)))
+			if qual_era.get_ref() and jogador.carro == qual_era.get_ref():
+				sons.tocar("partida", 0.3, 1.2 if moto else randf_range(0.95, 1.05)))
 	if c == antes or not is_instance_valid(qual) or qual is Barco or qual.dados.has("moto"):
 		return
 	sons.tocar("porta_abre", 0.35, randf_range(0.95, 1.05))
