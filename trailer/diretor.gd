@@ -242,6 +242,29 @@ func _p_salto() -> void:
 	var olho := _chao(de + rumo * 24.0 + lado * 7.0) + Vector3(0, 1.1, 0)
 	await _rodar("salto", 4.5, func(_k, _t): _olhar(olho, c.global_position + Vector3(0, 0.8, 0), 52.0), [0.45, 0.55, 0.65])
 
+func _p_jocar() -> void:
+	## O Jocar na avenida ao anoitecer, soltando um band-aid gigante. Só para a abertura do jogo.
+	var r := jogo.cidade.ruas
+	var x := r.perto(jogo.cidade.pontos["praca"])
+	var s := [x.trecho, 1]
+	var em := r.ponto(s, r.trechos[x.trecho].comp * 0.5, 2.0)
+	var v := r.direcao(s, r.trechos[x.trecho].comp * 0.5)
+	await _levar(em, 18.6)
+	_limpar_carros(em, 60.0)
+	var c := jogo.transito.criar("jocar", _chao(em) + Vector3(0, 0.2, 0), atan2(-v.x, -v.z))
+	jogo.jogador.vestir("jojo")
+	await _espera(0.6)
+	jogo.jogador.entrar(c)
+	c.acender(true)
+	c.jocar._brilho.visible = true
+	jogo.jogador.comando.alvo = em + v * 30.0 + Vector3(0, 2.0, 0)
+	await _espera(0.5)
+	var lado := v.cross(Vector3.UP)
+	c.jocar.espinhos = 1.0
+	c.jocar._atirar((v + Vector3(0, 0.05, 0) - lado * 0.10).normalized())
+	await _espera(0.07)
+	await _rodar("jocar", 0.3, func(_k, _t): _olhar(em + v * 5.4 - lado * 3.0 + Vector3(0, 0.75, 0), em + v * 0.9 + Vector3(0, 1.15, 0), 52.0), [0.0])
+
 func _p_jetpack() -> void:
 	var o: Vector3 = jogo.voo.mochila.global_position
 	await _levar(o, 16.9)

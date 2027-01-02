@@ -121,9 +121,11 @@ func _tela(a: Atualizador, novo: PackedByteArray) -> void:
 	a._chegou = 1500000
 	t._process(0.0)
 	_confere(t._barra.visible and t._pular.visible and absf(t._barra.value - 50.0) < 1.0 and t._texto.text.contains("de 3 MB"), "a abertura mostra quanto falta e o Jogar agora", t._texto.text)
-	await get_tree().process_frame
-	var meio := t._barra.get_global_rect().get_center()
-	_confere(absf(meio.x - t.get_viewport_rect().size.x / 2) < 2.0 and absf(meio.y - t.get_viewport_rect().size.y / 2) < 120.0, "a abertura fica no meio da tela", meio)
+	for i in 3:
+		await get_tree().process_frame
+	var tela := t.get_viewport_rect()
+	var fora := [t._barra, t._pular, t._texto].filter(func(c): return not tela.encloses(c.get_global_rect()))
+	_confere(fora.is_empty() and t._barra.get_global_rect().position.y > tela.size.y * 0.6, "a barra e os textos cabem embaixo, sem tapar o quadro", [t._barra.get_global_rect(), t._pular.get_global_rect(), tela.size])
 	await _foto("abertura")
 	a.baixando = false
 	t.queue_free()

@@ -17,10 +17,15 @@ var _texto: Label
 var _barra: ProgressBar
 var _pular: Button
 var _foi := false
+var cartazes: Cartazes         ## os quadros e a música, que continuam por cima até a cidade estar pronta
 
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	theme = Estilo.tema()
+	Ajustes.carregar()
+	AudioServer.set_bus_volume_db(0, linear_to_db(maxf(Ajustes.volume, 0.0001)))
+	cartazes = Cartazes.new()
+	get_tree().root.add_child.call_deferred(cartazes)
 	_montar()
 	if not Atualizador.ligado():
 		_abrir()
@@ -38,30 +43,29 @@ func _ready() -> void:
 	atualizador.terminou.connect(_terminou)
 	atualizador.procurar()
 
+func _exit_tree() -> void:
+	if is_instance_valid(cartazes):
+		cartazes.queue_free()
+
 func _montar() -> void:
-	var fundo := ColorRect.new()
-	fundo.color = Color8(5, 8, 8)
-	fundo.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	add_child(fundo)
-	var meio := CenterContainer.new()
-	meio.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	add_child(meio)
-	var v := VBoxContainer.new()
-	v.add_theme_constant_override("separation", 14)
-	meio.add_child(v)
-	var t := Estilo.rotulo("AULAS DO MDK", 44, Estilo.AMARELO, true)
-	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	v.add_child(t)
-	var idade := Estilo.rotulo("18+   Tem terror, violência e palavrão. Dá para diminuir o sangue em Ajustes, no mapa.", 15, Estilo.CINZA)
+	var v := VBoxContainer.new()   # embaixo, à esquerda, por cima dos quadros
+	v.add_theme_constant_override("separation", 6)
+	v.alignment = BoxContainer.ALIGNMENT_END
+	v.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	add_child(v)
+	v.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
+	v.offset_left = 56
+	v.offset_right = -56
+	v.offset_top = -62
+	v.offset_bottom = -62
+	var idade := Estilo.rotulo("18+   Tem terror, violência e palavrão. Dá para diminuir o sangue em Ajustes, no mapa.", 15, Estilo.CLARO, false, 6)
 	idade.name = "idade"
-	idade.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	v.add_child(idade)
-	_texto = Estilo.rotulo("Abrindo a cidade...", 17)
+	_texto = Estilo.rotulo("Abrindo a cidade...", 17, Estilo.CLARO, false, 6)
 	_texto.name = "texto"
-	_texto.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	v.add_child(_texto)
 	_barra = ProgressBar.new()
-	_barra.custom_minimum_size = Vector2(420, 16)
+	_barra.custom_minimum_size = Vector2(420, 10)
 	_barra.show_percentage = false
 	_barra.add_theme_stylebox_override("background", Estilo.caixa(Color(1, 1, 1, 0.12), 8, 0))
 	_barra.add_theme_stylebox_override("fill", Estilo.caixa(Estilo.AMARELO, 8, 0))
@@ -70,7 +74,7 @@ func _montar() -> void:
 	_pular = Button.new()
 	_pular.text = "Jogar agora"
 	_pular.tooltip_text = "A atualização termina de baixar durante o jogo e entra na próxima vez que você abrir."
-	_pular.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	_pular.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	_pular.visible = false
 	_pular.pressed.connect(_abrir)
 	v.add_child(_pular)
@@ -110,8 +114,23 @@ func _abrir() -> void:
 	if atualizador and atualizador.terminou.is_connected(_terminou):
 		atualizador.terminou.disconnect(_terminou)
 	_texto.text = "Abrindo a cidade..."
-	_barra.visible = false
+	_barra.visible = true
 	_pular.visible = false
-	for i in 2:  # o texto aparece antes de a cidade travar a tela carregando
+	ResourceLoader.load_threaded_request(JOGO)   # os arquivos vêm por trás, e os quadros continuam andando
+	var quanto := []
+	while ResourceLoader.load_threaded_get_status(JOGO, quanto) == ResourceLoader.THREAD_LOAD_IN_PROGRESS:
+		_barra.value = quanto[0] * 90.0
 		await get_tree().process_frame
-	get_tree().change_scene_to_file(JOGO)
+	_barra.value = 92.0
+	_texto.text = "Montando as ruas..."
+	while is_instance_valid(cartazes) and cartazes._t < 3.0:   # a montagem para a tela um instante: antes, um quadro inteiro já entrou
+		await get_tree().process_frame
+	var cena := (ResourceLoader.load_threaded_get(JOGO) as PackedScene).instantiate()
+	var raiz := get_tree().root
+	var c := cartazes
+	raiz.add_child(cena)
+	get_tree().current_scene = cena
+	if is_instance_valid(c):
+		c.esperar(cena)
+	cartazes = null  # daqui em diante ele se cuida
+	queue_free()
