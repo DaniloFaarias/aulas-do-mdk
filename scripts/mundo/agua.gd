@@ -34,6 +34,7 @@ var _turvo: Environment
 var _fundo := false
 var _quadro := 0
 var _mar := 0.0
+var _ondas := 0.0
 
 static func ligar(j: Jogo) -> void:
 	if j.cidade is CidadeNova:
@@ -523,6 +524,36 @@ func _som_do_mar(dt: float) -> void:
 				if reg.altura(o.x + cos(k * PI / 4) * d, o.z + sin(k * PI / 4) * d) < reg.mar:
 					tem += {12.0: 0.03, 35.0: 0.01}[d]
 		_mar = clampf(tem, 0.0, 0.2)  # só na beira, e baixo
+		_ondas = ONDAS * ondas_em(o) * (1.0 - jogo.ceu.terror * 0.7)
+		if jogo.interiores.dentro(jogo.jogador.global_position):
+			_ondas *= 0.15
+		elif jogo.jogador.carro:
+			_ondas *= 0.5
 		BarcoPier.acender(get_tree(), jogo.ceu.noite > 0.4)
 	var agora := db_to_linear(jogo.sons._tocadores.mar.volume_db)
 	jogo.sons.volume("mar", move_toward(agora, _mar, dt * 0.3))
+	agora = db_to_linear(jogo.sons._tocadores.ondas.volume_db)
+	jogo.sons.volume("ondas", move_toward(agora, _ondas, dt * 0.15))
+
+const ONDAS := 0.35       ## o mais alto que a onda fica, com o pé na água
+const ONDAS_ATE := 45.0   ## daqui em diante não se ouve nada
+
+func ondas_em(o: Vector3) -> float:
+	## Quanto se ouve da praia em o, de 0 a 1: só com água do mar e areia, as duas, ali perto. Nada de onda
+	## na cidade, no rio, no cais de pedra nem do alto do avião.
+	var agua := INF
+	var areia := INF
+	for d: float in [0.0, 6.0, 12.0, 20.0, 30.0, 42.0]:
+		if d >= agua and d >= areia:
+			break
+		for k in (1 if d == 0.0 else 12):
+			var x := o.x + cos(k * PI / 6) * d
+			var z := o.z + sin(k * PI / 6) * d
+			if d < agua and reg.altura(x, z) < reg.mar:
+				agua = d
+			if d < areia and cid.terreno.cobre(x, z).b > 0.5:
+				areia = d
+	if agua == INF or areia == INF:
+		return 0.0
+	var longe := Vector2(maxf(agua, areia), maxf(0.0, o.y - reg.mar - 4.0)).length()
+	return pow(clampf(1.0 - (longe - 6.0) / (ONDAS_ATE - 6.0), 0.0, 1.0), 1.5)

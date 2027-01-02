@@ -113,6 +113,21 @@ func _praia() -> void:
 	await _espera(0.3)
 	_confere(not p.nadando and p.is_on_floor() and p.global_position.y > c.regiao.mar, "sai andando na praia", "%.0f s, em %s" % [t, p.global_position])
 	_confere(molhou > 1.0, "sai molhado")
+	var mundo: Agua = Agua.mundo
+	var aqui := p.global_position
+	var perto := mundo.ondas_em(aqui)
+	var anda := []
+	for d in [10.0, 20.0, 30.0, 60.0, 90.0]:
+		anda.append(mundo.ondas_em(Vector3(aqui.x, c.chao(aqui.x, aqui.z - d), aqui.z - d)))
+	_confere(perto > 0.7 and range(1, 5).all(func(i): return anda[i] <= anda[i - 1]) and anda[3] == 0.0 and anda[4] == 0.0, "a onda se ouve com o pé na areia, some andando para a cidade e a 60 m já não existe", "%.2f, %s" % [perto, anda])
+	_confere(mundo.ondas_em(aqui + Vector3(0, 60, 0)) == 0.0, "do alto não se ouve a onda")
+	var fora := []
+	for b in JSON.parse_string(FileAccess.get_file_as_string("res://dados/cidade_nova.json")).bairros:
+		if b[0] != "Praia" and mundo.ondas_em(Vector3(b[1], c.chao(b[1], b[2]), b[2])) > 0.0:
+			fora.append(b[0])
+	_confere(fora.is_empty(), "no meio dos outros bairros não toca onda nenhuma", fora)
+	await _espera(2.0)
+	_confere(jogo.sons._tocadores.ondas.playing and jogo.sons._tocadores.ondas.volume_db > -16.0 and jogo.sons._tocadores.ondas.volume_db < -8.0, "na praia a onda toca, mansa", "%.0f dB" % jogo.sons._tocadores.ondas.volume_db)
 	var x: Array = Agua.mundo.pieres[0]
 	var lado: Vector3 = x[1].cross(Vector3.UP)
 	await _na_agua(x[0] + x[1] * (x[2] - 12.0) + lado * (BarcoPier.LARGO / 2 + 0.7))

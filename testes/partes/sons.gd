@@ -135,7 +135,7 @@ func _novos() -> void:
 const GRAVADOS := {"passo": 6, "passo_grama": 6, "passo_areia": 6, "soco": 5, "soco_forte": 4, "zunido": 4, "batida": 3,
 	"lataria": 2, "respingo": 3, "bracada": 3, "bolhas": 3, "porta_abre": 1, "porta_fecha": 1, "partida": 1, "golpe": 1,
 	"nitro": 1, "gelo": 1, "trovao": 1, "motor": 1, "motor_ronco": 1, "motor_moto": 1, "pneu": 1, "cidade": 1, "vento": 1,
-	"grilos": 1, "chiado": 1, "mar": 1, "coracao": 1}  ## quantas gravações cada som tem
+	"grilos": 1, "chiado": 1, "mar": 1, "ondas": 1, "coracao": 1}  ## quantas gravações cada som tem
 
 static func _abrir(som: AudioStream, a_mais := 0.0) -> PackedFloat32Array:
 	## As amostras de uma gravação (um canal), a Sons.HZ. Com a_mais, toca em laço e passa da emenda.
@@ -234,7 +234,7 @@ func _no_jogo() -> void:
 	_sorteio(sons)
 	jogo.ceu.hora = 12.0
 	await _espera(2.0)
-	_confere(sons._tocadores.vento.volume_db < -60.0 and sons._tocadores.mar.volume_db < -60.0 and sons._tocadores.cidade.volume_db < -28.0, "de dia, longe da praia, o fundo quase não se ouve", "vento %.0f, mar %.0f, cidade %.0f dB" % [sons._tocadores.vento.volume_db, sons._tocadores.mar.volume_db, sons._tocadores.cidade.volume_db])
+	_confere(sons._tocadores.vento.volume_db < -60.0 and sons._tocadores.mar.volume_db < -60.0 and sons._tocadores.ondas.volume_db < -60.0 and sons._tocadores.cidade.volume_db < -28.0, "de dia, longe da praia, o fundo quase não se ouve", "vento %.0f, mar %.0f, cidade %.0f dB" % [sons._tocadores.vento.volume_db, sons._tocadores.mar.volume_db, sons._tocadores.cidade.volume_db])
 	var j := jogo.jogador
 	var c := jogo.transito.criar("hatch", j.global_position + Vector3(4, 0.3, 0), 0.0)
 	if c == null:

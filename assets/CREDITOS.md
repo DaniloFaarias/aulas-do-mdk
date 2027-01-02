@@ -21,6 +21,7 @@ Só entra aqui material com licença livre conferida. Nada vem de jogo comercial
 | `sons/`: `grilos` | Wolfgang_ | CC0 | https://opengameart.org/content/crickets-ambient-noise-loopable |
 | `sons/`: `vento` | Luke.RUSTLTD | CC0 | https://opengameart.org/content/wind1 |
 | `sons/`: `mar` | RandomMind | CC0 | https://opengameart.org/content/sea-and-river-wave-sounds |
+| `sons/`: `ondas` | jasinski e RandomMind | CC0 | https://opengameart.org/content/beach-ocean-waves e https://opengameart.org/content/sea-and-river-wave-sounds |
 | `sons/`: `coracao` | Independent.nu | CC0 | https://opengameart.org/content/heartbeat-single-sound |
 | `sons/`: `chiado` | bretbernhoft | CC0 | https://opengameart.org/content/frequency-static-sound-effects |
 | `sons/`: `trovao` | WuxiaScrub | CC0 | https://opengameart.org/content/rain-long-thunder |

@@ -7,7 +7,7 @@ Precisa do ffmpeg. Autor e licença de cada página estão em FONTES e em assets
 Cada som sai em mono, sem silêncio no começo e com a força do som feito por código que ele substitui
 (FORCA), para os volumes do jogo continuarem valendo. Os laços são emendados no ponto em que o fim mais
 se parece com o começo. Fundo (cidade, vento, mar) tem o volume alisado: subir e descer devagar soava
-como onda do mar em todo lugar.
+como onda do mar em todo lugar. Onda de verdade só em "ondas", que o jogo toca só na areia, perto da água.
 """
 import os, subprocess, sys, urllib.request, zipfile
 from concurrent.futures import ThreadPoolExecutor
@@ -35,6 +35,10 @@ FONTES = {  # apelido: (arquivo no site, página, autor, licença)
     'transito': ('gatve%20Varniu_2.ogg', 'high-traffic-road-sounds', 'IgnasD', 'CC0'),
     'grilos': ('crickets_1.mp3', 'crickets-ambient-noise-loopable', 'Wolfgang_', 'CC0'),
     'vento': ('wind1.wav', 'wind1', 'Luke.RUSTLTD', 'CC0'),
+    'onda_1': ('wave_01_cc0-18363__jasinski__alkaibeach.flac', 'beach-ocean-waves', 'jasinski', 'CC0'),
+    'onda_2': ('wave_02_cc0-18363__jasinski__alkaibeach.flac', 'beach-ocean-waves', 'jasinski', 'CC0'),
+    'onda_3': ('wave_03_cc0-18363__jasinski__alkaibeach.flac', 'beach-ocean-waves', 'jasinski', 'CC0'),
+    'onda_4': ('wave_04_cc0-18363__jasinski__alkaibeach.flac', 'beach-ocean-waves', 'jasinski', 'CC0'),
     'rio': ('VistulaShort_0.mp3', 'sea-and-river-wave-sounds', 'RandomMind', 'CC0'),
     'coracao': ('heartbeat.mp3_.flac', 'heartbeat-single-sound', 'Independent.nu', 'CC0'),
     'estatica': ('static1.wav', 'frequency-static-sound-effects', 'bretbernhoft', 'CC0'),
@@ -243,6 +247,23 @@ def agua():
     for i in range(3):
         gravar('bolhas_%d' % (i + 1), aparar(ler('agua', '/bubble_0%d.ogg' % (i + 1)), cauda=0.1))
     gravar('mar', laco(nivelar(ler('rio', de=60, dura=26), 6.0), 20, 1.5), 0.054)
+    gravar('ondas', ondas(), 0.1)
+
+
+def ondas():
+    """Praia: quatro ondas de verdade, espaçadas sem regra, sobre um fundo manso de água. Dá a volta sem emenda."""
+    chia = laco(nivelar(eq(ler('rio', de=60, dura=34), (150, -12), (500, 0), (3000, -6), (9000, -20)), 6.0), 30, 1.5)
+    s = chia / np.sqrt((chia ** 2).mean()) * 0.3
+    for qual, onde, forte, lenta in [(1, 1.0, 0.9, 1.15), (4, 6.2, 0.7, 1.3), (2, 11.6, 0.8, 1.4), (3, 16.0, 0.6, 1.25), (1, 20.9, 0.75, 1.3), (4, 26.3, 0.85, 1.2)]:
+        x = ler('onda_%d' % qual)
+        x = np.interp(np.arange(0, len(x) - 1, 1 / lenta), np.arange(len(x)), x)  # mais devagar e mais grave: onda mansa
+        x = eq_curto(x, (80, -12), (250, 0), (2500, 0), (6000, -8), (12000, -18))
+        sobe, desce = n(0.9), n(1.8)
+        x[:sobe] *= np.sin(np.linspace(0, np.pi / 2, sobe)) ** 2
+        x[-desce:] *= np.cos(np.linspace(0, np.pi / 2, desce)) ** 2
+        x *= forte / forca(x, 0.5)
+        s[(n(onde) + np.arange(len(x))) % len(s)] += x
+    return s
 
 
 def fundo():
