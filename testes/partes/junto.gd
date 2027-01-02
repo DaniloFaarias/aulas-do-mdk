@@ -108,8 +108,11 @@ func _pegar_e_largar(peer: int) -> void:
 		return
 	var d: Carro = _r.mundo._deixados[0]
 	_confere(not d.remoto and _r.carros.is_empty() and _dele(peer).carro == null, "e deixa de ser dele", _r.carros.size())
-	jogo.jogador.global_position = d.global_position - d.global_basis.x * 2.0 + Vector3(0, 0.3, 0)
-	await _espera(0.3)
+	for lado: float in [-2.0, 2.0]:  # de um lado pode haver outro carro encostado
+		jogo.jogador.global_position = d.global_position + d.global_basis.x * lado + Vector3(0, 0.3, 0)
+		await _espera(0.3)
+		if jogo.transito.mais_perto(jogo.jogador.global_position, 3.0) == d:
+			break
 	_confere(jogo.transito.mais_perto(jogo.jogador.global_position, 3.0) == d, "quem hospeda pode entrar nele")
 	var m: int = d.get_meta("rede_n", 0)
 	_confere(await _ate(func(): return _r.relato.carros.has(m), 10.0), "e ele continua vendo o carro lá")
@@ -121,6 +124,13 @@ func _pegar_e_largar(peer: int) -> void:
 	_confere(_dele(peer).carro == null and d.motorista == jogo.jogador, "dois não dirigem o mesmo carro")
 	jogo.jogador.sair()
 	Partida.procurado = 0.0
+
+func _estacionado() -> Carro:
+	## Um carro parado na vaga daqui que o outro também vê.
+	for c in jogo.transito._parados.values():
+		if is_instance_valid(c) and not c.dados.has("moto") and _r.relato.carros.has(c.get_meta("rede_n", 0)):
+			return c
+	return null
 
 func _gente_e_batida(peer: int) -> void:
 	var p := {}
@@ -134,11 +144,14 @@ func _gente_e_batida(peer: int) -> void:
 		_r._mandou_fazer.rpc_id(peer, "socar", n)
 		_confere(await _ate(func(): return p.get("caido", 0.0) > 0.0, 10.0), "o soco dele derruba a pessoa daqui")
 		_confere(await _ate(func(): return _r.relato.gente.get(n, [0, 0])[1] & 1, 3.0), "e ele vê a pessoa no chão")
-	var parado: Carro = null
-	for c in jogo.transito._parados.values():
-		if is_instance_valid(c) and not c.dados.has("moto") and _r.relato.carros.has(c.get_meta("rede_n", 0)):
-			parado = c
-			break
+	if not _estacionado():  # esta rua não tem vaga por perto: vai até a mais próxima e compara lá
+		var o := _dele(peer).global_position
+		var vagas: Array = jogo.cidade.vagas.duplicate()
+		vagas.sort_custom(func(x, y): return x[0].distance_squared_to(o) < y[0].distance_squared_to(o))
+		print("    nenhuma vaga por aqui; a mais perto fica a %d m" % vagas[0][0].distance_to(o))
+		_por(vagas[0][0] + Vector3(0, 0, 4))
+		await _ate(func(): return _estacionado() != null, 15.0)
+	var parado := _estacionado()
 	_confere(parado != null, "os carros estacionados também são os mesmos")
 	if parado:
 		var de := parado.global_position
