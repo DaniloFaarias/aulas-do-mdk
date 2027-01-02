@@ -44,6 +44,10 @@ func jogar() -> void:
 	_confere(Falas.legenda("plantao_passo_01").begins_with("Paciente: "), "quem não é da turma também tem nome na legenda")
 	_confere(Falas.legenda("capacete_passo_01") == Falas.tabela.capacete_passo_01.texto, "a narração vai sem nome")
 	_confere(Falas.legenda("capacete_inicio_02", "enzo").begins_with("Enzo: "), "a fala de quem puxou a missão leva o nome dele")
+	var mudas := Falas.tabela.keys().filter(func(id): return Falas.tabela[id].quem in Jogo.TURMA + ["narra"] and Falas.tabela[id].audio == "" and Falas.tabela[id].texto.length() > 3)
+	_confere(mudas.is_empty(), "toda fala da turma tem voz", mudas.slice(0, 5))
+	var fortes := Falas.tabela.keys().filter(func(id): return Falas.tabela[id].audio != "" and (Falas.duracao(id) < 0.4 or Falas.duracao(id) > 14.0))
+	_confere(fortes.is_empty(), "nenhuma voz curta ou comprida demais", fortes)
 	await _no_passo()
 	await _na_cena()
 	await _no_poder()
@@ -79,6 +83,8 @@ func _na_cena() -> void:
 	Partida.puxou = jogo.jogador
 	var era: float = plano.tempo
 	plano.tempo = 1.0
+	var voz_de_antes: String = Falas.tabela.capacete_inicio_01.audio
+	Falas.tabela.capacete_inicio_01.audio = ""
 	Falas.tabela.capacete_inicio_02.audio = PROVA
 	Partida.abrir_cena("capacete_inicio")
 	_confere(jogo.cena.dura(plano) > 3.0 and is_equal_approx(jogo.cena.dura(Partida.cenas.capacete_inicio.planos[0]), Partida.cenas.capacete_inicio.planos[0].tempo), "o plano espera a voz acabar, e sem voz dura o de sempre", "%.1f s" % jogo.cena.dura(plano))
@@ -94,14 +100,16 @@ func _na_cena() -> void:
 	await _espera(Cena.PISCA + 0.3)
 	_confere(Partida.cena == "" and not sons.falando(), "pulou a cena, a voz para")
 	plano.tempo = era
+	Falas.tabela.capacete_inicio_01.audio = voz_de_antes
 	Falas.tabela.capacete_inicio_02.audio = ""
 
 func _no_poder() -> void:
 	var d: Dictionary = Poderes.lista("jojo")[0]
 	_confere(d.fala_id == "poder_jojo_curar" and d.fala == Falas.tabela.poder_jojo_curar.texto and d.fala_de == "jojo", "o poder também fala pela lista", d.fala)
+	var voz_de_antes: String = Falas.tabela.poder_jojo_curar.audio
 	Falas.tabela.poder_jojo_curar.audio = PROVA
 	jogo.sons.dizer(d.fala_id, "jojo")
 	_confere(jogo.sons.falando(), "e a voz dele toca")
 	jogo.sons.calar()
-	Falas.tabela.poder_jojo_curar.audio = ""
+	Falas.tabela.poder_jojo_curar.audio = voz_de_antes
 	await _espera(1.0 / 60.0)
