@@ -9,6 +9,7 @@ const MUSICA := "res://assets/musicas/mdk_2.ogg"   ## O Bonde Apareceu, do grupo
 const TROCA := 4.2            ## segundos de cada quadro
 const MISTURA := 0.9          ## quanto um leva para virar o outro
 const MINIMO := 9.0           ## nem num computador rápido passa correndo; qualquer tecla abrevia
+const FOCO := Vector2(0.2, 0.45)  ## no quadro da turma, o Danilo está quase na beirada esquerda: corta-se mais do outro lado
 const DICAS := [
 	"Cebola não perdoa. Inspetor também não.",
 	"{usar} entra no carro. Se for de outro da turma, você vai de carona.",
@@ -56,9 +57,8 @@ func _ready() -> void:
 	_tudo.add_child(fundo)
 	for i in 2:
 		var r := TextureRect.new()
-		r.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 		r.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		r.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+		r.stretch_mode = TextureRect.STRETCH_SCALE  # o tamanho já vem na proporção do quadro, de _enquadrar()
 		r.modulate.a = 0.0
 		r.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR  # o padrão do jogo é sem suavizar, e o quadro saía serrilhado
 		_tudo.add_child(r)
@@ -112,7 +112,18 @@ func _proximo() -> void:
 	_telas[_frente].modulate.a = 0.0
 	_dica.text = Controles.texto(DICAS[(qual * 3 + int(_t)) % DICAS.size()])
 
+func _enquadrar(r: TextureRect) -> void:
+	## Cobre a tela inteira sem esticar; o que sobra é cortado dos lados ou em cima e embaixo.
+	if not r.texture:
+		return
+	var tela := _tudo.size
+	var q := r.texture.get_size()
+	r.size = q * maxf(tela.x / q.x, tela.y / q.y)
+	r.position = (tela - r.size) * (FOCO if r.texture == quadros[0] else Vector2(0.5, 0.5))
+
 func _input(e: InputEvent) -> void:
+	if Ajustes.tecla_da_tela(e):
+		return
 	if _some < 0.0 and (e is InputEventKey or e is InputEventMouseButton or e is InputEventJoypadButton) and e.pressed and _t > 0.5:
 		_tecla = true
 		if pronto:  # a tecla que dispensa a abertura não pode virar soco no jogo
@@ -124,11 +135,12 @@ func _process(dt: float) -> void:
 	_q += dt
 	if _q > TROCA and _some < 0.0:
 		_proximo()
-	for i in _telas.size():
+	for i in _telas.size() if not quadros.is_empty() else 0:
 		var r := _telas[i]
 		if i == _frente:
 			r.modulate.a = move_toward(r.modulate.a, 1.0, dt / (MISTURA if qual > 0 else 0.5))
-		r.pivot_offset = r.size * (Vector2(0.35, 0.45) if (qual + int(i != _frente)) % 2 else Vector2(0.65, 0.5))
+		_enquadrar(r)
+		r.pivot_offset = r.size * (FOCO if r.texture == quadros[0] else Vector2(0.35, 0.45) if (qual + int(i != _frente)) % 2 else Vector2(0.65, 0.5))
 		r.scale = Vector2.ONE * (1.03 + 0.016 * (_q + (0.0 if i == _frente else TROCA)))
 	_musica.volume_db = linear_to_db(clampf(_t / 1.2, 0.001, 1.0) * 0.5 * (1.0 if _some < 0.0 else clampf(_some, 0.001, 1.0)))
 	if _some < 0.0:

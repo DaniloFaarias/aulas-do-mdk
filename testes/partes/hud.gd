@@ -72,7 +72,7 @@ func jogar() -> void:
 	painel.visible = true
 	t._txt.legenda.visible = true
 	t._txt.legenda.text = "Uma fala de cena comprida, que ocupa a legenda toda de uma ponta à outra da tela."
-	for tam in [Vector2i(1280, 720), Vector2i(1920, 1080)]:
+	for tam in [Vector2i(1280, 720), Vector2i(1920, 1080), Vector2i(1280, 800), Vector2i(2560, 1080)]:
 		get_window().size = tam
 		get_window().content_scale_size = base
 		t._ve_poderes = 9.0  # mede com os poderes à mostra

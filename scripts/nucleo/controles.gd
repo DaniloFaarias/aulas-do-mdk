@@ -122,6 +122,12 @@ func _enter_tree() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	get_window().window_input.connect(_quem_mexeu)  # antes de qualquer menu engolir a tecla
 
+func _input(e: InputEvent) -> void:
+	if Ajustes.tecla_da_tela(e) and e.pressed:  # em qualquer lugar: abertura, jogo, mapa ou cena
+		if not e.echo:
+			Ajustes.alternar_tela()
+		get_viewport().set_input_as_handled()
+
 func _quem_mexeu(e: InputEvent) -> void:
 	if e is InputEventJoypadButton and e.pressed or e is InputEventJoypadMotion and absf(e.axis_value) > 0.5:
 		_usar_controle(true, e.device)

@@ -23,6 +23,7 @@ func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	theme = Estilo.tema()
 	Ajustes.carregar()
+	Ajustes.por_tela()   # quem escolheu janela sai da tela cheia já aqui
 	AudioServer.set_bus_volume_db(0, linear_to_db(maxf(Ajustes.volume, 0.0001)))
 	cartazes = Cartazes.new()
 	get_tree().root.add_child.call_deferred(cartazes)

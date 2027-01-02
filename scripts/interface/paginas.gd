@@ -230,7 +230,7 @@ func _ajustes() -> void:
 	_salvos()
 	_deslizador("Volume", "volume", 0.0, 1.0)
 	_deslizador("Sensibilidade da câmera", "sensibilidade", 0.2, 3.0)
-	_escolha("Tela cheia", "tela_cheia", [["Não", false], ["Sim", true]])
+	_escolha("Tela cheia (F11 ou Alt+Enter)", "tela_cheia", [["Não", false], ["Sim", true]])
 	_escolha("Resolução do 3D", "escala", [["50%", 0.5], ["75%", 0.75], ["100%", 1.0]])
 	_escolha("Sombra do sol", "sombra", [["Sem", 0], ["Média", 1], ["Alta", 2]])
 	_escolha("Sangue", "sangue", [["Menos", false], ["Normal", true]])

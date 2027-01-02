@@ -212,7 +212,7 @@ func _lugar() -> void:
 	jogo.radio._vinheta.text = "Roda do mouse troca. Segure B para escolher na roda."
 	jogo.radio.set_process(false)
 	painel.visible = true
-	for tam in [Vector2i(1280, 720), Vector2i(1920, 1080)]:
+	for tam in [Vector2i(1280, 720), Vector2i(1920, 1080), Vector2i(1280, 800), Vector2i(2560, 1080)]:
 		get_window().size = tam
 		get_window().content_scale_size = base
 		for controle in [false, true]:
