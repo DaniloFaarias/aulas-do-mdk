@@ -33,14 +33,15 @@ func _som(nome: String, p: Vector3, forte: float, tom: float, dura := 0.0) -> vo
 		return
 	_qual = (_qual + 1) % VOZES
 	var a := _vozes[_qual]
-	a.stream = sons._tocadores[nome].stream
+	var som := sons.gravacao(nome)
+	a.stream = som
 	a.global_position = p + Vector3(0, 0.7, 0)
 	a.volume_db = linear_to_db(forte)
 	a.pitch_scale = tom
 	a.play()
 	if dura > 0.0:  # o som do pneu é um laço
 		get_tree().create_timer(dura).timeout.connect(func():
-			if a.stream == sons._tocadores[nome].stream:
+			if a.stream == som:
 				a.stop())
 
 func buzina(c: Carro, e: Dictionary) -> void:

@@ -43,6 +43,7 @@ static func _duas_notas(s: PackedFloat32Array, de: float, ate: float) -> Array:
 func jogar() -> void:
 	_buzinas()
 	_novos()
+	_gravados()
 	_gravar()
 	if jogo:
 		await _no_jogo()
@@ -131,12 +132,106 @@ func _novos() -> void:
 	_confere(forte < fraco * 1.05, "soco forte é mais grave", "%.0f contra %.0f Hz" % [forte, fraco])
 	_confere(_centro(SonsFeitos.amostras("lataria")) > 500.0, "lataria tem o agudo que o batida.ogg não tem", "%.0f Hz" % _centro(SonsFeitos.amostras("lataria")))
 
+const GRAVADOS := {"passo": 6, "passo_grama": 6, "passo_areia": 6, "soco": 5, "soco_forte": 4, "zunido": 4, "batida": 3,
+	"lataria": 2, "respingo": 3, "bracada": 3, "bolhas": 3, "porta_abre": 1, "porta_fecha": 1, "partida": 1, "golpe": 1,
+	"nitro": 1, "gelo": 1, "trovao": 1, "motor": 1, "motor_ronco": 1, "motor_moto": 1, "pneu": 1, "cidade": 1, "vento": 1,
+	"grilos": 1, "chiado": 1, "mar": 1, "coracao": 1}  ## quantas gravações cada som tem
+
+static func _abrir(som: AudioStream, a_mais := 0.0) -> PackedFloat32Array:
+	## As amostras de uma gravação (um canal), a Sons.HZ. Com a_mais, toca em laço e passa da emenda.
+	var s: AudioStreamOggVorbis = som.duplicate()
+	s.loop = a_mais > 0.0
+	var toca := s.instantiate_playback()
+	toca.start()
+	var r := PackedFloat32Array()
+	var n := int((s.get_length() + a_mais) * Sons.HZ)
+	while r.size() < n and toca.is_playing():
+		for v in toca.mix_audio(AudioServer.get_mix_rate() / Sons.HZ, 1024):
+			r.append(v.x)
+	return r.slice(0, n)
+
+func _gravados() -> void:
+	var lidos := {}
+	var creditos := FileAccess.get_file_as_string("res://assets/CREDITOS.md")
+	for nome: String in GRAVADOS:
+		var g := Sons.gravacoes(nome)
+		_confere(g.size() == GRAVADOS[nome], "%s: %d gravações" % [nome, GRAVADOS[nome]], g.size())
+		_confere(creditos.contains("`%s`" % nome), "%s: a origem está nos créditos" % nome)
+		lidos[nome] = g.map(func(x): return _abrir(x))
+		for i in g.size():
+			var s: PackedFloat32Array = lidos[nome][i]
+			var p := _pico(s)
+			_confere(p > 0.1 and p <= 1.1 and SonsFeitos.rms(s) > 0.01, "%s %d: tem som, sem estourar" % [nome, i + 1], "pico %.2f, média %.3f" % [p, SonsFeitos.rms(s)])
+			if nome in Sons.LACOS:
+				_confere(g[i].loop, "%s: toca em laço" % nome)
+				# toca passando da emenda: o salto ali não pode ser maior que os do resto do som
+				var volta := _abrir(g[i], 0.2)
+				var emenda := s.size()
+				var maior := 0.0
+				for k in range(100, emenda - 100):
+					maior = maxf(maior, absf(volta[k] - volta[k - 1]))
+				var salto := 0.0
+				for k in range(emenda - 40, emenda + 40):
+					salto = maxf(salto, absf(volta[k] - volta[k - 1]))
+				_confere(volta.size() > emenda + 1000 and salto <= maior, "%s: a emenda do laço não estala" % nome, "%.3f contra %.3f" % [salto, maior])
+			else:
+				_confere(not g[i].loop, "%s: toca uma vez só" % nome)
+				var ataque := 0
+				while absf(s[ataque]) < p * 0.25:
+					ataque += 1
+				_confere(float(ataque) / Sons.HZ < 0.13, "%s %d: soa logo, sem silêncio na frente" % [nome, i + 1], "%.3f s" % (float(ataque) / Sons.HZ))
+	for nome in ["motor", "motor_ronco", "motor_moto"]:
+		var m := SonsFeitos.rms(lidos[nome][0])
+		_confere(absf(m - Sons.MOTOR_RMS) < 0.03, "%s: na força que regula a buzina" % nome, "%.3f" % m)
+	for nome in ["cidade", "vento", "chiado", "motor", "motor_ronco", "motor_moto", "pneu"]:
+		var s: PackedFloat32Array = lidos[nome][0]
+		var forcas := []
+		for k in range(0, s.size() - Sons.HZ / 2, Sons.HZ / 2):
+			forcas.append(SonsFeitos.rms(s.slice(k, k + Sons.HZ / 2)))
+		_confere(forcas.max() < forcas.min() * 1.5, "%s gravado: liso, sem subir e descer como onda" % nome, "%.2f vezes" % (forcas.max() / forcas.min()))
+	var centro := func(nome: String) -> float:
+		var soma := 0.0
+		for s in lidos[nome]:
+			soma += _centro(s)
+		return soma / lidos[nome].size()
+	var areia: float = centro.call("passo_areia")
+	var duro: float = centro.call("passo")
+	var grama: float = centro.call("passo_grama")
+	_confere(areia < duro and areia < grama, "gravados: passo na areia é mais abafado", "areia %.0f, cimento %.0f, grama %.0f Hz" % [areia, duro, grama])
+	_confere(centro.call("soco_forte") < centro.call("soco"), "gravados: soco forte é mais grave", "%.0f contra %.0f Hz" % [centro.call("soco_forte"), centro.call("soco")])
+
+func _sorteio(sons: Sons) -> void:
+	var antes := ""
+	var repetiu := 0
+	var vistos := {}
+	for i in 40:
+		sons.tocar("passo", 0.0)
+		var qual := str(sons._ultima.passo)
+		repetiu += int(qual == antes)
+		vistos[qual] = true
+		antes = qual
+	_confere(repetiu == 0 and vistos.size() == GRAVADOS.passo, "os passos variam e nenhum toca duas vezes seguidas", "%d repetidos, %d diferentes" % [repetiu, vistos.size()])
+
+func _motor(sons: Sons, c: Carro) -> void:
+	var db := func(nome: String) -> float: return sons._tocadores[nome].volume_db
+	sons.motor(c, c.dados.tom * 0.62, 0.2)
+	_confere(db.call("motor_ronco") > -16.0 and db.call("motor") < -60.0, "parado, só a marcha lenta", "%.0f e %.0f dB" % [db.call("motor_ronco"), db.call("motor")])
+	sons.motor(c, c.dados.tom * 1.2, 0.2)
+	_confere(db.call("motor") > -16.0 and db.call("motor_ronco") < -60.0, "correndo, só o motor andando")
+	var g := [0.0, 9.0]
+	for i in 20:  # no meio da troca a força total não cai nem sobra
+		sons.motor(c, c.dados.tom * (0.62 + i * 0.03), 0.2)
+		var soma := sqrt(pow(db_to_linear(db.call("motor")), 2.0) + pow(db_to_linear(db.call("motor_ronco")), 2.0))
+		g = [maxf(g[0], soma), minf(g[1], soma)]
+	_confere(g[0] < g[1] * 1.05, "da marcha lenta ao motor andando, a força é a mesma", "%.3f a %.3f" % [g[1], g[0]])
+
 func _no_jogo() -> void:
 	var sons: Sons = jogo.sons
 	for nome in SonsFeitos.NOMES:
 		_confere(sons._tocadores.has(nome) and sons._tocadores[nome].stream.get_length() > 0.1, "o jogo carrega %s" % nome)
 	_confere(not sons._tocadores.buzina.stream.loop_mode, "a buzina de tocar() é um toque, não fica tocando")
 	_confere(sons._tocadores.cidade.playing and sons._tocadores.grilos.playing and sons._tocadores.motor_ronco.playing, "ambiente e ronco do motor tocam em laço")
+	_sorteio(sons)
 	jogo.ceu.hora = 12.0
 	await _espera(2.0)
 	_confere(sons._tocadores.vento.volume_db < -60.0 and sons._tocadores.mar.volume_db < -60.0 and sons._tocadores.cidade.volume_db < -28.0, "de dia, longe da praia, o fundo quase não se ouve", "vento %.0f, mar %.0f, cidade %.0f dB" % [sons._tocadores.vento.volume_db, sons._tocadores.mar.volume_db, sons._tocadores.cidade.volume_db])
@@ -145,14 +240,20 @@ func _no_jogo() -> void:
 	if c == null:
 		return
 	# entrar: a porta abre e fecha
+	c.ligado = false
 	j.entrar(c)
 	var abriu := false
 	for i in 6:  # confere quadro a quadro: o som é curto
 		await _espera(1.0 / 60.0)
 		abriu = abriu or sons._tocadores.porta_abre.playing
 	_confere(abriu, "entrar no carro abre a porta")
-	await _espera(0.6)
+	await _espera(0.4)
+	_confere(sons._tocadores.partida.playing, "carro desligado dá a partida")
+	await _espera(0.2)
 	_confere(sons._tocadores.porta_fecha.playing, "e fecha logo depois")
+	await _espera(0.8)
+	_confere(sons._tocadores.motor_ronco.volume_db > -25.0, "e o motor pega, na marcha lenta", "%.0f dB" % sons._tocadores.motor_ronco.volume_db)
+	_motor(sons, c)
 	# segura a buzina pelo Comando, como o teclado e o controle fazem
 	var assusta := false
 	j.comando.buzina = true
@@ -181,6 +282,7 @@ func _no_jogo() -> void:
 	await _espera(0.1)
 	_confere(sons._tocadores.porta_abre.playing, "sair do carro abre a porta")
 	await _espera(0.6)
+	_confere(["motor", "motor_ronco", "motor_moto"].all(func(n): return sons._tocadores[n].volume_db < -60.0), "fora do carro o motor dele se cala")
 	_confere(jogo._chao_do_passo() in ["passo", "passo_grama", "passo_areia"], "o chão dá um passo", jogo._chao_do_passo())
 	jogo.transito.largar(c)
 	c.free()

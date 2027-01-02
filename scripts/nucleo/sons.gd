@@ -1,14 +1,22 @@
 class_name Sons
 extends Node
-## Sons do jogo. Se existe assets/sons/<nome>.ogg, toca o arquivo; senão, faz por código.
+## Sons do jogo. Se existe assets/sons/<nome>.ogg, toca a gravação; se existem <nome>_1.ogg, <nome>_2.ogg...,
+## sorteia uma a cada vez, sem repetir a anterior (passo sempre igual soa falso); senão, faz por código.
+## As gravações são preparadas por ferramentas/sons.py.
 ## A origem de cada arquivo está em assets/CREDITOS.md.
 
 const HZ := 22050
-const LACOS := ["vento", "coracao", "motor", "motor_moto", "pneu", "sirene", "sirene_yelp", "chiado", "mar", "trem"]  ## tocam sem parar; só o volume muda
+const LACOS := ["vento", "coracao", "motor", "motor_moto", "pneu", "sirene", "sirene_yelp", "chiado", "mar", "trem", "cidade", "grilos", "motor_ronco"]  ## tocam sem parar; só o volume muda
 const ARMAS := ["tiro", "escopeta", "matraca", "fuzil", "vazio", "recarrega", "bomba_escopeta", "estouro", "pavio", "ploft", "vidro", "gude", "elastico", "arremesso", "tacada", "jato", "compra", "ricochete", "sininho"]
 const MOTORES := 3        ## quantos carros da rua se ouvem ao mesmo tempo
 var _tocadores := {}
+var _variantes := {}      ## nome -> um tocador para cada gravação do mesmo som; o primeiro é o de _tocadores
+var _ultima := {}         ## nome -> qual gravação tocou por último
 var _rua: Array[AudioStreamPlayer3D] = []   ## motores dos carros da rua
+var _rua_lenta: Array[AudioStreamPlayer3D] = []   ## os mesmos carros, na marcha lenta
+## Motor em duas gravações: "motor", andando, e "motor_ronco", o carro na marcha lenta. O giro passa de uma
+## para a outra. RONCO_TOM acerta as duas na mesma rotação: a lenta foi gravada num giro 1,82 vez menor.
+const RONCO_TOM := 1.82
 ## Sirene da viatura mais perto: o "wail" (sobe e desce devagar), o "yelp" (rápido, quando ela está perto
 ## e correndo) e o "whoop" curto quando ela aparece. O volume cai com a distância por Sons.ganho_sirene.
 const SIRENE_DB := -11.0       ## teto do volume, parecido com o motor de um carro perto
@@ -33,36 +41,35 @@ var _agora := 0.0
 var _ouvinte := Vector3.ZERO
 
 func _ready() -> void:
-	for nome in LACOS + ["passo", "luz", "golpe", "batida", "buzina", "ponto", "poder", "sumir", "gelo", "trovao", "asas", "batidao", "vento_giro", "respingo", "bracada", "bolhas", "apito", "sino", "nitro", "sirene_whoop"] + ARMAS:
+	for nome in LACOS + ["passo", "luz", "golpe", "batida", "buzina", "ponto", "poder", "sumir", "gelo", "trovao", "asas", "batidao", "vento_giro", "respingo", "bracada", "bolhas", "apito", "sino", "nitro", "sirene_whoop", "partida"] + ARMAS:
 		var t := AudioStreamPlayer.new()
-		var arq := "res://assets/%s/%s.ogg" % ["armas/sons" if nome in ARMAS else "sons", nome]
-		t.stream = load(arq) if ResourceLoader.exists(arq) else _fazer(nome)
-		if t.stream is AudioStreamOggVorbis:
-			t.stream.loop = nome in LACOS
+		var gravados := gravacoes(nome)
+		t.stream = gravados[0] if gravados else _fazer(nome)
 		t.volume_db = -80.0
 		add_child(t)
 		_tocadores[nome] = t
+		_mais(nome, gravados)
 		if nome in LACOS and not nome.begins_with("sirene") and nome != "trem":
 			t.play()
 	for nome in SonsFeitos.NOMES:  # os feitos em SonsFeitos (buzina e passo já estão acima)
 		if not _tocadores.has(nome):
 			var t := AudioStreamPlayer.new()
-			t.stream = _fazer(nome)
+			var gravados := gravacoes(nome)
+			t.stream = gravados[0] if gravados else _fazer(nome)
 			t.volume_db = -80.0
 			add_child(t)
 			_tocadores[nome] = t
-	for nome in ["cidade", "grilos", "motor_ronco"]:
-		_tocadores[nome].play()
+			_mais(nome, gravados)
 	for nome in ["buzina", "buzina_moto", "buzina_grave"]:
 		_lacos_buzina[nome] = em_wav(SonsFeitos.laco_buzina(nome), true)
-	for i in MOTORES:
+	for i in MOTORES * 2:
 		var t := AudioStreamPlayer3D.new()
-		t.stream = _tocadores["motor"].stream
+		t.stream = _tocadores["motor" if i < MOTORES else "motor_ronco"].stream
 		t.unit_size = 5.0
 		t.max_distance = 45.0
 		t.volume_db = -80.0
 		add_child(t)
-		_rua.append(t)
+		(_rua if i < MOTORES else _rua_lenta).append(t)
 	for nome in ["sirene", "sirene_yelp", "sirene_whoop"]:
 		var t := AudioStreamPlayer3D.new()
 		t.stream = _tocadores[nome].stream
@@ -71,6 +78,40 @@ func _ready() -> void:
 		t.volume_db = -80.0
 		add_child(t)
 		_sirene.append(t)
+
+static func gravacoes(nome: String) -> Array[AudioStream]:
+	## Os arquivos de um som: <nome>.ogg, ou <nome>_1.ogg em diante. Vazio se é feito por código.
+	var pasta := "res://assets/%s/" % ("armas/sons" if nome in ARMAS else "sons")
+	var r: Array[AudioStream] = []
+	if ResourceLoader.exists(pasta + nome + ".ogg"):
+		r.append(load(pasta + nome + ".ogg"))
+	while r.size() < 20 and ResourceLoader.exists("%s%s_%d.ogg" % [pasta, nome, r.size() + 1]):
+		r.append(load("%s%s_%d.ogg" % [pasta, nome, r.size() + 1]))
+	for s in r:
+		(s as AudioStreamOggVorbis).loop = nome in LACOS
+	return r
+
+func _mais(nome: String, gravados: Array[AudioStream]) -> void:
+	if gravados.size() < 2:
+		return
+	_variantes[nome] = [_tocadores[nome]]
+	for s in gravados.slice(1):
+		var t := AudioStreamPlayer.new()
+		t.stream = s
+		t.volume_db = -80.0
+		add_child(t)
+		_variantes[nome].append(t)
+
+func _sorteia(nome: String) -> AudioStreamPlayer:
+	if not _variantes.has(nome):
+		return _tocadores[nome]
+	var n: int = _variantes[nome].size()
+	_ultima[nome] = (_ultima.get(nome, 0) + randi_range(1, n - 1)) % n
+	return _variantes[nome][_ultima[nome]]
+
+func gravacao(nome: String) -> AudioStream:
+	## Para quem toca no espaço 3D com o próprio tocador (água, trânsito): uma gravação sorteada.
+	return _sorteia(nome).stream
 
 static func ganho_sirene(d: float, no_carro := false, radio := false) -> float:
 	## Volume da sirene (0 a 1) a d metros: cheio até SIRENE_PERTO, depois cai como som de verdade
@@ -88,6 +129,22 @@ static func giro_do_motor(c: Carro) -> float:
 	# subida contida: o motor.ogg esticado demais vira zumbido fino
 	return c.dados.tom * (0.62 + v / c.dados.vmax * 0.4 + dentro * (0.55 - qual * 0.07))
 
+static func mistura_motor(c: Carro, giro: float) -> float:
+	## 0 é só a marcha lenta, 1 é só o motor andando.
+	return smoothstep(0.72, 1.02, giro / float(c.dados.tom))
+
+func motor(c: Carro, giro: float, forca: float) -> void:
+	## Motor do carro do jogador, a cada quadro; c nulo ou aeronave (que tem barulho próprio) é silêncio.
+	var moto := c != null and c.dados.has("moto")
+	var anda := mistura_motor(c, giro) if c != null and not moto else 0.0
+	var v := 0.0 if c == null or c is Aeronave else forca
+	volume("motor_moto", v if moto else 0.0)
+	volume("motor", 0.0 if moto else v * sqrt(anda))
+	volume("motor_ronco", 0.0 if moto else v * sqrt(1.0 - anda))
+	tom("motor_moto", giro)
+	tom("motor", giro)
+	tom("motor_ronco", giro * RONCO_TOM)
+
 func rua(carros: Array, viaturas: Array[Carro], ouvinte: Vector3, dt: float, no_carro := false) -> void:
 	## Motores dos carros mais perto e a sirene da viatura mais perto, vindo do lugar certo.
 	_ouvinte = ouvinte
@@ -101,14 +158,24 @@ func rua(carros: Array, viaturas: Array[Carro], ouvinte: Vector3, dt: float, no_
 	for i in _rua.size():
 		var c: Carro = perto[i] if i < perto.size() else null
 		var t := _rua[i]
+		var lenta := _rua_lenta[i]
 		if not c:
 			t.stop()
+			lenta.stop()
 			continue
-		if not t.playing:
-			t.play()
-		t.global_position = c.global_position + Vector3(0, 0.6, 0)
-		t.volume_db = -7.0
+		var moto := c.dados.has("moto")
+		var som: AudioStream = _tocadores["motor_moto" if moto else "motor"].stream
+		if t.stream != som:
+			t.stream = som
+		for x: AudioStreamPlayer3D in [t, lenta]:
+			if not x.playing:
+				x.play(randf() * x.stream.get_length())
+			x.global_position = c.global_position + Vector3(0, 0.6, 0)
 		t.pitch_scale = lerpf(t.pitch_scale, giro_do_motor(c), 1.0 - exp(-dt * 6.0))
+		lenta.pitch_scale = t.pitch_scale * RONCO_TOM
+		var anda := 1.0 if moto else mistura_motor(c, t.pitch_scale)
+		t.volume_db = -7.0 + linear_to_db(maxf(sqrt(anda), 0.0001))
+		lenta.volume_db = -7.0 + linear_to_db(maxf(sqrt(1.0 - anda), 0.0001))
 	_tocar_sirene(vi, ouvinte, dt, no_carro)
 
 func _tocar_sirene(vi: Carro, ouvinte: Vector3, dt: float, no_carro: bool) -> void:
@@ -152,9 +219,10 @@ func tom(nome: String, p: float) -> void:
 	_tocadores[nome].pitch_scale = maxf(0.05, p)
 
 func tocar(nome: String, v := 0.5, p := 1.0) -> void:
-	volume(nome, v)
-	tom(nome, p)
-	_tocadores[nome].play()
+	var t := _sorteia(nome)
+	t.volume_db = linear_to_db(clampf(v, 0.0001, 1.0))
+	t.pitch_scale = maxf(0.05, p)
+	t.play()
 
 static func forma_sirene(k: float, subida: float) -> float:
 	## De 0 a 1 e de volta, num ciclo k de 0 a 1: sobe até "subida" e desce no resto, em meias ondas de

@@ -31,6 +31,7 @@ var medo := 0.0
 var _passo := 0.0
 var _rotacao := 0.6    ## tom do motor do jogador, suavizado
 var _forca := 0.0      ## volume do motor
+var _arranque := 0.0   ## segundos até o motor de um carro que estava desligado pegar
 var _pneu := 0.0       ## volume do pneu cantando
 var _buzinou := false  ## a buzina do jogador já estava apertada no quadro anterior
 var _no_carro: Carro = null  ## em que carro o jogador estava: a troca faz o som da porta
@@ -426,12 +427,8 @@ func _clima(dt: float) -> void:
 			gente.assustar(jogador.global_position, 9.0)
 	_buzinou = buzina
 	sons.rua(transito._ia.keys(), transito.viaturas, get_viewport().get_camera_3d().global_position, dt, c != null)
-	var moto := c != null and c.dados.has("moto")
-	var voa := c is Aeronave  # o rotor e a hélice têm barulho próprio, em aeronave.gd
-	_forca = lerpf(_forca, 0.13 + 0.13 * maxf(0.0, jogador.comando.mover.y) if c else 0.0, 1.0 - exp(-dt * 6.0))
-	sons.volume("motor", 0.0 if moto or voa else _forca)
-	sons.volume("motor_moto", _forca if moto and not voa else 0.0)
-	sons.volume("motor_ronco", 0.0 if voa else _forca * (0.4 if moto else 0.5))  # o corpo grave por baixo do motor.ogg
+	_arranque = maxf(0.0, _arranque - dt)
+	_forca = lerpf(_forca, 0.13 + 0.13 * maxf(0.0, jogador.comando.mover.y) if c and _arranque <= 0.0 else 0.0, 1.0 - exp(-dt * (6.0 if _arranque <= 0.0 else 30.0)))
 	_pneu = lerpf(_pneu, c.canta() if c else 0.0, 1.0 - exp(-dt * 12.0))
 	sons.volume("pneu", _pneu * 0.55)
 	if c:
@@ -444,10 +441,10 @@ func _clima(dt: float) -> void:
 			c.nitro_novo = false
 			sons.tocar("nitro", 0.6)
 		_rotacao = lerpf(_rotacao, Sons.giro_do_motor(c), 1.0 - exp(-dt * 9.0))
-		sons.tom("motor_moto" if moto else "motor", _rotacao)
-		sons.tom("motor_ronco", _rotacao * (1.3 if moto else 1.0))
+		sons.motor(c, _rotacao, _forca)
 		sons.tom("pneu", 0.85 + clampf(c.plano().length() / 60.0, 0.0, 0.35))
 		return
+	sons.motor(null, _rotacao, 0.0)
 	var v := Vector2(jogador.velocity.x, jogador.velocity.z).length()
 	if v > 0.5:
 		_passo += dt * v
@@ -484,6 +481,12 @@ func _porta(c: Carro) -> void:
 	var antes := _no_carro
 	_no_carro = c
 	var qual := c if c else antes
+	if c != antes and c and c.has_meta("frio"):  # estava desligado: gira a chave antes do motor
+		c.remove_meta("frio")
+		_arranque = 0.8
+		get_tree().create_timer(0.4).timeout.connect(func():
+			if is_instance_valid(c) and jogador.carro == c:
+				sons.tocar("partida", 0.3, 1.2 if c.dados.has("moto") else randf_range(0.95, 1.05)))
 	if c == antes or not is_instance_valid(qual) or qual is Barco or qual.dados.has("moto"):
 		return
 	sons.tocar("porta_abre", 0.35, randf_range(0.95, 1.05))

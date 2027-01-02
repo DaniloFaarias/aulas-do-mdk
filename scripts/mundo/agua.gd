@@ -309,7 +309,7 @@ func som(nome: String, p: Vector3, forte: float, tom := 1.0) -> void:
 		return
 	_vez += 1
 	var a := _vozes[_vez % _vozes.size()]
-	a.stream = jogo.sons._tocadores[nome].stream
+	a.stream = jogo.sons.gravacao(nome)
 	a.global_position = p
 	a.volume_db = linear_to_db(clampf(forte, 0.01, 1.5))
 	a.pitch_scale = tom

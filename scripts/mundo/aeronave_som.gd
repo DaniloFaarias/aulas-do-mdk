@@ -1,15 +1,21 @@
 class_name AeronaveSom
 extends RefCounted
-## Barulhos feitos por código, em laço: o "tuc-tuc" do rotor com o assobio da turbina, o zumbido da
-## hélice do teco-teco e o ronco da mochila a jato. Cada laço tem um número inteiro de ciclos, para não estalar.
+## Barulhos em laço: o rotor do helicóptero e a hélice do teco-teco são gravações (assets/sons); sem elas, e
+## para a mochila a jato, são feitos por código. Cada laço feito aqui tem um número inteiro de ciclos, para não estalar.
 
 const HZ := 22050
 
 static var _feitos := {}
 
-static func laco(nome: String) -> AudioStreamWAV:
+static func laco(nome: String) -> AudioStream:
 	if _feitos.has(nome):
 		return _feitos[nome]
+	var arq := "res://assets/sons/%s.ogg" % nome
+	if ResourceLoader.exists(arq):
+		var g: AudioStreamOggVorbis = load(arq)
+		g.loop = true
+		_feitos[nome] = g
+		return g
 	var dur := 1.0
 	var n := int(HZ * dur)
 	var dados := PackedByteArray()

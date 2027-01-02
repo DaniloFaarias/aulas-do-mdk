@@ -682,6 +682,8 @@ func entrar(c: Carro) -> void:
 		c.passageiros.append(self)
 	else:
 		c.motorista = self
+		if not c.ligado and not c is Barco and not c is Aeronave:
+			c.set_meta("frio", true)  # o jogo toca a partida
 		c.ligado = true
 		c.do_transito = false
 	collision_layer = 0
