@@ -15,7 +15,7 @@ func jogar() -> void:
 	var avioes := v.aeronaves.filter(func(a): return is_instance_valid(a) and not a.heli())
 	_confere(not helis.is_empty() and not avioes.is_empty(), "tem helicóptero e avião", "%d e %d" % [helis.size(), avioes.size()])
 	var m := jogo.tela.marcas().filter(func(x): return x[5] == "q" and x[1] == Tela.LEGENDA[13][2])
-	_confere(m.size() == 2 and m.any(func(x): return x[4] == "H") and m.any(func(x): return x[4] == "P"), "o mapa mostra o heliponto e a pista", m.size())
+	_confere(m.size() == 3 and m.any(func(x): return x[4] == "J" and x[0] == jogo.voo.mochila.global_position) and m.any(func(x): return x[4] == "H") and m.any(func(x): return x[4] == "P"), "o mapa mostra o heliponto, a pista e a mochila a jato", m.size())
 	_confere(not get_tree().get_nodes_in_group("carros").any(func(c): return c is Aeronave), "o trânsito não conhece as aeronaves")
 	if not helis.is_empty():
 		await _heli(helis[0])

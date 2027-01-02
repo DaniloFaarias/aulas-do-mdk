@@ -8,7 +8,7 @@ const LEGENDA := [["Objetivo e rota", "o", Estilo.ROXO, "!"], ["Missão da turma
 	["Diversão", "q", Color8(58, 142, 138), "D"], ["Estação", "q", Color8(110, 112, 118), "E"], ["Cemitério", "q", Color8(74, 68, 84), "†"],
 	["Polícia atrás de você", "policia", Estilo.VERMELHO, ""], ["Inspetor atrás de você", "o", Color8(150, 30, 30), "I"], ["Você", "seta", Estilo.CLARO, ""],
 	["Loja de armas", "q", Color8(196, 110, 52), "A"], ["Salto", "q", Color8(240, 200, 60), "S"],
-	["Heliponto e pista", "q", Color8(92, 170, 214), "H"]]
+	["Heliponto, pista e jetpack", "q", Color8(92, 170, 214), "H"]]
 const LUGAR := {"loja": 2, "oficina": 3, "hospital": 4, "lazer": 5, "estacao": 6, "terror": 7, "armas": 11}  ## tipo do lugar -> linha da legenda
 
 const LEVE := Color(0.078, 0.09, 0.106, 0.0)   ## o canto não tem painel: cada peça traz o seu fundo escuro

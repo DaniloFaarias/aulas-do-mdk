@@ -81,9 +81,9 @@ func _alguem_perto(p: Vector3) -> bool:
 	return false
 
 func marcas() -> Array:
-	## Para o mapa e o radar: o heliponto e a pista. A mochila é segredo.
+	## Para o mapa e o radar: o heliponto, a pista e o gancho da mochila a jato.
 	var cor: Color = Tela.LEGENDA[13][2]
-	return [[heliponto, cor, 6.0, false, "H", "q"], [(pista_de + pista_ate) / 2, cor, 6.0, false, "P", "q"]]
+	return [[heliponto, cor, 6.0, false, "H", "q"], [(pista_de + pista_ate) / 2, cor, 6.0, false, "P", "q"], [mochila.global_position, cor, 6.0, false, "J", "q"]]
 
 # ---------- chão ----------
 
