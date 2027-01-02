@@ -178,7 +178,7 @@ func _mostrar() -> void:
 		_vinheta.text = e.vinhetas.pick_random()
 	if not _ensinou:  # a primeira vez que aparece, diz como trocar
 		_ensinou = true
-		_vinheta.text = "Roda do mouse troca. Segure B para escolher na roda."
+		_vinheta.text = Controles.texto("{radio_proxima} troca. Segure {arma_roda} para escolher na roda." if not Controles.no_controle else "{radio_proxima} troca. Segure para escolher na roda.")
 	_nome.add_theme_color_override("font_color", Color(dados.estacoes[estacao].cor).lightened(0.35) if estacao != "" else Estilo.CINZA)
 	_vinheta.visible = _vinheta.text != ""
 

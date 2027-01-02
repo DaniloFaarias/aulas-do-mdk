@@ -150,7 +150,7 @@ func _ready() -> void:
 			inspetor.reset_physics_interpolation())
 	Partida.missao_acabou.connect(func(_id, ok): sons.tocar("ponto" if ok else "golpe", 0.5, 0.7 if ok else 0.6))
 	tela.grande("AULAS DO MDK", 5.0)
-	tela.falar("A cidade é de vocês. M abre o mapa, E entra nos carros, Espaço pula, clique soca, botão direito esquiva. Q, R e V são os poderes (segure Alt, ou LT no controle, para ver quais). A loja de armas é o A no mapa.", 9.0)
+	tela.falar("A cidade é de vocês. {mapa} abre o mapa, {usar} entra nos carros, {pular} pula, {golpear} soca, {esquivar} esquiva. {poder_1}, {poder_2} e {poder_3} são os poderes (segure {ver_poderes} para ver quais). A loja de armas é o A no mapa.", 9.0)
 	if Abertura.aviso != "":  # a atualização não deu certo: conta uma vez
 		tela.falar(Abertura.aviso, 9.0)
 		Abertura.aviso = ""
@@ -258,28 +258,28 @@ func dica() -> String:
 	if tela.mapa_aberto:
 		return ""
 	if jogador.controla:
-		return "E  largar o controle"
+		return Controles.nome("usar") + "  largar o controle"
 	var m := missao_aqui()
 	if m != "":
 		if Partida.missoes[m].get("so_a_noite", false) and ceu.noite < 0.7:
-			return "Volte de noite. T espera até as 22h."
-		return "E  começar: " + Partida.missoes[m].titulo
+			return Controles.texto("Volte de noite: {dormir} espera até as 22h.") if Controles.no_controle else "Volte de noite. T espera até as 22h."
+		return Controles.nome("usar") + "  começar: " + Partida.missoes[m].titulo
 	if jogador.carro:
-		return "E  sair do carro" if jogador.carro.capotado else ""
+		return Controles.nome("usar") + "  sair do carro" if jogador.carro.capotado else ""
 	var p := Partida.passo_atual()
 	if p.get("tipo", "") == "usar" and _perto(alvo_atual(), 1.7):
-		return "E  " + p.get("verbo", "usar")
+		return Controles.nome("usar") + "  " + p.get("verbo", "usar")
 	if p.get("tipo", "") == "comer" and _perto(alvo_atual(), 2.6):
-		return "E  comer mais uma"
+		return Controles.nome("usar") + "  comer mais uma"
 	var u := usavel()
 	if u:
-		return "E  " + u.dica(jogador)
+		return Controles.nome("usar") + "  " + u.dica(jogador)
 	var c := transito.mais_perto(jogador.global_position, 2.6)
 	if not c and jogador.mochila:
-		return "E  tirar o jetpack" if not jogador.mochila.ligada else ""
+		return Controles.nome("usar") + "  tirar o jetpack" if not jogador.mochila.ligada else ""
 	if c and c.capotado and c.mundo_id > 0:
-		return "E  desvirar: " + c.dados.nome
-	return "E  entrar: " + c.dados.nome if c else ""
+		return Controles.nome("usar") + "  desvirar: " + c.dados.nome
+	return Controles.nome("usar") + "  entrar: " + c.dados.nome if c else ""
 
 func usavel() -> Node3D:
 	## Porta, portão, cama: qualquer nó do grupo "usaveis", com dica(quem) e usar(quem).

@@ -82,7 +82,7 @@ func _ficha() -> String:
 	alvo = 0.1
 	jogando = true
 	_lascas.clear()
-	_recado.text = "Espaço corta quando a faca passar no verde. Esc sai."
+	_recado.text = Controles.texto("{cortar} corta quando a faca passar no verde. {voltar} sai.")
 	return ""
 
 func fechar() -> void:
@@ -93,14 +93,14 @@ func fechar() -> void:
 	inter.jogo.tela._hud.visible = true
 
 func _input(e: InputEvent) -> void:
-	if not visible or not (e is InputEventKey or e is InputEventMouseButton):
+	var clique: bool = e is InputEventMouseButton
+	var quer := "" if not visible else ("ok" if e.pressed and e.button_index == MOUSE_BUTTON_LEFT else "outro") if clique else Controles.menu(e)
+	if quer == "":
 		return
 	get_viewport().set_input_as_handled()
-	if not e.pressed or e.is_echo():
-		return
-	if e.is_action("soltar_mouse") or e.is_action("usar"):
+	if quer == "voltar":
 		fechar()
-	elif e is InputEventMouseButton and e.button_index == MOUSE_BUTTON_LEFT or e is InputEventKey and e.physical_keycode in [KEY_SPACE, KEY_ENTER, KEY_KP_ENTER]:
+	elif quer == "ok":
 		if jogando:
 			cortar()
 		else:
@@ -143,7 +143,7 @@ func _acabar() -> void:
 		Partida.respeito += ganhou
 		Partida._guardar()
 		inter.jogo.sons.tocar("ponto", 0.5)
-	_recado.text = "A cebola ganhou. %d cortes, +%d de respeito. Espaço põe outra ficha, Esc sai." % [cortes, ganhou]
+	_recado.text = Controles.texto("A cebola ganhou. %d cortes, +%d de respeito. {cortar} põe outra ficha, {voltar} sai." % [cortes, ganhou])
 
 func _process(dt: float) -> void:
 	if not visible:

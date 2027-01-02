@@ -14,7 +14,7 @@
    {"tipo": "buscar", "alvo": "carona_enzo", "quem": "enzo", "junta": true, "mesmo_tempo": true, "texto": "O Enzo está na banca do Seu Osvaldo, na frente do mercado.", "ao_cumprir": "role_enzo"},
    {"tipo": "buscar", "alvo": "carona_kevin", "quem": "kevin", "junta": true, "mesmo_tempo": true, "texto": "Falta o Kevin, na oficina.", "ao_cumprir": "role_kevin"},
    {"tipo": "chegar", "alvo": "esfiha", "mesmo_tempo": true, "pede": "carro", "falta": "Vá de carro, que a turma está nele.", "texto": "Todo mundo junto. Para a padaria, antes das 16h."},
-   {"tipo": "comer", "alvo": "esfiha", "quantos": 20, "texto": "Vinte esfihas de primeira. Aperte E do lado da mesa.", "ao_entrar": "role_esfiha", "no_meio": {"8": "role_meio", "15": "role_quase"}}
+   {"tipo": "comer", "alvo": "esfiha", "quantos": 20, "texto": "Vinte esfihas de primeira. Aperte {usar} do lado da mesa.", "ao_entrar": "role_esfiha", "no_meio": {"8": "role_meio", "15": "role_quase"}}
   ]
  },
  "primeira_noite": {
@@ -70,7 +70,7 @@
   "passos": [
    {"tipo": "chegar", "alvo": "camarote_vista", "texto": "Chegue na beirada para narrar a briga.", "ao_cumprir": "camarote_narra"},
    {"tipo": "usar", "alvo": "camarote_vista", "verbo": "narrar mais alto", "texto": "A tropa quer mais. Narre mais alto.", "cena": "enzo_camarote_raissa"},
-   {"tipo": "apanhar", "alvo": "raissa", "esquivas": 3, "golpes": 4, "texto": "Esquive dos golpes da Raíssa com o botão direito.", "depois_de_esquivar": "Agora não tem esquiva. Aguente.", "ao_entrar": "luta_comeca"}
+   {"tipo": "apanhar", "alvo": "raissa", "esquivas": 3, "golpes": 4, "texto": "Esquive dos golpes da Raíssa com {esquivar}.", "depois_de_esquivar": "Agora não tem esquiva. Aguente.", "ao_entrar": "luta_comeca"}
   ]
  },
  "enzo_sede": {
@@ -226,11 +226,11 @@
   "dono": "turma",
   "recompensa": 600,
   "inicio": "dormitorio",
-  "convite": "Hoje é rolê. Chame a turma com G e encha um carro com pelo menos quatro.",
+  "convite": "Hoje é rolê. Chame a turma com {turma} e encha um carro com pelo menos quatro.",
   "passos": [
-   {"tipo": "chegar", "alvo": "fliperama_rua", "texto": "Leve a turma ao fliperama.", "pede": "turma", "falta": "Precisa de quatro no mesmo carro. Chame a turma com G e entre num carro de quatro lugares.", "fala": "O Souza perdeu e disse que ganhou."},
-   {"tipo": "chegar", "alvo": "lago_rua", "texto": "Agora, foto no lago.", "pede": "turma", "falta": "Precisa de quatro no mesmo carro. Chame a turma com G e entre num carro de quatro lugares.", "foto": true, "fala": "Ninguém saiu bem na foto."},
-   {"tipo": "chegar", "alvo": "portao_colegio", "texto": "Deixe todo mundo no colégio.", "pede": "turma", "falta": "Precisa de quatro no mesmo carro. Chame a turma com G e entre num carro de quatro lugares."}
+   {"tipo": "chegar", "alvo": "fliperama_rua", "texto": "Leve a turma ao fliperama.", "pede": "turma", "falta": "Precisa de quatro no mesmo carro. Chame a turma com {turma} e entre num carro de quatro lugares.", "fala": "O Souza perdeu e disse que ganhou."},
+   {"tipo": "chegar", "alvo": "lago_rua", "texto": "Agora, foto no lago.", "pede": "turma", "falta": "Precisa de quatro no mesmo carro. Chame a turma com {turma} e entre num carro de quatro lugares.", "foto": true, "fala": "Ninguém saiu bem na foto."},
+   {"tipo": "chegar", "alvo": "portao_colegio", "texto": "Deixe todo mundo no colégio.", "pede": "turma", "falta": "Precisa de quatro no mesmo carro. Chame a turma com {turma} e entre num carro de quatro lugares."}
   ]
  },
  "hospital_velho": {
