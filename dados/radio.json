@@ -5,7 +5,9 @@
   "baile",
   "cebola",
   "laje",
-  "rock"
+  "rock",
+  "beco",
+  "asfalto"
  ],
  "estacoes": {
   "baile": {
@@ -112,6 +114,16 @@
      "rock_3",
      "Super Wreck Roadway",
      "Umplix"
+    ],
+    [
+     "rock_4",
+     "Unchained Destiny",
+     "nene"
+    ],
+    [
+     "rock_5",
+     "Death",
+     "madworldgames"
     ]
    ],
    "vinhetas": [
@@ -141,6 +153,72 @@
     "Rádio MDK: feita pela turma, tocada pela turma.",
     "Aqui só toca o que a turma fez. Reclamação, com o Danilo.",
     "Seis sete no dial, MDK no coração."
+   ]
+  },
+  "beco": {
+   "nome": "Beco 808",
+   "freq": "80,8",
+   "cor": "#4f7fd1",
+   "estilo": "trap e rap pesado",
+   "musicas": [
+    [
+     "beco_1",
+     "Cauliflower",
+     "Zane Little Music"
+    ],
+    [
+     "beco_2",
+     "Potential Rap",
+     "Pro Sensory"
+    ],
+    [
+     "beco_3",
+     "Ghost Trip",
+     "Tsorthan Grove"
+    ],
+    [
+     "beco_4",
+     "Slime & the Mud",
+     "iamoneabe"
+    ]
+   ],
+   "vinhetas": [
+    "Beco 808: o grave chegou, o retrovisor foi embora.",
+    "Sem letra, que é para você errar a sua em paz.",
+    "Aqui a caixa bate e o vizinho também."
+   ]
+  },
+  "asfalto": {
+   "nome": "Asfalto Groove",
+   "freq": "93,5",
+   "cor": "#6fae4a",
+   "estilo": "groove, reggae e dub",
+   "musicas": [
+    [
+     "asfalto_1",
+     "Midnight Cruiser",
+     "Zane Little Music"
+    ],
+    [
+     "asfalto_2",
+     "Wednesday Night",
+     "Zane Little Music"
+    ],
+    [
+     "asfalto_3",
+     "Reggae",
+     "Pro Sensory"
+    ],
+    [
+     "asfalto_4",
+     "Dub Improv",
+     "Sudocolon"
+    ]
+   ],
+   "vinhetas": [
+    "Asfalto Groove: vidro aberto, braço para fora, pressa nenhuma.",
+    "O baixo desta música paga IPTU.",
+    "Se pegou todos os sinais vermelhos, aproveite a faixa inteira."
    ]
   }
  }

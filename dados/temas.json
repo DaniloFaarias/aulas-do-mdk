@@ -1,0 +1,16 @@
+{
+ "_leia": [
+  "Os temas da história, em assets/musicas/tema_<nome>.ogg. volume vai de 0 a 1.",
+  "Quem manda, nesta ordem: o campo 'musica' do plano, da cena, do passo ou da missão; fugir da polícia ou do inspetor; missão de noite (tensao) ou de dia (dia).",
+  "musica vazia ('') pede silêncio. Passeando sem missão não há música: só uma passada do tema quando anoitece ou amanhece.",
+  "estrelas: com quantas de procurado entra a perseguição."
+ ],
+ "estrelas": 2,
+ "temas": {
+  "dia": {"volume": 0.16},
+  "noite": {"volume": 0.16},
+  "tensao": {"volume": 0.22},
+  "perseguicao": {"volume": 0.26},
+  "triste": {"volume": 0.24}
+ }
+}

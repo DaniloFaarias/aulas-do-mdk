@@ -24,6 +24,7 @@ var armas: Armas
 var interiores: Interiores      ## lojas, casa da turma e lugares do terror, por dentro
 var saltos: Saltos              ## as rampas da cidade; só na região
 var voo: Voo                    ## helicóptero, avião e mochila a jato; só na região
+var temas: Temas                ## a música da história
 var radio: Radio                ## o rádio dos carros
 var passos: Passos              ## o que a missão põe na rua
 var rede: Rede                  ## jogar com a turma noutros computadores; existe só quando há partida
@@ -107,6 +108,9 @@ func _ready() -> void:
 		voo = Voo.new()
 		voo.jogo = self
 		add_child(voo)
+	temas = Temas.new()
+	temas.jogo = self
+	add_child(temas)
 	radio = Radio.new()
 	radio.jogo = self
 	add_child(radio)
