@@ -284,7 +284,7 @@ func _andar(dt: float) -> void:
 	if estava:
 		velocity = global_basis * Vector3(lateral, 0, -velocidade)
 		_queda = velocity.y
-		velocity -= global_basis.y * 2.0  # aperta contra o chão; na ladeira, apertar reto para baixo empurrava o carro para trás
+		velocity -= (Vector3.UP if do_transito else global_basis.y) * 2.0  # aperta contra o chão; na ladeira, apertar reto para baixo empurrava o carro para trás
 	else:
 		_queda -= GRAVIDADE * dt
 		velocity = ideal + Vector3(0, _queda, 0)
