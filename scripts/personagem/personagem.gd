@@ -73,6 +73,8 @@ var _musica: AudioStreamPlayer3D  ## a música do passinho, só em quem já dan�
 var remoto_vel := 0.0        ## velocidade que a Rede mandou, para o passo da animação
 var _bracada := 0.0
 var mochila: Mochila = null  ## a mochila a jato, se pegou uma
+var desmonte: Desmonte = null  ## as peças soltas de quem caiu sem vida
+var _sem_vida := 0.0
 
 const DEGRAU := 0.32   ## o meio-fio tem 15 cm; um degrau de escada, uns 20
 
@@ -102,6 +104,10 @@ func _ready() -> void:
 func vestir(novo: String) -> void:
 	id = novo
 	efeitos.limpar()
+	if is_instance_valid(desmonte):
+		desmonte.juntar()
+	desmonte = null
+	_sem_vida = 0.0
 	if _visual:
 		_visual.queue_free()
 	_visual = (load("res://assets/bonecos/%s.glb" % id) as PackedScene).instantiate()
@@ -129,7 +135,25 @@ func _subir_degrau(rumo: Vector3) -> void:
 	global_position = t.origin + k.get_travel()
 	reset_physics_interpolation()
 
+func _cuidar_das_pecas(dt: float) -> void:
+	## Sem vida, desmonta; com a vida de volta, remonta. Vale para o jogador, o amigo e o boneco remoto.
+	if vida <= 0.0:
+		if carro:
+			return
+		if is_instance_valid(desmonte) and desmonte.voltando:
+			desmonte.juntar()
+			desmonte = null
+			_sem_vida = 0.0
+		_sem_vida += dt
+		if not is_instance_valid(desmonte) and _sem_vida > 0.05:  # um instante para a arma e os poderes saírem do corpo
+			desmonte = Desmonte.soltar(self, _visual, velocity)
+		return
+	_sem_vida = 0.0
+	if is_instance_valid(desmonte) and not desmonte.voltando:
+		desmonte.remontar(global_position)
+
 func _physics_process(dt: float) -> void:
+	_cuidar_das_pecas(dt)
 	if em_cena:
 		barulho = 0.0
 		velocity = Vector3.ZERO  # congelado: nem carro nem gente empurra

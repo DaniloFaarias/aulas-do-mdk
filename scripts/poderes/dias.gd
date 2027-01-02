@@ -44,9 +44,9 @@ func _aranha() -> Node3D:
 	Enfeite.peca(n, Enfeite.bola(0.15), m, Vector3(0, 0.34, -0.14))
 	for l in [-1.0, 1.0]:
 		Enfeite.peca(n, Enfeite.bola(0.045), Enfeite.cor(Color(1.0, 0.25, 0.2)), Vector3(l * 0.06, 0.40, -0.26))
-		for k in 4:
-			var z := -0.12 + k * 0.1
-			var a: float = l * (0.5 - k * 0.33)
+		for k in 3:
+			var z := -0.12 + k * 0.15
+			var a: float = l * (0.5 - k * 0.5)
 			Enfeite.peca(n, Enfeite.caixa(Vector3(0.36, 0.035, 0.035)), m, Vector3(l * 0.26, 0.42, z - a * l * 0.1), Vector3(0, a, l * 0.5))
 			Enfeite.peca(n, Enfeite.caixa(Vector3(0.035, 0.5, 0.035)), m, Vector3(l * 0.46, 0.25, z - a * l * 0.22), Vector3(0, a, l * 0.2))
 	return n
