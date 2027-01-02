@@ -6,7 +6,7 @@ extends RefCounted
 ## Cada som é medido sem ouvir em testes/partes/sons.gd, que também grava amostras .wav.
 
 const NOMES := ["buzina", "buzina_moto", "buzina_grave", "passo", "passo_grama", "passo_areia", "soco", "soco_forte",
-	"zunido", "lataria", "porta_abre", "porta_fecha", "cidade", "vento", "grilos", "motor_ronco", "chuva"]
+	"zunido", "lataria", "porta_abre", "porta_fecha", "cidade", "vento", "grilos", "motor_ronco", "chuva", "fadinha"]
 const LACOS := ["cidade", "vento", "grilos", "motor_ronco", "chuva"]  ## tocam em laço
 ## As buzinas têm duas formas: o laço (laco_buzina), que o carro toca enquanto se segura, e um toque
 ## "bi-biii" pronto (amostras), para quem chama Sons.tocar("buzina"), como o poder do Fusca.
@@ -24,7 +24,7 @@ static func tons_buzina(nome: String) -> Array:
 static func duracao(nome: String) -> float:
 	return {"buzina": 1.0, "buzina_moto": 1.0, "buzina_grave": 1.0, "passo": 0.2, "passo_grama": 0.26, "passo_areia": 0.24,
 		"soco": 0.28, "soco_forte": 0.42, "zunido": 0.24, "lataria": 1.0, "porta_abre": 0.3, "porta_fecha": 0.42,
-		"cidade": 8.0, "vento": 6.0, "grilos": 4.0, "motor_ronco": 1.0, "chuva": 6.0}[nome]
+		"cidade": 8.0, "vento": 6.0, "grilos": 4.0, "motor_ronco": 1.0, "chuva": 6.0, "fadinha": 0.95}[nome]
 
 static func amostras(nome: String, semente := 0) -> PackedFloat32Array:
 	var rng := RandomNumberGenerator.new()
@@ -41,6 +41,7 @@ static func amostras(nome: String, semente := 0) -> PackedFloat32Array:
 		"grilos": return _grilos(rng)
 		"motor_ronco": return _ronco(rng)
 		"chuva": return _chuva(rng)
+		"fadinha": return _fadinha()
 	return PackedFloat32Array()
 
 # ---------- ajudas ----------
@@ -297,6 +298,20 @@ static func _fundo(vento: bool, rng: RandomNumberGenerator) -> PackedFloat32Arra
 		grave += (lp2 - grave) * _a(45.0)   # sem o que fica abaixo disto, que só faz o volume balançar
 		s[i] = lp2 - grave
 	return _normalizar(_fechar_laco(s, m), 0.7)
+
+static func _fadinha() -> PackedFloat32Array:
+	## Sininhos que sobem correndo e terminam num tremido de cristal. Notas e desenho nossos.
+	var s := _vazio(0.95)
+	var notas := [[1318.5, 0.0], [1661.2, 0.07], [1975.5, 0.13], [2489.0, 0.19], [2217.5, 0.30], [3322.4, 0.37]]  # Hz, quando entra
+	for q in notas:
+		for i in range(int(q[1] * Sons.HZ), s.size()):
+			var t: float = float(i) / Sons.HZ - q[1]
+			var treme := 1.0 + 0.35 * sin(TAU * 17.0 * t) * smoothstep(0.05, 0.3, t)
+			var bate := minf(t / 0.004, 1.0) * exp(-t * 7.5)
+			s[i] += bate * treme * (sin(TAU * q[0] * t) + 0.32 * sin(TAU * q[0] * 2.76 * t) * exp(-t * 16.0))
+	for i in int(0.06 * Sons.HZ):  # termina no zero, sem estalo
+		s[s.size() - 1 - i] *= i / (0.06 * Sons.HZ)
+	return _normalizar(s, 0.55)
 
 static func _chuva(rng: RandomNumberGenerator) -> PackedFloat32Array:
 	## O chiado macio da água e, por cima, as gotas que se ouvem uma a uma.

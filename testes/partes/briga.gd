@@ -23,7 +23,7 @@ func _so(id: String, onde: Vector3) -> Personagem:
 		jogo.chamar_turma()
 	jogo.chamar_turma()
 	for a in jogo.turma.slice(1):
-		a.queue_free()
+		a.free()  # já, e não no fim do quadro: senão ainda ajudam uma vez
 	jogo.turma.resize(1)
 	var a: Personagem = jogo.turma[0]
 	if a.id != id:
@@ -66,6 +66,17 @@ func jogar() -> void:
 			_confere(levou, "%s parte para o soco" % id, [i._aguenta, i.estado, i.global_position - j.global_position, a.global_position - j.global_position, a.acao])
 		i.queue_free()
 		await _espera(0.1)
+	_por(casa)
+	var passa := Node3D.new()  # alguém que passava, bem na frente do amigo
+	passa.add_to_group("pedestres")
+	jogo.add_child(passa)
+	var soca := _so("danilo", j.global_position)
+	passa.global_position = soca.global_position - soca.global_basis.z * 0.8
+	_confere(soca._alvo_do_soco(2.4, 0.0) == null, "quem ajuda não acerta quem passa na rua")
+	j.global_position = soca.global_position
+	j.rotation = soca.rotation
+	_confere(j._alvo_do_soco(2.4, 0.0) == passa, "quem joga acerta quem quiser")
+	passa.free()
 	_por(casa)
 	var a := _so("jojo", j.global_position)
 	var i := _inspetor(j.global_position + Vector3(0, 0, -5.5))

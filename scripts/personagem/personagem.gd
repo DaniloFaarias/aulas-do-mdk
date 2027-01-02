@@ -78,6 +78,7 @@ var _bracada := 0.0
 var mochila: Mochila = null  ## a mochila a jato, se pegou uma
 var desmonte: Desmonte = null  ## as peças soltas de quem caiu sem vida
 var _sem_vida := 0.0
+var fadinha: Fadinha = null    ## a luzinha que voa em volta do Enzo
 var mola := 1.0              ## multiplica o pulo; quem muda é o código do sapo
 
 const DEGRAU := 0.32   ## o meio-fio tem 15 cm; um degrau de escada, uns 20
@@ -119,6 +120,14 @@ func vestir(novo: String) -> void:
 	add_child(_visual)
 	_anim = Animador.new(_visual)
 	Roupas.aplicar(self)  # boné, óculos e o resto que ele comprou na Boné e Cia
+	var tem: bool = Partida.personagens.get(id, {}).get("companhia", "") == "fadinha"
+	if fadinha and not tem:
+		fadinha.queue_free()
+		fadinha = null
+	elif tem and not fadinha:
+		fadinha = Fadinha.new()
+		fadinha.dono = self
+		add_child(fadinha)
 
 func _subir_degrau(rumo: Vector3) -> void:
 	## Meio-fio e degrau baixo: a cápsula sozinha não sobe nem 15 cm. Se cabe por cima da parede
@@ -608,7 +617,7 @@ func _subir() -> void:
 func _alvo_do_soco(alcance: float, abertura: float) -> Node3D:
 	## O mais perto na frente: inspetor, pedestre ou alguém que não seja da mesma turma.
 	var melhor: Node3D = null
-	for g in ["inimigos", "pedestres", "personagens"]:
+	for g in ["inimigos"] if amigo_de else ["inimigos", "pedestres", "personagens"]:  # quem ajuda na briga não acerta quem passa
 		for o: Node3D in get_tree().get_nodes_in_group(g):
 			if o == self or not o.visible or (o is Personagem and (o.carro or o.vida <= 0.0 or o.amigo_de == self or amigo_de == o or (amigo_de and o.amigo_de == amigo_de))):
 				continue

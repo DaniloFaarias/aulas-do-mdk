@@ -18,6 +18,8 @@ func cebola(p: Personagem, d: Dictionary) -> String:
 
 func giro(p: Personagem, d: Dictionary) -> String:
 	derrubar(p, d, d.raio)
+	if p.fadinha:
+		p.fadinha.rodopiar(0.9)
 	for g in jogo.gente.perto(p.global_position, 2.0):
 		jogo.gente.assustar(g.no.global_position, 1.0)
 	var t := [0.0]

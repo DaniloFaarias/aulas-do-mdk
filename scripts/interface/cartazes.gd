@@ -60,6 +60,7 @@ func _ready() -> void:
 		r.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		r.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 		r.modulate.a = 0.0
+		r.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR  # o padrão do jogo é sem suavizar, e o quadro saía serrilhado
 		_tudo.add_child(r)
 		_telas.append(r)
 	var faixa := TextureRect.new()   # embaixo escurece, para a letra aparecer

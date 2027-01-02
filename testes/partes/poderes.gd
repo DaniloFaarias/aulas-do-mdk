@@ -266,10 +266,13 @@ func jogar() -> void:
 	await _palco("negueba")
 	i = _bicho(Vector3(0, 0, -5))
 	g = _pedestre(Vector3(3, 0, 0))
+	var relogio := Time.get_ticks_msec()
 	await _poder(0)
 	await _espera(2.0)
+	relogio = Time.get_ticks_msec() - relogio
+	OS.delay_msec(maxi(0, 2000 - relogio))  # a música toca no relógio de verdade, e o robô corre mais que ele
 	_confere(i._anim.dancando and g.anim.dancando and p._anim.dancando and p.vida == 100.0, "Rebolar faz todo mundo dançar")
-	_confere(p._anim.passinho and p._musica.playing and absf(p._anim.danca_t - p._musica.get_playback_position()) < 1.5 and not g.anim.passinho, "o passinho é só dele e a música dele toca junto", "dança %.1f s" % p._anim.danca_t)
+	_confere(p._anim.passinho and p._musica.playing and absf(p._anim.danca_t - p._musica.get_playback_position()) < 1.5 and not g.anim.passinho, "o passinho é só dele e a música dele toca junto", "dança %.1f s, música %.1f s, os 2 s levaram %.1f s" % [p._anim.danca_t, p._musica.get_playback_position(), relogio / 1000.0])
 	var trocas := 0
 	for k in 16:
 		trocas += int(Animador.lado_do_passinho(k) != Animador.lado_do_passinho(k - 1.0))
