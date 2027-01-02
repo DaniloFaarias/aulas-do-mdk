@@ -19,6 +19,7 @@ var tela: Tela
 var sons: Sons
 var cena: Cena
 var rastro := Rastro.new()
+var bicos: Bicos                ## táxi, entrega, frete e resgate, fora das missões
 var chuva: Chuva                ## gotas, som e pista molhada; quem decide o tempo é o Ceu
 var poderes: Poderes
 var armas: Armas
@@ -127,6 +128,9 @@ func _ready() -> void:
 	passos = Passos.new()
 	passos.jogo = self
 	add_child(passos)
+	bicos = Bicos.new()
+	bicos.jogo = self
+	add_child(bicos)
 	chuva = Chuva.new()
 	chuva.jogo = self
 	add_child(chuva)
@@ -253,7 +257,9 @@ func _ajudou(quem: Personagem, o_que: String) -> void:
 
 func alvo_atual() -> Vector3:
 	var p := Partida.passo_atual()
-	if p.is_empty() or p.tipo == "apanhar" or not cidade.pontos.has(p.alvo):
+	if p.is_empty():
+		return bicos.alvo  # sem missão, o do bico
+	if p.tipo == "apanhar" or not cidade.pontos.has(p.alvo):
 		return Vector3.INF
 	return cidade.pontos[p.alvo]
 
@@ -288,7 +294,10 @@ func dica() -> String:
 			return Controles.texto("Volte de noite: {dormir} espera até as 22h.") if Controles.no_controle else "Volte de noite. T espera até as 22h."
 		return Controles.nome("usar") + "  começar: " + Partida.missoes[m].titulo
 	if jogador.carro:
-		return Controles.nome("usar") + "  sair do carro" if jogador.carro.capotado else ""
+		if jogador.carro.capotado:
+			return Controles.nome("usar") + "  sair do carro"
+		var b := bicos.oferta()
+		return Controles.texto("{bico}  %s" % Bicos.tabela[b].verbo) if b != "" and jogador.carro.plano().length() < 6.0 else ""
 	var p := Partida.passo_atual()
 	if p.get("tipo", "") == "usar" and _perto(alvo_atual(), 1.7):
 		return Controles.nome("usar") + "  " + p.get("verbo", "usar")
@@ -427,6 +436,7 @@ func _physics_process(dt: float) -> void:
 	transito.atualizar(dt)
 	gente.atualizar(dt)
 	poderes.atualizar(dt)
+	bicos.atualizar(dt)
 	armas.atualizar(dt)
 	historia.atualizar(dt)
 	Partida.atualizar(dt, transito.espelho or Partida.todos().any(transito.a_vista))  # quem hospeda conta o tempo do procurado

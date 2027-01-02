@@ -19,7 +19,7 @@ Ideias boas que não são da etapa atual.
 ## Da referência que o Danilo mandou (C.L.T., 31/12/2026)
 Outro jogo brasileiro de mundo aberto. Serve de inspiração de tipo de coisa, sem copiar nome, texto, mapa nem arquivo.
 - Guarda-chuva para quem anda na rua, e limpador no vidro dos carros (a chuva já existe)
-- Bicos fora das missões: entrega, corrida de passageiro, frete, ambulância, patrulha
+- Patrulha com a viatura, como bico (táxi, entrega, frete e resgate já existem)
 - Mapa coberto que se revela conforme se anda
 - Trânsito que aperta no horário de pico
 - Barco e helicóptero, quando houver mar

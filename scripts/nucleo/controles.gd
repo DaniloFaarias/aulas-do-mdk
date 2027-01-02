@@ -52,7 +52,7 @@ const NOMES := {
 	"golpear": ["clique", "B"], "esquivar": ["botão direito", "RB"], "mirar": ["botão direito", "LT"], "atirar": ["clique", "RT"],
 	"recarregar": ["N", "B"], "arma_troca": ["roda do mouse", "LB"], "arma_roda": ["B", "LB"], "arma_guardar": ["Z", "LB"],
 	"agachar": ["Ctrl", "L3"], "mergulhar": ["Ctrl", "RB"], "olhar_tras": ["botão do meio", "R3"], "ver_poderes": ["Alt", "LT"],
-	"poder_1": ["Q", "CIMA"], "poder_2": ["R", "ESQ"], "poder_3": ["V", "DIR"],
+	"poder_1": ["Q", "CIMA"], "poder_2": ["R", "ESQ"], "poder_3": ["V", "DIR"], "bico": ["V", "DIR"],
 	"lanterna": ["F", "BAIXO"], "roda_turma": ["números", "BAIXO+"], "turma": ["G", "VIEW"], "dormir": ["T", "VIEW+"], "mapa": ["M", "MENU"],
 	"acelerar": ["W", "RT"], "re": ["S", "LT"], "freio_mao": ["Espaço", "RB"], "nitro": ["Shift", "A"], "buzina": ["H", "L3"], "canhao": ["clique", "LB"],
 	"radio_proxima": ["roda do mouse", "ESQ"], "roda_radio": ["B", "ESQ+"],

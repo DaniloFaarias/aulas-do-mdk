@@ -1,0 +1,19 @@
+{
+ "_leia": "Bicos fora das missões: dirigindo um destes carros, a tecla de bico começa. carros: tipos de dados/carros.json. leva: pessoa (entra no carro; precisa de vaga) ou carga. de e para: rua (calçada sorteada) ou uma lista de âncoras do mapa. perto: [mínimo, máximo] em metros do carro até a partida; longe: o mesmo, da partida até a chegada. fixo e por_metro em reais; seguida: quanto cada entrega sem falhar aumenta a próxima, até 8 vezes. segundos e por_metro_s: o relógio de cada trecho.",
+ "taxi": {"titulo": "Corrida de táxi", "verbo": "pegar passageiros", "carros": ["taxi"], "leva": "pessoa", "de": "rua", "perto": [70, 260], "para": "lugares", "longe": [220, 900], "fixo": 18, "por_metro": 0.07, "seguida": 0.12, "segundos": 35, "por_metro_s": 0.16,
+  "busca": "Pare do lado de quem chamou.", "entrega": "Leve até: %s.",
+  "pegou": ["Toca para lá. E sem rádio, por favor. Mentira, pode ligar.", "Se chegar antes do feijão queimar, tem gorjeta.", "Você é motorista mesmo ou pegou o carro emprestado?", "Vai pela sombra que o ar não funciona, né?"],
+  "chegou": ["Ficou ótimo. Cinco estrelas, e uma é pelo susto.", "Chegamos vivos. Fica com o troco.", "Nunca mais. Amanhã no mesmo horário?"]},
+ "motoboy": {"titulo": "Motoboy", "verbo": "fazer entregas", "carros": ["motobau", "moto", "scooter"], "leva": "carga", "de": ["mercado", "adega", "fliperama", "lan"], "perto": [0, 1500], "para": "rua", "longe": [180, 600], "fixo": 14, "por_metro": 0.06, "seguida": 0.15, "segundos": 25, "por_metro_s": 0.13,
+  "busca": "Pegue o pedido na loja.", "entrega": "Entregue na calçada marcada, %s.",
+  "pegou": ["Duas marmitas e um suco. O suco está sem tampa.", "Coxinha para seis. Conta as seis antes e depois.", "Sem cebola. O cliente escreveu três vezes."],
+  "chegou": ["Chegou quente. Pelo menos de um lado.", "O cliente perguntou da sétima coxinha.", "Entregue. O cachorro também assinou."]},
+ "frete": {"titulo": "Frete", "verbo": "fazer fretes", "carros": ["bau", "picape", "gas", "cabine"], "leva": "carga", "de": ["atacadao", "mercado", "oficina"], "perto": [0, 2500], "para": "rua", "longe": [350, 1200], "fixo": 35, "por_metro": 0.08, "seguida": 0.10, "segundos": 45, "por_metro_s": 0.19,
+  "busca": "Encoste para carregar.", "entrega": "Descarregue na calçada marcada, %s.",
+  "pegou": ["Uma geladeira, um sofá e um aquário. O aquário está cheio.", "Doze caixas de cebola. Ninguém sabe de quem.", "Mudança pequena: só a casa inteira."],
+  "chegou": ["Descarregado. Sobrou um parafuso, mas sempre sobra.", "A geladeira chegou. A porta dela vem amanhã.", "Tudo inteiro. Quase tudo inteiro."]},
+ "resgate": {"titulo": "Resgate", "verbo": "buscar pacientes", "carros": ["resgate"], "leva": "pessoa", "de": "rua", "perto": [150, 600], "para": ["hospital"], "longe": [0, 5000], "fixo": 40, "por_metro": 0.06, "seguida": 0.15, "segundos": 30, "por_metro_s": 0.12,
+  "busca": "Alguém passou mal. Pare do lado.", "entrega": "Corra para o hospital.",
+  "pegou": ["Comi três pastéis de feira. De três feiras.", "Foi a cebola. Sempre é a cebola.", "Eu só queria o atestado."],
+  "chegou": ["Salvou o dia. O médico disse que era gases.", "Entregue com vida e com fome."]}
+}

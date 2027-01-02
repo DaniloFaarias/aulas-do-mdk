@@ -307,6 +307,11 @@ func _cacar(p: Dictionary, dt: float) -> void:
 		return
 	var de_pe := 0
 	for i in alvos():
+		if i.na_rua and i.global_position.y < _chao(i.global_position) - 3.0 and not i.fora():  # furou o chão: não conta, e vem outro
+			_bichos.erase(i)
+			jogo.gente.inspetores.erase(i)
+			i.queue_free()
+			continue
 		if i.fora():
 			i.set_meta("contado", true)
 			Enfeite.letra(i, "%d" % (Partida.conta + 1), Color(0.96, 0.84, 0.36), 1.6, 2.4)
@@ -333,6 +338,9 @@ func _sumir(i: Inspetor) -> void:
 		jogo.gente.inspetores.erase(i)
 		i.queue_free()
 
+func _chao(p: Vector3) -> float:
+	return jogo.cidade.chao(p.x, p.z) if jogo.cidade is CidadeNova else 0.0
+
 func _nascer() -> void:
 	var o: Vector3 = Partida.todos().pick_random().global_position  # em volta de qualquer um da turma
 	var a := randf() * TAU
@@ -340,7 +348,8 @@ func _nascer() -> void:
 		var p := o + Vector3(cos(a + tenta), 0, sin(a + tenta)) * randf_range(17.0, 26.0)
 		if not jogo.cidade.dentro(p):
 			continue
-		p.y = 1.0
+		var chao := _chao(p)
+		p.y = chao + 1.0
 		var forma := PhysicsShapeQueryParameters3D.new()
 		forma.shape = SphereShape3D.new()
 		forma.shape.radius = 0.6
@@ -353,7 +362,7 @@ func _nascer() -> void:
 		i.rota = [o + Vector3(randf_range(-5, 5), 0, randf_range(-5, 5)), p]
 		i.set_meta("missao", true)
 		jogo.gente.add_child(i)
-		i.global_position = Vector3(p.x, 0.2, p.z)
+		i.global_position = Vector3(p.x, chao + 0.2, p.z)
 		i.reset_physics_interpolation()
 		i.acordar()
 		jogo.gente.inspetores.append(i)

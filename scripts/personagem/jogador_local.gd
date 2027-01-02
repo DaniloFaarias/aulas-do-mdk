@@ -154,6 +154,8 @@ func _unhandled_input(e: InputEvent) -> void:
 		alvo.comando.pular = true
 	elif e.is_action_pressed("usar"):
 		alvo.comando.usar = true
+	elif alvo.carro and e.is_action_pressed("poder_3") and (get_parent().bicos.atual != "" or get_parent().bicos.oferta() != ""):
+		get_parent().bicos.alternar()  # dirigindo não se usa poder: a mesma tecla é a do bico
 	elif alvo.carro and e is InputEventJoypadButton and e.button_index in [JOY_BUTTON_DPAD_UP, JOY_BUTTON_DPAD_LEFT, JOY_BUTTON_DPAD_RIGHT]:
 		pass  # dirigindo, a seta é do rádio: nem avisa que poder é só a pé
 	elif e.is_action_pressed("poder_1") or e.is_action_pressed("poder_2") or e.is_action_pressed("poder_3"):

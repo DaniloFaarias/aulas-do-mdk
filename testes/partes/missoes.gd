@@ -209,6 +209,17 @@ func _m_forca() -> void:
 	await _comeca("forca_maior", 23.0)
 	var p := jogo.jogador
 	_por(p.global_position + Vector3(8, 0, 0))  # longe do Alizum, senão a volta já conta
+	var fundos := []
+	for k in 40:  # nascem em cima do chão, seja qual for a altura dele
+		jogo.passos._nascer()
+		var novo: Inspetor = jogo.passos._bichos.back()
+		var folga: float = novo.global_position.y - jogo.passos._chao(novo.global_position)
+		if folga < 0.0 or folga > 0.5:
+			fundos.append([novo.global_position, folga])
+		jogo.passos._bichos.erase(novo)
+		jogo.gente.inspetores.erase(novo)
+		novo.free()
+	_confere(fundos.is_empty(), "inspetor da missão nasce em cima do chão", fundos)
 	var metodo := 0
 	var t := 0.0
 	while Partida.missao == "forca_maior" and Partida.passo == 0 and t < 60.0:

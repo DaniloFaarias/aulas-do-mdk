@@ -356,7 +356,12 @@ func _process(dt: float) -> void:
 	_glifo.custom_minimum_size = Vector2(Glifo.largura(_botao, 13.0), 26)
 	_txt.tecla.text = tecla
 	_txt.dica.text = d.substr(usa.length()) if tecla != "" else d
-	_missao.visible = Partida.missao != ""
+	_missao.visible = Partida.missao != "" or jogo.bicos.atual != ""
+	if jogo.bicos.atual != "" and Partida.missao == "":
+		_txt.missao.text = "%s  %dª" % [Bicos.tabela[jogo.bicos.atual].titulo, jogo.bicos.feitas + 1]
+		_txt.objetivo.text = jogo.bicos.texto()
+		_txt.tempo.visible = true
+		_txt.tempo.text = "%d s" % ceili(jogo.bicos.tempo)
 	if Partida.missao != "":
 		_txt.missao.text = Partida.missoes[Partida.missao].titulo
 		_txt.objetivo.text = objetivo()
@@ -522,6 +527,8 @@ func nome_da_marca(m: Array) -> String:
 	if m[0] == ponto:
 		return "Sua marca. %s para tirar." % ("Clique" if not Controles.no_controle else Controles.escrito("A"))
 	if Partida.missao == "":
+		if jogo.bicos.atual != "" and m[0] == jogo.bicos.alvo:
+			return Bicos.tabela[jogo.bicos.atual].titulo
 		for id in Partida.missoes:
 			if jogo.cidade.pontos[Partida.missoes[id].inicio] == m[0]:
 				return Partida.missoes[id].titulo

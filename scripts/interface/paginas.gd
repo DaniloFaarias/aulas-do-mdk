@@ -205,7 +205,7 @@ const LISTA := [["A pé", [["Andar", "andar"], ["Olhar", "olhar"], ["Correr", "c
 		["Esquivar", "esquivar"], ["Agachar", "agachar"], ["Mirar", "mirar"], ["Atirar", "atirar"], ["Recarregar", "recarregar"], ["Roda de armas", "arma_roda"],
 		["Ver os poderes", "ver_poderes"], ["Poder 1", "poder_1"], ["Poder 2", "poder_2"], ["Poder 3", "poder_3"], ["Lanterna", "lanterna"], ["Trocar de personagem", "roda_turma"],
 		["Chamar a turma", "turma"], ["Esperar a noite", "dormir"], ["Olhar para trás", "olhar_tras"], ["Mergulhar", "mergulhar"]]],
-	["No carro e no barco", [["Acelerar", "acelerar"], ["Frear e ré", "re"], ["Freio de mão", "freio_mao"], ["Nitro", "nitro"], ["Buzina", "buzina"], ["Canhão do Jocar", "canhao"], ["Trocar a estação", "radio_proxima"], ["Roda do rádio", "roda_radio"], ["Sair", "usar"]]],
+	["No carro e no barco", [["Acelerar", "acelerar"], ["Frear e ré", "re"], ["Freio de mão", "freio_mao"], ["Nitro", "nitro"], ["Buzina", "buzina"], ["Canhão do Jocar", "canhao"], ["Começar ou largar um bico", "bico"], ["Trocar a estação", "radio_proxima"], ["Roda do rádio", "roda_radio"], ["Sair", "usar"]]],
 	["Voando", [["Subir e acelerar", "subir"], ["Descer e frear", "descer"], ["Jetpack sobe", "jato_sobe"], ["Jetpack desce", "jato_desce"], ["Liga e desliga o jetpack", "jato"], ["Mapa e pausa", "mapa"]]]]
 
 func _controles() -> void:
