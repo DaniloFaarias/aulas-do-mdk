@@ -49,6 +49,7 @@ def onde(arquivo, d):
 
 
 def levar(falas):
+    usadas = set()
     for arquivo in ('cutscenes.json', 'missoes.json', 'poderes.json', 'capitulos.json'):
         if not os.path.exists(os.path.join(DADOS, arquivo)):
             continue
@@ -68,10 +69,13 @@ def levar(falas):
                         del fala['nome']  # o nome está no ator da cena
                 n = 1
                 id_ = base if arquivo == 'poderes.json' else '%s_%02d' % (base, n)
-                while id_ in falas and (falas[id_]['texto'], falas[id_]['quem']) != (fala['texto'], fala['quem']):
+                if arquivo == 'poderes.json' and id_ in falas and falas[id_]['texto'] != texto:
+                    falas[id_].update(texto=texto, audio='')  # cada poder tem uma fala só: mudou o texto, a voz não vale mais
+                while arquivo != 'poderes.json' and id_ in falas and (falas[id_]['texto'], falas[id_]['quem']) != (fala['texto'], fala['quem']):
                     n += 1
                     id_ = '%s_%02d' % (base, n)
                 falas.setdefault(id_, fala)
+            usadas.add(id_)
             saida.append(cru[fim:m.start()] + '"%s": "%s"' % (campo, id_))
             fim = m.end()
         novo = ''.join(saida) + cru[fim:]
@@ -82,6 +86,8 @@ def levar(falas):
         json.loads(novo)
         if novo != cru:
             guarda(arquivo, novo)
+    for id_ in [i for i in falas if i not in usadas]:
+        print('ninguém usa mais: %s (%s)' % (id_, falas.pop(id_)['texto']))
 
 
 def main():

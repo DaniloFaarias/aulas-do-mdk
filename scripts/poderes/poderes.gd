@@ -58,7 +58,7 @@ func usar(p: Personagem, qual: int) -> bool:
 		_avisar(p, "Saia do veículo para usar poder.")
 		return false
 	if p.controla:
-		_avisar(p, "Largue o controle primeiro: E.")
+		_avisar(p, "Largue o controle primeiro: {usar}.")
 		return false
 	if durando(p, qual) > 0.0 and _gente[p.id].has_method(d.id + "_de_novo"):
 		# a mesma tecla, com o poder ainda no corpo, faz a segunda parte dele (a piscada da Loucura)

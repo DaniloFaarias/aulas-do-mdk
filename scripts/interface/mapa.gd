@@ -6,7 +6,7 @@ extends Control
 const ALTO := 50.0           ## barra de cima
 const BAIXO := 36.0
 const PAINEL := 250.0        ## largura do painel da direita
-const ABAS := ["Mapa", "Missões", "Turma", "Poderes", "Ajustes"]
+const ABAS := ["Mapa", "Missões", "Turma", "Poderes", "Ajustes", "Controles"]
 const MAIOR := 7.0           ## pontos por metro, no zoom mais perto
 
 var tela: Tela
@@ -150,7 +150,10 @@ func trocar_aba(i: int) -> void:
 		for e in ["normal", "hover", "pressed", "hover_pressed"]:
 			b.add_theme_stylebox_override(e, _risca if sim else StyleBoxEmpty.new())
 	_painel.visible = aba == 0
-	_teclas.text = "Roda do mouse  zoom      Arrastar ou WASD  mover      Clique  marcar rota      Q e E  trocar de aba      M  voltar ao jogo" if aba == 0 else "Q e E  trocar de aba      M  voltar ao jogo"
+	if Controles.no_controle:
+		_teclas.text = Controles.texto("{re} e {acelerar}  zoom      {andar}  mover      {ok}  marcar rota      {aba_anterior} e {aba_proxima}  trocar de aba      {voltar}  voltar ao jogo" if aba == 0 else "{escolhem}  escolher      {ok}  apertar      {aba_anterior} e {aba_proxima}  trocar de aba      {voltar}  voltar ao jogo")
+	else:
+		_teclas.text = "Roda do mouse  zoom      Arrastar ou WASD  mover      Clique  marcar rota      Q e E  trocar de aba      M  voltar ao jogo" if aba == 0 else "Q e E  trocar de aba      M  voltar ao jogo"
 	_pagina.mostrar(aba)
 
 var _risca := _nova_risca()
@@ -163,12 +166,23 @@ func _nova_risca() -> StyleBoxFlat:
 	return s
 
 func tecla(e: InputEvent) -> bool:
+	if e is InputEventAction:  # a alavanca ou a cruz do controle, pedindo para andar no menu
+		var d: Vector2 = {"cima": Vector2.UP, "baixo": Vector2.DOWN, "esquerda": Vector2.LEFT, "direita": Vector2.RIGHT}.get(Controles.menu(e), Vector2.ZERO)
+		if aba > 0 and d != Vector2.ZERO:
+			_pagina.nav.andar(d)
+		return d != Vector2.ZERO
 	if e is InputEventJoypadButton and e.pressed:  # no controle, LB e RB trocam de aba
 		if e.is_action("aba_anterior"):
 			trocar_aba(aba - 1)
 			return true
 		if e.is_action("aba_proxima"):
 			trocar_aba(aba + 1)
+			return true
+		if e.is_action("menu_ok"):
+			if aba > 0:
+				_pagina.nav.apertar()
+			else:
+				marcar(size / 2)
 			return true
 		return false
 	if e is InputEventKey and e.pressed and not e.echo:
@@ -229,6 +243,11 @@ func _process(dt: float) -> void:
 		centro = Vector2(fica.x, fica.z) - (_ancora - size / 2) / escala
 		_prender()
 	var anda := Vector2(Input.get_axis("esquerda", "direita"), Input.get_axis("frente", "tras"))
+	if Controles.no_controle:  # os gatilhos dão o zoom e o alvo fica no meio da tela
+		_cursor = size / 2
+		var z := Input.get_action_strength("acelerar") - Input.get_action_strength("re")
+		if absf(z) > 0.1:
+			aproximar(1.0 + z * dt * 2.2, size / 2)
 	if anda != Vector2.ZERO:
 		centro += anda.limit_length() * 620.0 * dt / escala
 		_prender()
@@ -306,6 +325,11 @@ func _desenhar() -> void:
 	for m in ic:
 		Estilo.icone(_cima, m[6], {"forma": m[5], "raio": m[2], "cor": m[1], "letra": m[4]})
 	Estilo.seta(_cima, eu, -(j.carro.rotation.y if j.carro else j.rotation.y), 13.0)
+	if Controles.no_controle:
+		for k in 4:
+			var n := Vector2.RIGHT.rotated(k * PI / 2)
+			_cima.draw_line(size / 2 + n * 9.0, size / 2 + n * 24.0, Estilo.ESCURO, 5.0, true)
+			_cima.draw_line(size / 2 + n * 10.0, size / 2 + n * 23.0, Estilo.CLARO, 2.2, true)
 	_etiqueta(ic)
 
 func _nomes(ocupado: Array[Rect2]) -> void:

@@ -140,7 +140,7 @@ func abrir(p: Personagem) -> void:
 	visible = true
 	Partida.pausar(true)
 	armas.jogo.tela._hud.visible = false
-	_recado.text = "Setas escolhem, Enter compra, M leva munição, Esc sai."
+	_recado.text = Controles.texto("{escolhem} %s, {ok} compra, {extra} leva munição, {voltar} sai." % ("escolhem" if not Controles.no_controle else "escolhe"))
 	_recado.modulate = Color.WHITE
 	escolher(escolhida if escolhida != "" else Armas.ordem[0])
 	if DisplayServer.get_name() != "headless":
@@ -154,31 +154,23 @@ func fechar() -> void:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
 func _input(e: InputEvent) -> void:
-	if not visible or not e is InputEventKey:
+	var quer := Controles.menu(e) if visible else ""
+	if quer == "":
 		return
-	get_viewport().set_input_as_handled()  # com a loja aberta, nenhuma tecla chega ao jogo
-	if not e.pressed:
-		return
-	var i: int = Armas.ordem.find(escolhida)
-	if e.is_action("frente"):
-		escolher(Armas.ordem[posmod(i - 1, Armas.ordem.size())])
-	elif e.is_action("tras"):
-		escolher(Armas.ordem[posmod(i + 1, Armas.ordem.size())])
-	elif e.echo:
-		return
-	elif e.is_action("soltar_mouse") or e.is_action("usar"):
-		fechar()
-	elif e.physical_keycode in [KEY_ENTER, KEY_KP_ENTER, KEY_SPACE]:
-		comprar()
-	elif e.physical_keycode == KEY_M:
-		comprar_municao()
+	get_viewport().set_input_as_handled()  # com o painel aberto, nenhuma tecla chega ao jogo
+	match quer:
+		"cima": escolher(Armas.ordem[posmod(Armas.ordem.find(escolhida) - 1, Armas.ordem.size())])
+		"baixo": escolher(Armas.ordem[posmod(Armas.ordem.find(escolhida) + 1, Armas.ordem.size())])
+		"ok": comprar()
+		"voltar": fechar()
+		"extra": comprar_municao()
 
 func escolher(id: String) -> void:
 	escolhida = id
 	_atualizar()
 
 func comprar() -> void:
-	_responder(armas.comprar(fregues, escolhida), "Negócio fechado. Roda do mouse troca de arma, botão direito mira, esquerdo usa.")
+	_responder(armas.comprar(fregues, escolhida), Controles.texto("Negócio fechado. {arma_troca} troca de arma, {mirar} mira, {atirar} usa."))
 
 func comprar_municao() -> void:
 	_responder(armas.comprar_municao(fregues, escolhida), "Mais %s no bolso." % Armas.tabela[escolhida].municao.trim_prefix("% de "))

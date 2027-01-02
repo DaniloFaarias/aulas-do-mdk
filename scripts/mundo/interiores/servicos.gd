@@ -95,7 +95,7 @@ func abrir(p: Personagem, l: Lugar, chave: String, ao_escolher := Callable()) ->
 	_opcoes = d.itens if d.has("itens") else d.cores.map(func(c): return {"nome": c[0], "preco": d.preco, "cor": c[1], "jeito": "Pintura nova, lataria desamassada, pneu cheio e a inspetoria sem saber de nada."})
 	_titulo.text = d.titulo
 	_fala.text = d.fala
-	_recado.text = "Setas escolhem, Enter paga, Esc sai."
+	_recado.text = Controles.texto("{escolhem} %s, {ok} paga, {voltar} sai." % ("escolhem" if not Controles.no_controle else "escolhe"))
 	_recado.modulate = Color.WHITE
 	for b in _lista.get_children():
 		_lista.remove_child(b)
@@ -149,28 +149,22 @@ func fechar() -> void:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
 func _input(e: InputEvent) -> void:
-	if not visible or not e is InputEventKey:
+	var quer := Controles.menu(e) if visible else ""
+	if quer == "":
 		return
 	get_viewport().set_input_as_handled()  # com o painel aberto, nenhuma tecla chega ao jogo
-	if not e.pressed:
-		return
-	if e.is_action("frente"):
-		escolher(posmod(escolhido - 1, _opcoes.size()))
-	elif e.is_action("tras"):
-		escolher(posmod(escolhido + 1, _opcoes.size()))
-	elif e.echo:
-		return
-	elif e.is_action("soltar_mouse") or e.is_action("usar"):
-		fechar()
-	elif e.physical_keycode in [KEY_ENTER, KEY_KP_ENTER, KEY_SPACE]:
-		comprar()
+	match quer:
+		"cima": escolher(posmod(escolhido - 1, _opcoes.size()))
+		"baixo": escolher(posmod(escolhido + 1, _opcoes.size()))
+		"ok": comprar()
+		"voltar": fechar()
 
 func escolher(i: int) -> void:
 	escolhido = i
 	var o: Dictionary = _opcoes[i]
 	_grana.text = Estilo.dinheiro(Partida.dinheiro)
 	_nome.text = o.nome
-	_jeito.text = o.jeito
+	_jeito.text = Controles.texto(o.jeito)
 	_compra.text = "Pagar  %s" % Estilo.dinheiro(preco(o)) if preco(o) > 0 or o.has("cor") and not o.has("faz") else ("Tirar" if o.get("faz", "") == "visual" else "Já tem")
 	_compra.add_theme_color_override("font_color", Estilo.CLARO if Partida.dinheiro >= preco(o) else Color(1.0, 0.62, 0.52))
 	if o.has("cor"):
@@ -205,12 +199,12 @@ static func _efeito(o: Dictionary) -> String:
 	match o.faz:
 		"curar": return "Todo mundo de pé." if o.get("turma", false) else "Já dá para correr de novo."
 		"folego": return "%d segundos sem cansar." % int(o.dura)
-		"arma": return "Está no bolso. Roda do mouse troca."
+		"arma": return Controles.texto("Está no bolso. {arma_troca} troca.")
 		"ficha": return "A inspetoria acha que você é outra pessoa."
 		"hora": return "Já são %02dh." % int(Rotina.hora)
 		"treino": return "Nível %d de 3 para a turma toda." % Partida.treino[o.tipo]
 		"visual": return "Ficou no jeito. O espelho está ali." if o.get("peca", "") != "tirar" else "De volta ao de sempre."
-		"nitro": return "%d cargas guardadas. Shift dirigindo." % Partida.nitro
+		"nitro": return Controles.texto("%d cargas guardadas. {nitro} dirigindo." % Partida.nitro)
 		"peca": return "Instalado. Vale em qualquer carro que a turma pegar."
 	return ""
 

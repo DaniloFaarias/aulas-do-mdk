@@ -191,7 +191,7 @@
  "poder_alizum_forca_maior": {"quem": "alizum", "texto": "Não fui eu, foi a força.", "audio": ""},
  "poder_alizum_forca_maior_falha": {"quem": "", "texto": "A força não achou lugar aí na frente.", "audio": ""},
  "poder_alizum_biblia": {"quem": "alizum", "texto": "Aqui ele não pisa.", "audio": ""},
- "poder_kevin_fusca": {"quem": "kevin", "texto": "Fusca na área. Aperte E: cabe a turma toda.", "audio": ""},
+ "poder_kevin_fusca": {"quem": "kevin", "texto": "Fusca na área. Aperte {usar}: cabe a turma toda.", "audio": ""},
  "poder_kevin_moto": {"quem": "kevin", "texto": "Sem capacete mesmo. Sumiu.", "audio": ""},
  "poder_kevin_valhalla": {"quem": "kevin", "texto": "Hoje a gente janta em Valhalla, rpzd!", "audio": ""},
  "poder_dias_asas": {"quem": "dias", "texto": "Zzzz. Segura aí.", "audio": ""},

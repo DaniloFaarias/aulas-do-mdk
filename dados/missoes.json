@@ -149,11 +149,11 @@
   "dono": "turma",
   "recompensa": 600,
   "inicio": "dormitorio",
-  "convite": "Hoje é rolê. Chame a turma com G e encha um carro com pelo menos quatro.",
+  "convite": "Hoje é rolê. Chame a turma com {turma} e encha um carro com pelo menos quatro.",
   "passos": [
-   {"tipo": "chegar", "alvo": "fliperama_rua", "texto": "Leve a turma ao fliperama.", "pede": "turma", "falta": "Precisa de quatro no mesmo carro. Chame a turma com G e entre num carro de quatro lugares.", "fala": "role_passo_01"},
-   {"tipo": "chegar", "alvo": "lago_rua", "texto": "Agora, foto no lago.", "pede": "turma", "falta": "Precisa de quatro no mesmo carro. Chame a turma com G e entre num carro de quatro lugares.", "foto": true, "fala": "role_passo_02"},
-   {"tipo": "chegar", "alvo": "portao_colegio", "texto": "Deixe todo mundo no colégio.", "pede": "turma", "falta": "Precisa de quatro no mesmo carro. Chame a turma com G e entre num carro de quatro lugares."}
+   {"tipo": "chegar", "alvo": "fliperama_rua", "texto": "Leve a turma ao fliperama.", "pede": "turma", "falta": "Precisa de quatro no mesmo carro. Chame a turma com {turma} e entre num carro de quatro lugares.", "fala": "role_passo_01"},
+   {"tipo": "chegar", "alvo": "lago_rua", "texto": "Agora, foto no lago.", "pede": "turma", "falta": "Precisa de quatro no mesmo carro. Chame a turma com {turma} e entre num carro de quatro lugares.", "foto": true, "fala": "role_passo_02"},
+   {"tipo": "chegar", "alvo": "portao_colegio", "texto": "Deixe todo mundo no colégio.", "pede": "turma", "falta": "Precisa de quatro no mesmo carro. Chame a turma com {turma} e entre num carro de quatro lugares."}
   ]
  },
  "hospital_velho": {
