@@ -59,6 +59,10 @@ func fala() -> String:
 	var p: Dictionary = _dados.planos[plano]
 	return "%s: %s" % [nome(p.quem), p.fala] if p.has("fala") else ""
 
+func dura(p: Dictionary) -> float:
+	## Segundos do plano: o dos dados, ou mais, se a voz precisar. Ninguém é cortado no meio da frase.
+	return maxf(float(p.tempo), Falas.duracao(p.fala_id, _papel(p.quem)) + 0.5) if p.has("fala_id") else float(p.tempo)
+
 func _comecar(id: String) -> void:
 	_limpar()
 	_dados = Partida.cenas[id]
@@ -128,6 +132,9 @@ func _abrir(i: int) -> void:
 				a.vai = p[modo][n]
 				a.v = 1.5 if modo == "anda" else 4.6
 		_virar(a, 1.0)
+	sons.calar()
+	if p.has("fala_id"):
+		sons.dizer(p.fala_id, _papel(p.quem))
 	_luz.visible = p.has("luz")
 	if p.has("luz"):
 		_luz.position = _ponto(p.luz)
@@ -154,7 +161,7 @@ func _process(dt: float) -> void:
 			_saindo = 0.0
 		j.comando.pular = false
 	var p: Dictionary = _dados.planos[plano]
-	if _t >= float(p.tempo) and _saindo < 0.0:
+	if _t >= dura(p) and _saindo < 0.0:
 		if plano + 1 < _dados.planos.size():
 			_abrir(plano + 1)
 			p = _dados.planos[plano]
@@ -171,7 +178,7 @@ func _process(dt: float) -> void:
 	_esconder()
 	for n in atores:
 		_atuar(n, atores[n], p, dt)
-	var k := clampf(_t / float(p.tempo), 0.0, 1.0)
+	var k := clampf(_t / dura(p), 0.0, 1.0)
 	var de := _ponto(p.de)
 	camera.global_position = de.lerp(_ponto(p.get("ate", p.de)), k)
 	var mira := _ponto(p.mira)
@@ -218,6 +225,7 @@ func _esconder() -> void:
 				o.visible = true
 
 func _acabar() -> void:
+	sons.calar()
 	for o in _sumidos:
 		if is_instance_valid(o):
 			o.visible = true

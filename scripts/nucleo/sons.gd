@@ -37,10 +37,16 @@ const BUZINA_SOLTA := 0.07     ## segundos até sumir depois de soltar
 const BUZINAS_JUNTAS := 6
 var _buzinas := {}             ## Carro -> {"t": AudioStreamPlayer3D, "visto", "ate", "g"}
 var _lacos_buzina := {}        ## "buzina", "buzina_moto", "buzina_grave" -> o laço que o carro toca
+## Voz das falas: uma de cada vez, sem lugar no espaço, para a legenda e a voz andarem juntas.
+const VOZ_DB := -3.0
+var voz := AudioStreamPlayer.new()
 var _agora := 0.0
 var _ouvinte := Vector3.ZERO
 
 func _ready() -> void:
+	voz.volume_db = VOZ_DB
+	add_child(voz)
+	Partida.disse.connect(dizer)
 	for nome in LACOS + ["passo", "luz", "golpe", "batida", "buzina", "ponto", "poder", "sumir", "gelo", "trovao", "asas", "batidao", "vento_giro", "respingo", "bracada", "bolhas", "apito", "sino", "nitro", "sirene_whoop", "partida"] + ARMAS:
 		var t := AudioStreamPlayer.new()
 		var gravados := gravacoes(nome)
@@ -217,6 +223,19 @@ static func abafar(sim: bool) -> void:
 
 func tom(nome: String, p: float) -> void:
 	_tocadores[nome].pitch_scale = maxf(0.05, p)
+
+func dizer(id: String, quem := "") -> void:
+	## Toca a voz de uma fala, no lugar da que estiver tocando. Sem arquivo, só fica a legenda.
+	var s := Falas.voz(id, quem)
+	if s:
+		voz.stream = s
+		voz.play()
+
+func calar() -> void:
+	voz.stop()
+
+func falando() -> bool:
+	return voz.playing
 
 func tocar(nome: String, v := 0.5, p := 1.0) -> void:
 	var t := _sorteia(nome)

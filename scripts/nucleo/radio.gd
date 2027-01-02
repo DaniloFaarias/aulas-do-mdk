@@ -227,6 +227,8 @@ func _process(dt: float) -> void:
 	if Partida.cena != "":
 		quer *= 0.15
 		corte = minf(corte, 900.0)
+	elif jogo.sons.falando():
+		quer *= 0.35  # a música abre espaço para a voz
 	volume = move_toward(volume, quer, dt * 0.9)
 	_filtro.cutoff_hz = lerpf(_filtro.cutoff_hz, corte, 1.0 - exp(-dt * 7.0))
 	_som.volume_db = linear_to_db(maxf(volume, 0.0001))

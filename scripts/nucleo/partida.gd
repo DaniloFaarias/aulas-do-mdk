@@ -3,6 +3,7 @@ extends Node
 
 signal objetivo_mudou(texto: String)
 signal falou(texto: String)
+signal disse(id: String, quem: String)  ## uma fala de dados/falas.json; quem toca a voz é Sons
 signal energia_mudou(ligada: bool)
 signal missao_comecou(id: String)
 signal missao_acabou(id: String, cumpriu: bool)
@@ -64,6 +65,8 @@ func _ready() -> void:
 	missoes = _ler("res://dados/missoes.json")
 	cenas = _ler("res://dados/cutscenes.json")
 	cenas.erase("_leia")
+	Falas.resolver(missoes)
+	Falas.resolver(cenas)
 
 func _ler(caminho: String) -> Dictionary:
 	var d = JSON.parse_string(FileAccess.get_file_as_string(caminho))
@@ -262,7 +265,7 @@ func aconteceu(tipo: String, alvo: String) -> bool:
 		energia = true
 		energia_mudou.emit(true)
 	if p.has("fala"):
-		falou.emit(p.fala)
+		dizer(p)
 	passo += 1
 	avancou.emit(tipo, alvo, passo - 1)
 	if passo >= missoes[missao].passos.size():
@@ -270,6 +273,17 @@ func aconteceu(tipo: String, alvo: String) -> bool:
 	else:
 		_entrar_no_passo()
 	return true
+
+func dizer(p: Dictionary) -> void:
+	## A fala de um passo: legenda com quem fala e a voz, se houver.
+	if not p.has("fala_id"):
+		falou.emit(p.fala)
+		return
+	var quem: String = p.fala_de
+	if quem == "jogador":
+		quem = puxou.id if is_instance_valid(puxou) else "danilo"
+	falou.emit(Falas.legenda(p.fala_id, quem))
+	disse.emit(p.fala_id, quem)
 
 func contar(quantos: int) -> bool:
 	## Mais um. Verdadeiro quando chegou no que o passo pede.

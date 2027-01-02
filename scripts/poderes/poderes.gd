@@ -22,6 +22,7 @@ static func carregar() -> void:
 	if tabela.is_empty():
 		tabela = JSON.parse_string(FileAccess.get_file_as_string("res://dados/poderes.json"))
 		tabela.erase("_leia")
+		Falas.resolver(tabela)
 
 func _ready() -> void:
 	carregar()
@@ -81,6 +82,8 @@ func usar(p: Personagem, qual: int) -> bool:
 	p.conjurar()
 	jogo.sons.tocar(d.som, 0.45)
 	_avisar(p, d.fala)
+	if d.has("fala_id") and p in Partida.jogadores and p == jogo.jogador:
+		jogo.sons.dizer(d.fala_id, p.id)
 	usou.emit(p, d)
 	return true
 

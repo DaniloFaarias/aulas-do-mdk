@@ -15,12 +15,12 @@
    "vulto": {"modelo": "inspetor", "em": [8.5, -98.3], "olha": [-20, -98.3], "so": [3]}
   },
   "planos": [
-   {"tempo": 4.5, "de": [2.6, 1.0, 6.8], "ate": [1.7, 1.5, 4.6], "mira": [-0.6, 6.4, -30], "mira_ate": [-0.6, 7.6, -36], "quem": "jojo", "voz": true, "fala": "Três dias sem notícia do Souza."},
-   {"tempo": 5, "de": [-3.2, 1.5, -5.2], "ate": [-2.6, 1.5, -4.9], "mira": "kevin", "quem": "kevin", "fala": "A última mensagem dele saiu daqui de dentro. Só tinha um número."},
-   {"tempo": 3.6, "de": [1.9, 1.45, -5.0], "ate": [1.6, 1.45, -4.6], "mira": "jogador", "quem": "jogador", "fala": "Sessenta e sete.", "olha": {"kevin": "jogador", "jojo": "jogador"}},
+   {"tempo": 4.5, "de": [2.6, 1.0, 6.8], "ate": [1.7, 1.5, 4.6], "mira": [-0.6, 6.4, -30], "mira_ate": [-0.6, 7.6, -36], "voz": true, "fala": "primeira_noite_inicio_01"},
+   {"tempo": 5, "de": [-3.2, 1.5, -5.2], "ate": [-2.6, 1.5, -4.9], "mira": "kevin", "fala": "primeira_noite_inicio_02"},
+   {"tempo": 3.6, "de": [1.9, 1.45, -5.0], "ate": [1.6, 1.45, -4.6], "mira": "jogador", "fala": "primeira_noite_inicio_03", "olha": {"kevin": "jogador", "jojo": "jogador"}},
    {"tempo": 4.5, "de": [-11.5, 2.1, -98.3], "ate": [-8.0, 2.1, -98.3], "mira": [8, 2.1, -98.3], "luz": [6.0, 3.3, -98.3, 2.2], "som": "luz"},
-   {"tempo": 4.4, "de": [-0.9, 1.5, -4.6], "ate": [-0.6, 1.5, -4.2], "mira": "jojo", "quem": "jojo", "fala": "A porta está aberta. Isso nunca é bom sinal.", "olha": {"jojo": "jogador", "kevin": [0, -20]}},
-   {"tempo": 4, "de": [0.6, 1.5, 2.2], "ate": [0.6, 1.9, 1.4], "mira": [0, 3.4, -30], "anda": {"jogador": [0, -12]}, "quem": "kevin", "voz": true, "fala": "Vai lá. A gente fica de olho aqui fora."}
+   {"tempo": 4.4, "de": [-0.9, 1.5, -4.6], "ate": [-0.6, 1.5, -4.2], "mira": "jojo", "fala": "primeira_noite_inicio_04", "olha": {"jojo": "jogador", "kevin": [0, -20]}},
+   {"tempo": 4, "de": [0.6, 1.5, 2.2], "ate": [0.6, 1.9, 1.4], "mira": [0, 3.4, -30], "anda": {"jogador": [0, -12]}, "voz": true, "fala": "primeira_noite_inicio_05"}
   ]
  },
  "primeira_noite_fim": {
@@ -33,11 +33,11 @@
    "vulto3": {"modelo": "inspetor", "em": [3.6, -15.2], "olha": [0, 0], "so": [4]}
   },
   "planos": [
-   {"tempo": 4.6, "de": [3.0, 2.0, -7.5], "ate": [1.8, 2.2, -9.6], "mira": [0, 2.4, -13.2], "luz": [0, 4.2, -12.0, 1.6], "quem": "souza", "voz": true, "fala": "Testando. Sessenta e seis. Sessenta e sete."},
-   {"tempo": 4.4, "de": [2.4, 1.5, -7.2], "ate": [2.0, 1.5, -6.8], "mira": "kevin", "quem": "kevin", "fala": "É a voz dele. Mas não tem ninguém lá em cima."},
-   {"tempo": 4.4, "de": [-2.4, 1.5, -7.4], "ate": [-2.0, 1.5, -7.0], "mira": "jogador", "quem": "jogador", "fala": "Está no caderno: 67 em cada página. Isso é um aviso."},
-   {"tempo": 4.6, "de": [1.8, 2.2, -9.6], "ate": [1.2, 2.3, -10.4], "mira": [0, 2.4, -14.2], "luz": [0, 4.2, -12.0, 2.4], "som": "luz", "quem": "souza", "voz": true, "fala": "Regra nova. De madrugada, ninguém sai."},
-   {"tempo": 3.8, "de": [0.4, 1.7, -0.2], "ate": [0.4, 1.9, 0.8], "mira": [0, 1.8, -14], "luz": [0, 4.2, -11.5, 2.6], "som": "golpe", "faz": {"jogador": "recuo", "kevin": "recuo"}, "quem": "kevin", "voz": true, "fala": "Parça... corre."},
+   {"tempo": 4.6, "de": [3.0, 2.0, -7.5], "ate": [1.8, 2.2, -9.6], "mira": [0, 2.4, -13.2], "luz": [0, 4.2, -12.0, 1.6], "voz": true, "fala": "primeira_noite_fim_01"},
+   {"tempo": 4.4, "de": [2.4, 1.5, -7.2], "ate": [2.0, 1.5, -6.8], "mira": "kevin", "fala": "primeira_noite_fim_02"},
+   {"tempo": 4.4, "de": [-2.4, 1.5, -7.4], "ate": [-2.0, 1.5, -7.0], "mira": "jogador", "fala": "primeira_noite_fim_03"},
+   {"tempo": 4.6, "de": [1.8, 2.2, -9.6], "ate": [1.2, 2.3, -10.4], "mira": [0, 2.4, -14.2], "luz": [0, 4.2, -12.0, 2.4], "som": "luz", "voz": true, "fala": "primeira_noite_fim_04"},
+   {"tempo": 3.8, "de": [0.4, 1.7, -0.2], "ate": [0.4, 1.9, 0.8], "mira": [0, 1.8, -14], "luz": [0, 4.2, -11.5, 2.6], "som": "golpe", "faz": {"jogador": "recuo", "kevin": "recuo"}, "voz": true, "fala": "primeira_noite_fim_05"},
    {"tempo": 2.2, "de": [0, 1.2, 7.0], "ate": [0, 1.2, 8.0], "mira": [0, 1.4, -6], "corre": {"jogador": [-2.6, 9], "kevin": [2.6, 9]}}
   ]
  },
@@ -49,10 +49,10 @@
    "motoca": {"carro": "moto", "em": [2.0, -3.4], "olha": [6, -1]}
   },
   "planos": [
-   {"tempo": 4.4, "de": [5.2, 1.6, 2.4], "ate": [3.6, 1.6, 1.2], "mira": [0.6, 1.1, -2.6], "quem": "kevin", "fala": "Parça, cadê meu capacete?"},
-   {"tempo": 3.2, "de": [0.9, 1.5, 0.9], "ate": [0.6, 1.5, 0.8], "mira": "jogador", "quem": "jogador", "olha": {"kevin": "jogador", "jogador": [0.9, 1.4]}, "fala": "Qual deles?"},
-   {"tempo": 4.6, "de": [-0.3, 1.5, 0.3], "ate": [0.0, 1.5, 0.0], "mira": "kevin", "quem": "kevin", "olha": {"jogador": "kevin"}, "fala": "O único que eu tenho! Alguém pegou achando que é dele."},
-   {"tempo": 5.2, "de": [0.6, 1.6, 2.0], "ate": [0.3, 1.6, 1.4], "mira": [-0.2, 1.2, -2.4], "quem": "kevin", "faz": {"kevin": "aponta"}, "fala": "Eu vi ele no campo. Ou no fliperama. Ou no lago. Procura aí."}
+   {"tempo": 4.4, "de": [5.2, 1.6, 2.4], "ate": [3.6, 1.6, 1.2], "mira": [0.6, 1.1, -2.6], "fala": "capacete_inicio_01"},
+   {"tempo": 3.2, "de": [0.9, 1.5, 0.9], "ate": [0.6, 1.5, 0.8], "mira": "jogador", "quem": "jogador", "olha": {"kevin": "jogador", "jogador": [0.9, 1.4]}, "fala": "capacete_inicio_02"},
+   {"tempo": 4.6, "de": [-0.3, 1.5, 0.3], "ate": [0.0, 1.5, 0.0], "mira": "kevin", "quem": "kevin", "olha": {"jogador": "kevin"}, "fala": "capacete_inicio_03"},
+   {"tempo": 5.2, "de": [0.6, 1.6, 2.0], "ate": [0.3, 1.6, 1.4], "mira": [-0.2, 1.2, -2.4], "quem": "kevin", "faz": {"kevin": "aponta"}, "fala": "capacete_inicio_04"}
   ]
  },
  "capacete_fim": {
@@ -63,9 +63,9 @@
    "motoca": {"carro": "moto", "em": [2.4, -3.6], "olha": [6, -1]}
   },
   "planos": [
-   {"tempo": 4.2, "de": [-0.4, 1.5, 0.6], "ate": [-0.1, 1.5, 0.2], "mira": "kevin", "quem": "kevin", "fala": "Meu capacete! Por que tem terra dentro?"},
-   {"tempo": 3.8, "de": [1.2, 1.5, 0.7], "ate": [0.9, 1.5, 0.6], "mira": "jogador", "quem": "jogador", "olha": {"jogador": [0.6, 0.4]}, "fala": "Estava servindo de vaso de planta."},
-   {"tempo": 3.0, "de": [-0.1, 1.5, -0.4], "ate": [0.0, 1.5, -0.6], "mira": "kevin", "quem": "kevin", "fala": "E a planta, tá bem?"},
+   {"tempo": 4.2, "de": [-0.4, 1.5, 0.6], "ate": [-0.1, 1.5, 0.2], "mira": "kevin", "fala": "capacete_fim_01"},
+   {"tempo": 3.8, "de": [1.2, 1.5, 0.7], "ate": [0.9, 1.5, 0.6], "mira": "jogador", "quem": "jogador", "olha": {"jogador": [0.6, 0.4]}, "fala": "capacete_fim_02"},
+   {"tempo": 3.0, "de": [-0.1, 1.5, -0.4], "ate": [0.0, 1.5, -0.6], "mira": "kevin", "fala": "capacete_fim_03"},
    {"tempo": 3.6, "de": [4.2, 1.5, 1.8], "ate": [4.8, 1.8, 2.6], "mira": [0, 1.1, -2.4], "faz": {"kevin": "danca"}}
   ]
  },
@@ -76,9 +76,9 @@
    "jogador": {"em": [-1.1, -1.2], "olha": "enzo"}
   },
   "planos": [
-   {"tempo": 4.4, "de": [-2.8, 1.7, 3.8], "ate": [-1.9, 1.6, 3.2], "mira": [0, 1.2, -1.8], "quem": "enzo", "fala": "Vou fazer um bolo de cebola."},
-   {"tempo": 3.2, "de": [0.7, 1.5, 1.5], "ate": [0.5, 1.5, 1.3], "mira": "jogador", "quem": "jogador", "olha": {"jogador": [0.4, 1.4]}, "fala": "Ninguém pediu isso."},
-   {"tempo": 4.4, "de": [-0.4, 1.5, 0.9], "ate": [0.0, 1.5, 0.3], "mira": "enzo", "quem": "enzo", "olha": {"jogador": "enzo", "enzo": [0, 1.4]}, "fala": "Por isso é surpresa. Pega seis pra mim, e sem chorar."}
+   {"tempo": 4.4, "de": [-2.8, 1.7, 3.8], "ate": [-1.9, 1.6, 3.2], "mira": [0, 1.2, -1.8], "fala": "cebola_inicio_01"},
+   {"tempo": 3.2, "de": [0.7, 1.5, 1.5], "ate": [0.5, 1.5, 1.3], "mira": "jogador", "quem": "jogador", "olha": {"jogador": [0.4, 1.4]}, "fala": "cebola_inicio_02"},
+   {"tempo": 4.4, "de": [-0.4, 1.5, 0.9], "ate": [0.0, 1.5, 0.3], "mira": "enzo", "quem": "enzo", "olha": {"jogador": "enzo", "enzo": [0, 1.4]}, "fala": "cebola_inicio_03"}
   ]
  },
  "cebola_fim": {
@@ -88,9 +88,9 @@
    "jogador": {"em": [-1.1, -1.2], "olha": "enzo"}
   },
   "planos": [
-   {"tempo": 4.0, "de": [0.2, 1.5, 1.3], "ate": [0.4, 1.5, 0.7], "mira": "enzo", "quem": "enzo", "fala": "Seis cebolas. O bolo ficou lindo."},
-   {"tempo": 3.8, "de": [0.7, 1.5, 1.5], "ate": [0.5, 1.5, 1.3], "mira": "jogador", "quem": "jogador", "olha": {"jogador": [0.4, 1.4]}, "fala": "E quantos pedaços a turma comeu?"},
-   {"tempo": 3.6, "de": [0.4, 1.5, 0.7], "ate": [0.5, 1.5, 0.4], "mira": "enzo", "quem": "enzo", "fala": "Um. O meu. Prova o seu."},
+   {"tempo": 4.0, "de": [0.2, 1.5, 1.3], "ate": [0.4, 1.5, 0.7], "mira": "enzo", "fala": "cebola_fim_01"},
+   {"tempo": 3.8, "de": [0.7, 1.5, 1.5], "ate": [0.5, 1.5, 1.3], "mira": "jogador", "quem": "jogador", "olha": {"jogador": [0.4, 1.4]}, "fala": "cebola_fim_02"},
+   {"tempo": 3.6, "de": [0.4, 1.5, 0.7], "ate": [0.5, 1.5, 0.4], "mira": "enzo", "fala": "cebola_fim_03"},
    {"tempo": 3.4, "de": [3.4, 1.9, 3.4], "ate": [3.0, 1.7, 3.0], "mira": [-0.4, 0.8, -1.4], "faz": {"jogador": "cai"}, "som": "golpe"}
   ]
  },
@@ -101,10 +101,10 @@
    "jogador": {"em": [0, -8.6], "olha": "souza"}
   },
   "planos": [
-   {"tempo": 5.4, "de": [3.6, 1.5, -5.6], "ate": [2.6, 1.7, -7.0], "mira": [0, 2.3, -13.4], "quem": "souza", "fala": "Regra nova: chegar no Atacadão em sessenta e sete segundos."},
-   {"tempo": 3.4, "de": [1.5, 1.7, -11.0], "ate": [1.2, 1.7, -10.9], "mira": "jogador", "quem": "jogador", "fala": "E quem votou nisso?"},
-   {"tempo": 3.4, "de": [1.8, 2.5, -11.2], "ate": [1.5, 2.6, -11.6], "mira": "souza", "quem": "souza", "fala": "Eu. Por todo mundo."},
-   {"tempo": 3.8, "de": [-2.4, 2.4, -10.6], "ate": [-1.9, 2.5, -11.2], "mira": "souza", "quem": "souza", "faz": {"souza": "aponta"}, "fala": "Quem não chegar, votou contra."}
+   {"tempo": 5.4, "de": [3.6, 1.5, -5.6], "ate": [2.6, 1.7, -7.0], "mira": [0, 2.3, -13.4], "fala": "regra67_inicio_01"},
+   {"tempo": 3.4, "de": [1.5, 1.7, -11.0], "ate": [1.2, 1.7, -10.9], "mira": "jogador", "fala": "regra67_inicio_02"},
+   {"tempo": 3.4, "de": [1.8, 2.5, -11.2], "ate": [1.5, 2.6, -11.6], "mira": "souza", "fala": "regra67_inicio_03"},
+   {"tempo": 3.8, "de": [-2.4, 2.4, -10.6], "ate": [-1.9, 2.5, -11.2], "mira": "souza", "quem": "souza", "faz": {"souza": "aponta"}, "fala": "regra67_inicio_04"}
   ]
  },
  "regra67_fim": {
@@ -114,9 +114,9 @@
    "jogador": {"em": [-0.9, 0.4], "olha": "souza"}
   },
   "planos": [
-   {"tempo": 4.6, "de": [4.6, 1.7, 5.4], "ate": [3.4, 1.6, 3.8], "mira": [0, 1.7, -3], "quem": "souza", "fala": "Sessenta e seis segundos. Faltou um."},
-   {"tempo": 4.4, "de": [1.2, 1.5, -1.9], "ate": [1.0, 1.5, -1.6], "mira": "jogador", "quem": "jogador", "fala": "Você estava na praça. Como chegou antes?"},
-   {"tempo": 3.4, "de": [-0.6, 1.4, -0.4], "ate": [-0.1, 1.45, -1.1], "mira": "souza", "quem": "souza", "olha": {"souza": [0, 0]}, "fala": "Regra é regra."}
+   {"tempo": 4.6, "de": [4.6, 1.7, 5.4], "ate": [3.4, 1.6, 3.8], "mira": [0, 1.7, -3], "fala": "regra67_fim_01"},
+   {"tempo": 4.4, "de": [1.2, 1.5, -1.9], "ate": [1.0, 1.5, -1.6], "mira": "jogador", "fala": "regra67_fim_02"},
+   {"tempo": 3.4, "de": [-0.6, 1.4, -0.4], "ate": [-0.1, 1.45, -1.1], "mira": "souza", "quem": "souza", "olha": {"souza": [0, 0]}, "fala": "regra67_fim_03"}
   ]
  },
  "procedimento_inicio": {
@@ -126,11 +126,11 @@
    "jogador": {"em": [-1.2, -1.5], "olha": "negueba"}
   },
   "planos": [
-   {"tempo": 4.1, "de": [5.2, 1.7, 2.6], "ate": [3.4, 1.6, 1.3], "mira": [0.4, 1.15, -2.5], "olha": {"negueba": [2.2, 2.4]}, "quem": "negueba", "fala": "Rapaz, chegou a hora do procedimento."},
-   {"tempo": 3.2, "de": [0.95, 1.5, 0.9], "ate": [0.6, 1.5, 0.7], "mira": "jogador", "olha": {"jogador": [0.8, 1.4]}, "quem": "jogador", "fala": "Que procedimento?"},
-   {"tempo": 3.5, "de": [-0.11, 1.5, 0.4], "ate": [0.19, 1.5, -0.34], "mira": "negueba", "olha": {"negueba": [-0.3, 1.4], "jogador": "negueba"}, "faz": {"negueba": "aponta"}, "quem": "negueba", "fala": "Se perguntou, é porque sabe."},
-   {"tempo": 3.5, "de": [1.05, 1.5, 0.9], "ate": [0.6, 1.5, 0.7], "mira": "jogador", "olha": {"jogador": [0.8, 1.4]}, "quem": "jogador", "fala": "Eu perguntei porque não sei."},
-   {"tempo": 3.8, "de": [-0.23, 1.5, 0.4], "ate": [0.07, 1.5, -0.22], "mira": "negueba", "olha": {"negueba": [-0.3, 1.4], "jogador": "negueba"}, "quem": "negueba", "fala": "Perfeito. São quatro passos. Vai."}
+   {"tempo": 4.1, "de": [5.2, 1.7, 2.6], "ate": [3.4, 1.6, 1.3], "mira": [0.4, 1.15, -2.5], "olha": {"negueba": [2.2, 2.4]}, "fala": "procedimento_inicio_01"},
+   {"tempo": 3.2, "de": [0.95, 1.5, 0.9], "ate": [0.6, 1.5, 0.7], "mira": "jogador", "olha": {"jogador": [0.8, 1.4]}, "fala": "procedimento_inicio_02"},
+   {"tempo": 3.5, "de": [-0.11, 1.5, 0.4], "ate": [0.19, 1.5, -0.34], "mira": "negueba", "olha": {"negueba": [-0.3, 1.4], "jogador": "negueba"}, "faz": {"negueba": "aponta"}, "fala": "procedimento_inicio_03"},
+   {"tempo": 3.5, "de": [1.05, 1.5, 0.9], "ate": [0.6, 1.5, 0.7], "mira": "jogador", "olha": {"jogador": [0.8, 1.4]}, "fala": "procedimento_inicio_04"},
+   {"tempo": 3.8, "de": [-0.23, 1.5, 0.4], "ate": [0.07, 1.5, -0.22], "mira": "negueba", "olha": {"negueba": [-0.3, 1.4], "jogador": "negueba"}, "fala": "procedimento_inicio_05"}
   ]
  },
  "procedimento_fim": {
@@ -140,10 +140,10 @@
    "jogador": {"em": [1.2, -1.5], "olha": "negueba"}
   },
   "planos": [
-   {"tempo": 3.3, "de": [-0.9, 1.5, 0.9], "ate": [-0.6, 1.5, 0.7], "mira": "jogador", "olha": {"jogador": [-0.8, 1.4]}, "quem": "jogador", "fala": "Pronto. O que a gente fez?"},
-   {"tempo": 3.2, "de": [0.23, 1.5, 0.4], "ate": [-0.07, 1.5, -0.22], "mira": "negueba", "olha": {"negueba": [0.3, 1.4], "jogador": "negueba"}, "quem": "negueba", "fala": "O procedimento."},
-   {"tempo": 3.2, "de": [-1.0, 1.5, 0.9], "ate": [-0.6, 1.5, 0.7], "mira": "jogador", "olha": {"jogador": [-0.8, 1.4]}, "quem": "jogador", "fala": "E deu certo?"},
-   {"tempo": 3.3, "de": [0.35, 1.5, 0.4], "ate": [0.05, 1.5, -0.1], "mira": "negueba", "olha": {"negueba": [0.3, 1.4], "jogador": "negueba"}, "quem": "negueba", "fala": "Se alguém perguntar, não."},
+   {"tempo": 3.3, "de": [-0.9, 1.5, 0.9], "ate": [-0.6, 1.5, 0.7], "mira": "jogador", "olha": {"jogador": [-0.8, 1.4]}, "fala": "procedimento_fim_01"},
+   {"tempo": 3.2, "de": [0.23, 1.5, 0.4], "ate": [-0.07, 1.5, -0.22], "mira": "negueba", "olha": {"negueba": [0.3, 1.4], "jogador": "negueba"}, "fala": "procedimento_fim_02"},
+   {"tempo": 3.2, "de": [-1.0, 1.5, 0.9], "ate": [-0.6, 1.5, 0.7], "mira": "jogador", "olha": {"jogador": [-0.8, 1.4]}, "fala": "procedimento_fim_03"},
+   {"tempo": 3.3, "de": [0.35, 1.5, 0.4], "ate": [0.05, 1.5, -0.1], "mira": "negueba", "olha": {"negueba": [0.3, 1.4], "jogador": "negueba"}, "fala": "procedimento_fim_04"},
    {"tempo": 3.6, "de": [-4.4, 1.5, 2.0], "ate": [-5.2, 1.9, 3.0], "mira": [0, 1.1, -2.2], "faz": {"negueba": "danca"}}
   ]
  },
@@ -154,11 +154,11 @@
    "jogador": {"em": [1.2, -1.5], "olha": "dias"}
   },
   "planos": [
-   {"tempo": 3.2, "de": [-5.2, 1.7, 2.6], "ate": [-3.4, 1.6, 1.3], "mira": [-0.4, 1.15, -2.5], "olha": {"dias": [-2.2, 2.4]}, "quem": "dias", "fala": "Ela está com fome."},
-   {"tempo": 3.2, "de": [-0.95, 1.5, 0.9], "ate": [-0.6, 1.5, 0.7], "mira": "jogador", "olha": {"jogador": [-0.8, 1.4]}, "quem": "jogador", "fala": "Ela quem?"},
-   {"tempo": 4.0, "de": [0.11, 1.5, 0.4], "ate": [-0.19, 1.5, -0.34], "mira": "dias", "olha": {"dias": [0.3, 1.4], "jogador": "dias"}, "quem": "dias", "fala": "A Liga da Justiça. É a minha aranha."},
-   {"tempo": 3.2, "de": [-1.05, 1.5, 0.9], "ate": [-0.6, 1.5, 0.7], "mira": "jogador", "olha": {"jogador": [-0.8, 1.4]}, "faz": {"jogador": "recuo"}, "quem": "jogador", "fala": "E o que ela come?"},
-   {"tempo": 4.4, "de": [0.23, 1.5, 0.4], "ate": [-0.07, 1.5, -0.22], "mira": "dias", "olha": {"dias": [0.3, 1.4], "jogador": "dias"}, "faz": {"dias": "aponta"}, "quem": "dias", "fala": "Pernilongo. Cinco. Hoje ela está de dieta."}
+   {"tempo": 3.2, "de": [-5.2, 1.7, 2.6], "ate": [-3.4, 1.6, 1.3], "mira": [-0.4, 1.15, -2.5], "olha": {"dias": [-2.2, 2.4]}, "fala": "liga_inicio_01"},
+   {"tempo": 3.2, "de": [-0.95, 1.5, 0.9], "ate": [-0.6, 1.5, 0.7], "mira": "jogador", "olha": {"jogador": [-0.8, 1.4]}, "fala": "liga_inicio_02"},
+   {"tempo": 4.0, "de": [0.11, 1.5, 0.4], "ate": [-0.19, 1.5, -0.34], "mira": "dias", "olha": {"dias": [0.3, 1.4], "jogador": "dias"}, "fala": "liga_inicio_03"},
+   {"tempo": 3.2, "de": [-1.05, 1.5, 0.9], "ate": [-0.6, 1.5, 0.7], "mira": "jogador", "olha": {"jogador": [-0.8, 1.4]}, "faz": {"jogador": "recuo"}, "fala": "liga_inicio_04"},
+   {"tempo": 4.4, "de": [0.23, 1.5, 0.4], "ate": [-0.07, 1.5, -0.22], "mira": "dias", "olha": {"dias": [0.3, 1.4], "jogador": "dias"}, "faz": {"dias": "aponta"}, "fala": "liga_inicio_05"}
   ]
  },
  "liga_fim": {
@@ -168,9 +168,9 @@
    "jogador": {"em": [-1.2, -1.5], "olha": "dias"}
   },
   "planos": [
-   {"tempo": 3.3, "de": [5.2, 1.7, 2.6], "ate": [3.4, 1.6, 1.3], "mira": [0.4, 1.15, -2.5], "olha": {"dias": [2.2, 2.4]}, "quem": "dias", "fala": "Olha como ela come bonito."},
-   {"tempo": 3.2, "de": [0.95, 1.5, 0.9], "ate": [0.6, 1.5, 0.7], "mira": "jogador", "olha": {"jogador": [0.8, 1.4]}, "quem": "jogador", "fala": "Ela está me olhando."},
-   {"tempo": 3.4, "de": [-0.11, 1.5, 0.4], "ate": [0.19, 1.5, -0.34], "mira": "dias", "olha": {"dias": [-0.3, 1.4], "jogador": "dias"}, "quem": "dias", "fala": "Ela não morde. Quase nunca."},
+   {"tempo": 3.3, "de": [5.2, 1.7, 2.6], "ate": [3.4, 1.6, 1.3], "mira": [0.4, 1.15, -2.5], "olha": {"dias": [2.2, 2.4]}, "fala": "liga_fim_01"},
+   {"tempo": 3.2, "de": [0.95, 1.5, 0.9], "ate": [0.6, 1.5, 0.7], "mira": "jogador", "olha": {"jogador": [0.8, 1.4]}, "fala": "liga_fim_02"},
+   {"tempo": 3.4, "de": [-0.11, 1.5, 0.4], "ate": [0.19, 1.5, -0.34], "mira": "dias", "olha": {"dias": [-0.3, 1.4], "jogador": "dias"}, "fala": "liga_fim_03"},
    {"tempo": 3.2, "de": [-4.6, 1.4, 2.4], "ate": [-5.4, 1.7, 3.4], "mira": [-0.4, 1.0, -1.6], "corre": {"jogador": [-3.0, 6]}, "som": "golpe"}
   ]
  },
@@ -186,9 +186,9 @@
    "g4": {"modelo": "gente_9", "em": [3.35, -2.96], "olha": [0, -1.5]}
   },
   "planos": [
-   {"tempo": 3.2, "de": [5.2, 1.7, 2.6], "ate": [3.4, 1.6, 1.3], "mira": [0.4, 1.15, -2.5], "olha": {"davi": [2.2, 2.4]}, "quem": "davi", "fala": "Abre a roda, rapaziada!"},
-   {"tempo": 3.2, "de": [0.95, 1.5, 0.9], "ate": [0.6, 1.5, 0.7], "mira": "jogador", "olha": {"jogador": [0.8, 1.4]}, "quem": "jogador", "fala": "Eu não sei dançar."},
-   {"tempo": 4.0, "de": [-0.11, 1.5, 0.4], "ate": [0.19, 1.5, -0.34], "mira": "davi", "olha": {"davi": [-0.3, 1.4], "jogador": "davi"}, "quem": "davi", "fala": "Ninguém sabe. O segredo é não parar."},
+   {"tempo": 3.2, "de": [5.2, 1.7, 2.6], "ate": [3.4, 1.6, 1.3], "mira": [0.4, 1.15, -2.5], "olha": {"davi": [2.2, 2.4]}, "fala": "roda_de_break_inicio_01"},
+   {"tempo": 3.2, "de": [0.95, 1.5, 0.9], "ate": [0.6, 1.5, 0.7], "mira": "jogador", "olha": {"jogador": [0.8, 1.4]}, "fala": "roda_de_break_inicio_02"},
+   {"tempo": 4.0, "de": [-0.11, 1.5, 0.4], "ate": [0.19, 1.5, -0.34], "mira": "davi", "olha": {"davi": [-0.3, 1.4], "jogador": "davi"}, "fala": "roda_de_break_inicio_03"},
    {"tempo": 3.4, "de": [3.6, 1.3, 3.2], "ate": [2.6, 1.2, 2.8], "mira": [0, 1.0, -2.0], "som": "batidao", "faz": {"davi": "danca", "g1": "danca", "g3": "danca"}}
   ]
  },
@@ -204,9 +204,9 @@
    "g4": {"modelo": "gente_9", "em": [3.35, -2.96], "olha": [0, -1.5]}
   },
   "planos": [
-   {"tempo": 3.3, "de": [-5.2, 1.7, 2.6], "ate": [-3.4, 1.6, 1.3], "mira": [-0.4, 1.15, -2.5], "olha": {"davi": [-2.2, 2.4]}, "quem": "davi", "fala": "A praça inteira aplaudiu!"},
-   {"tempo": 3.5, "de": [-0.95, 1.5, 0.9], "ate": [-0.6, 1.5, 0.7], "mira": "jogador", "olha": {"jogador": [-0.8, 1.4]}, "quem": "jogador", "fala": "Acho que torci alguma coisa."},
-   {"tempo": 3.2, "de": [0.11, 1.5, 0.4], "ate": [-0.19, 1.5, -0.34], "mira": "davi", "olha": {"davi": [0.3, 1.4], "jogador": "davi"}, "quem": "davi", "fala": "Isso aí é estilo."},
+   {"tempo": 3.3, "de": [-5.2, 1.7, 2.6], "ate": [-3.4, 1.6, 1.3], "mira": [-0.4, 1.15, -2.5], "olha": {"davi": [-2.2, 2.4]}, "fala": "roda_de_break_fim_01"},
+   {"tempo": 3.5, "de": [-0.95, 1.5, 0.9], "ate": [-0.6, 1.5, 0.7], "mira": "jogador", "olha": {"jogador": [-0.8, 1.4]}, "fala": "roda_de_break_fim_02"},
+   {"tempo": 3.2, "de": [0.11, 1.5, 0.4], "ate": [-0.19, 1.5, -0.34], "mira": "davi", "olha": {"davi": [0.3, 1.4], "jogador": "davi"}, "fala": "roda_de_break_fim_03"},
    {"tempo": 3.8, "de": [-2.6, 1.2, 2.8], "ate": [-3.8, 1.9, 4.0], "mira": [0, 1.0, -2.0], "som": "batidao", "faz": {"davi": "danca", "jogador": "danca", "g0": "danca", "g1": "danca", "g2": "danca", "g3": "danca", "g4": "danca"}}
   ]
  },
@@ -217,11 +217,11 @@
    "jogador": {"em": [1.2, -1.5], "olha": "jojo"}
   },
   "planos": [
-   {"tempo": 3.2, "de": [-5.2, 1.7, 2.6], "ate": [-3.4, 1.6, 1.3], "mira": [-0.4, 1.15, -2.5], "olha": {"jojo": [-2.2, 2.4]}, "quem": "jojo", "fala": "De novo não."},
-   {"tempo": 3.2, "de": [-0.95, 1.5, 0.9], "ate": [-0.6, 1.5, 0.7], "mira": "jogador", "olha": {"jogador": [-0.8, 1.4]}, "quem": "jogador", "fala": "Eu nem falei nada."},
-   {"tempo": 5.1, "de": [0.11, 1.5, 0.4], "ate": [-0.19, 1.5, -0.34], "mira": "jojo", "olha": {"jojo": [0.3, 1.4], "jogador": "jojo"}, "quem": "jojo", "fala": "Tem três pacientes espalhados, e a ambulância sumiu."},
-   {"tempo": 3.2, "de": [-1.05, 1.5, 0.9], "ate": [-0.6, 1.5, 0.7], "mira": "jogador", "olha": {"jogador": [-0.8, 1.4]}, "quem": "jogador", "fala": "E quem dirige?"},
-   {"tempo": 4.0, "de": [0.23, 1.5, 0.4], "ate": [-0.07, 1.5, -0.22], "mira": "jojo", "olha": {"jojo": [0.3, 1.4], "jogador": "jojo"}, "faz": {"jojo": "aponta"}, "quem": "jojo", "fala": "Quem perguntou. Traz um de cada vez."}
+   {"tempo": 3.2, "de": [-5.2, 1.7, 2.6], "ate": [-3.4, 1.6, 1.3], "mira": [-0.4, 1.15, -2.5], "olha": {"jojo": [-2.2, 2.4]}, "fala": "plantao_inicio_01"},
+   {"tempo": 3.2, "de": [-0.95, 1.5, 0.9], "ate": [-0.6, 1.5, 0.7], "mira": "jogador", "olha": {"jogador": [-0.8, 1.4]}, "fala": "plantao_inicio_02"},
+   {"tempo": 5.1, "de": [0.11, 1.5, 0.4], "ate": [-0.19, 1.5, -0.34], "mira": "jojo", "olha": {"jojo": [0.3, 1.4], "jogador": "jojo"}, "fala": "plantao_inicio_03"},
+   {"tempo": 3.2, "de": [-1.05, 1.5, 0.9], "ate": [-0.6, 1.5, 0.7], "mira": "jogador", "olha": {"jogador": [-0.8, 1.4]}, "fala": "plantao_inicio_04"},
+   {"tempo": 4.0, "de": [0.23, 1.5, 0.4], "ate": [-0.07, 1.5, -0.22], "mira": "jojo", "olha": {"jojo": [0.3, 1.4], "jogador": "jojo"}, "faz": {"jojo": "aponta"}, "fala": "plantao_inicio_05"}
   ]
  },
  "plantao_fim": {
@@ -231,11 +231,11 @@
    "jogador": {"em": [-1.2, -1.5], "olha": "jojo"}
   },
   "planos": [
-   {"tempo": 4.2, "de": [5.2, 1.7, 2.6], "ate": [3.4, 1.6, 1.3], "mira": [0.4, 1.15, -2.5], "olha": {"jojo": [2.2, 2.4]}, "quem": "jojo", "fala": "Três curados. Pode espalhar que fui eu."},
-   {"tempo": 3.2, "de": [0.95, 1.5, 0.9], "ate": [0.6, 1.5, 0.7], "mira": "jogador", "olha": {"jogador": [0.8, 1.4]}, "quem": "jogador", "fala": "O que eles tinham?"},
-   {"tempo": 3.2, "de": [-0.11, 1.5, 0.4], "ate": [0.19, 1.5, -0.34], "mira": "jojo", "olha": {"jojo": [-0.3, 1.4], "jogador": "jojo"}, "quem": "jojo", "fala": "Preguiça. É contagioso."},
-   {"tempo": 3.2, "de": [1.05, 1.5, 0.9], "ate": [0.6, 1.5, 0.7], "mira": "jogador", "olha": {"jogador": [0.8, 1.4]}, "quem": "jogador", "fala": "E você, está bem?"},
-   {"tempo": 3.5, "de": [-0.23, 1.5, 0.4], "ate": [0.07, 1.5, -0.22], "mira": "jojo", "olha": {"jojo": [-0.3, 1.4], "jogador": "jojo"}, "quem": "jojo", "fala": "Estou de plantão. Boa noite."},
+   {"tempo": 4.2, "de": [5.2, 1.7, 2.6], "ate": [3.4, 1.6, 1.3], "mira": [0.4, 1.15, -2.5], "olha": {"jojo": [2.2, 2.4]}, "fala": "plantao_fim_01"},
+   {"tempo": 3.2, "de": [0.95, 1.5, 0.9], "ate": [0.6, 1.5, 0.7], "mira": "jogador", "olha": {"jogador": [0.8, 1.4]}, "fala": "plantao_fim_02"},
+   {"tempo": 3.2, "de": [-0.11, 1.5, 0.4], "ate": [0.19, 1.5, -0.34], "mira": "jojo", "olha": {"jojo": [-0.3, 1.4], "jogador": "jojo"}, "fala": "plantao_fim_03"},
+   {"tempo": 3.2, "de": [1.05, 1.5, 0.9], "ate": [0.6, 1.5, 0.7], "mira": "jogador", "olha": {"jogador": [0.8, 1.4]}, "fala": "plantao_fim_04"},
+   {"tempo": 3.5, "de": [-0.23, 1.5, 0.4], "ate": [0.07, 1.5, -0.22], "mira": "jojo", "olha": {"jojo": [-0.3, 1.4], "jogador": "jojo"}, "fala": "plantao_fim_05"},
    {"tempo": 3.2, "de": [4.0, 1.8, 2.6], "ate": [4.6, 2.2, 3.4], "mira": [0, 0.7, -2.2], "faz": {"jojo": "cai"}}
   ]
  },
@@ -249,11 +249,11 @@
    "v3": {"modelo": "inspetor", "em": [1.2, -8.2], "olha": [0, 0], "so": [4]}
   },
   "planos": [
-   {"tempo": 4.0, "de": [0.9, 1.5, 0.9], "ate": [0.6, 1.5, 0.7], "mira": "jogador", "olha": {"jogador": [0.8, 1.4]}, "quem": "jogador", "fala": "Alizum? Você estava aí o tempo todo?"},
-   {"tempo": 3.2, "de": [-0.23, 1.5, 0.4], "ate": [0.07, 1.5, -0.22], "mira": "alizum", "olha": {"alizum": [-0.3, 1.4], "jogador": "alizum"}, "quem": "alizum", "fala": "Eu sempre estou."},
-   {"tempo": 3.2, "de": [1.0, 1.5, 0.9], "ate": [0.6, 1.5, 0.7], "mira": "jogador", "olha": {"jogador": [0.8, 1.4]}, "quem": "jogador", "fala": "Está frio aqui."},
-   {"tempo": 3.8, "de": [-0.35, 1.5, 0.4], "ate": [-0.05, 1.5, -0.1], "mira": "alizum", "olha": {"alizum": [-0.3, 1.4], "jogador": "alizum"}, "luz": [0, 3.0, 0.6, 0.7], "som": "luz", "quem": "alizum", "fala": "Não é frio. É presença. São três."},
-   {"tempo": 3.8, "de": [1.6, 1.6, 1.8], "ate": [1.2, 1.7, 1.2], "mira": [-0.4, 1.4, -7], "luz": [-0.5, 3.4, -6.0, 2.2], "som": "golpe", "quem": "alizum", "voz": true, "fala": "Derruba. Do jeito que der."}
+   {"tempo": 4.0, "de": [0.9, 1.5, 0.9], "ate": [0.6, 1.5, 0.7], "mira": "jogador", "olha": {"jogador": [0.8, 1.4]}, "fala": "forca_maior_inicio_01"},
+   {"tempo": 3.2, "de": [-0.23, 1.5, 0.4], "ate": [0.07, 1.5, -0.22], "mira": "alizum", "olha": {"alizum": [-0.3, 1.4], "jogador": "alizum"}, "fala": "forca_maior_inicio_02"},
+   {"tempo": 3.2, "de": [1.0, 1.5, 0.9], "ate": [0.6, 1.5, 0.7], "mira": "jogador", "olha": {"jogador": [0.8, 1.4]}, "fala": "forca_maior_inicio_03"},
+   {"tempo": 3.8, "de": [-0.35, 1.5, 0.4], "ate": [-0.05, 1.5, -0.1], "mira": "alizum", "olha": {"alizum": [-0.3, 1.4], "jogador": "alizum"}, "luz": [0, 3.0, 0.6, 0.7], "som": "luz", "fala": "forca_maior_inicio_04"},
+   {"tempo": 3.8, "de": [1.6, 1.6, 1.8], "ate": [1.2, 1.7, 1.2], "mira": [-0.4, 1.4, -7], "luz": [-0.5, 3.4, -6.0, 2.2], "som": "golpe", "voz": true, "fala": "forca_maior_inicio_05"}
   ]
  },
  "forca_maior_fim": {
@@ -263,10 +263,10 @@
    "jogador": {"em": [1.2, -1.5], "olha": "alizum"}
   },
   "planos": [
-   {"tempo": 3.2, "de": [-5.2, 1.7, 2.6], "ate": [-3.4, 1.6, 1.3], "mira": [-0.4, 1.15, -2.5], "olha": {"alizum": [-2.2, 2.4]}, "quem": "alizum", "fala": "A presença foi embora."},
-   {"tempo": 3.2, "de": [-0.95, 1.5, 0.9], "ate": [-0.6, 1.5, 0.7], "mira": "jogador", "olha": {"jogador": [-0.8, 1.4]}, "quem": "jogador", "fala": "E se ela voltar?"},
-   {"tempo": 3.4, "de": [0.11, 1.5, 0.4], "ate": [-0.19, 1.5, -0.34], "mira": "alizum", "olha": {"alizum": [0.3, 1.4], "jogador": "alizum"}, "quem": "alizum", "fala": "Aí não fui eu. Foi a força."},
-   {"tempo": 4.2, "de": [-0.9, 1.5, 0.9], "ate": [-0.7, 1.5, 0.6], "mira": "jogador", "olha": {"jogador": [-0.8, 1.4]}, "quem": "jogador", "som": "sumir", "fala": "Alizum? ... Alizum?"}
+   {"tempo": 3.2, "de": [-5.2, 1.7, 2.6], "ate": [-3.4, 1.6, 1.3], "mira": [-0.4, 1.15, -2.5], "olha": {"alizum": [-2.2, 2.4]}, "fala": "forca_maior_fim_01"},
+   {"tempo": 3.2, "de": [-0.95, 1.5, 0.9], "ate": [-0.6, 1.5, 0.7], "mira": "jogador", "olha": {"jogador": [-0.8, 1.4]}, "fala": "forca_maior_fim_02"},
+   {"tempo": 3.4, "de": [0.11, 1.5, 0.4], "ate": [-0.19, 1.5, -0.34], "mira": "alizum", "olha": {"alizum": [0.3, 1.4], "jogador": "alizum"}, "fala": "forca_maior_fim_03"},
+   {"tempo": 4.2, "de": [-0.9, 1.5, 0.9], "ate": [-0.7, 1.5, 0.6], "mira": "jogador", "olha": {"jogador": [-0.8, 1.4]}, "quem": "jogador", "som": "sumir", "fala": "forca_maior_fim_04"}
   ]
  },
  "conquista_inicio": {
@@ -276,11 +276,11 @@
    "jogador": {"em": [-1.2, -1.5], "olha": "mauro"}
   },
   "planos": [
-   {"tempo": 4.3, "de": [5.2, 1.7, 2.6], "ate": [3.4, 1.6, 1.3], "mira": [0.4, 1.15, -2.5], "olha": {"mauro": [2.2, 2.4]}, "quem": "mauro", "fala": "Tem oito cartuchos escondidos na cidade."},
-   {"tempo": 3.2, "de": [0.95, 1.5, 0.9], "ate": [0.6, 1.5, 0.7], "mira": "jogador", "olha": {"jogador": [0.8, 1.4]}, "quem": "jogador", "fala": "Quem escondeu?"},
-   {"tempo": 3.4, "de": [-0.11, 1.5, 0.4], "ate": [0.19, 1.5, -0.34], "mira": "mauro", "olha": {"mauro": [-0.3, 1.4], "jogador": "mauro"}, "quem": "mauro", "fala": "Eu. Faz anos. Esqueci onde."},
-   {"tempo": 3.2, "de": [1.05, 1.5, 0.9], "ate": [0.6, 1.5, 0.7], "mira": "jogador", "olha": {"jogador": [0.8, 1.4]}, "quem": "jogador", "fala": "E o que eu ganho?"},
-   {"tempo": 3.5, "de": [-0.23, 1.5, 0.4], "ate": [0.07, 1.5, -0.22], "mira": "mauro", "olha": {"mauro": [-0.3, 1.4], "jogador": "mauro"}, "quem": "mauro", "fala": "Cem por cento. É bão demais."}
+   {"tempo": 4.3, "de": [5.2, 1.7, 2.6], "ate": [3.4, 1.6, 1.3], "mira": [0.4, 1.15, -2.5], "olha": {"mauro": [2.2, 2.4]}, "fala": "conquista_inicio_01"},
+   {"tempo": 3.2, "de": [0.95, 1.5, 0.9], "ate": [0.6, 1.5, 0.7], "mira": "jogador", "olha": {"jogador": [0.8, 1.4]}, "fala": "conquista_inicio_02"},
+   {"tempo": 3.4, "de": [-0.11, 1.5, 0.4], "ate": [0.19, 1.5, -0.34], "mira": "mauro", "olha": {"mauro": [-0.3, 1.4], "jogador": "mauro"}, "fala": "conquista_inicio_03"},
+   {"tempo": 3.2, "de": [1.05, 1.5, 0.9], "ate": [0.6, 1.5, 0.7], "mira": "jogador", "olha": {"jogador": [0.8, 1.4]}, "fala": "conquista_inicio_04"},
+   {"tempo": 3.5, "de": [-0.23, 1.5, 0.4], "ate": [0.07, 1.5, -0.22], "mira": "mauro", "olha": {"mauro": [-0.3, 1.4], "jogador": "mauro"}, "fala": "conquista_inicio_05"}
   ]
  },
  "conquista_fim": {
@@ -290,10 +290,10 @@
    "jogador": {"em": [1.2, -1.5], "olha": "mauro"}
   },
   "planos": [
-   {"tempo": 4.2, "de": [-0.9, 1.5, 0.9], "ate": [-0.6, 1.5, 0.7], "mira": "jogador", "olha": {"jogador": [-0.8, 1.4]}, "quem": "jogador", "fala": "Oito de oito. Achei até um no palanque."},
-   {"tempo": 3.2, "de": [0.23, 1.5, 0.4], "ate": [-0.07, 1.5, -0.22], "mira": "mauro", "olha": {"mauro": [0.3, 1.4], "jogador": "mauro"}, "quem": "mauro", "fala": "Conquista desbloqueada."},
-   {"tempo": 3.2, "de": [-1.0, 1.5, 0.9], "ate": [-0.6, 1.5, 0.7], "mira": "jogador", "olha": {"jogador": [-0.8, 1.4]}, "quem": "jogador", "fala": "Qual é o nome dela?"},
-   {"tempo": 3.2, "de": [0.35, 1.5, 0.4], "ate": [0.05, 1.5, -0.1], "mira": "mauro", "olha": {"mauro": [0.3, 1.4], "jogador": "mauro"}, "quem": "mauro", "fala": "Tava aqui, só não falei."}
+   {"tempo": 4.2, "de": [-0.9, 1.5, 0.9], "ate": [-0.6, 1.5, 0.7], "mira": "jogador", "olha": {"jogador": [-0.8, 1.4]}, "fala": "conquista_fim_01"},
+   {"tempo": 3.2, "de": [0.23, 1.5, 0.4], "ate": [-0.07, 1.5, -0.22], "mira": "mauro", "olha": {"mauro": [0.3, 1.4], "jogador": "mauro"}, "fala": "conquista_fim_02"},
+   {"tempo": 3.2, "de": [-1.0, 1.5, 0.9], "ate": [-0.6, 1.5, 0.7], "mira": "jogador", "olha": {"jogador": [-0.8, 1.4]}, "fala": "conquista_fim_03"},
+   {"tempo": 3.2, "de": [0.35, 1.5, 0.4], "ate": [0.05, 1.5, -0.1], "mira": "mauro", "olha": {"mauro": [0.3, 1.4], "jogador": "mauro"}, "fala": "conquista_fim_04"}
   ]
  },
  "sistema_inicio": {
@@ -303,10 +303,10 @@
    "jogador": {"em": [-1.2, 0.2], "olha": "danilo"}
   },
   "planos": [
-   {"tempo": 4.2, "de": [5.2, 1.7, 4.3], "ate": [3.4, 1.6, 3.0], "mira": [0.4, 1.15, -0.8], "olha": {"danilo": [2.2, 4.1]}, "faz": {"danilo": "bracos"}, "quem": "danilo", "fala": "Caiu tudo. A cidade inteira fora do ar."},
-   {"tempo": 3.4, "de": [0.95, 1.5, 2.6], "ate": [0.6, 1.5, 2.4], "mira": "jogador", "olha": {"jogador": [0.8, 3.1]}, "quem": "jogador", "fala": "Já tentou desligar e ligar?"},
-   {"tempo": 3.2, "de": [-0.11, 1.5, 2.1], "ate": [0.19, 1.5, 1.36], "mira": "danilo", "olha": {"danilo": [-0.3, 3.1], "jogador": "danilo"}, "quem": "danilo", "fala": "Não me irrita."},
-   {"tempo": 5.5, "de": [-0.35, 1.5, 2.1], "ate": [-0.05, 1.5, 1.6], "mira": "danilo", "olha": {"danilo": [-0.3, 3.1], "jogador": "danilo"}, "faz": {"danilo": "aponta"}, "quem": "danilo", "fala": "São quatro terminais. Religa todos, que eu já estou bravo."}
+   {"tempo": 4.2, "de": [5.2, 1.7, 4.3], "ate": [3.4, 1.6, 3.0], "mira": [0.4, 1.15, -0.8], "olha": {"danilo": [2.2, 4.1]}, "faz": {"danilo": "bracos"}, "fala": "sistema_inicio_01"},
+   {"tempo": 3.4, "de": [0.95, 1.5, 2.6], "ate": [0.6, 1.5, 2.4], "mira": "jogador", "olha": {"jogador": [0.8, 3.1]}, "fala": "sistema_inicio_02"},
+   {"tempo": 3.2, "de": [-0.11, 1.5, 2.1], "ate": [0.19, 1.5, 1.36], "mira": "danilo", "olha": {"danilo": [-0.3, 3.1], "jogador": "danilo"}, "fala": "sistema_inicio_03"},
+   {"tempo": 5.5, "de": [-0.35, 1.5, 2.1], "ate": [-0.05, 1.5, 1.6], "mira": "danilo", "olha": {"danilo": [-0.3, 3.1], "jogador": "danilo"}, "faz": {"danilo": "aponta"}, "fala": "sistema_inicio_04"}
   ]
  },
  "sistema_fim": {
@@ -316,11 +316,11 @@
    "jogador": {"em": [1.2, 0.2], "olha": "danilo"}
   },
   "planos": [
-   {"tempo": 3.6, "de": [-5.2, 1.7, 4.3], "ate": [-3.4, 1.6, 3.0], "mira": [-0.4, 1.15, -0.8], "olha": {"danilo": [-2.2, 4.1]}, "quem": "danilo", "fala": "Voltou. Falei que eu resolvia."},
-   {"tempo": 3.2, "de": [-0.95, 1.5, 2.6], "ate": [-0.6, 1.5, 2.4], "mira": "jogador", "olha": {"jogador": [-0.8, 3.1]}, "quem": "jogador", "fala": "Quem correu fui eu."},
-   {"tempo": 3.2, "de": [0.11, 1.5, 2.1], "ate": [-0.19, 1.5, 1.36], "mira": "danilo", "olha": {"danilo": [0.3, 3.1], "jogador": "danilo"}, "quem": "danilo", "fala": "E qual era o problema?"},
-   {"tempo": 3.5, "de": [-1.05, 1.5, 2.6], "ate": [-0.6, 1.5, 2.4], "mira": "jogador", "olha": {"jogador": [-0.8, 3.1]}, "quem": "jogador", "fala": "Estava desligado. Eu liguei."},
-   {"tempo": 3.3, "de": [0.23, 1.5, 2.1], "ate": [-0.07, 1.5, 1.48], "mira": "danilo", "olha": {"danilo": [0.3, 3.1], "jogador": "danilo"}, "quem": "danilo", "fala": "Ninguém pode saber disso."}
+   {"tempo": 3.6, "de": [-5.2, 1.7, 4.3], "ate": [-3.4, 1.6, 3.0], "mira": [-0.4, 1.15, -0.8], "olha": {"danilo": [-2.2, 4.1]}, "fala": "sistema_fim_01"},
+   {"tempo": 3.2, "de": [-0.95, 1.5, 2.6], "ate": [-0.6, 1.5, 2.4], "mira": "jogador", "olha": {"jogador": [-0.8, 3.1]}, "fala": "sistema_fim_02"},
+   {"tempo": 3.2, "de": [0.11, 1.5, 2.1], "ate": [-0.19, 1.5, 1.36], "mira": "danilo", "olha": {"danilo": [0.3, 3.1], "jogador": "danilo"}, "fala": "sistema_fim_03"},
+   {"tempo": 3.5, "de": [-1.05, 1.5, 2.6], "ate": [-0.6, 1.5, 2.4], "mira": "jogador", "olha": {"jogador": [-0.8, 3.1]}, "fala": "sistema_fim_04"},
+   {"tempo": 3.3, "de": [0.23, 1.5, 2.1], "ate": [-0.07, 1.5, 1.48], "mira": "danilo", "olha": {"danilo": [0.3, 3.1], "jogador": "danilo"}, "fala": "sistema_fim_05"}
   ]
  },
  "bom_dia_inicio": {
@@ -330,11 +330,11 @@
    "jogador": {"em": [1.2, -1.5], "olha": "kevin"}
   },
   "planos": [
-   {"tempo": 3.2, "de": [-5.2, 1.7, 2.6], "ate": [-3.4, 1.6, 1.3], "mira": [-0.4, 1.15, -2.5], "olha": {"kevin": [-2.2, 2.4]}, "quem": "kevin", "fala": "Bom dia especial!"},
-   {"tempo": 3.2, "de": [-0.95, 1.5, 0.9], "ate": [-0.6, 1.5, 0.7], "mira": "jogador", "olha": {"jogador": [-0.8, 1.4]}, "quem": "jogador", "fala": "Especial por quê?"},
-   {"tempo": 4.5, "de": [0.11, 1.5, 0.4], "ate": [-0.19, 1.5, -0.34], "mira": "kevin", "olha": {"kevin": [0.3, 1.4], "jogador": "kevin"}, "quem": "kevin", "fala": "Porque tem flor. Leva cinco buquês pro povo."},
-   {"tempo": 3.2, "de": [-1.05, 1.5, 0.9], "ate": [-0.6, 1.5, 0.7], "mira": "jogador", "olha": {"jogador": [-0.8, 1.4]}, "quem": "jogador", "fala": "E se já for de tarde?"},
-   {"tempo": 3.2, "de": [0.23, 1.5, 0.4], "ate": [-0.07, 1.5, -0.22], "mira": "kevin", "olha": {"kevin": [0.3, 1.4], "jogador": "kevin"}, "faz": {"kevin": "aponta"}, "quem": "kevin", "fala": "Então corre, parça."}
+   {"tempo": 3.2, "de": [-5.2, 1.7, 2.6], "ate": [-3.4, 1.6, 1.3], "mira": [-0.4, 1.15, -2.5], "olha": {"kevin": [-2.2, 2.4]}, "fala": "bom_dia_inicio_01"},
+   {"tempo": 3.2, "de": [-0.95, 1.5, 0.9], "ate": [-0.6, 1.5, 0.7], "mira": "jogador", "olha": {"jogador": [-0.8, 1.4]}, "fala": "bom_dia_inicio_02"},
+   {"tempo": 4.5, "de": [0.11, 1.5, 0.4], "ate": [-0.19, 1.5, -0.34], "mira": "kevin", "olha": {"kevin": [0.3, 1.4], "jogador": "kevin"}, "fala": "bom_dia_inicio_03"},
+   {"tempo": 3.2, "de": [-1.05, 1.5, 0.9], "ate": [-0.6, 1.5, 0.7], "mira": "jogador", "olha": {"jogador": [-0.8, 1.4]}, "fala": "bom_dia_inicio_04"},
+   {"tempo": 3.2, "de": [0.23, 1.5, 0.4], "ate": [-0.07, 1.5, -0.22], "mira": "kevin", "olha": {"kevin": [0.3, 1.4], "jogador": "kevin"}, "faz": {"kevin": "aponta"}, "fala": "bom_dia_inicio_05"}
   ]
  },
  "bom_dia_fim": {
@@ -344,10 +344,10 @@
    "jogador": {"em": [-1.2, -1.5], "olha": "kevin"}
   },
   "planos": [
-   {"tempo": 3.8, "de": [0.9, 1.5, 0.9], "ate": [0.6, 1.5, 0.7], "mira": "jogador", "olha": {"jogador": [0.8, 1.4]}, "quem": "jogador", "fala": "Entreguei todos. Uma moça chorou."},
-   {"tempo": 3.2, "de": [-0.23, 1.5, 0.4], "ate": [0.07, 1.5, -0.22], "mira": "kevin", "olha": {"kevin": [-0.3, 1.4], "jogador": "kevin"}, "quem": "kevin", "fala": "De emoção?"},
-   {"tempo": 3.2, "de": [1.0, 1.5, 0.9], "ate": [0.6, 1.5, 0.7], "mira": "jogador", "olha": {"jogador": [0.8, 1.4]}, "quem": "jogador", "fala": "De alergia."},
-   {"tempo": 3.7, "de": [-0.35, 1.5, 0.4], "ate": [-0.05, 1.5, -0.1], "mira": "kevin", "olha": {"kevin": [-0.3, 1.4], "jogador": "kevin"}, "quem": "kevin", "fala": "Bom dia especial pra ela também."}
+   {"tempo": 3.8, "de": [0.9, 1.5, 0.9], "ate": [0.6, 1.5, 0.7], "mira": "jogador", "olha": {"jogador": [0.8, 1.4]}, "fala": "bom_dia_fim_01"},
+   {"tempo": 3.2, "de": [-0.23, 1.5, 0.4], "ate": [0.07, 1.5, -0.22], "mira": "kevin", "olha": {"kevin": [-0.3, 1.4], "jogador": "kevin"}, "fala": "bom_dia_fim_02"},
+   {"tempo": 3.2, "de": [1.0, 1.5, 0.9], "ate": [0.6, 1.5, 0.7], "mira": "jogador", "olha": {"jogador": [0.8, 1.4]}, "fala": "bom_dia_fim_03"},
+   {"tempo": 3.7, "de": [-0.35, 1.5, 0.4], "ate": [-0.05, 1.5, -0.1], "mira": "kevin", "olha": {"kevin": [-0.3, 1.4], "jogador": "kevin"}, "fala": "bom_dia_fim_04"}
   ]
  },
  "role_inicio": {
@@ -359,10 +359,10 @@
    "mauro": {"em": [-2.8, -2.5], "olha": [0, 2]}
   },
   "planos": [
-   {"tempo": 3.7, "de": [5.2, 1.7, 2.6], "ate": [3.4, 1.6, 1.3], "mira": [0.4, 1.15, -2.5], "olha": {"jojo": [2.2, 2.4]}, "quem": "jojo", "fala": "Hoje é rolê. Todo mundo pronto?"},
-   {"tempo": 3.2, "de": [1.1, 1.5, 0.3], "ate": [1.4, 1.5, 0.0], "mira": "enzo", "olha": {"enzo": [1.3, 1.2]}, "quem": "enzo", "fala": "Eu trouxe cebola."},
-   {"tempo": 3.2, "de": [1.0, 1.5, 0.9], "ate": [0.6, 1.5, 0.7], "mira": "jogador", "olha": {"jogador": [0.8, 1.4]}, "quem": "jogador", "fala": "Quem dirige?"},
-   {"tempo": 3.4, "de": [-0.35, 1.5, 0.4], "ate": [-0.05, 1.5, -0.1], "mira": "jojo", "olha": {"jojo": [-0.3, 1.4], "jogador": "jojo"}, "faz": {"jojo": "aponta"}, "quem": "jojo", "fala": "Você. E ninguém volta cedo."}
+   {"tempo": 3.7, "de": [5.2, 1.7, 2.6], "ate": [3.4, 1.6, 1.3], "mira": [0.4, 1.15, -2.5], "olha": {"jojo": [2.2, 2.4]}, "fala": "role_inicio_01"},
+   {"tempo": 3.2, "de": [1.1, 1.5, 0.3], "ate": [1.4, 1.5, 0.0], "mira": "enzo", "olha": {"enzo": [1.3, 1.2]}, "fala": "role_inicio_02"},
+   {"tempo": 3.2, "de": [1.0, 1.5, 0.9], "ate": [0.6, 1.5, 0.7], "mira": "jogador", "olha": {"jogador": [0.8, 1.4]}, "fala": "role_inicio_03"},
+   {"tempo": 3.4, "de": [-0.35, 1.5, 0.4], "ate": [-0.05, 1.5, -0.1], "mira": "jojo", "olha": {"jojo": [-0.3, 1.4], "jogador": "jojo"}, "faz": {"jojo": "aponta"}, "fala": "role_inicio_04"}
   ]
  },
  "role_fim": {
@@ -374,18 +374,18 @@
    "mauro": {"em": [-2.8, -2.5], "olha": [0, 2]}
   },
   "planos": [
-   {"tempo": 4.5, "de": [5.2, 1.7, 2.6], "ate": [3.4, 1.6, 1.3], "mira": [0.4, 1.15, -2.5], "olha": {"jojo": [2.2, 2.4]}, "quem": "jojo", "fala": "Rolê completo. Amanhã ninguém levanta cedo."},
-   {"tempo": 3.2, "de": [0.95, 1.5, 0.9], "ate": [0.6, 1.5, 0.7], "mira": "jogador", "olha": {"jogador": [0.8, 1.4]}, "quem": "jogador", "fala": "Amanhã tem aula."},
-   {"tempo": 3.2, "de": [1.1, 1.5, 0.3], "ate": [1.4, 1.5, 0.0], "mira": "enzo", "olha": {"enzo": [1.3, 1.2]}, "quem": "enzo", "fala": "Então ninguém levanta."},
+   {"tempo": 4.5, "de": [5.2, 1.7, 2.6], "ate": [3.4, 1.6, 1.3], "mira": [0.4, 1.15, -2.5], "olha": {"jojo": [2.2, 2.4]}, "fala": "role_fim_01"},
+   {"tempo": 3.2, "de": [0.95, 1.5, 0.9], "ate": [0.6, 1.5, 0.7], "mira": "jogador", "olha": {"jogador": [0.8, 1.4]}, "fala": "role_fim_02"},
+   {"tempo": 3.2, "de": [1.1, 1.5, 0.3], "ate": [1.4, 1.5, 0.0], "mira": "enzo", "olha": {"enzo": [1.3, 1.2]}, "fala": "role_fim_03"},
    {"tempo": 4.2, "de": [0.2, 1.6, 3.2], "ate": [0.2, 2.4, 5.4], "mira": [0, 1.2, -2.4], "olha": {"jojo": [0, 6], "jogador": [0, 6], "enzo": [0, 6], "mauro": [0, 6]}, "faz": {"enzo": "danca", "mauro": "danca"}}
   ]
  },
- "hospital_velho_inicio": {"ancora": "hospital_velho_frente", "atores": {"jogador": {"em": [-0.25, 1.45], "olha": "danilo"}, "danilo": {"em": [0.94, -0.0], "olha": "jogador"}}, "planos": [{"tempo": 5.2, "de": [2.13, 1.55, -0.19], "ate": [1.96, 1.55, -0.07], "mira": "jogador", "olha": {"jogador": [0.94, 0.63], "danilo": "jogador"}, "quem": "jogador", "fala": "O endereço riscado no caderno é aqui. O hospital velho."}, {"tempo": 4.5, "de": [-0.21, 1.55, 2.65], "ate": [-0.12, 1.55, 2.47], "mira": "danilo", "olha": {"danilo": [0.37, 1.32], "jogador": "danilo"}, "quem": "danilo", "fala": "Fechado faz anos. E olha o cadeado: é novo."}, {"tempo": 4.1, "de": [2.13, 1.55, -0.19], "ate": [1.96, 1.55, -0.07], "mira": "jogador", "olha": {"jogador": [0.94, 0.63], "danilo": "jogador"}, "quem": "jogador", "fala": "Cadeado novo num prédio abandonado?"}, {"tempo": 5.1, "de": [-0.21, 1.55, 2.65], "ate": [-0.12, 1.55, 2.47], "mira": "danilo", "olha": {"danilo": [0.37, 1.32], "jogador": "danilo"}, "quem": "danilo", "fala": "Alguém não quer visita. Por isso mesmo a gente entra."}, {"tempo": 4.6, "de": [4.4, 1.9, 3.67], "ate": [3.33, 1.8, 3.29], "mira": [-2.57, 2.6, -5.42], "quem": "danilo", "voz": true, "fala": "Se ouvir passo lá dentro, não para pra olhar.", "luz": [-1.97, 3.2, -4.16, 1.8], "som": "luz"}]},
- "hospital_velho_fim": {"ancora": "hospital_velho_frente", "atores": {"jogador": {"em": [-0.25, 1.45], "olha": "danilo"}, "danilo": {"em": [0.94, -0.0], "olha": "jogador"}}, "planos": [{"tempo": 4.4, "de": [2.13, 1.55, -0.19], "ate": [1.96, 1.55, -0.07], "mira": "jogador", "olha": {"jogador": [0.94, 0.63], "danilo": "jogador"}, "quem": "jogador", "fala": "Ele gravou as regras. Com a própria voz."}, {"tempo": 4.7, "de": [-0.21, 1.55, 2.65], "ate": [-0.12, 1.55, 2.47], "mira": "danilo", "olha": {"danilo": [0.37, 1.32], "jogador": "danilo"}, "quem": "danilo", "fala": "Então o Souza esteve aí dentro. Ou ainda está."}, {"tempo": 4.5, "de": [4.4, 1.9, 3.67], "ate": [3.33, 1.8, 3.29], "mira": [-2.57, 2.6, -5.42], "quem": "jogador", "voz": true, "fala": "A estação velha. É lá que a pista continua."}]},
- "estacao_velha_inicio": {"ancora": "estacao_velha_frente", "atores": {"jogador": {"em": [-0.85, 1.2], "olha": "kevin"}, "kevin": {"em": [0.85, 0.4], "olha": "jogador"}}, "planos": [{"tempo": 4.8, "de": [-1.32, 1.55, 2.31], "ate": [-1.16, 1.55, 2.18], "mira": "kevin", "olha": {"kevin": [-0.24, 1.35], "jogador": "kevin"}, "quem": "kevin", "fala": "Esse trem não passa desde antes da gente nascer."}, {"tempo": 4.6, "de": [2.0, 1.55, 0.74], "ate": [1.8, 1.55, 0.78], "mira": "jogador", "olha": {"jogador": [0.58, 0.97], "kevin": "jogador"}, "quem": "jogador", "fala": "Mas o gravador falou do último trem. É aqui."}, {"tempo": 4.8, "de": [-1.32, 1.55, 2.31], "ate": [-1.16, 1.55, 2.18], "mira": "kevin", "olha": {"kevin": [-0.24, 1.35], "jogador": "kevin"}, "quem": "kevin", "fala": "Se ouvir apito, corre. Trem fantasma não freia.", "som": "apito"}]},
- "estacao_velha_fim": {"ancora": "estacao_velha_frente", "atores": {"jogador": {"em": [-0.85, 1.2], "olha": "kevin"}, "kevin": {"em": [0.85, 0.4], "olha": "jogador"}}, "planos": [{"tempo": 4.8, "de": [2.0, 1.55, 0.74], "ate": [1.8, 1.55, 0.78], "mira": "jogador", "olha": {"jogador": [0.58, 0.97], "kevin": "jogador"}, "quem": "jogador", "fala": "A mochila dele estava lá embaixo, na plataforma."}, {"tempo": 4.1, "de": [-1.32, 1.55, 2.31], "ate": [-1.16, 1.55, 2.18], "mira": "kevin", "olha": {"kevin": [-0.24, 1.35], "jogador": "kevin"}, "quem": "kevin", "fala": "E essa chave? Tem uma cruz gravada."}, {"tempo": 4.4, "de": [2.4, 1.9, 5.2], "ate": [1.6, 1.8, 4.4], "mira": [0, 2.6, -6], "quem": "kevin", "voz": true, "fala": "Cruz... só conheço um lugar cheio delas."}]},
- "cripta_inicio": {"ancora": "cripta_frente", "atores": {"jogador": {"em": [-1.18, 0.88], "olha": "alizum"}, "alizum": {"em": [0.68, 0.64], "olha": "jogador"}}, "planos": [{"tempo": 5.2, "de": [-1.97, 1.55, 1.79], "ate": [-1.78, 1.55, 1.71], "mira": "alizum", "olha": {"alizum": [-0.64, 1.21], "jogador": "alizum"}, "quem": "alizum", "fala": "A chave abre a capela. Eu sabia que esse dia ia chegar."}, {"tempo": 3.8, "de": [1.68, 1.55, 1.32], "ate": [1.47, 1.55, 1.3], "mira": "jogador", "olha": {"jogador": [0.25, 1.1], "alizum": "jogador"}, "quem": "jogador", "fala": "Você sabe o que tem lá embaixo?"}, {"tempo": 3.8, "de": [-1.97, 1.55, 1.79], "ate": [-1.78, 1.55, 1.71], "mira": "alizum", "olha": {"alizum": [-0.64, 1.21], "jogador": "alizum"}, "quem": "alizum", "fala": "Sei o que não tem: saída fácil."}]},
- "cripta_fim": {"ancora": "cripta_frente", "atores": {"jogador": {"em": [-1.18, 0.88], "olha": "alizum"}, "alizum": {"em": [0.68, 0.64], "olha": "jogador"}}, "planos": [{"tempo": 4.5, "de": [1.68, 1.55, 1.32], "ate": [1.47, 1.55, 1.3], "mira": "jogador", "olha": {"jogador": [0.25, 1.1], "alizum": "jogador"}, "quem": "jogador", "fala": "Sessenta e sete regras, riscadas na parede."}, {"tempo": 3.9, "de": [-1.97, 1.55, 1.79], "ate": [-1.78, 1.55, 1.71], "mira": "alizum", "olha": {"alizum": [-0.64, 1.21], "jogador": "alizum"}, "quem": "alizum", "fala": "E a última manda ir pro palanque."}, {"tempo": 5.1, "de": [0.68, 1.9, 5.69], "ate": [0.16, 1.8, 4.68], "mira": [1.85, 2.6, -5.71], "quem": "alizum", "voz": true, "fala": "O presidente vai falar. E a cidade inteira vai ouvir.", "som": "sino"}]},
- "palanque_inicio": {"ancora": "palanque_frente", "atores": {"jogador": {"em": [-0.85, 1.2], "olha": "jojo"}, "jojo": {"em": [0.85, 0.4], "olha": "jogador"}, "v1": {"modelo": "inspetor", "em": [-3.0, -1.6], "olha": [0, 3], "so": [3]}, "v2": {"modelo": "inspetor", "em": [0.2, -2.0], "olha": [0, 3], "so": [3]}, "v3": {"modelo": "inspetor", "em": [3.2, -1.4], "olha": [0, 3], "so": [3]}}, "planos": [{"tempo": 4.5, "de": [-1.32, 1.55, 2.31], "ate": [-1.16, 1.55, 2.18], "mira": "jojo", "olha": {"jojo": [-0.24, 1.35], "jogador": "jojo"}, "quem": "jojo", "fala": "Tá ouvindo? É a voz do Souza no microfone."}, {"tempo": 5.1, "de": [2.0, 1.55, 0.74], "ate": [1.8, 1.55, 0.78], "mira": "jogador", "olha": {"jogador": [0.58, 0.97], "jojo": "jogador"}, "quem": "jogador", "fala": "Regra quarenta e um, quarenta e dois... Ele não para."}, {"tempo": 4.3, "de": [-1.32, 1.55, 2.31], "ate": [-1.16, 1.55, 2.18], "mira": "jojo", "olha": {"jojo": [-0.24, 1.35], "jogador": "jojo"}, "quem": "jojo", "fala": "Tem inspetor em volta do palanque todo."}, {"tempo": 3.4, "de": [2.4, 1.9, 5.2], "ate": [1.6, 1.8, 4.4], "mira": [0, 2.6, -6], "quem": "jojo", "voz": true, "fala": "Derruba três e sobe lá.", "som": "golpe"}]},
- "palanque_fim": {"ancora": "palanque_frente", "atores": {"jogador": {"em": [-0.85, 1.2], "olha": "souza"}, "souza": {"em": [0.85, 0.4], "olha": "jogador"}}, "planos": [{"tempo": 4.9, "de": [-1.32, 1.55, 2.31], "ate": [-1.16, 1.55, 2.18], "mira": "souza", "olha": {"souza": [-0.24, 1.35], "jogador": "souza"}, "quem": "souza", "fala": "Onde eu estou? Por que todo mundo está me olhando?"}, {"tempo": 4.8, "de": [2.0, 1.55, 0.74], "ate": [1.8, 1.55, 0.78], "mira": "jogador", "olha": {"jogador": [0.58, 0.97], "souza": "jogador"}, "quem": "jogador", "fala": "Você sumiu, Souza. Faz dias que a gente procura."}, {"tempo": 4.5, "de": [-1.32, 1.55, 2.31], "ate": [-1.16, 1.55, 2.18], "mira": "souza", "olha": {"souza": [-0.24, 1.35], "jogador": "souza"}, "quem": "souza", "fala": "Eu lembro de um trem... e de um microfone."}, {"tempo": 4.3, "de": [2.4, 1.9, 5.2], "ate": [1.6, 1.8, 4.4], "mira": [0.0, 1.4, 1.0], "quem": "jogador", "voz": true, "fala": "Acabou. Bora pra casa, a turma inteira."}]}
+ "hospital_velho_inicio": {"ancora": "hospital_velho_frente", "atores": {"jogador": {"em": [-0.25, 1.45], "olha": "danilo"}, "danilo": {"em": [0.94, -0.0], "olha": "jogador"}}, "planos": [{"tempo": 5.2, "de": [2.13, 1.55, -0.19], "ate": [1.96, 1.55, -0.07], "mira": "jogador", "olha": {"jogador": [0.94, 0.63], "danilo": "jogador"}, "fala": "hospital_velho_inicio_01"}, {"tempo": 4.5, "de": [-0.21, 1.55, 2.65], "ate": [-0.12, 1.55, 2.47], "mira": "danilo", "olha": {"danilo": [0.37, 1.32], "jogador": "danilo"}, "fala": "hospital_velho_inicio_02"}, {"tempo": 4.1, "de": [2.13, 1.55, -0.19], "ate": [1.96, 1.55, -0.07], "mira": "jogador", "olha": {"jogador": [0.94, 0.63], "danilo": "jogador"}, "fala": "hospital_velho_inicio_03"}, {"tempo": 5.1, "de": [-0.21, 1.55, 2.65], "ate": [-0.12, 1.55, 2.47], "mira": "danilo", "olha": {"danilo": [0.37, 1.32], "jogador": "danilo"}, "fala": "hospital_velho_inicio_04"}, {"tempo": 4.6, "de": [4.4, 1.9, 3.67], "ate": [3.33, 1.8, 3.29], "mira": [-2.57, 2.6, -5.42], "voz": true, "fala": "hospital_velho_inicio_05", "luz": [-1.97, 3.2, -4.16, 1.8], "som": "luz"}]},
+ "hospital_velho_fim": {"ancora": "hospital_velho_frente", "atores": {"jogador": {"em": [-0.25, 1.45], "olha": "danilo"}, "danilo": {"em": [0.94, -0.0], "olha": "jogador"}}, "planos": [{"tempo": 4.4, "de": [2.13, 1.55, -0.19], "ate": [1.96, 1.55, -0.07], "mira": "jogador", "olha": {"jogador": [0.94, 0.63], "danilo": "jogador"}, "fala": "hospital_velho_fim_01"}, {"tempo": 4.7, "de": [-0.21, 1.55, 2.65], "ate": [-0.12, 1.55, 2.47], "mira": "danilo", "olha": {"danilo": [0.37, 1.32], "jogador": "danilo"}, "fala": "hospital_velho_fim_02"}, {"tempo": 4.5, "de": [4.4, 1.9, 3.67], "ate": [3.33, 1.8, 3.29], "mira": [-2.57, 2.6, -5.42], "voz": true, "fala": "hospital_velho_fim_03"}]},
+ "estacao_velha_inicio": {"ancora": "estacao_velha_frente", "atores": {"jogador": {"em": [-0.85, 1.2], "olha": "kevin"}, "kevin": {"em": [0.85, 0.4], "olha": "jogador"}}, "planos": [{"tempo": 4.8, "de": [-1.32, 1.55, 2.31], "ate": [-1.16, 1.55, 2.18], "mira": "kevin", "olha": {"kevin": [-0.24, 1.35], "jogador": "kevin"}, "fala": "estacao_velha_inicio_01"}, {"tempo": 4.6, "de": [2.0, 1.55, 0.74], "ate": [1.8, 1.55, 0.78], "mira": "jogador", "olha": {"jogador": [0.58, 0.97], "kevin": "jogador"}, "fala": "estacao_velha_inicio_02"}, {"tempo": 4.8, "de": [-1.32, 1.55, 2.31], "ate": [-1.16, 1.55, 2.18], "mira": "kevin", "olha": {"kevin": [-0.24, 1.35], "jogador": "kevin"}, "fala": "estacao_velha_inicio_03", "som": "apito"}]},
+ "estacao_velha_fim": {"ancora": "estacao_velha_frente", "atores": {"jogador": {"em": [-0.85, 1.2], "olha": "kevin"}, "kevin": {"em": [0.85, 0.4], "olha": "jogador"}}, "planos": [{"tempo": 4.8, "de": [2.0, 1.55, 0.74], "ate": [1.8, 1.55, 0.78], "mira": "jogador", "olha": {"jogador": [0.58, 0.97], "kevin": "jogador"}, "fala": "estacao_velha_fim_01"}, {"tempo": 4.1, "de": [-1.32, 1.55, 2.31], "ate": [-1.16, 1.55, 2.18], "mira": "kevin", "olha": {"kevin": [-0.24, 1.35], "jogador": "kevin"}, "fala": "estacao_velha_fim_02"}, {"tempo": 4.4, "de": [2.4, 1.9, 5.2], "ate": [1.6, 1.8, 4.4], "mira": [0, 2.6, -6], "voz": true, "fala": "estacao_velha_fim_03"}]},
+ "cripta_inicio": {"ancora": "cripta_frente", "atores": {"jogador": {"em": [-1.18, 0.88], "olha": "alizum"}, "alizum": {"em": [0.68, 0.64], "olha": "jogador"}}, "planos": [{"tempo": 5.2, "de": [-1.97, 1.55, 1.79], "ate": [-1.78, 1.55, 1.71], "mira": "alizum", "olha": {"alizum": [-0.64, 1.21], "jogador": "alizum"}, "fala": "cripta_inicio_01"}, {"tempo": 3.8, "de": [1.68, 1.55, 1.32], "ate": [1.47, 1.55, 1.3], "mira": "jogador", "olha": {"jogador": [0.25, 1.1], "alizum": "jogador"}, "fala": "cripta_inicio_02"}, {"tempo": 3.8, "de": [-1.97, 1.55, 1.79], "ate": [-1.78, 1.55, 1.71], "mira": "alizum", "olha": {"alizum": [-0.64, 1.21], "jogador": "alizum"}, "fala": "cripta_inicio_03"}]},
+ "cripta_fim": {"ancora": "cripta_frente", "atores": {"jogador": {"em": [-1.18, 0.88], "olha": "alizum"}, "alizum": {"em": [0.68, 0.64], "olha": "jogador"}}, "planos": [{"tempo": 4.5, "de": [1.68, 1.55, 1.32], "ate": [1.47, 1.55, 1.3], "mira": "jogador", "olha": {"jogador": [0.25, 1.1], "alizum": "jogador"}, "fala": "cripta_fim_01"}, {"tempo": 3.9, "de": [-1.97, 1.55, 1.79], "ate": [-1.78, 1.55, 1.71], "mira": "alizum", "olha": {"alizum": [-0.64, 1.21], "jogador": "alizum"}, "fala": "cripta_fim_02"}, {"tempo": 5.1, "de": [0.68, 1.9, 5.69], "ate": [0.16, 1.8, 4.68], "mira": [1.85, 2.6, -5.71], "voz": true, "fala": "cripta_fim_03", "som": "sino"}]},
+ "palanque_inicio": {"ancora": "palanque_frente", "atores": {"jogador": {"em": [-0.85, 1.2], "olha": "jojo"}, "jojo": {"em": [0.85, 0.4], "olha": "jogador"}, "v1": {"modelo": "inspetor", "em": [-3.0, -1.6], "olha": [0, 3], "so": [3]}, "v2": {"modelo": "inspetor", "em": [0.2, -2.0], "olha": [0, 3], "so": [3]}, "v3": {"modelo": "inspetor", "em": [3.2, -1.4], "olha": [0, 3], "so": [3]}}, "planos": [{"tempo": 4.5, "de": [-1.32, 1.55, 2.31], "ate": [-1.16, 1.55, 2.18], "mira": "jojo", "olha": {"jojo": [-0.24, 1.35], "jogador": "jojo"}, "fala": "palanque_inicio_01"}, {"tempo": 5.1, "de": [2.0, 1.55, 0.74], "ate": [1.8, 1.55, 0.78], "mira": "jogador", "olha": {"jogador": [0.58, 0.97], "jojo": "jogador"}, "fala": "palanque_inicio_02"}, {"tempo": 4.3, "de": [-1.32, 1.55, 2.31], "ate": [-1.16, 1.55, 2.18], "mira": "jojo", "olha": {"jojo": [-0.24, 1.35], "jogador": "jojo"}, "fala": "palanque_inicio_03"}, {"tempo": 3.4, "de": [2.4, 1.9, 5.2], "ate": [1.6, 1.8, 4.4], "mira": [0, 2.6, -6], "voz": true, "fala": "palanque_inicio_04", "som": "golpe"}]},
+ "palanque_fim": {"ancora": "palanque_frente", "atores": {"jogador": {"em": [-0.85, 1.2], "olha": "souza"}, "souza": {"em": [0.85, 0.4], "olha": "jogador"}}, "planos": [{"tempo": 4.9, "de": [-1.32, 1.55, 2.31], "ate": [-1.16, 1.55, 2.18], "mira": "souza", "olha": {"souza": [-0.24, 1.35], "jogador": "souza"}, "fala": "palanque_fim_01"}, {"tempo": 4.8, "de": [2.0, 1.55, 0.74], "ate": [1.8, 1.55, 0.78], "mira": "jogador", "olha": {"jogador": [0.58, 0.97], "souza": "jogador"}, "fala": "palanque_fim_02"}, {"tempo": 4.5, "de": [-1.32, 1.55, 2.31], "ate": [-1.16, 1.55, 2.18], "mira": "souza", "olha": {"souza": [-0.24, 1.35], "jogador": "souza"}, "fala": "palanque_fim_03"}, {"tempo": 4.3, "de": [2.4, 1.9, 5.2], "ate": [1.6, 1.8, 4.4], "mira": [0.0, 1.4, 1.0], "voz": true, "fala": "palanque_fim_04"}]}
 }

@@ -31,7 +31,7 @@ func jogar() -> void:
 		var previsto := 0.0
 		var ruim: Array[String] = []
 		for k in planos.size():
-			previsto += planos[k].tempo
+			previsto += jogo.cena.dura(planos[k])  # a voz pode esticar o plano
 			if planos[k].has("fala") and planos[k].tempo < 1.2 + planos[k].fala.length() / 17.0:
 				ruim.append("plano %d curto para ler" % k)
 		var levou := 0.0

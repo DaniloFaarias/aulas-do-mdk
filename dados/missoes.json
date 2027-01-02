@@ -8,10 +8,10 @@
   "convite": "O Souza sumiu. A última mensagem dele veio do colégio.",
   "passos": [
    {"tipo": "chegar", "alvo": "entrada", "texto": "Entre no colégio. A porta da frente está aberta."},
-   {"tipo": "usar", "alvo": "disjuntor", "texto": "Está tudo apagado. Ligue o disjuntor na manutenção, nos fundos.", "verbo": "ligar", "fala": "A luz voltou. E alguém ouviu."},
-   {"tipo": "usar", "alvo": "caderno", "texto": "Procure o caderno do Souza na biblioteca, do outro lado do corredor.", "verbo": "pegar", "fala": "67. Sessenta e sete vezes em cada página."},
+   {"tipo": "usar", "alvo": "disjuntor", "texto": "Está tudo apagado. Ligue o disjuntor na manutenção, nos fundos.", "verbo": "ligar", "fala": "primeira_noite_passo_01"},
+   {"tipo": "usar", "alvo": "caderno", "texto": "Procure o caderno do Souza na biblioteca, do outro lado do corredor.", "verbo": "pegar", "fala": "primeira_noite_passo_02"},
    {"tipo": "dirigir", "alvo": "qualquer", "texto": "Saia do colégio e pegue qualquer carro."},
-   {"tipo": "chegar", "alvo": "praca", "texto": "Leve o caderno até a praça.", "fala": "O palanque está vazio. Mas o microfone está ligado."}
+   {"tipo": "chegar", "alvo": "praca", "texto": "Leve o caderno até a praça.", "fala": "primeira_noite_passo_03"}
   ]
  },
  "capacete": {
@@ -21,9 +21,9 @@
   "inicio": "oficina",
   "convite": "Parça, cadê meu capacete? Alguém pegou achando que é dele.",
   "passos": [
-   {"tipo": "chegar", "alvo": "campo", "texto": "Procure no campo da várzea.", "fala": "No campo só tinha uma bola murcha."},
-   {"tipo": "chegar", "alvo": "fliperama", "texto": "Pergunte no fliperama.", "fala": "Disseram que viram perto do lago."},
-   {"tipo": "chegar", "alvo": "lago", "texto": "Procure na beira do lago.", "fala": "Achou! Estava servindo de vaso de planta."},
+   {"tipo": "chegar", "alvo": "campo", "texto": "Procure no campo da várzea.", "fala": "capacete_passo_01"},
+   {"tipo": "chegar", "alvo": "fliperama", "texto": "Pergunte no fliperama.", "fala": "capacete_passo_02"},
+   {"tipo": "chegar", "alvo": "lago", "texto": "Procure na beira do lago.", "fala": "capacete_passo_03"},
    {"tipo": "chegar", "alvo": "oficina", "texto": "Devolva para o Kevin."}
   ]
  },
@@ -34,7 +34,7 @@
   "inicio": "mercado",
   "convite": "Vou fazer um bolo de cebola. Pega seis pra mim, e sem chorar.",
   "passos": [
-   {"tipo": "coletar", "alvo": "cebolas", "quantos": 6, "onde": ["cebola_1", "cebola_2", "cebola_3", "cebola_4", "cebola_5", "cebola_6"], "tempo": 150, "texto": "Pegue as cebolas espalhadas pelo centro.", "fala": "Seis cebolas. O bolo ficou pronto e ninguém pediu o segundo pedaço."},
+   {"tipo": "coletar", "alvo": "cebolas", "quantos": 6, "onde": ["cebola_1", "cebola_2", "cebola_3", "cebola_4", "cebola_5", "cebola_6"], "tempo": 150, "texto": "Pegue as cebolas espalhadas pelo centro.", "fala": "cebola_passo_01"},
    {"tipo": "chegar", "alvo": "mercado", "texto": "Leve as cebolas de volta."}
   ]
  },
@@ -46,7 +46,7 @@
   "convite": "Regra nova: chegar no Atacadão em 67 segundos. Quem não chegar, votou contra.",
   "passos": [
    {"tipo": "dirigir", "alvo": "qualquer", "texto": "Pegue um carro."},
-   {"tipo": "chegar", "alvo": "atacadao", "tempo": 67, "texto": "Chegue ao Atacadão em 67 segundos.", "fala": "Sessenta e sete segundos. A regra continua não fazendo sentido."}
+   {"tipo": "chegar", "alvo": "atacadao", "tempo": 67, "texto": "Chegue ao Atacadão em 67 segundos.", "fala": "regra67_passo_01"}
   ]
  },
  "procedimento": {
@@ -56,9 +56,9 @@
   "inicio": "esquina",
   "convite": "Rapazes, vocês já sabem qual o procedimento. Ninguém sabe, mas vai.",
   "passos": [
-   {"tipo": "chegar", "alvo": "beco", "texto": "Passo 1: vá até o outro lado da quadra e finja que sabe o que está fazendo.", "tempo": 130, "fala": "Convincente."},
-   {"tipo": "chegar", "alvo": "cruzamento", "texto": "Passo 2: vá até a esquina da quadra de esportes.", "mesmo_tempo": true, "pede": "olhar", "falta": "Passo 2: na esquina da quadra, olhe bem para os dois lados. Gire a câmera.", "fala": "Ninguém viu."},
-   {"tipo": "chegar", "alvo": "calcada_campo", "texto": "Passo 3: agora sim.", "mesmo_tempo": true, "pede": "agachado", "falta": "Passo 3: chegue ao fliperama a pé e agachado, como quem tem calça larga.", "fala": "Encolheu, mas serviu."},
+   {"tipo": "chegar", "alvo": "beco", "texto": "Passo 1: vá até o outro lado da quadra e finja que sabe o que está fazendo.", "tempo": 130, "fala": "procedimento_passo_01"},
+   {"tipo": "chegar", "alvo": "cruzamento", "texto": "Passo 2: vá até a esquina da quadra de esportes.", "mesmo_tempo": true, "pede": "olhar", "falta": "Passo 2: na esquina da quadra, olhe bem para os dois lados. Gire a câmera.", "fala": "procedimento_passo_02"},
+   {"tipo": "chegar", "alvo": "calcada_campo", "texto": "Passo 3: agora sim.", "mesmo_tempo": true, "pede": "agachado", "falta": "Passo 3: chegue ao fliperama a pé e agachado, como quem tem calça larga.", "fala": "procedimento_passo_03"},
    {"tipo": "chegar", "alvo": "esquina", "texto": "Passo 4: volte e não comente com ninguém.", "mesmo_tempo": true}
   ]
  },
@@ -69,7 +69,7 @@
   "inicio": "mata",
   "convite": "A Liga da Justiça come um pernilongo por dia, no mínimo. Pega cinco na mata.",
   "passos": [
-   {"tipo": "coletar", "alvo": "pernilongos", "quantos": 5, "tempo": 100, "texto": "Pegue os pernilongos da mata.", "onde": ["pernilongo_1", "pernilongo_2", "pernilongo_3", "pernilongo_4", "pernilongo_5"], "fala": "Cinco. Ela já está lambendo as patas."},
+   {"tipo": "coletar", "alvo": "pernilongos", "quantos": 5, "tempo": 100, "texto": "Pegue os pernilongos da mata.", "onde": ["pernilongo_1", "pernilongo_2", "pernilongo_3", "pernilongo_4", "pernilongo_5"], "fala": "liga_passo_01"},
    {"tipo": "chegar", "alvo": "mata", "texto": "Leve o jantar para o Dias."}
   ]
  },
@@ -80,7 +80,7 @@
   "inicio": "roda",
   "convite": "Abre a roda! Aperta a direção que aparecer, no tempo.",
   "passos": [
-   {"tipo": "dancar", "alvo": "roda", "quantos": 14, "acertos": 10, "texto": "Aperte a direção que aparecer antes de o anel fechar.", "fala": "A praça inteira aplaudiu."}
+   {"tipo": "dancar", "alvo": "roda", "quantos": 14, "acertos": 10, "texto": "Aperte a direção que aparecer antes de o anel fechar.", "fala": "roda_de_break_passo_01"}
   ]
  },
  "plantao": {
@@ -91,12 +91,12 @@
   "convite": "São três pacientes. Busca de carro e traz para o hospital.",
   "passos": [
    {"tipo": "dirigir", "alvo": "qualquer", "texto": "Pegue um carro com lugar para o paciente."},
-   {"tipo": "buscar", "alvo": "paciente_1", "quem": "gente_4", "texto": "Busque o primeiro paciente no Centro e pare do lado dele.", "fala": "Eu só espirrei.", "tempo": 240},
-   {"tipo": "chegar", "alvo": "pronto_socorro", "texto": "Leve o paciente ao Hospital Santa Aurora.", "mesmo_tempo": true, "pede": "passageiro", "falta": "O paciente ficou no carro. Volte para ele e siga para o hospital.", "fala": "Um. O Jojo nem levantou a cabeça."},
-   {"tipo": "buscar", "alvo": "paciente_2", "quem": "gente_9", "texto": "Agora o segundo, na Rua do Fliperama.", "fala": "Moço, é aqui que marca?", "mesmo_tempo": true},
-   {"tipo": "chegar", "alvo": "pronto_socorro", "texto": "Leve o paciente ao Hospital Santa Aurora.", "mesmo_tempo": true, "pede": "passageiro", "falta": "O paciente ficou no carro. Volte para ele e siga para o hospital.", "fala": "Dois. Esse já queria ir embora."},
-   {"tipo": "buscar", "alvo": "paciente_3", "quem": "gente_2", "texto": "Falta um, no Distrito Industrial.", "fala": "Dirige devagar, que eu enjoo.", "mesmo_tempo": true},
-   {"tipo": "chegar", "alvo": "pronto_socorro", "texto": "Leve o paciente ao Hospital Santa Aurora.", "mesmo_tempo": true, "pede": "passageiro", "falta": "O paciente ficou no carro. Volte para ele e siga para o hospital.", "fala": "Três curados."}
+   {"tipo": "buscar", "alvo": "paciente_1", "quem": "gente_4", "texto": "Busque o primeiro paciente no Centro e pare do lado dele.", "fala": "plantao_passo_01", "tempo": 240},
+   {"tipo": "chegar", "alvo": "pronto_socorro", "texto": "Leve o paciente ao Hospital Santa Aurora.", "mesmo_tempo": true, "pede": "passageiro", "falta": "O paciente ficou no carro. Volte para ele e siga para o hospital.", "fala": "plantao_passo_02"},
+   {"tipo": "buscar", "alvo": "paciente_2", "quem": "gente_9", "texto": "Agora o segundo, na Rua do Fliperama.", "fala": "plantao_passo_03", "mesmo_tempo": true},
+   {"tipo": "chegar", "alvo": "pronto_socorro", "texto": "Leve o paciente ao Hospital Santa Aurora.", "mesmo_tempo": true, "pede": "passageiro", "falta": "O paciente ficou no carro. Volte para ele e siga para o hospital.", "fala": "plantao_passo_04"},
+   {"tipo": "buscar", "alvo": "paciente_3", "quem": "gente_2", "texto": "Falta um, no Distrito Industrial.", "fala": "plantao_passo_05", "mesmo_tempo": true},
+   {"tipo": "chegar", "alvo": "pronto_socorro", "texto": "Leve o paciente ao Hospital Santa Aurora.", "mesmo_tempo": true, "pede": "passageiro", "falta": "O paciente ficou no carro. Volte para ele e siga para o hospital.", "fala": "plantao_passo_06"}
   ]
  },
  "forca_maior": {
@@ -107,7 +107,7 @@
   "so_a_noite": true,
   "convite": "Tem presença ruim na cidade. Derrube três inspetores: no soco, no poder, no carro ou no exorcismo.",
   "passos": [
-   {"tipo": "derrubar", "alvo": "inspetores", "quantos": 3, "texto": "Derrube os inspetores, do jeito que der.", "fala": "A presença sumiu."},
+   {"tipo": "derrubar", "alvo": "inspetores", "quantos": 3, "texto": "Derrube os inspetores, do jeito que der.", "fala": "forca_maior_passo_01"},
    {"tipo": "chegar", "alvo": "cemiterio", "texto": "Volte ao cemitério e avise o Alizum."}
   ]
  },
@@ -118,7 +118,7 @@
   "inicio": "fliperama",
   "convite": "Tem oito cartuchos escondidos pela cidade. É bão pegar todos.",
   "passos": [
-   {"tipo": "coletar", "alvo": "cartuchos", "quantos": 8, "escondido": true, "texto": "Ache os cartuchos.", "onde": ["cartucho_1", "cartucho_2", "cartucho_3", "cartucho_4", "cartucho_5", "cartucho_6", "cartucho_7", "cartucho_8"], "fala": "Cem por cento."},
+   {"tipo": "coletar", "alvo": "cartuchos", "quantos": 8, "escondido": true, "texto": "Ache os cartuchos.", "onde": ["cartucho_1", "cartucho_2", "cartucho_3", "cartucho_4", "cartucho_5", "cartucho_6", "cartucho_7", "cartucho_8"], "fala": "conquista_passo_01"},
    {"tipo": "chegar", "alvo": "fliperama", "texto": "Leve os cartuchos ao fliperama."}
   ]
  },
@@ -129,7 +129,7 @@
   "inicio": "lan",
   "convite": "Caiu o sistema da cidade. Quatro terminais para religar, e eu tô bravo.",
   "passos": [
-   {"tipo": "coletar", "alvo": "terminais", "quantos": 4, "tempo": 175, "texto": "Religue os terminais.", "onde": ["terminal_1", "terminal_2", "terminal_3", "terminal_4"], "fala": "Sistema no ar. Era só tirar da tomada e colocar de novo."},
+   {"tipo": "coletar", "alvo": "terminais", "quantos": 4, "tempo": 175, "texto": "Religue os terminais.", "onde": ["terminal_1", "terminal_2", "terminal_3", "terminal_4"], "fala": "sistema_passo_01"},
    {"tipo": "chegar", "alvo": "lan", "texto": "Volte e avise o Danilo."}
   ]
  },
@@ -140,7 +140,7 @@
   "inicio": "adega",
   "convite": "Bom dia especial! Leve um buquê para cinco pessoas antes que vire boa tarde.",
   "passos": [
-   {"tipo": "coletar", "alvo": "buques", "quantos": 5, "tempo": 150, "texto": "Entregue os buquês.", "onde": ["buque_1", "buque_2", "buque_3", "buque_4", "buque_5"], "fala": "Cinco buquês entregues."},
+   {"tipo": "coletar", "alvo": "buques", "quantos": 5, "tempo": 150, "texto": "Entregue os buquês.", "onde": ["buque_1", "buque_2", "buque_3", "buque_4", "buque_5"], "fala": "bom_dia_passo_01"},
    {"tipo": "chegar", "alvo": "adega", "texto": "Volte para a adega."}
   ]
  },
@@ -151,8 +151,8 @@
   "inicio": "dormitorio",
   "convite": "Hoje é rolê. Chame a turma com G e encha um carro com pelo menos quatro.",
   "passos": [
-   {"tipo": "chegar", "alvo": "fliperama_rua", "texto": "Leve a turma ao fliperama.", "pede": "turma", "falta": "Precisa de quatro no mesmo carro. Chame a turma com G e entre num carro de quatro lugares.", "fala": "O Souza perdeu e disse que ganhou."},
-   {"tipo": "chegar", "alvo": "lago_rua", "texto": "Agora, foto no lago.", "pede": "turma", "falta": "Precisa de quatro no mesmo carro. Chame a turma com G e entre num carro de quatro lugares.", "foto": true, "fala": "Ninguém saiu bem na foto."},
+   {"tipo": "chegar", "alvo": "fliperama_rua", "texto": "Leve a turma ao fliperama.", "pede": "turma", "falta": "Precisa de quatro no mesmo carro. Chame a turma com G e entre num carro de quatro lugares.", "fala": "role_passo_01"},
+   {"tipo": "chegar", "alvo": "lago_rua", "texto": "Agora, foto no lago.", "pede": "turma", "falta": "Precisa de quatro no mesmo carro. Chame a turma com G e entre num carro de quatro lugares.", "foto": true, "fala": "role_passo_02"},
    {"tipo": "chegar", "alvo": "portao_colegio", "texto": "Deixe todo mundo no colégio.", "pede": "turma", "falta": "Precisa de quatro no mesmo carro. Chame a turma com G e entre num carro de quatro lugares."}
   ]
  },
@@ -166,9 +166,9 @@
   "historia": true,
   "convite": "No caderno do Souza tem um endereço riscado: o hospital velho da Vila da Cebola.",
   "passos": [
-   {"tipo": "usar", "alvo": "pista_hospital_2", "verbo": "ler a ficha", "texto": "Entre no hospital velho e ache a ficha do Souza no térreo. A porta é trancada: o Danilo hackeia, o Negueba arromba ou o Dias entra voando pela janela de cima.", "fala": "Internado: Souza. Leito 67. Data de entrada: amanhã."},
-   {"tipo": "usar", "alvo": "pista_hospital", "verbo": "ouvir o gravador", "texto": "Tem um gravador ligado no andar de cima.", "fala": "É a voz do Souza: \"Regra um: ninguém sai da estação depois que o último trem passa.\""},
-   {"tipo": "chegar", "alvo": "hospital_velho_frente", "texto": "Saia do hospital antes que o inspetor ache você.", "fala": "A estação velha. É lá que a pista continua."}
+   {"tipo": "usar", "alvo": "pista_hospital_2", "verbo": "ler a ficha", "texto": "Entre no hospital velho e ache a ficha do Souza no térreo. A porta é trancada: o Danilo hackeia, o Negueba arromba ou o Dias entra voando pela janela de cima.", "fala": "hospital_velho_passo_01"},
+   {"tipo": "usar", "alvo": "pista_hospital", "verbo": "ouvir o gravador", "texto": "Tem um gravador ligado no andar de cima.", "fala": "hospital_velho_passo_02"},
+   {"tipo": "chegar", "alvo": "hospital_velho_frente", "texto": "Saia do hospital antes que o inspetor ache você.", "fala": "hospital_velho_passo_03"}
   ]
  },
  "estacao_velha": {
@@ -181,9 +181,9 @@
   "historia": true,
   "convite": "O gravador falava da estação velha. Ninguém pega trem lá há vinte anos.",
   "passos": [
-   {"tipo": "usar", "alvo": "pista_estacao_2", "verbo": "pegar o bilhete", "texto": "Procure no saguão da estação velha.", "fala": "Um bilhete só de ida, carimbado 67. Atrás, a letra do Souza: \"desce\"."},
-   {"tipo": "usar", "alvo": "pista_estacao", "verbo": "abrir a mochila", "texto": "Desça pelo alçapão e siga o túnel até a plataforma lá de baixo.", "fala": "A mochila do Souza. Dentro, uma chave com uma cruz gravada."},
-   {"tipo": "chegar", "alvo": "estacao_velha_frente", "texto": "Volte para a rua.", "fala": "Uma cruz na chave. O cemitério."}
+   {"tipo": "usar", "alvo": "pista_estacao_2", "verbo": "pegar o bilhete", "texto": "Procure no saguão da estação velha.", "fala": "estacao_velha_passo_01"},
+   {"tipo": "usar", "alvo": "pista_estacao", "verbo": "abrir a mochila", "texto": "Desça pelo alçapão e siga o túnel até a plataforma lá de baixo.", "fala": "estacao_velha_passo_02"},
+   {"tipo": "chegar", "alvo": "estacao_velha_frente", "texto": "Volte para a rua.", "fala": "estacao_velha_passo_03"}
   ]
  },
  "cripta": {
@@ -196,8 +196,8 @@
   "historia": true,
   "convite": "A chave da mochila abre a capela do cemitério. O Alizum não gostou nada disso.",
   "passos": [
-   {"tipo": "usar", "alvo": "pista_cemiterio", "verbo": "ler a parede", "texto": "Entre na capela, desça pelo alçapão e vá até o fundo da cripta.", "fala": "A parede toda riscada. Sessenta e sete regras. A última diz: \"o presidente fala no palanque\"."},
-   {"tipo": "chegar", "alvo": "cripta_frente", "texto": "Saia da cripta.", "fala": "O palanque da praça. É lá que ele está."}
+   {"tipo": "usar", "alvo": "pista_cemiterio", "verbo": "ler a parede", "texto": "Entre na capela, desça pelo alçapão e vá até o fundo da cripta.", "fala": "cripta_passo_01"},
+   {"tipo": "chegar", "alvo": "cripta_frente", "texto": "Saia da cripta.", "fala": "cripta_passo_02"}
   ]
  },
  "palanque": {
@@ -210,8 +210,8 @@
   "historia": true,
   "convite": "O Souza está no palanque, no microfone, falando regra atrás de regra. Vamos trazer ele de volta.",
   "passos": [
-   {"tipo": "derrubar", "alvo": "inspetores", "quantos": 3, "texto": "Os inspetores cercam o palanque. Derrube três, do jeito que der.", "fala": "Caminho livre até o palanque."},
-   {"tipo": "usar", "alvo": "microfone", "verbo": "desligar o microfone", "texto": "Suba no palanque e desligue o microfone.", "fala": "O som parou. O Souza piscou, como quem acorda."}
+   {"tipo": "derrubar", "alvo": "inspetores", "quantos": 3, "texto": "Os inspetores cercam o palanque. Derrube três, do jeito que der.", "fala": "palanque_passo_01"},
+   {"tipo": "usar", "alvo": "microfone", "verbo": "desligar o microfone", "texto": "Suba no palanque e desligue o microfone.", "fala": "palanque_passo_02"}
   ]
  }
 }
