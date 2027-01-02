@@ -218,7 +218,8 @@ func _pacote() -> Dictionary:
 	var j := jogo.jogador
 	var d := {"id": j.id, "p": j.global_position, "r": j.rotation.y, "v": Vector2(j.get_real_velocity().x, j.get_real_velocity().z).length(),
 		"a": j.acao, "k": clampf(j._t / j._dura, 0.0, 1.0), "m": j.comando.mover, "h": j.vida,
-		"o": j.comando.olhar, "b": j.barulho, "g": j.comando.agachar, "l": j.lanterna.visible, "i": j.efeitos.tem("invisivel") or j.em_cena, "n": j.efeitos.tem("passinho")}
+		"o": j.comando.olhar, "b": j.barulho, "g": j.comando.agachar, "l": j.lanterna.visible, "i": j.efeitos.tem("invisivel") or j.em_cena, "n": j.efeitos.tem("passinho"),
+		"j": (2 if j.mochila.ligada else 1) if j.mochila else 0}
 	if j.carro:
 		var c := j.carro
 		d["c"] = {"chave": c.get_instance_id(), "tipo": c.tipo, "cor": c.cor, "t": c.global_transform, "vel": c.velocidade,
@@ -273,6 +274,14 @@ func _seguir(peer: int, dt: float) -> void:
 	b.barulho = float(d.get("b", 0.0))
 	if d.get("i", false):
 		b.efeitos.por("invisivel", 0.3)
+	var jato := int(d.get("j", 0))  # o jetpack: 1 nas costas, 2 voando
+	if jato > 0 and not b.mochila:
+		b.pegar_mochila()
+	elif jato == 0 and b.mochila:
+		b.largar_mochila()
+	if b.mochila:
+		b.mochila.ligada = jato == 2
+	b._fora = 0.2 if jato == 2 else 0.0
 	if d.get("n", false):
 		b.efeitos.por("passinho", 0.3)
 	if not d.has("c"):
@@ -409,6 +418,12 @@ func _mandou_fazer(o_que: String, n: int) -> void:
 		"inspetor":
 			if mundo.inspetores.has(n):
 				mundo.inspetores[n].i.derrubar(6.0, Vector3.FORWARD)
+		"jato":  # 1 põe o jetpack e acende, 0 tira
+			if n == 1:
+				j.pegar_mochila()
+				j.mochila.ligar()
+			else:
+				j.largar_mochila()
 		"menu":
 			jogo.tela.abrir_mapa(n == 1)
 

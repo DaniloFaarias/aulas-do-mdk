@@ -1,22 +1,22 @@
 class_name Mochila
 extends Node3D
 ## A mochila a jato nas costas de quem pegou. Liga e desliga pelo Comando (jato, ou pular no ar); ligada,
-## quem a usa paira, sobe com subir e desce com subir negativo. Gasta combustível voando e enche de novo no chão.
+## quem a usa paira, sobe com subir e desce com subir negativo. Não gasta combustível, como nos jogos de 2004:
+## voa quanto quiser, com uma pistola na mão se quiser, e tira quando cansar (E).
 ## O voo em si fica em Personagem._jato, junto dos outros jeitos de andar. Os números estão em dados/aeronaves.json.
 
 var dono: Personagem
-var combustivel := 100.0     ## de 0 a 100
 var ligada := false
-var sobe := 7.0
-var desce := 6.0
-var anda := 11.0
-var _gasto := 7.0            ## por segundo, voando
-var _recarga := 25.0         ## por segundo, parado no chão
+var sobe := 8.0
+var desce := 8.0
+var anda := 16.0
+var arranca := 10.0          ## m/s por segundo para ganhar velocidade; para soltar, freia: o corpo escorrega no ar
+var freia := 6.0
+var teto := 200.0            ## metros acima do mar: dali não sobe mais
+var _segura := 0.0           ## há quanto tempo se segura o subir com os pés no chão
 var _pousado := 0.0
 var _chamas: Array[Node3D] = []
 var _som: AudioStreamPlayer3D
-var _barra: Control
-var _cheio: ColorRect
 
 func _ready() -> void:
 	Aeronave.carregar_modelos()
@@ -24,14 +24,13 @@ func _ready() -> void:
 	sobe = float(d.sobe)
 	desce = float(d.desce)
 	anda = float(d.anda)
-	_gasto = 100.0 / float(d.combustivel)
-	_recarga = 100.0 * float(d.recarga)
+	arranca = float(d.arranca)
+	freia = float(d.freia)
+	teto = float(d.teto)
 	position = Vector3(0, 1.22, 0.2)  # nas costas: o boneco olha para -z
 	_montar()
 	_som = AeronaveSom.tocador(self, "jato", 120.0)
 	_som.unit_size = 6.0
-	if dono in Partida.jogadores:
-		_tela()
 
 static func malha(pai: Node3D, chama := true) -> Array[Node3D]:
 	## Dois tanques, a caixa do meio e os bicos; devolve as chamas, que só aparecem ligadas.
@@ -83,44 +82,19 @@ func _montar() -> void:
 	add_child(luz)
 	_chamas.append(luz)
 
-func _tela() -> void:
-	## Barrinha do combustível, embaixo e no meio, só para quem joga aqui.
-	var camada := CanvasLayer.new()
-	camada.layer = 5
-	add_child(camada)
-	_barra = Control.new()
-	_barra.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
-	_barra.position = Vector2(-200, -62)  # em cima do nome do bairro, longe das falas do meio
-	_barra.size = Vector2(180, 14)
-	_barra.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	camada.add_child(_barra)
-	var fundo := ColorRect.new()
-	fundo.color = Color(0.05, 0.06, 0.07, 0.7)
-	fundo.size = Vector2(180, 14)
-	fundo.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_barra.add_child(fundo)
-	_cheio = ColorRect.new()
-	_cheio.color = Color(0.95, 0.6, 0.18)
-	_cheio.position = Vector2(2, 2)
-	_cheio.size = Vector2(176, 10)
-	_cheio.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_barra.add_child(_cheio)
-	var nome := Label.new()
-	nome.text = "JATO"
-	nome.position = Vector2(-44, -5)
-	nome.add_theme_font_size_override("font_size", 14)
-	nome.add_theme_color_override("font_outline_color", Color.BLACK)
-	nome.add_theme_constant_override("outline_size", 4)
-	_barra.add_child(nome)
-
 func ligar() -> bool:
-	if ligada or combustivel < 3.0 or dono.carro:
+	if ligada or dono.carro:
 		return false
 	ligada = true
 	_pousado = 0.0
 	if dono.is_on_floor():  # do chão, dá um pulo para sair
 		dono.velocity.y = maxf(dono.velocity.y, sobe * 0.8)
 	return true
+
+func quer_sair(dt: float) -> bool:
+	## Segurar o subir no chão acende o jato; um toque só continua sendo o pulo.
+	_segura = _segura + dt if dono.comando.subir > 0.5 else 0.0
+	return _segura > 0.3 and ligar()
 
 func desligar() -> void:
 	ligada = false
@@ -130,12 +104,6 @@ func alternar() -> void:
 		desligar()
 	else:
 		ligar()
-
-func voar(dt: float, subindo: float) -> void:
-	## Chamado por quem voa, a cada passo: gasta e, sem combustível, desliga.
-	combustivel = maxf(0.0, combustivel - _gasto * (1.0 + 0.4 * maxf(0.0, subindo)) * dt)
-	if combustivel <= 0.0:
-		desligar()
 
 func pousou(dt: float) -> void:
 	## Ligada e parada no chão sem pedir para subir: desliga sozinha.
@@ -150,8 +118,6 @@ func _physics_process(dt: float) -> void:
 		desligar()
 	if not ligada:
 		_pousado = 0.0
-		if dono.is_on_floor() or dono.carro:
-			combustivel = minf(100.0, combustivel + _recarga * dt)
 	visible = not dono.carro
 	var forte := clampf(0.55 + 0.45 * dono.comando.subir, 0.3, 1.0) if ligada else 0.0
 	for f in _chamas:
@@ -165,7 +131,3 @@ func _physics_process(dt: float) -> void:
 		_som.pitch_scale = 0.85 + 0.3 * forte
 	elif _som.playing:
 		_som.stop()
-	if _barra:
-		_barra.visible = (ligada or combustivel < 99.5) and not dono.carro
-		_cheio.size.x = 176.0 * combustivel / 100.0
-		_cheio.color = Color(0.95, 0.6, 0.18) if combustivel > 25.0 else Color(0.95, 0.25, 0.18)

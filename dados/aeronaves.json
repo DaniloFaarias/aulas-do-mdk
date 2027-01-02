@@ -7,7 +7,7 @@
   "pouso_duro = m/s de queda que quebra no pouso; batida = m/s contra parede que quebra; liga e desliga = quanto o rotor ou a hélice ganha e perde por segundo, de 0 a 1.",
   "caixas = [largura, altura, comprimento, x, y, z] das formas que colidem; bancos = [x, y, z] do piloto e de quem vai junto.",
   "lugares: onde cada um fica estacionado, em [x, z] e virado para rumo (graus, 0 = norte, 90 = oeste). heliponto e pista desenham o chão.",
-  "mochila: onde se pega; combustivel = segundos voando com o jato cheio; recarga = por segundo, no chão."
+  "mochila: onde se pega; sobe, desce e anda em m/s; arranca e freia em m/s por segundo; teto em metros. Não gasta combustível."
  ],
  "tipos": {
   "helicoptero": {
@@ -33,5 +33,5 @@
   {"tipo": "helicoptero", "em": [398.0, 464.0], "rumo": 20, "cor": 0},
   {"tipo": "aviao", "em": [1355.0, -203.6], "rumo": 105, "cor": 1}
  ],
- "mochila": {"nome": "Mochila a jato", "em": [35.0, -70.0], "combustivel": 14.0, "recarga": 0.25, "sobe": 7.0, "desce": 6.0, "anda": 11.0}
+ "mochila": {"nome": "Jetpack", "em": [35.0, -70.0], "sobe": 8.0, "desce": 8.0, "anda": 16.0, "arranca": 10.0, "freia": 6.0, "teto": 200.0}
 }

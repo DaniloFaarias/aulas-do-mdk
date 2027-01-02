@@ -243,57 +243,89 @@ func _mochila(v: Voo) -> void:
 	await _espera(0.8)
 	if fotos:
 		await _foto("voo_mochila_cabide", atan2(-(cab.global_position.x - p.global_position.x), -(cab.global_position.z - p.global_position.z)), -0.2)
-	_confere(jogo.dica().contains("mochila"), "perto dela, a dica é pegar a mochila", jogo.dica())
+	_confere(jogo.dica().contains("jetpack"), "perto dele, a dica é pegar o jetpack", jogo.dica())
 	await _usa()
 	await _espera(0.2)
-	_confere(p.mochila != null, "E pega a mochila a jato")
+	_confere(p.mochila != null and p.mochila.ligada, "E pega o jetpack e ele já acende")
 	if not p.mochila:
 		return
 	var mo := p.mochila
 	var c := p.comando
-	c.jato = true
-	await _espera(0.2)
-	_confere(mo.ligada, "o Comando liga a mochila")
+	jogo.local.set_physics_process(false)
 	var y0 := p.global_position.y
-	var cheio := mo.combustivel
 	c.subir = 1.0
 	await _espera(2.0)
-	_confere(p.global_position.y > y0 + 6.0, "ligada, sobe", "%.1f m" % (p.global_position.y - y0))
-	_confere(mo.combustivel < cheio - 10.0, "e gasta combustível", "%.0f de %.0f" % [mo.combustivel, cheio])
+	_confere(p.global_position.y > y0 + 8.0, "sobe", "%.1f m" % (p.global_position.y - y0))
 	if fotos:
 		await _foto("voo_mochila", p.rotation.y + PI * 0.9, -0.1)
 	c.subir = 0.0
-	await _espera(1.2)
-	_confere(absf(p.velocity.y) < 1.0 and mo.ligada, "solta o Espaço e ela paira", "%.2f m/s" % p.velocity.y)
-	var de := p.global_position
+	await _espera(18.0)
+	_confere(absf(p.velocity.y) < 0.3 and mo.ligada, "solta o Espaço e ele paira, sem gastar combustível", "%.2f m/s depois de 18 s" % p.velocity.y)
+	# a câmera manda no corpo: de lado e de costas ele continua virado para a frente
 	c.olhar = 0.0
-	c.mover = Vector2(0, 1)
+	c.mover = Vector2(1, 0)
 	await _espera(1.5)
+	_confere(p.velocity.x > 10.0 and absf(angle_difference(p.rotation.y, 0.0)) < 0.1 and p._anim.inclina.y > 0.15, "anda de lado sem virar o corpo, e se inclina", "%.1f m/s, pende %.2f" % [p.velocity.x, p._anim.inclina.y])
 	c.mover = Vector2.ZERO
-	_confere(Vector2(p.global_position.x - de.x, p.global_position.z - de.z).length() > 6.0, "anda voando", p.global_position - de)
+	await _espera(0.5)
+	_confere(p.velocity.x > 3.0, "solta e ainda escorrega no ar", "%.1f m/s" % p.velocity.x)
+	await _espera(2.5)
+	_confere(p.velocity.length() < 0.5, "até parar", "%.1f m/s" % p.velocity.length())
+	# arma de uma mão vale no ar; a de duas fica guardada
+	var bolsa := Partida.bolsa(p)
+	var curta := ""
+	var longa := ""
+	for id in Armas.tabela:
+		if Armas.tabela[id] is Dictionary and Armas.tabela[id].get("tipo", "") == "fogo":
+			if Armas.tabela[id].pose == "curta":
+				curta = id
+			elif Armas.tabela[id].pose == "longa":
+				longa = id
+	jogo.armas.dar(p, curta)
+	jogo.armas.dar(p, longa)
+	jogo.armas.escolher(p, curta)
+	await _espera(0.6)
+	var balas: int = bolsa.itens[curta].pente
+	c.mirar = true
+	c.atirar = true
+	await _espera(0.3)
+	c.atirar = false
+	c.mirar = false
+	_confere(mo.ligada and bolsa.itens[curta].pente < balas, "atira voando com a arma de uma mão", curta)
+	jogo.armas.escolher(p, longa)
+	await _espera(0.5)
+	_confere(jogo.armas._estado(p).na_mao == "", "a de duas mãos fica guardada no ar", longa)
+	jogo.armas.escolher(p, "")
+	Partida.procurado = 0.0
 	c.subir = -1.0
 	var t := 0.0
 	while mo.ligada and t < 12.0:
 		await _espera(0.1)
 		t += 0.1
 	c.subir = 0.0
-	_confere(not mo.ligada and p.is_on_floor(), "desce e desliga sozinha no chão", "%.1f s, %.1f m" % [t, p.global_position.y])
-	var pouco := mo.combustivel
-	await _espera(2.0)
-	_confere(mo.combustivel > pouco + 20.0, "no chão o combustível enche de novo", "%.0f para %.0f" % [pouco, mo.combustivel])
-	# pular no ar também liga
-	c.pular = true
-	await _espera(0.35)
-	c.pular = true
-	await _espera(0.15)
-	_confere(mo.ligada, "pular e pular de novo no ar liga o jato")
-	mo.combustivel = 2.0
+	_confere(not mo.ligada and p.is_on_floor(), "desce e apaga no chão", "%.1f s, %.1f m" % [t, p.global_position.y])
+	await _espera(0.5)
 	c.subir = 1.0
-	await _espera(0.6)
-	_confere(not mo.ligada, "sem combustível ela apaga")
+	await _espera(1.2)
 	c.subir = 0.0
-	await _espera(2.5)
+	_confere(mo.ligada and not p.is_on_floor(), "segurar Espaço no chão sobe de novo")
+	jogo.usar()
+	await _espera(0.2)
+	_confere(p.mochila == null, "E no ar tira o jetpack")
+	await _espera(3.0)
 	_confere(p.is_on_floor(), "e quem voava cai no chão")
+	var largadas := v.get_children().filter(func(n): return n is Voo.Cabide and n.solta > 0.0)
+	_confere(largadas.size() == 1, "o jetpack tirado fica no chão para pegar de novo", largadas.size())
+	if not largadas.is_empty():
+		p.vida = 100.0
+		_por(largadas[0].global_position + Vector3(0.6, 0.2, 0))
+		await _espera(0.4)
+		largadas[0].usar(p)
+		await _espera(0.2)
+		_confere(p.mochila != null and not is_instance_valid(largadas[0]), "e quem pega de novo leva")
+		p.largar_mochila()
+	jogo.local.set_physics_process(true)
+	await _espera(1.0)
 
 # ---------- rede ----------
 

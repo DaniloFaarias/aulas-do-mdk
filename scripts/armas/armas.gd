@@ -179,6 +179,8 @@ func _cuidar(p: Personagem, dt: float) -> void:
 	c.arma = 0
 	c.sacar = ""
 	var id: String = b.mao if livre else ""
+	if id != "" and p.mochila and p.mochila.ligada and tabela[id].pose != "curta":
+		id = ""  # voando, só arma de uma mão
 	_vestir(p, e, id)
 	e.espera = maxf(0.0, e.espera - dt)
 	e.mostra = maxf(0.0, e.mostra - dt)

@@ -45,6 +45,7 @@ func jogar() -> void:
 	await _gente_e_batida(peer)
 	await _policia(peer)
 	await _noite(peer)
+	await _jetpack(peer)
 	await _menu(peer)
 	await _longe(peer)
 	OS.kill(pid)
@@ -155,6 +156,12 @@ func _noite(peer: int) -> void:
 	_confere(await _ate(func(): return jogo.inspetor._caido, 10.0), "ele derruba o inspetor daqui")
 	_confere(await _ate(func(): return _r.relato.inspetores[1][1], 5.0), "e o vê no chão")
 	jogo.inspetor.dormir()
+
+func _jetpack(peer: int) -> void:
+	_r._mandou_fazer.rpc_id(peer, "jato", 1)
+	_confere(await _ate(func(): return _dele(peer).mochila != null and _dele(peer).mochila.ligada, 10.0), "o jetpack dele aparece aceso aqui")
+	_r._mandou_fazer.rpc_id(peer, "jato", 0)
+	_confere(await _ate(func(): return _dele(peer).mochila == null, 10.0), "e some quando ele tira")
 
 func _menu(peer: int) -> void:
 	_r._mandou_fazer.rpc_id(peer, "menu", 1)

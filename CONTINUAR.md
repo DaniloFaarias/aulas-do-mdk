@@ -66,6 +66,7 @@ O Danilo voltou a trabalhar na sessão do Claude Code na nuvem. Tudo abaixo est�
 7. **Fliperama com minijogos originais** no estilo retrô, com a turma (sem emulador nem jogo de outras empresas).
 8. **Vozes pelo ElevenLabs:** vozes prontas, sem clonar a voz de ninguém, cuidando para não soar artificial; passar a contagem de caracteres antes de gerar. Nunca pôr a chave da API no chat nem no repositório.
 9. **Sons do jogo** (carro, passos e o resto), junto com a dublagem: o Danilo achou muito ruins. Quase todos são feitos por código (`SonsFeitos`); trocar por gravação de verdade. CC0 já achados no OpenGameArt, ainda não baixados nem ouvidos: `racing-car-engine-sound-loops`, `car-engine-start-01`, `cardoorsfx`, `fantozzis-footsteps-grasssand-stone`, `footsteps-0`, `37-hitspunches`, `swishes-sound-pack`, `crash-collision`, `high-traffic-road-sounds`, `crickets-ambient-noise-loopable`.
+10. **Ampliar a história** (pedido em 02/01): hoje são 17 missões, 13 da turma e 4 de terror em ordem. Combinar o rumo com o Danilo antes de escrever.
 - Nos avisos, não mandar o link do zip toda vez: só dizer que o release novo foi publicado.
 
 ## Próximo passo

@@ -1,7 +1,7 @@
 class_name Voo
 extends Node3D
 ## O que voa na região: o heliponto do hospital com o helicóptero, a pista do aeroclube com o teco-teco e a
-## mochila a jato escondida no alto do morro. Lugares e números em dados/aeronaves.json.
+## mochila a jato no alto do morro. Lugares e números em dados/aeronaves.json.
 ## Quem deixa uma aeronave longe (ou quebrada) encontra outra no lugar dela quando ninguém estiver olhando.
 
 const LONGE := 220.0         ## ninguém a menos que isto: dá para trocar a aeronave sem ninguém ver
@@ -243,18 +243,20 @@ func _biruta(p: Vector3) -> void:
 class Cabide extends Node3D:
 	## A mochila pendurada num gancho. Cada um pega a sua; a do cabide não acaba.
 	var alcance := 2.2
-	var nome := "mochila a jato"
+	var nome := "jetpack"
+	var solta := 0.0           ## segundos que fica no chão quando alguém a tirou; zero é a do gancho, que não some
 
 	func _ready() -> void:
 		add_to_group("usaveis")
 		var m := Molde.new()
 		var ferro := Molde.tinta("", Color(0.3, 0.31, 0.33), 1.0, 0.6, 0.5)
-		m.cano(Vector3(0, 0, 0), Vector3(0, 1.6, 0), 0.04, ferro)
-		m.cano(Vector3(0, 1.6, 0), Vector3(0, 1.6, 0.3), 0.03, ferro)
-		m.cilindro(0.3, 0.3, 0.05, Vector3.ZERO, ferro)
-		m.malhas(self, 80.0)
+		if solta <= 0.0:
+			m.cano(Vector3(0, 0, 0), Vector3(0, 1.6, 0), 0.04, ferro)
+			m.cano(Vector3(0, 1.6, 0), Vector3(0, 1.6, 0.3), 0.03, ferro)
+			m.cilindro(0.3, 0.3, 0.05, Vector3.ZERO, ferro)
+			m.malhas(self, 80.0)
 		var pendurada := Node3D.new()
-		pendurada.position = Vector3(0, 1.25, 0.32)
+		pendurada.position = Vector3(0, 1.25, 0.32) if solta <= 0.0 else Vector3(0, 0.5, 0)
 		add_child(pendurada)
 		Mochila.malha(pendurada, false)
 		var luz := OmniLight3D.new()  # um brilho fraco, para quem procura à noite
@@ -264,6 +266,12 @@ class Cabide extends Node3D:
 		luz.position = Vector3(0, 1.8, 0.4)
 		add_child(luz)
 
+	func _process(dt: float) -> void:
+		if solta > 0.0:
+			solta -= dt
+			if solta <= 0.0:
+				queue_free()
+
 	func dica(quem: Personagem) -> String:
 		return "" if quem.mochila or quem.carro else "pegar: " + nome
 
@@ -271,13 +279,32 @@ class Cabide extends Node3D:
 		if dica(quem) == "":
 			return
 		quem.pegar_mochila()
+		quem.mochila.ligar()
+		if solta > 0.0:
+			remove_from_group("usaveis")
+			queue_free()
 		if quem in Partida.jogadores:
-			get_parent().jogo.tela.falar("Mochila a jato! K liga e desliga, ou pule no ar (A no controle). Espaço sobe, Ctrl desce. O combustível volta no chão.", 7.0)
+			get_parent().jogo.tela.falar("Jetpack! Espaço sobe, Ctrl desce, W A S D voa para onde você olha. No chão, segure Espaço para subir de novo. E tira.", 7.0)
 
 func _mochila(d: Dictionary) -> void:
 	var p := Vector3(d.em[0], 0, d.em[1])
 	p.y = _chao(p.x, p.z)
 	mochila = Cabide.new()
 	mochila.nome = str(d.nome).to_lower()
+	mochila.solta = 0.0
 	add_child(mochila)
 	mochila.global_position = p
+
+func deixar_mochila(quem: Personagem) -> void:
+	## Quem tirou a mochila deixa ela no chão por dois minutos, para pegar de novo.
+	quem.largar_mochila()
+	var e := quem.global_position
+	var q := PhysicsRayQueryParameters3D.create(e + Vector3(0, 0.5, 0), e - Vector3(0, 400, 0), 1)
+	var r := get_world_3d().direct_space_state.intersect_ray(q)
+	if r.is_empty() or Agua.nivel(r.position) > r.position.y:
+		return  # caiu na água
+	var c := Cabide.new()
+	c.solta = 120.0
+	c.nome = mochila.nome
+	add_child(c)
+	c.global_position = r.position

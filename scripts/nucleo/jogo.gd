@@ -261,6 +261,8 @@ func dica() -> String:
 	if u:
 		return "E  " + u.dica(jogador)
 	var c := transito.mais_perto(jogador.global_position, 2.6)
+	if not c and jogador.mochila:
+		return "E  tirar o jetpack" if not jogador.mochila.ligada else ""
 	if c and c.capotado and c.mundo_id > 0:
 		return "E  desvirar: " + c.dados.nome
 	return "E  entrar: " + c.dados.nome if c else ""
@@ -312,11 +314,17 @@ func usar() -> void:
 	if p.get("tipo", "") == "usar" and _perto(alvo_atual(), 1.7):
 		Partida.aconteceu("usar", p.alvo)
 		return
+	if jogador.mochila and jogador.mochila.ligada:  # no ar, E tira o jetpack e quem voava cai
+		voo.deixar_mochila(jogador)
+		return
 	var u := usavel()
 	if u:
 		u.usar(jogador)
 		return
 	var c := transito.mais_perto(jogador.global_position, 2.6)
+	if not c and jogador.mochila:
+		voo.deixar_mochila(jogador)
+		return
 	if c and c.capotado and c.mundo_id > 0:  # o carro é do computador de quem hospeda: ele é que desvira
 		jogador.conjurar()
 		transito.pediu_desvirar.emit(c)

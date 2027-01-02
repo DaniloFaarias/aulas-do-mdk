@@ -175,6 +175,8 @@ func _physics_process(dt: float) -> void:
 			mochila.alternar()
 		elif comando.pular and _fora > 0.2 and not nadando and acao == "" and mochila.ligar():
 			comando.pular = false  # pular no ar liga o jato
+		elif not mochila.ligada and not nadando and not comando.mirar:
+			mochila.quer_sair(dt)
 		if mochila.ligada:
 			if nadando:
 				_sair_da_agua()
@@ -473,23 +475,35 @@ func pegar_mochila() -> void:
 	mochila.dono = self
 	add_child(mochila)
 
+func largar_mochila() -> void:
+	## Tira a mochila das costas. No ar, cai.
+	if mochila:
+		mochila.queue_free()
+		mochila = null
+
 func _jato(dt: float) -> void:
-	## Mochila a jato: paira sozinho, subir sobe, subir negativo desce e a alavanca anda para onde a câmera olha.
+	## Mochila a jato: paira sozinho, subir sobe e subir negativo desce. O corpo acompanha a câmera, se inclina
+	## para onde vai e escorrega um pouco no ar antes de parar. Dá para atirar com arma de uma mão.
 	_largar_acao()
-	var querer := Vector3(comando.mover.x, 0, -comando.mover.y).limit_length(1.0).rotated(Vector3.UP, comando.olhar)
-	var plano := Vector3(velocity.x, 0, velocity.z).move_toward(querer * mochila.anda, 10.0 * dt)
+	var local := Vector3(comando.mover.x, 0, -comando.mover.y).limit_length(1.0)
+	var querer := local.rotated(Vector3.UP, comando.olhar) * mochila.anda
+	var plano := Vector3(velocity.x, 0, velocity.z)
+	plano = plano.move_toward(querer, (mochila.arranca if querer.length() > 0.5 else mochila.freia) * dt)
 	var quer_y := comando.subir * (mochila.sobe if comando.subir > 0.0 else mochila.desce)
-	velocity = Vector3(plano.x, move_toward(velocity.y, quer_y, 16.0 * dt), plano.z)
+	if global_position.y > mochila.teto:
+		quer_y = minf(quer_y, 0.0)
+	velocity = Vector3(plano.x, move_toward(velocity.y, quer_y, 14.0 * dt), plano.z)
 	move_and_slide()
-	if querer.length() > 0.1:
-		rotation.y = lerp_angle(rotation.y, atan2(-querer.x, -querer.z), 1.0 - exp(-dt * 6.0))
-	mochila.voar(dt, comando.subir)
+	rotation.y = lerp_angle(rotation.y, comando.olhar, 1.0 - exp(-dt * 7.0))
 	if is_on_floor() and comando.subir <= 0.05:
 		mochila.pousou(dt)
+	elif comando.subir <= 0.0 and Agua.nivel(global_position) - global_position.y > 0.9:
+		mochila.desligar()  # desceu na água: apaga e quem voava nada
 	_fora = 0.2
 	barulho = 14.0
 	_anim.no_ar = 1.0
-	_anim.inclina = _anim.inclina.lerp(Vector2(plano.length() * 0.025, 0), 1.0 - exp(-dt * 5.0))
+	var v := global_basis.inverse() * velocity
+	_anim.inclina = _anim.inclina.lerp(Vector2(-v.z, v.x) * 0.028, 1.0 - exp(-dt * 5.0))
 	_anim.atualizar(dt, 0.0)
 
 func _de_carona(dt: float) -> void:

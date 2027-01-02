@@ -147,7 +147,7 @@ func usar(quem: Personagem) -> void:
 
 func pode_sair(quem: Personagem) -> bool:
 	## No ar só sai quem tem a mochila a jato; os outros esperam o pouso.
-	return altura < 2.5 or (quem.mochila != null and quem.mochila.combustivel > 1.0)
+	return altura < 2.5 or quem.mochila != null
 
 # ---------- voar ----------
 
