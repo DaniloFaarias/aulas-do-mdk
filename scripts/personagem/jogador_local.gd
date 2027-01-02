@@ -217,7 +217,7 @@ func _process(dt: float) -> void:
 	var b := Basis.from_euler(Vector3(_incl, _giro, 0))
 	# primeiro o ombro, depois para trás; em cada trecho uma bolinha vê até onde dá para ir
 	var ombro := base if no_carro else _ate_onde(base, base + b.x * lerpf(0.42, 0.72, mira))
-	var longe := 6.2 + grande * 1.1 + ritmo * 0.05 if no_carro else lerpf(3.1, 2.15, mira)
+	var longe := 6.2 + grande * 1.1 + ritmo * 0.05 if no_carro else lerpf(3.1, 2.15, mira) + (2.0 if alvo.vida <= 0.0 else 0.0)  # caído, recua para ver as peças
 	var volta := b.z * longe + Vector3(0, 0.12 if not no_carro else 0.5, 0)
 	var livre := longe * _quanto(ombro, volta)
 	# chega na hora quando tem parede e volta devagar quando ela acaba
