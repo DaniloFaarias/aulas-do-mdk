@@ -285,8 +285,6 @@ class Cabide extends Node3D:
 		if solta > 0.0:
 			remove_from_group("usaveis")
 			queue_free()
-		if quem in Partida.jogadores:
-			get_parent().jogo.tela.falar("Jetpack! {jato_sobe} sobe, {jato_desce} desce, {andar} voa para onde você olha. No chão, segure {jato_sobe} para subir de novo. {usar} tira.", 7.0)
 
 func _mochila(d: Dictionary) -> void:
 	var p := Vector3(d.em[0], 0, d.em[1])

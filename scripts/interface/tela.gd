@@ -28,6 +28,7 @@ var _radar := Radar.new()
 var _mapa := TelaMapa.new()
 var _barras := HudBarras.new()    ## vida, fôlego e procurado, em hud.gd
 var _poderes := Control.new()
+var dicas := Dicas.new()          ## a caixinha que ensina os controles, em dicas.gd
 var _roda := Control.new()
 var _armas := ArmaTela.new()
 var _missao := PanelContainer.new()   ## em cima, à esquerda, debaixo do _estado
@@ -193,6 +194,8 @@ func _montar_hud() -> void:
 		if p == jogo.jogador:
 			_ve_poderes = TEMPO_PODERES)
 	v.add_child(_poderes)
+	dicas.jogo = jogo  # debaixo dos poderes, na mesma pilha: nunca um em cima do outro
+	v.add_child(dicas)
 	# em cima, no meio: título e a roda de break. Fica acima da cabeça de quem joga.
 	v = _pilha(Control.PRESET_CENTER_TOP, Control.GROW_DIRECTION_BOTH, Rect2(-225, 22, 225, 22))
 	_titulo.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
@@ -278,6 +281,10 @@ func falar(t: String, dura := 6.0) -> void:
 	_ajustar(_txt.fala, Estilo.letra, 18, 620.0)
 	_fala_t = dura
 
+func falando() -> bool:
+	## Fala ou título na tela, ou a voz de alguém tocando.
+	return _fala_t > 0.0 and _txt.fala.text != "" or _grande_t > 0.0 or jogo.sons.voz.playing
+
 func _ajustar(l: Label, f: Font, tam: int, maior: float) -> void:
 	## Frase curta, painel curto; a comprida quebra linha.
 	var larg := 0.0
@@ -313,6 +320,7 @@ func _unhandled_input(e: InputEvent) -> void:
 
 func _process(dt: float) -> void:
 	_cinema(dt)
+	dicas.atualizar(dt)
 	if Partida.cena != "":
 		return
 	rota.atualizar(dt)

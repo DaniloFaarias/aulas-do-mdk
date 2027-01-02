@@ -236,10 +236,24 @@ func _ajustes() -> void:
 	_escolha("Sangue", "sangue", [["Menos", false], ["Normal", true]])
 	_escolha("Mira assistida no controle", "assiste", [["Não", false], ["Sim", true]])
 	_escolha("Controle vibra", "vibra", [["Não", false], ["Sim", true]])
+	_dicas()
 	var h := _linha(Callable(), 30.0)
 	_coluna(h, Estilo.rotulo("Se o jogo estiver lento, baixe a resolução e a sombra. F3 mostra os quadros por segundo.", 13, Estilo.CINZA))
 	_codigos()
 	_turma_online()
+
+func _dicas() -> void:
+	_escolha("Dicas de controle", "dicas", [["Não", false], ["Sim", true]])
+	var h := _linha(Callable(), 52.0)
+	_coluna(h, Estilo.rotulo("Cada dica aparece uma vez, na hora em que serve.", 13, Estilo.CINZA))
+	var b: Button
+	b = _botao("dicas_de_novo", "Ver dicas de novo", 176, func():
+		Ajustes.dicas = true
+		Ajustes.guardar()
+		mapa.tela.dicas.de_novo()
+		mostrar(4)
+		mapa.tela.falar("As dicas voltam a aparecer.", 3.0))
+	h.add_child(b)
 
 func _codigos() -> void:
 	## O mesmo que digitar no meio do jogo, para quem está no controle. Os segredos só aparecem depois de usados.
@@ -426,6 +440,7 @@ static func _valor(campo: String) -> Variant:
 		"tela_cheia": return Ajustes.tela_cheia
 		"vibra": return Ajustes.vibra
 		"assiste": return Ajustes.assiste
+		"dicas": return Ajustes.dicas
 		"escala": return Ajustes.escala
 		"sangue": return Ajustes.sangue
 	return Ajustes.sombra
@@ -437,6 +452,7 @@ func _mudar(campo: String, v: Variant) -> void:
 		"tela_cheia": Ajustes.tela_cheia = v
 		"vibra": Ajustes.vibra = v
 		"assiste": Ajustes.assiste = v
+		"dicas": Ajustes.dicas = v
 		"escala": Ajustes.escala = v
 		"sangue": Ajustes.sangue = v
 		"sombra": Ajustes.sombra = v

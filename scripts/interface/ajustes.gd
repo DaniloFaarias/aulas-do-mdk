@@ -7,6 +7,7 @@ static var volume := 1.0
 static var sensibilidade := 1.0     ## multiplica o giro da câmera pelo mouse
 static var vibra := true             ## o controle treme no tiro, na pancada e na batida
 static var assiste := true           ## no controle, a mira gruda em quem está perto do centro
+static var dicas := true             ## a caixinha que ensina os controles, uma vez cada
 static var tela_cheia := false
 static var leve := OS.has_feature("web") or OS.get_environment("MDK_LEVE") == "1"  ## no navegador: metade dos carros e da gente, sem capim, vista mais curta
 static var escala := 0.5 if leve else 1.0  ## resolução do 3D; a interface é sempre inteira
@@ -21,6 +22,7 @@ static func carregar() -> void:
 		sensibilidade = clampf(float(d.get("sensibilidade", sensibilidade)), 0.2, 3.0)
 		vibra = bool(d.get("vibra", vibra))
 		assiste = bool(d.get("assiste", assiste))
+		dicas = bool(d.get("dicas", dicas))
 		tela_cheia = bool(d.get("tela_cheia", tela_cheia))
 		escala = clampf(float(d.get("escala", escala)), 0.5, 1.0)
 		sombra = clampi(int(d.get("sombra", sombra)), 0, 2)
@@ -29,7 +31,7 @@ static func carregar() -> void:
 static func guardar() -> void:
 	var f := FileAccess.open(arquivo, FileAccess.WRITE)
 	if f:
-		f.store_string(JSON.stringify({"volume": volume, "sensibilidade": sensibilidade, "vibra": vibra, "assiste": assiste, "tela_cheia": tela_cheia, "escala": escala, "sombra": sombra, "sangue": sangue}))
+		f.store_string(JSON.stringify({"volume": volume, "sensibilidade": sensibilidade, "vibra": vibra, "assiste": assiste, "dicas": dicas, "tela_cheia": tela_cheia, "escala": escala, "sombra": sombra, "sangue": sangue}))
 
 static func aplicar(jogo: Jogo) -> void:
 	AudioServer.set_bus_volume_db(0, linear_to_db(maxf(volume, 0.0001)))
