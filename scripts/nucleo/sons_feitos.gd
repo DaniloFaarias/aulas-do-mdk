@@ -6,8 +6,8 @@ extends RefCounted
 ## Cada som é medido sem ouvir em testes/partes/sons.gd, que também grava amostras .wav.
 
 const NOMES := ["buzina", "buzina_moto", "buzina_grave", "passo", "passo_grama", "passo_areia", "soco", "soco_forte",
-	"zunido", "lataria", "porta_abre", "porta_fecha", "cidade", "grilos", "motor_ronco"]
-const LACOS := ["cidade", "grilos", "motor_ronco"]  ## tocam em laço
+	"zunido", "lataria", "porta_abre", "porta_fecha", "cidade", "vento", "grilos", "motor_ronco"]
+const LACOS := ["cidade", "vento", "grilos", "motor_ronco"]  ## tocam em laço
 ## As buzinas têm duas formas: o laço (laco_buzina), que o carro toca enquanto se segura, e um toque
 ## "bi-biii" pronto (amostras), para quem chama Sons.tocar("buzina"), como o poder do Fusca.
 const BUZINA_RMS := 0.25   ## toda buzina sai com esta força média; o volume no jogo é por Sons.ganho_buzina
@@ -24,7 +24,7 @@ static func tons_buzina(nome: String) -> Array:
 static func duracao(nome: String) -> float:
 	return {"buzina": 1.0, "buzina_moto": 1.0, "buzina_grave": 1.0, "passo": 0.2, "passo_grama": 0.26, "passo_areia": 0.24,
 		"soco": 0.28, "soco_forte": 0.42, "zunido": 0.24, "lataria": 1.0, "porta_abre": 0.3, "porta_fecha": 0.42,
-		"cidade": 8.0, "grilos": 4.0, "motor_ronco": 1.0}[nome]
+		"cidade": 8.0, "vento": 6.0, "grilos": 4.0, "motor_ronco": 1.0}[nome]
 
 static func amostras(nome: String, semente := 0) -> PackedFloat32Array:
 	var rng := RandomNumberGenerator.new()
@@ -37,7 +37,7 @@ static func amostras(nome: String, semente := 0) -> PackedFloat32Array:
 		"zunido": return _zunido(rng)
 		"lataria": return _lataria(rng)
 		"porta_abre", "porta_fecha": return _porta(nome == "porta_fecha", rng)
-		"cidade": return _cidade(rng)
+		"cidade", "vento": return _fundo(nome == "vento", rng)
 		"grilos": return _grilos(rng)
 		"motor_ronco": return _ronco(rng)
 	return PackedFloat32Array()
@@ -280,24 +280,21 @@ static func _ronco(rng: RandomNumberGenerator) -> PackedFloat32Array:
 
 # ---------- ambiente ----------
 
-static func _cidade(rng: RandomNumberGenerator) -> PackedFloat32Array:
-	## Cidade longe: o rumor grave do trânsito, carros passando devagar (ondas de volume que fecham o laço)
-	## e um chiado de pneu bem baixinho.
+static func _fundo(vento: bool, rng: RandomNumberGenerator) -> PackedFloat32Array:
+	## O rumor grave da cidade longe, ou o vento do terror. Liso de propósito: com o volume subindo e
+	## descendo, como era, parecia onda do mar tocando em todo lugar.
 	var m := 4000
-	var s := _vazio(8.0)
+	var s := _vazio(6.0 if vento else 8.0)
 	s.resize(s.size() + m)
+	var corte := 320.0 if vento else 130.0
 	var lp := 0.0
 	var lp2 := 0.0
-	var hp := 0.0
-	var n := float(s.size() - m)
+	var grave := 0.0
 	for i in s.size():
-		var k := float(i) / n
-		var r := rng.randf_range(-1.0, 1.0)
-		lp += (r - lp) * _a(160.0)
-		lp2 += (lp - lp2) * _a(160.0)
-		hp += (r - hp) * _a(1500.0)
-		var passa := 0.55 + 0.25 * sin(TAU * 1.0 * k) + 0.2 * pow(maxf(0.0, sin(TAU * 3.0 * k + 1.0)), 4.0) + 0.15 * pow(maxf(0.0, sin(TAU * 5.0 * k + 2.2)), 6.0)
-		s[i] = lp2 * 9.0 * passa + (hp - lp) * 0.05 * passa
+		lp += (rng.randf_range(-1.0, 1.0) - lp) * _a(corte)
+		lp2 += (lp - lp2) * _a(corte)
+		grave += (lp2 - grave) * _a(45.0)   # sem o que fica abaixo disto, que só faz o volume balançar
+		s[i] = lp2 - grave
 	return _normalizar(_fechar_laco(s, m), 0.7)
 
 static func _grilos(rng: RandomNumberGenerator) -> PackedFloat32Array:

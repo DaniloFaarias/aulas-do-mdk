@@ -404,7 +404,7 @@ func _clima(dt: float) -> void:
 			var d: float = i.global_position.distance_to(jogador.global_position)
 			quer = maxf(quer, clampf(1.0 - d / 18.0, 0.0, 1.0) * (1.0 if i.estado == Inspetor.Estado.PERSEGUE else 0.55))
 	medo = move_toward(medo, quer, dt * 0.8)
-	sons.volume("vento", 0.06 + ceu.terror * 0.28)
+	sons.volume("vento", ceu.terror * 0.2)  # só no terror; de dia a rua não chia
 	sons.volume("coracao", medo * 0.9)
 	sons.tom("coracao", 1.0 + medo * 0.7)
 	sons.volume("chiado", maxf(0.0, medo - 0.35) * 0.5)
@@ -461,12 +461,14 @@ func _chao_do_passo() -> String:
 		return "passo_areia"
 	return "passo" if cor.g > 0.5 else "passo_grama"
 
+const CIDADE_AO_FUNDO := 0.03  ## quase nada: fundo que se percebe cansa
+
 func _ambiente(c: Carro) -> void:
 	## A cidade ao fundo de dia e os grilos à noite. Dentro do carro, de um lugar ou no terror, mais baixo.
 	var abafa := (0.45 if c else 1.0) * (0.35 if interiores.dentro(jogador.global_position) else 1.0)
 	if c and Radio.aqui != null and Radio.aqui.volume > 0.05:
 		abafa *= 0.5
-	sons.volume("cidade", 0.11 * (1.0 - ceu.noite * 0.65) * (1.0 - ceu.terror) * abafa)
+	sons.volume("cidade", CIDADE_AO_FUNDO * (1.0 - ceu.noite * 0.65) * (1.0 - ceu.terror) * abafa)
 	sons.volume("grilos", 0.05 * ceu.noite * (1.0 - ceu.terror * 0.5) * abafa)
 
 func _porta(c: Carro) -> void:

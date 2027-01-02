@@ -195,7 +195,7 @@ static func amostras_sirene(nome: String, dur: float) -> PackedFloat32Array:
 func _fazer(nome: String) -> AudioStreamWAV:
 	if nome in SonsFeitos.NOMES:
 		return em_wav(SonsFeitos.amostras(nome), nome in SonsFeitos.LACOS)
-	var dur: float = {"vento": 4.0, "coracao": 1.0, "motor": 0.5, "motor_moto": 0.5, "pneu": 0.5, "sirene": 3.6, "sirene_yelp": 1.12, "sirene_whoop": 0.8, "chiado": 1.5, "passo": 0.14, "luz": 0.9, "golpe": 0.5, "batida": 0.4, "buzina": 0.5, "ponto": 0.25, "poder": 0.6, "sumir": 0.6, "gelo": 0.7, "trovao": 0.8, "asas": 1.0, "batidao": 1.6, "vento_giro": 0.6, "mar": 9.0, "trem": 1.2, "respingo": 0.7, "bracada": 0.55, "bolhas": 0.8, "apito": 2.4, "sino": 0.55, "nitro": 1.6}[nome]
+	var dur: float = {"coracao": 1.0, "motor": 0.5, "motor_moto": 0.5, "pneu": 0.5, "sirene": 3.6, "sirene_yelp": 1.12, "sirene_whoop": 0.8, "chiado": 1.5, "passo": 0.14, "luz": 0.9, "golpe": 0.5, "batida": 0.4, "buzina": 0.5, "ponto": 0.25, "poder": 0.6, "sumir": 0.6, "gelo": 0.7, "trovao": 0.8, "asas": 1.0, "batidao": 1.6, "vento_giro": 0.6, "mar": 9.0, "trem": 1.2, "respingo": 0.7, "bracada": 0.55, "bolhas": 0.8, "apito": 2.4, "sino": 0.55, "nitro": 1.6}[nome]
 	var n := int(HZ * dur)
 	var dados := PackedByteArray()
 	dados.resize(n * 2)
@@ -210,7 +210,6 @@ func _fazer(nome: String) -> AudioStreamWAV:
 		g2 += (g - g2) * 0.04
 		var s := 0.0
 		match nome:
-			"vento": s = g2 * 6.0 * (0.6 + 0.4 * sin(TAU * k)) * minf(1.0, minf(k, 1.0 - k) * 12.0)
 			"coracao": s = sin(TAU * 52.0 * t) * (exp(-t * 16.0) + 0.7 * exp(-maxf(0.0, t - 0.28) * 16.0) * float(t > 0.28))
 			"sirene", "sirene_yelp", "sirene_whoop": s = sir[i]
 			"pneu": s = r * 0.2

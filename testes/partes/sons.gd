@@ -116,6 +116,12 @@ func _novos() -> void:
 			for i in range(s.size() - s.size() / 50, s.size()):
 				fim = maxf(fim, absf(s[i]))
 			_confere(fim < p * 0.2, "%s: termina baixinho" % nome, "%.3f" % fim)
+	for nome in ["cidade", "vento"]:
+		var s := SonsFeitos.amostras(nome)
+		var forcas := []
+		for k in range(0, s.size() - Sons.HZ / 2, Sons.HZ / 2):
+			forcas.append(SonsFeitos.rms(s.slice(k, k + Sons.HZ / 2)))
+		_confere(forcas.max() < forcas.min() * 1.5, "%s: fundo liso, sem subir e descer como onda" % nome, "%.2f vezes" % (forcas.max() / forcas.min()))
 	var duro := _centro(SonsFeitos.amostras("passo"))
 	var areia := _centro(SonsFeitos.amostras("passo_areia"))
 	var grama := _centro(SonsFeitos.amostras("passo_grama"))
@@ -131,6 +137,9 @@ func _no_jogo() -> void:
 		_confere(sons._tocadores.has(nome) and sons._tocadores[nome].stream.get_length() > 0.1, "o jogo carrega %s" % nome)
 	_confere(not sons._tocadores.buzina.stream.loop_mode, "a buzina de tocar() é um toque, não fica tocando")
 	_confere(sons._tocadores.cidade.playing and sons._tocadores.grilos.playing and sons._tocadores.motor_ronco.playing, "ambiente e ronco do motor tocam em laço")
+	jogo.ceu.hora = 12.0
+	await _espera(2.0)
+	_confere(sons._tocadores.vento.volume_db < -60.0 and sons._tocadores.mar.volume_db < -60.0 and sons._tocadores.cidade.volume_db < -28.0, "de dia, longe da praia, o fundo quase não se ouve", "vento %.0f, mar %.0f, cidade %.0f dB" % [sons._tocadores.vento.volume_db, sons._tocadores.mar.volume_db, sons._tocadores.cidade.volume_db])
 	var j := jogo.jogador
 	var c := jogo.transito.criar("hatch", j.global_position + Vector3(4, 0.3, 0), 0.0)
 	if c == null:
@@ -248,8 +257,8 @@ func _gravar() -> void:
 	_juntar(car, SonsFeitos.amostras("lataria"), 0.5, 0.3)
 	_salvar("carro", car)
 	var amb := PackedFloat32Array()
-	_juntar(amb, SonsFeitos.amostras("cidade"), 0.11, 0.0)
-	_juntar(amb, SonsFeitos.amostras("cidade"), 0.11, 0.3)
+	_juntar(amb, SonsFeitos.amostras("cidade"), Jogo.CIDADE_AO_FUNDO, 0.0)
+	_juntar(amb, SonsFeitos.amostras("cidade"), Jogo.CIDADE_AO_FUNDO, 0.3)
 	_juntar(amb, SonsFeitos.amostras("grilos"), 0.05, 0.0)
 	_juntar(amb, SonsFeitos.amostras("grilos"), 0.05, 0.0)
 	_salvar("ambiente", amb)
