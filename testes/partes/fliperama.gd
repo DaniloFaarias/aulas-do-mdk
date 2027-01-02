@@ -8,7 +8,7 @@ func _init() -> void:
 func _partida(nome: String, sabe: bool, limite := 90.0) -> Minijogo:
 	var j: Minijogo = MaquinaTela.JOGOS[nome].new()
 	while j.t < limite and not j.acabou:
-		var r := j.robo() if sabe else [Vector2(signf(sin(j.t * 0.7)), 0), false]
+		var r := j.robo() if sabe else [Vector2(signf(sin(j.t * 0.7)), -1.0 if fposmod(j.t, 7.0) < 4.0 else 1.0), false]
 		j.passo(1.0 / 60.0, r[0], r[1], false)
 	return j
 
@@ -66,9 +66,15 @@ func jogar() -> void:
 		m.fechar()
 	# no lugar: cada máquina tem o seu ponto
 	var c: CidadeNova = jogo.cidade
+	var onde: Transform3D = c.interiores.fliperama.onde
+	_por(onde.origin + Vector3(0, 0.3, 0))
 	jogo.interiores.garantir("fliperama")
-	await _espera(1.0)
-	var achou := get_tree().get_nodes_in_group("usaveis").filter(func(u): return String(u.name).begins_with("maquina_"))
+	var achou := []
+	for i in 40:  # o lugar se monta aos poucos
+		await _espera(0.25)
+		achou = get_tree().get_nodes_in_group("usaveis").filter(func(u): return String(u.name).begins_with("maquina_"))
+		if achou.size() >= MaquinaTela.JOGOS.size():
+			break
 	_confere(achou.size() == MaquinaTela.JOGOS.size(), "as máquinas do fundo estão ligadas", achou.size())
 	if achou.is_empty():
 		return

@@ -4,7 +4,7 @@ extends CanvasLayer
 ## recorde e paga respeito, com limite por dia. Os jogos são os de Minijogo; títulos e prêmios, em dados/servicos.json.
 ## O mundo de fora fica parado, como nos outros painéis.
 
-const JOGOS := {"inspetor_67": JogoInspetor67, "pipa_zero": JogoPipaZero, "busao_circular": JogoBusaoCircular, "capela_2": JogoCapela2}
+static var JOGOS := {"inspetor_67": JogoInspetor67, "pipa_zero": JogoPipaZero, "busao_circular": JogoBusaoCircular, "capela_2": JogoCapela2}
 const VEZES := 2.6
 
 var inter: Interiores

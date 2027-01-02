@@ -538,7 +538,7 @@ func _acompanhar_chao(dt: float) -> void:
 		var q := PhysicsRayQueryParameters3D.create(p + cima * 0.6, p - cima * 0.6, 1)
 		var h := espaco.intersect_ray(q)
 		alt.append((h.position - p).dot(cima) if h else -INF)
-	if absf(velocidade) < 4.0 and _ar <= 0.0 and alt.max() > -INF and alt.min() == -INF and absf(rotation.x) < 0.3:
+	if not do_transito and absf(velocidade) < 4.0 and _ar <= 0.0 and alt.max() > -INF and alt.min() == -INF and absf(rotation.x) < 0.3:
 		# parado de nível numa ladeira forte, um eixo fica longe do chão: procura mais fundo, senão ele nunca se deita nela
 		for i in alt.size():
 			if alt[i] == -INF:

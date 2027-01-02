@@ -90,7 +90,7 @@ func _aberto(c: Carro, j: Personagem) -> void:
 	j.comando.alvo = alvo.global_position + Vector3(0, 0.9, 0)
 	await _espera(0.3)
 	alvo.velocidade = 8.0
-	j.comando.alvo = alvo.global_position + Vector3(0, 0.9, 0) + v * 2.0
+	j.comando.alvo = r.ponto(s, d + 17.0, 2.0) + Vector3(0, 0.9, 0)  # um pouco à frente, na altura da ladeira
 	j.comando.atirar = true
 	await _espera(0.1)
 	j.comando.atirar = false
