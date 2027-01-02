@@ -802,6 +802,10 @@ func _pedalar(c: Carro, e: Dictionary, a: float) -> void:
 	var cmd := c.comando
 	var v := c.velocidade
 	cmd.freio_mao = false
+	if c.preso_t > 0.0:  # colado pelo band-aid do Jocar: espera, sem dar ré nem desviar
+		e.travado = 0.0
+		cmd.mover = Vector2.ZERO
+		return
 	if c.get_meta("re", 0.0) > 0.0:
 		desencalhar(c, 1.0 / 60.0, a, cmd)
 		if v < -2.5:
@@ -832,6 +836,10 @@ func _pedalar(c: Carro, e: Dictionary, a: float) -> void:
 		desencalhar(c, 1.0 / 60.0, a, cmd)
 
 func _deslizar(c: Carro, e: Dictionary, a: float, dt: float) -> void:
+	if c.preso_t > 0.0:
+		c.preso_t = maxf(0.0, c.preso_t - dt)
+		a = -c.dados.freio * 1.6
+		e.travado = 0.0
 	e.v = maxf(0.0, e.v + a * dt)
 	if e.v < 0.05 and a < 0.0:
 		e.v = 0.0

@@ -75,6 +75,7 @@ var _bracada := 0.0
 var mochila: Mochila = null  ## a mochila a jato, se pegou uma
 var desmonte: Desmonte = null  ## as peças soltas de quem caiu sem vida
 var _sem_vida := 0.0
+var mola := 1.0              ## multiplica o pulo; quem muda é o código do sapo
 
 const DEGRAU := 0.32   ## o meio-fio tem 15 cm; um degrau de escada, uns 20
 
@@ -387,7 +388,7 @@ func _decidir(dt: float) -> void:
 		elif _fora < 0.1 and not _pulou:
 			_quer_pular = 0.0
 			_pulou = true
-			velocity.y = PULO
+			velocity.y = PULO * mola
 			agiu.emit("pular")
 	elif livre and _fora > 0.15 and velocity.y < 2.0 and comando.mover.length() > 0.3 and _achar_borda(1.05):
 		_comecar("subir", T_SUBIR)  # no ar, agarra a beirada

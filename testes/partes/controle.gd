@@ -226,6 +226,9 @@ func _mira(j: Personagem, l: JogadorLocal) -> void:
 	var frente := Vector3.FORWARD.rotated(Vector3.UP, l._giro)
 	alvo.global_position = j.global_position + frente.rotated(Vector3.UP, 0.18) * 7.0 + Vector3(0, 0.1, 0)
 	await _espera(0.3)
+	for g in get_tree().get_nodes_in_group("pedestres"):  # e quem apareceu nesse meio tempo
+		g.remove_from_group("pedestres")
+		gente.append(g)
 	_eixo(JOY_AXIS_TRIGGER_LEFT, 1.0)
 	await _espera(0.6)
 	var erro := (-l.camera.global_basis.z).angle_to(alvo.global_position + Vector3(0, 1, 0) - l.camera.global_position)
