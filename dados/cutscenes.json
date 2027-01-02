@@ -15,8 +15,8 @@
    "danilo": {"em": [0.0, 0.0], "olha": [5.83, 1.45]}
   },
   "planos": [
-   {"tempo": 9.0, "de": [4.14, 1.6, 0.83], "mira": [0.0, 1.3, 0.0], "som": "teclado", "chat": [{"quem": "souza", "texto": "bora 13h", "hora": "09:12"}, {"quem": "danilo", "texto": "15h slc", "hora": "09:12"}, {"quem": "kevin", "texto": "15h é de madrugada pae, 17h", "hora": "09:13"}, {"quem": "enzo", "texto": "votação krai", "hora": "09:13"}, {"quem": "dias", "texto": "deu 16h", "hora": "09:31"}]},
-   {"tempo": 4.5, "de": [4.14, 1.6, 0.83], "mira": [0.0, 1.3, 0.0], "chat": [{"quem": "souza", "texto": "ERA 15.", "hora": "09:31"}]},
+   {"tempo": 9.0, "de": [4.14, 1.6, 0.83], "mira": [0.0, 1.3, 0.0], "som": "teclado", "chat": [{"fala": "prologo_role_inicio_chat_01", "hora": "09:12"}, {"fala": "prologo_role_inicio_chat_02", "hora": "09:12"}, {"fala": "prologo_role_inicio_chat_03", "hora": "09:13"}, {"fala": "prologo_role_inicio_chat_04", "hora": "09:13"}, {"fala": "prologo_role_inicio_chat_05", "hora": "09:31"}]},
+   {"tempo": 4.5, "de": [4.14, 1.6, 0.83], "mira": [0.0, 1.3, 0.0], "chat": [{"fala": "prologo_role_inicio_chat_06", "hora": "09:31"}]},
    {"tempo": 4.6, "de": [4.67, 1.55, -0.26], "ate": [3.79, 1.5, -0.11], "mira": "danilo", "fala": "prologo_role_inicio_01"},
    {"tempo": 4.8, "de": [2.14, 1.5, 1.9], "ate": [1.85, 1.5, 1.5], "mira": "danilo", "fala": "prologo_role_inicio_02"}
   ]
@@ -32,7 +32,7 @@
   },
   "planos": [
    {"tempo": 4.6, "de": [4.73, 1.7, 2.35], "ate": [4.17, 1.6, 1.76], "mira": [0.67, 1.1, 0.2], "voz": true, "fala": "prologo_role_fim_01"},
-   {"tempo": 4.0, "de": [3.26, 1.5, 0.97], "chat": [{"quem": "souza", "texto": "cheguei. cade vcs", "hora": "15:02"}], "mira": [1.25, 1.3, 0.37]},
+   {"tempo": 4.0, "de": [3.26, 1.5, 0.97], "chat": [{"fala": "prologo_role_fim_chat_01", "hora": "15:02"}], "mira": [1.25, 1.3, 0.37]},
    {"tempo": 4.2, "de": [3.88, 1.5, 0.64], "ate": [3.45, 1.5, 0.66], "mira": "danilo", "olha": {"danilo": [4.91, 1.05]}, "fala": "prologo_role_fim_02"},
    {"tempo": 4.4, "de": [2.66, 1.5, 1.21], "ate": [2.35, 1.5, 1.22], "mira": "kevin", "olha": {"kevin": [2.73, 1.34]}, "fala": "prologo_role_fim_03"},
    {"tempo": 4.4, "de": [3.88, 1.5, 0.64], "ate": [3.34, 1.5, 0.68], "mira": "danilo", "olha": {"danilo": [4.91, 1.05]}, "fala": "prologo_role_fim_04"}

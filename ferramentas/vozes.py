@@ -3,7 +3,7 @@
 
 Uso: pip install numpy; python3 ferramentas/vozes.py pasta_com_os_mp3   (cada um com o nome do id da fala)
 Precisa do ffmpeg. Tira o silêncio das pontas, iguala a força da voz entre os personagens (sussurro fica um
-pouco mais baixo, grito um pouco mais alto), passa por um celular as falas que são áudio e por uma corneta
+pouco mais baixo, grito um pouco mais alto), passa por um celular as falas que são áudio ou mensagem do grupo e por uma corneta
 de rua as do alto-falante, e grava em
 assets/vozes/<quem>/<id>.ogg. O texto que foi para a voz, com a direção, está em ferramentas/direcao.json.
 """
@@ -21,8 +21,8 @@ CELULAR = 'highpass=f=350:p=2,lowpass=f=3200:p=2,highpass=f=300,acompressor=thre
 CORNETA = 'highpass=f=450:p=2,lowpass=f=3600:p=2,equalizer=f=1500:t=q:w=1.2:g=6,acompressor=threshold=-24dB:ratio=6:makeup=4,apad=pad_dur=0.7,aecho=0.9:0.8:170|360:0.28|0.14'
 
 
-def pasta_de(f):  # quem não é da turma nem da história só tem o nome da legenda
-    return f['quem'] or f['nome'].lower()
+def pasta_de(f):  # quem não é da turma nem da história só tem o nome da legenda; sem nome é a narração
+    return f['quem'] or f.get('nome', 'narra').lower()
 
 
 def ler(arq, efeito):
@@ -34,7 +34,7 @@ def ler(arq, efeito):
 def tratar(arq, falas, direcao):
     id_ = os.path.basename(arq)[:-4]
     f = falas[id_]
-    x = ler(arq, CELULAR if f['texto'].startswith('(áudio)') else CORNETA if f['quem'] == 'alto_falante' else '')
+    x = ler(arq, CELULAR if f['texto'].startswith('(áudio)') or '_chat_' in id_ else CORNETA if f['quem'] == 'alto_falante' else '')
     w = int(0.02 * HZ)
     e = np.sqrt(np.convolve(x ** 2, np.ones(w) / w, 'same'))
     fala = e > e.max() * 0.03

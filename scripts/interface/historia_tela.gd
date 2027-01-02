@@ -61,7 +61,7 @@ func _celular() -> void:
 	var l: Array = jogo.cena.chat
 	var cabem := int((alto * 0.78 - 74) / 54.0)
 	for m in l.slice(maxi(0, l.size() - cabem)):
-		var texto: String = m.texto
+		var texto: String = m.get("fala", m.get("texto", ""))
 		var larg := clampf(Estilo.letra.get_string_size(texto, HORIZONTAL_ALIGNMENT_LEFT, -1, 17).x + 24.0, 90.0, LARG * 0.86)
 		var meu: bool = m.quem == jogo.cena.dono_do_chat()
 		var bx := x + LARG - larg if meu else x

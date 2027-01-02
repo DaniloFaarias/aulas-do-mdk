@@ -24,6 +24,8 @@ var _forca := 0.0
 var _sumidos := {}
 var _antes: Camera3D
 var _mandou := 0        ## quantas do plano já entraram
+var _quando := []       ## a que segundo cada uma do plano entra
+var _dura := 0.0        ## segundos do plano que está passando
 var chat: Array = []    ## mensagens de celular já mostradas nesta cena: {quem, texto, hora}; a HistoriaTela desenha
 
 func _ready() -> void:
@@ -73,7 +75,25 @@ func fala() -> String:
 
 func dura(p: Dictionary) -> float:
 	## Segundos do plano: o dos dados, ou mais, se a voz precisar. Ninguém é cortado no meio da frase.
+	if p.has("chat"):
+		var l: Array = p.chat
+		return maxf(float(p.tempo), entradas(p)[-1] + _voz_da_mensagem(l[-1]) + 0.5) if not l.is_empty() else float(p.tempo)
 	return maxf(float(p.tempo), Falas.duracao(p.fala_id, _papel(p.quem)) + 0.5) if p.has("fala_id") else float(p.tempo)
+
+static func entradas(p: Dictionary) -> Array:
+	## A que segundo cada mensagem do plano entra: espalhadas no primeiro trecho, e nunca por cima da voz da anterior.
+	var r := []
+	var l: Array = p.chat
+	for i in l.size():
+		var t := float(p.tempo) * 0.75 * i / l.size()
+		if i > 0:
+			var voz := _voz_da_mensagem(l[i - 1])
+			t = maxf(t, r[-1] + (voz + 0.25 if voz > 0.0 else 0.0))
+		r.append(t)
+	return r
+
+static func _voz_da_mensagem(m: Dictionary) -> float:
+	return Falas.duracao(m.fala_id, m.quem) if m.has("fala_id") else 0.0
 
 func _comecar(id: String) -> void:
 	_limpar()
@@ -141,6 +161,8 @@ func _abrir(i: int) -> void:
 	_t = 0.0
 	_mandou = 0
 	var p: Dictionary = _dados.planos[i]
+	_dura = dura(p)
+	_quando = entradas(p) if p.has("chat") else []
 	for n in atores:
 		var a: Dictionary = atores[n]
 		a.no.visible = a.so.is_empty() or a.so.any(func(k): return int(k) == i)
@@ -186,7 +208,7 @@ func _process(dt: float) -> void:
 			_saindo = 0.0
 		j.comando.pular = false
 	var p: Dictionary = _dados.planos[plano]
-	if _t >= dura(p) and _saindo < 0.0:
+	if _t >= _dura and _saindo < 0.0:
 		if plano + 1 < _dados.planos.size():
 			_abrir(plano + 1)
 			p = _dados.planos[plano]
@@ -204,15 +226,16 @@ func _process(dt: float) -> void:
 		preto = 1.0
 	if p.has("chat"):  # as mensagens entram uma a uma, no primeiro trecho do plano
 		var l: Array = p.chat
-		var n := mini(l.size(), 1 + int(_t / maxf(0.01, float(p.tempo) * 0.75) * l.size()))
-		while _mandou < n:
+		while _mandou < l.size() and _t >= _quando[_mandou]:
 			chat.append(l[_mandou])
+			if l[_mandou].has("fala_id") and _saindo < 0.0:
+				sons.dizer(l[_mandou].fala_id, l[_mandou].quem)
 			_mandou += 1
 			sons.tocar("ponto", 0.16, 1.5)
 	_esconder()
 	for n in atores:
 		_atuar(n, atores[n], p, dt)
-	var k := clampf(_t / dura(p), 0.0, 1.0)
+	var k := clampf(_t / _dura, 0.0, 1.0)
 	var de := _ponto(p.de)
 	camera.global_position = de.lerp(_ponto(p.get("ate", p.de)), k)
 	var mira := _ponto(p.mira)

@@ -44,12 +44,13 @@ func jogar() -> void:
 	_confere(Falas.legenda("plantao_passo_01").begins_with("Paciente: "), "quem não é da turma também tem nome na legenda")
 	_confere(Falas.legenda("capacete_passo_01") == Falas.tabela.capacete_passo_01.texto, "a narração vai sem nome")
 	_confere(Falas.legenda("capacete_inicio_02", "enzo").begins_with("Enzo: "), "a fala de quem puxou a missão leva o nome dele")
-	var mudas := Falas.tabela.keys().filter(func(id): return Falas.tabela[id].quem != "jogador" and (Falas.tabela[id].quem != "" or Falas.tabela[id].has("nome")) and Falas.tabela[id].audio == "" and Falas.tabela[id].texto.length() > 3)
+	var mudas := Falas.tabela.keys().filter(func(id): return Falas.tabela[id].quem != "jogador" and not "_chat_" in id and (Falas.tabela[id].quem != "" or Falas.tabela[id].has("nome")) and Falas.tabela[id].audio == "" and Falas.tabela[id].texto.length() > 3)
 	_confere(mudas.is_empty(), "toda fala com dono tem voz", mudas.slice(0, 5))
 	var fortes := Falas.tabela.keys().filter(func(id): return Falas.tabela[id].audio != "" and (Falas.duracao(id) < 0.4 or Falas.duracao(id) > 14.0))
 	_confere(fortes.is_empty(), "nenhuma voz curta ou comprida demais", fortes)
 	await _no_passo()
 	await _na_cena()
+	await _no_chat()
 	await _no_poder()
 
 static func _ator(id: String, quem: String) -> bool:
@@ -104,6 +105,33 @@ func _na_cena() -> void:
 	plano.tempo = era
 	Falas.tabela.capacete_inicio_01.audio = voz_de_antes
 	Falas.tabela.capacete_inicio_02.audio = ""
+
+func _no_chat() -> void:
+	## As mensagens do grupo no celular também são falas: cada uma com a voz de quem mandou, sem uma por cima da outra.
+	var sons := jogo.sons
+	var planos: Array = Partida.cenas.prologo_role_inicio.planos
+	var l: Array = planos[0].chat
+	_confere(l.all(func(m): return m.has("fala_id") and m.fala != m.fala_id and m.quem in Jogo.TURMA), "mensagem do grupo tem texto e dono em falas.json", l[0])
+	var antes := l.map(func(m): return Falas.tabela[m.fala_id].audio)
+	for m in l:
+		Falas.tabela[m.fala_id].audio = ""
+	var mudo := Cena.entradas(planos[0])
+	_confere(is_equal_approx(jogo.cena.dura(planos[0]), planos[0].tempo) and mudo[0] == 0.0 and mudo[-1] < planos[0].tempo, "sem voz, as mensagens entram no tempo de sempre", mudo)
+	for i in 2:
+		Falas.tabela[l[i].fala_id].audio = PROVA
+	var um := Falas.duracao(l[0].fala_id)
+	var com := Cena.entradas(planos[0])
+	_confere(com[1] >= um and com[2] >= com[1] + um, "com voz, a mensagem seguinte espera a de antes acabar", com)
+	_por(jogo.cidade.pontos[Partida.cenas.prologo_role_inicio.ancora])
+	sons.calar()
+	Partida.abrir_cena("prologo_role_inicio")
+	await _espera(0.5)
+	_confere(jogo.cena.chat.size() == 1 and sons.falando(), "a mensagem entra e a voz toca junto", jogo.cena.chat.size())
+	jogo.jogador.comando.pular = true
+	await _espera(Cena.PISCA + 0.3)
+	_confere(Partida.cena == "" and not sons.falando(), "pular a cena cala a mensagem")
+	for i in l.size():
+		Falas.tabela[l[i].fala_id].audio = antes[i]
 
 func _no_poder() -> void:
 	var d: Dictionary = Poderes.lista("jojo")[0]

@@ -78,6 +78,8 @@ func usar(p: Personagem, qual: int) -> bool:
 	_recarga[p][_chave] = d.recarga if erro == "" or d.has("falha") else 1.0
 	if erro != "":
 		_avisar(p, erro)
+		if d.has("fala_falha_id") and erro == d.fala_falha and p in Partida.jogadores and p == jogo.jogador:
+			jogo.sons.dizer(d.fala_falha_id)
 		return false
 	p.conjurar()
 	jogo.sons.tocar(d.som, 0.45)

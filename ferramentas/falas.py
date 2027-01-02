@@ -48,6 +48,8 @@ def onde(arquivo, d):
                     yield 'poder_%s_%s%s' % (chave, p['id'], '_falha' if campo == 'fala_falha' else ''), dict(p, quem=chave if campo == 'fala' else ''), campo
         else:
             for p in v.get('planos', v.get('passos')):
+                for m in p.get('chat', []):  # mensagem do grupo no celular
+                    yield chave + '_chat', m, 'fala'
                 if 'fala' in p:
                     quem = p.get('quem', '') if 'planos' in v else p.get('quem_fala', '')
                     yield chave + ('' if 'planos' in v else '_passo'), dict(p, quem=quem), 'fala'
@@ -58,7 +60,9 @@ def levar(falas):
     for arquivo in ('cutscenes.json', 'missoes.json', 'poderes.json', 'capitulos.json'):
         if not os.path.exists(os.path.join(DADOS, arquivo)):
             continue
-        cru = abre(arquivo)
+        cru = antigo = abre(arquivo)
+        if arquivo == 'cutscenes.json':  # mensagem do grupo também é fala
+            cru = re.sub(r'("quem": "[^"]*", )"texto": ', r'\1"fala": ', cru)
         lista = list(onde(arquivo, json.loads(cru)))
         achados = [m for m in CAMPO.finditer(cru)]
         assert [json.loads(m.group(2)) for m in achados] == [p[c] for _, p, c in lista], arquivo
@@ -90,7 +94,7 @@ def levar(falas):
         elif arquivo == 'missoes.json':
             novo = re.sub(r'"quem_fala": "[^"]*", |, "quem_fala": "[^"]*"', '', novo)
         json.loads(novo)
-        if novo != cru:
+        if novo != antigo:
             guarda(arquivo, novo)
     for id_ in [i for i in falas if i not in usadas]:
         print('ninguém usa mais: %s (%s)' % (id_, falas.pop(id_)['texto']))

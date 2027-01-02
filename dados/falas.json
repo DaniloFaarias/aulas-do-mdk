@@ -300,5 +300,12 @@
  "confissao_2_02": {"quem": "enzo", "texto": "...Essa risada é a minha.", "audio": "enzo/confissao_2_02.ogg"},
  "confissao_3_01": {"quem": "enzo", "texto": "Ela tava chorando na minha frente.", "audio": "enzo/confissao_3_01.ogg"},
  "confissao_3_02": {"quem": "enzo", "texto": "E eu contei pra todo mundo, na hora, pra eles rirem. Ela ouviu tudo.", "audio": "enzo/confissao_3_02.ogg"},
- "confissao_3_03": {"quem": "enzo", "texto": "Não teve graça. Nunca teve.", "audio": "enzo/confissao_3_03.ogg"}
+ "confissao_3_03": {"quem": "enzo", "texto": "Não teve graça. Nunca teve.", "audio": "enzo/confissao_3_03.ogg"},
+ "prologo_role_inicio_chat_01": {"quem": "souza", "texto": "bora 13h", "audio": ""},
+ "prologo_role_inicio_chat_02": {"quem": "danilo", "texto": "15h slc", "audio": ""},
+ "prologo_role_inicio_chat_03": {"quem": "kevin", "texto": "15h é de madrugada pae, 17h", "audio": ""},
+ "prologo_role_inicio_chat_04": {"quem": "enzo", "texto": "votação krai", "audio": ""},
+ "prologo_role_inicio_chat_05": {"quem": "dias", "texto": "deu 16h", "audio": ""},
+ "prologo_role_inicio_chat_06": {"quem": "souza", "texto": "ERA 15.", "audio": ""},
+ "prologo_role_fim_chat_01": {"quem": "souza", "texto": "cheguei. cade vcs", "audio": ""}
 }
